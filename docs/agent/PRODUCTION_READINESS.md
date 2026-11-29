@@ -1,6 +1,6 @@
 # PRODUCTION_READINESS — 운영 환경 점검 (읽기 전용)
 
-마지막 갱신: 2026-11-29 KST (Grok Bot). 비밀값은 기록하지 않는다(이름·일치 여부만).
+마지막 갱신: 2026-11-29 15시대 KST (Grok Bot, t184u 반영). 비밀값은 기록하지 않는다(이름·일치 여부만).
 이전 상세 계획: Codex 보고서 `검증결과/global-audition-production-cutover-preparation.md`(사용자 PC, 2026-11-28).
 
 ## 전체 판정: NO-GO
@@ -21,19 +21,29 @@
 상세: `RELEASE_PROGRESS.md`. 재구축 완료(빈 `railway` DB, PG 17.12, 공개 TCP 제거). 앱 스키마 미적용. 볼륨 `ed4be631`(Prod 500MB 분리) 삭제는 Dev와 ID 공유로 보류.
 
 ## 3. Cloudflare R2
-| 버킷 | 용도 | 상태 |
+| 버킷 | 사용처 | 판단 |
 | --- | --- | --- |
-| `global-audition-dev` | Dev Backend `R2_BUCKET` | 유지 |
-| `platform-assets` (2026-03-24) | Prod Backend `R2_BUCKET` | 존재. 내용·토큰 범위·공개 URL 미확인 — 쓰기/삭제 안 함 |
-| (`AWS_BUCKET`=global-audition) | Prod 레거시 변수 | R2 목록에 없음 → 레거시 변수 정리 필요(Codex P4/사용자 확인) |
-버킷 이름 확정·Prod 토큰 버킷 범위는 사용자 확인 필요. S3 통합 테스트 스킵 1건은 Dev 전용 테스트 버킷이 있으면 재검증 가능.
+| `global-audition-dev` | GA Dev Backend `R2_BUCKET`, 공개 URL `pub-…r2.dev` | Dev 전용 유지 |
+| `platform-assets` | GA **Prod** Backend `R2_BUCKET`(공개 URL `cdn.platform-assets.com`) **+ 다른 프로젝트**(PC 저장소 `insurance`, `insurance-mobile`, `im-month-cal`, `im-widget-qa3`, `invitation` 코드·설정에서 참조) | **공유 버킷 → GA Prod에 그대로 쓰면 안 됨** |
+| `AWS_BUCKET=global-audition` | GA Prod 레거시 변수 | R2에 해당 버킷 없음 → 미사용/정리 대상 |
+
+분리 제안(삭제 없음, 실행은 사용자 승인 후):
+1. 신규 버킷 `global-audition-prod` 생성(R2 무료 구간: 저장 10GB/월, Class A 100만·Class B 1,000만 요청/월 — 초과 시 과금. 생성 자체는 무료지만 사용자 승인 후 진행).
+2. 이 버킷 **하나에만** Object Read & Write 권한인 API 토큰 발급 → Prod Backend `R2_ACCESS_KEY/R2_SECRET_KEY/R2_BUCKET` 교체(값은 사용자가 Railway에 직접 입력하거나 승인 후 Grok이 입력, 출력 금지).
+3. 공개 이미지(프로필·공고·썸네일)는 운영 도메인 확정 후 `cdn.<운영도메인>` 커스텀 도메인 연결(임시로 r2.dev 공개 URL은 운영 비권장). 계약 문서 등 비공개 파일은 공개 경로와 prefix 분리(`private/…`) + 서명 URL만, 공개 버킷 정책에서 제외 — 현재 코드의 비공개 파일 처리 방식은 Codex P4에서 확인.
+4. CORS: 업로드는 Backend 경유이므로 버킷 CORS 불필요(application.yml 주석과 일치). 
+5. `platform-assets`와 다른 프로젝트 파일은 그대로 둔다. GA Prod가 과거에 이 버킷에 쓴 파일이 있는지는 prefix 목록 조회가 필요(읽기 전용, 토큰 필요) — 미확인.
 
 ## 4. Firebase / FCM
-| 항목 | 상태 |
-| --- | --- |
-| Dev Firebase | `global-audition-dev-512607` 존재(Dev 푸시 검증에 사용) |
-| Prod Firebase | **없음**(계정 내 GA 프로젝트는 Dev 하나). 새 프로젝트 생성은 사용자 승인 필요 → BLOCKED |
-| 앱 설정 | `app.config.ts`는 preview 프로필에서만 `GOOGLE_SERVICES_JSON` 사용 → 운영 FCM 미구성 (WAITING FOR CODEX P2) |
+현재: GA Firebase 프로젝트는 `global-audition-dev-512607`(Development) 하나. Production 프로젝트 없음 → BLOCKED(생성 승인 필요).
+
+분리 계획(아무것도 생성하지 않음):
+1. 비용: FCM은 Spark(무료) 요금제에서 무제한 무료. Blaze 전환·결제 계정 연결 불필요(Functions/Storage 등을 쓰지 않는 한).
+2. 사용자 승인 후 Firebase 콘솔에서 새 프로젝트(예: `GLOBAL AUDITION`, ID 예 `global-audition-prod`) 생성, Google Analytics 비활성 가능.
+3. Android 앱 등록: 패키지 `com.globalaudition.app`, SHA-1/SHA-256은 Play 앱 서명 + EAS 업로드 키 둘 다 등록 → `google-services.json` 다운로드(비밀은 아니지만 저장소 커밋하지 않고 EAS 파일 변수 `GOOGLE_SERVICES_JSON`(production 환경)로 등록).
+4. FCM HTTP v1 서비스 계정 키 생성 → `eas credentials`(Android › production › Google Service Account Key for FCM V1)에 업로드. 키 파일은 채팅·저장소에 두지 않음.
+5. Backend 푸시 발송 변수(`APP_ANDROID_PUSH_ENABLED`, `APP_ANDROID_PUSH_ACCESS_TOKEN`=Expo 액세스 토큰)는 Prod에서 별도 토큰으로. Dev 설정은 그대로.
+6. Codex P2: production 프로필이 `GOOGLE_SERVICES_JSON`을 받도록 수정. 검증은 Play 내부 테스트 AAB로.
 
 ## 5. Expo EAS / Android
 | 항목 | 상태 |
@@ -48,45 +58,80 @@
 | 자격 증명 | `eas credentials`는 대화형이라 미조회. 사용자 PC에서 확인 필요 |
 
 ## 6. 도메인 / SSL
-운영 커스텀 도메인 없음. Railway 기본 도메인만(`frontend-production-8613a`, `backend-production-b968`). 도메인 구매·DNS는 사용자 결정 → BLOCKED.
+- 조사 범위(읽기 전용): 저장소 develop 전체, 사용자 PC `Documents`·`Desktop`·`Downloads`·Codex 검증결과 폴더의 md/txt/json/pdf/html/docx, Gmail(도메인·등록기관 메일), Cloudflare 계정.
+- 결과: **구매한 GLOBAL AUDITION 도메인 흔적 없음.** 저장소에는 패키지명 `com.globalaudition.app`과 예시 `my-domain.com`뿐. 사용자 소유로 보이는 `platform-assets.com`(R2 CDN, 다른 프로젝트 공용)만 확인.
+- 따라서 사전 검증은 Railway 기본 주소(`frontend-production-8613a.up.railway.app`)로 진행. 정식 도메인은 사용자 결정(구매 안 함). 도메인 확정 후: Railway 커스텀 도메인 → SSL 자동, CORS·쿠키·공유 URL·App Links·assetlinks·eas.json 갱신.
+
+## 6-1. main 자동 배포 차단 (권장안, 미적용)
+현재 Prod Backend·frontend 소스 = `main`, Railway 자동 배포 ON(`checkSuites:false`). main 병합 = Production 배포 + 빈 Prod DB Flyway 실행.
+| 옵션 | 효과 | 평가 |
+| --- | --- | --- |
+| A. Prod 서비스 2개 Settings › Source › **Disable**(자동 배포 끄기) | main에 push돼도 배포 안 됨. 배포는 대시보드 "Deploy Latest Commit"으로 수동 | **권장.** 되돌리기 쉬움(Enable), 비용 없음 |
+| B. Wait for CI | CI 통과 시 자동 배포 계속됨 | 승인 게이트가 아님 → 단독으로는 부족(A 해제 후 보조로) |
+| C. 트리거 브랜치를 `release/production` 등 미사용 브랜치로 변경 | main 병합과 배포 분리 | 가능하나 브랜치 운영 규칙 필요 |
+| D. GitHub main 보호 규칙(PR·승인 필수, 직접 push 금지) | 실수 병합 방지 | 현재 main **보호 규칙 없음**(API 404 확인). A와 병행 권장 |
+권장: **A + D**. Prod 트리거 변경은 사용자 승인 후 진행(이번에는 변경하지 않음). 근거: [Railway GitHub autodeploys](https://docs.railway.com/deployments/github-autodeploys).
 
 ## 7. 결제
 | 공급자 | 상태 | 근거 |
 | --- | --- | --- |
-| MOCK | **FAIL** | 신규 설치 시 enabled, Prod에서 가드가 작동하지 않음(RELEASE_PROGRESS 참조) |
-| Toss 국내 | BLOCKED | DB 기본값 NOT_CONFIGURED/TEST. Gmail에 토스 가맹점 계약·심사 메일 없음(소비자 영수증만). 가맹점·MID·LIVE 키 상태는 사용자 확인 필요 |
+| MOCK | **FAIL** | Prod에서 가드 미작동 + 관리자 environment 변경 우회(CODEX_HANDOFF P0-B) |
+| Toss 국내 | BLOCKED | DB 기본값 NOT_CONFIGURED/TEST. Gmail에 토스 가맹점 계약·심사 메일 없음(소비자 영수증만) |
 | Toss 해외 | BLOCKED | APPROVAL_PENDING 기본값, 승인 증빙 없음 |
-| PayPal | FAIL(코드) | 아래 분석. Gmail에는 개인 PayPal 계정 메일만, 비즈니스/개발자 계정 증빙 없음 |
-| LIVE 실행 | 차단됨 | `PaymentEnvironmentGuard.liveExecutionAllowed()`가 항상 false |
+| PayPal | FAIL(코드) → 첫 출시 포함 결정, P1 | Gmail에는 개인 PayPal 계정 메일만, 비즈니스/개발자 계정 증빙 없음 |
+| LIVE 실행 | 차단 유지 | `PaymentEnvironmentGuard.liveExecutionAllowed()` 항상 false |
 
-PayPal 어댑터(`PayPalAdapter.java`) vs 공식 문서:
-- API 주소가 `https://api-m.sandbox.paypal.com` 상수 → LIVE(`https://api-m.paypal.com`) 분리 없음.
-- `createSession`이 서버에서 `POST /v2/checkout/orders`를 만들지 않고 `/credits/paypal?orderNo=` 경로만 반환. 웹에 `/[locale]/credits/paypal` 페이지 없음 → 결제 흐름 자체가 미완성.
-- `confirm`이 capture 응답의 금액·통화·`custom_id/reference_id`를 주문과 대조하지 않고, `providerTxId`에 capture ID가 아닌 order ID 저장.
-- `refund`는 항상 `PAYPAL_REFUND_REQUIRES_CAPTURE_ID` 예외 (공식: `POST /v2/payments/captures/{capture_id}/refund`).
-- 웹훅은 자체 HMAC 비교. 공식은 `POST /v1/notifications/verify-webhook-signature`(transmission_id, transmission_time, cert_url, auth_algo, transmission_sig, webhook_id, webhook_event) → `verification_status=SUCCESS`.
+### 사용자에게 필요한 것 — 토스페이먼츠 (값은 채팅에 보내지 말고 Railway/관리자 화면에 직접 입력)
+1. 가맹점 계약 여부와 상호(올인원솔루션)·사업자번호로 등록된 상점 존재 여부, 심사 상태(카드사 심사 완료 여부)
+2. MID(상점 ID) — 비밀 아님, 확인용
+3. 결제위젯/API 개별 연동 중 사용 방식, TEST 클라이언트 키·시크릿 키(Dev용), LIVE 키 발급 여부(입력은 LIVE 승인 시점에)
+4. 해외 카드(Visa/Master 해외 발급) 결제 허용 여부, USD 등 외화 결제(해외결제/다통화) 계약 여부 — 미계약이면 첫 출시 해외 결제는 PayPal만
+5. 웹훅 URL 등록 가능 여부(운영 도메인 필요), 환불·부분취소 정책, 정산 주기·수수료
+6. 판매 상품 심사용 자료: 서비스 소개, 이용약관·환불정책 URL(본 PR 초안 → 확정·게시 필요), 통신판매업 신고번호
+
+### 사용자에게 필요한 것 — PayPal
+1. **PayPal 비즈니스 계정**(현재 확인된 건 개인 계정). 사업자(올인원솔루션) 명의 전환/신규 개설 여부
+2. developer.paypal.com 로그인 → Sandbox 앱 생성: Client ID / Secret (Dev Railway 또는 관리자 화면에 직접 입력), Sandbox 테스트 구매자 계정
+3. Sandbox 웹훅 등록 → Webhook ID (Dev URL: `https://frontend-develop-3d3e.up.railway.app/api/payments/webhooks/PAYPAL` — 경로는 P1 구현 후 확정)
+4. LIVE: 비즈니스 계정 인증(본인·사업자·은행 계좌) 완료 여부, LIVE 앱 자격, 운영 도메인 웹훅 — LIVE 활성화는 최종 승인 후
+5. 결정: 판매 통화(USD), 대상 국가, 환불 정책(전액/부분), PayPal 수수료 부담 주체
+
+## 7-1. Google Play Console (사용자 로그인 필요)
+확인된 것: 개발자 계정 '올인원솔루션'(2026-11-27 조직 계정 전환·결제 프로필 연결 메일), ONE FC 앱 운영 이력. GA 앱 관련 메일 없음. 앱 생성 안 함.
+사용자가 로그인해서 확인할 것: ① `com.globalaudition.app` 앱 존재 여부 ② 존재 시 앱 서명(Play App Signing) **SHA-256**과 업로드 키 SHA-256 ③ 최신 versionCode·트랙별 상태 ④ 내부 테스트 트랙 테스터 목록 ⑤ 조직 계정 전환에 따른 신규 앱의 비공개 테스트 요건(개인 계정이었다면 12명·14일 요건 — 조직 계정은 적용 여부 콘솔에서 확인) ⑥ 데이터 보안 양식·콘텐츠 등급·타깃 연령(미성년자 포함 → 가족 정책 해당 여부) ⑦ 대상 API 수준 요건. AAB 요건: 서명된 AAB, Play App Signing 등록, 최신 targetSdk.
 
 ## 8. Google 번역
-Prod Backend에 번역 관련 env 없음. 설정은 DB `platform_translation_settings`(신규 설치 시 provider=GOOGLE_CLOUD_TRANSLATION, 키 없음) + 관리자 화면. Google Cloud 프로젝트·API·예산·쿼터는 사용자 로그인 필요 → BLOCKED. 일괄 번역 실행 안 함.
+현재 설정(코드 기본값, `application.yml`): Google NMT 단가 추정 US$20/100만 자, 큐 사용, 시도 3회, 사용자 30건/시간·기획사 200건/시간·전체 2,000건/시간, 비용 한도 사용자 일 $5·월 $50, 기획사 일 $20·월 $200, 전체 일 $100·월 $1,000, **전체 월 과금 문자 2,000,000자 상한**(실질 최대 약 US$30~40/월). 공급자·키는 DB `platform_translation_settings` + 관리자 화면(신규 Prod DB엔 키 없음). Prod Backend에 번역 env 없음. Dev 프로젝트·키는 건드리지 않음.
+
+시뮬레이션(가정: 공고 1건 원문 2,000자 × 7개 언어 × 수정 1.3배 + 공고 부가텍스트 3,000자, 월 활성 회원의 20%가 소개·영상제목 등 600자 작성 → 평균 3개 언어로 번역, Google 무료 50만 자/월 차감):
+| 월 활성 회원 | 월 신규 공고 | 문자 수 | 예상 비용 |
+| --- | --- | --- | --- |
+| 1,000 | 30 | 약 100만 자 | 약 US$10 |
+| 10,000 | 200 | 약 784만 자 | 약 US$147 |
+| 50,000 | 800 | 약 3,496만 자 | 약 US$689 |
+권장(미적용): 첫 출시 GCP 예산 **US$50/월**(알림 50·90·100%), 앱 전체 월 문자 상한은 현재 200만 자 유지(약 $30). 회원 1만 명 수준 도달 시 상한 800만 자·예산 $200로 상향 검토. 예산 알림은 차단이 아니므로 앱 상한이 실제 차단 장치. Prod용 GCP 프로젝트·서비스 계정 분리는 사용자 로그인 필요.
 
 ## 9. Bilibili
-공식 외부 플레이어 문서는 임베드 방법만 제공. bilibili 사용자 약관(국제판) 4.3: "별도 규정이 없으면 서비스는 비상업적 목적에 한함". 상업적 오디션 서비스 노출은 서면 허가 필요(비즈니스 문의 bd@bilibili.com). → BLOCKED(사용자 결정: 문의 여부 / 운영 노출 보류). 문의 발송은 승인 전 하지 않음.
+bilibili 사용자 약관(국제판) 4.3: 별도 규정이 없으면 비상업적 목적에 한함. 공식 외부 플레이어 문서는 임베드 방법만 제공. → 상업 이용은 서면 확인 필요. 문의 초안: `docs/agent/bilibili-inquiry-draft.md`(중·영, **미발송**, 수신 bd@bilibili.com). 허가 전 Production 비공개용 기능 플래그는 Codex P2-B. Dev 기능 유지. BLOCKED(사용자 검토·발송 승인).
 
 ## 10. 운영 정책 자료
-저장소·웹에 이용약관·개인정보처리방침·환불정책 페이지 없음(웹 `[locale]` 라우트에 terms/privacy 없음). 미성년자 정책·크레딧·포인트·정산 정책은 관리자 설정(DB)으로만 존재. 법률 검토 필요 → BLOCKED(사용자/법무).
+기존 자료: 저장소·웹에 약관·개인정보 페이지 없음. 운영사 사이트(allinone-site)에 사업자 정보(상호 올인원솔루션, 대표 박성용, 사업자등록번호 232-51-00991, 주소, 이메일)와 다른 서비스용 약관 링크만 있음. 국가별 미성년자 기준은 DB에 "Dev 기본값"으로만 존재.
+초안 작성: `docs/policies/` 10종(한국어, **법률 검토 전 초안**, 미확정 항목은 `[사용자 검토]`). 게시·확정은 사용자/법률 검토 후.
 
 ## 11. 중국 본토
 본토 회선 없음 → NOT TESTED. 기존 국가 출시와 분리.
 
 ## 사용자 로그인/승인이 필요한 항목
-1. Railway: Prod 볼륨 `ed4be631`(Prod 인스턴스 500MB) 삭제 여부 — Dev와 같은 볼륨 ID라 대시보드에서 환경 범위 확인 후 결정
-2. 운영 도메인 확보·DNS
-3. Prod Firebase 프로젝트 생성(또는 Dev 프로젝트에 운영 앱 추가) 승인
-4. Google Play Console: GA 앱 등록 여부, 앱 서명 SHA-256, 최신 versionCode
-5. Toss 가맹점 계약·MID·LIVE 키·해외결제 승인 상태
-6. PayPal 비즈니스 계정·Sandbox/LIVE 앱 자격 증명 (첫 출시 포함 여부 결정)
-7. Google Cloud 번역 운영 프로젝트·결제·예산
-8. R2 Prod 버킷(`platform-assets`) 확정과 토큰 범위
-9. Bilibili 상업 이용 문의 여부
-10. 이용약관·개인정보·환불·미성년자 정책 확정(법률 검토)
-11. 운영 초기 관리자 계정 생성 방식(V17 계정 처리)
+1. Prod 자동 배포 차단(권장 A+D) 적용 승인
+2. 운영 도메인 결정(구매 이력 없음)
+3. Prod Firebase 프로젝트 생성 승인(Spark 무료)
+4. Google Play Console 로그인 확인(§7-1)
+5. 토스 가맹점 자료(§7)
+6. PayPal 비즈니스 계정·Sandbox 자격(§7)
+7. Google Cloud Prod 번역 프로젝트·예산(권장 $50/월)
+8. R2 `global-audition-prod` 생성·전용 토큰 발급 승인(§3)
+9. Bilibili 문의 초안 검토·발송 승인
+10. 정책 초안 10종 검토·법률 검토·게시
+11. Production 초기 관리자 이메일·비밀번호를 Railway 비밀 변수로 직접 입력(P0 구현 후)
+12. 국가별 미성년자 연령 기준 확정(현재 Dev 기본값)
+13. 볼륨 2개는 보존(삭제 안 함)

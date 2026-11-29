@@ -51,3 +51,23 @@
   1. V17이 `superadmin@audition.local` SUPER_ADMIN을 ACTIVE로 생성하며, 초기 비밀번호가 공개 저장소의 마이그레이션 주석에 있다. `SuperAdminBootstrapRunner`는 development에서만 동작해 Production에서 교체 수단이 없다.
   2. MOCK 결제 공급자가 enabled/CONNECTED, KR·PH·JP·US MOCK 결제수단 enabled로 생성된다. `PaymentEnvironmentGuard.mockAllowed()`는 Spring 프로필 `prod/production`일 때만 false인데, Railway는 프로필을 쓰지 않으므로(`application-production.yml` 사용 중지) **Production에서도 MOCK 크레딧 지급이 허용**된다(정적 분석).
 - 참고: `spring.flyway.repair-on-migrate: true` — 운영 전환 시 실패 이력을 자동 repair하므로 Production에서 비활성 검토.
+
+## 2026-11-29 (KST) — 후속 준비 t184u (Grok Bot)
+
+| 항목 | 상태 | 내용 |
+| --- | --- | --- |
+| Production DB | PASS | 재초기화하지 않음. 빈 `railway` DB 유지, 볼륨 2개 보존 |
+| 기본 관리자(V17) | FAIL → WAITING FOR CODEX | 재현·수정 설계(V84 신규 마이그레이션, Prod 비밀 변수 기반 1회 생성) = CODEX_HANDOFF P0-A |
+| MOCK 결제 | FAIL → WAITING FOR CODEX | 추가 발견: 관리자 API로 MOCK 공급자 environment를 TEST로 바꾸면 환경 문자열 검사 우회 → 어댑터 코드 기준 중앙 차단 설계(P0-B) |
+| Prod 자동 배포 | 주의 | Prod Backend/frontend가 main 자동 배포(CI 대기 없음), main 보호 규칙 없음. 차단안 A(자동 배포 해제)+D(main 보호) 권장, **변경 안 함** |
+| 도메인 | BLOCKED | GA 도메인 구매 이력 없음(읽기 전용) |
+| Firebase Prod | BLOCKED | 분리 계획만 작성, 생성 안 함 |
+| Play Console | BLOCKED | 로그인 필요 항목 정리, 앱 생성 안 함 |
+| Toss/PayPal | BLOCKED | 사용자 제공 자료 목록 정리 |
+| 번역 | PARTIAL | 1천/1만/5만 사용자 시뮬레이션(약 $10/$147/$689 월), 예산 $50 권장, 미설정 |
+| R2 | BLOCKED | platform-assets는 다른 프로젝트 공용 → GA 전용 버킷 제안, 삭제 없음 |
+| Bilibili | BLOCKED | 문의 초안 `docs/agent/bilibili-inquiry-draft.md`(미발송), Prod 플래그 P2-B |
+| 정책 | PARTIAL | `docs/policies/` 10종 초안, **법률 검토 전** |
+| Codex | 사용량 제한 | 재설정 시각 확인 불가, 반복 요청 안 함 |
+
+판정: **NO-GO** (P0 미해결, 외부 승인·자격 대기).
