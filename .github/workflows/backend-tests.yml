@@ -1,6 +1,8 @@
 name: backend-tests
 
 on:
+  # main-release-gate.yml 이 출시 PR(→ main)에서 경로 필터 없이 호출한다.
+  workflow_call:
   pull_request:
     paths: ["backend/**", ".github/workflows/backend-tests.yml"]
   push:
