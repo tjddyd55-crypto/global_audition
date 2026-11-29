@@ -83,6 +83,7 @@ Development(`8889f456-…`)는 변경 전후 동일: Backend 트리거 `7f6a82f0
 - 규칙: 삭제 금지(`deletion`), 강제 push 금지(`non_fast_forward`), PR 필수(`pull_request`, 승인 0명: 1인 저장소라 1명 이상이면 영구 차단), 필수 검사 `release-gate`(GitHub Actions 앱 15368로 고정, strict false).
 - PR 필수 규칙 때문에 main 직접 push는 거부된다. 병합 방식은 merge/squash/rebase 모두 허용.
 - develop: 보호 규칙 없음(변경 전과 동일).
+- 실제 거부 확인(main에는 push하지 않음): 같은 규칙의 임시 ruleset을 `refs/heads/ruleset-probe/**`에 걸고 임시 브랜치로 시험 → 일반 push, 강제 push, 삭제 모두 `push declined due to repository rule violations`("Required status check \"release-gate\" is expected"). 시험 후 임시 ruleset과 브랜치를 삭제했다. 적용 규칙은 `GET /repos/…/rules/branches/main`으로 확인했다.
 
 ### 필수 검사 설계 (경로 필터 문제)
 `backend-tests`·`frontend-checks`는 `paths` 필터가 있어서, 필수 검사로 걸면 해당 경로를 건드리지 않는 PR은 검사가 생성되지 않아 영구 대기한다. 그래서 `.github/workflows/main-release-gate.yml`을 추가했다.
