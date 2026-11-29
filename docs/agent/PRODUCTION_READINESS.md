@@ -62,15 +62,33 @@
 - 결과: **구매한 GLOBAL AUDITION 도메인 흔적 없음.** 저장소에는 패키지명 `com.globalaudition.app`과 예시 `my-domain.com`뿐. 사용자 소유로 보이는 `platform-assets.com`(R2 CDN, 다른 프로젝트 공용)만 확인.
 - 따라서 사전 검증은 Railway 기본 주소(`frontend-production-8613a.up.railway.app`)로 진행. 정식 도메인은 사용자 결정(구매 안 함). 도메인 확정 후: Railway 커스텀 도메인 → SSL 자동, CORS·쿠키·공유 URL·App Links·assetlinks·eas.json 갱신.
 
-## 6-1. main 자동 배포 차단 (권장안, 미적용)
-현재 Prod Backend·frontend 소스 = `main`, Railway 자동 배포 ON(`checkSuites:false`). main 병합 = Production 배포 + 빈 Prod DB Flyway 실행.
-| 옵션 | 효과 | 평가 |
-| --- | --- | --- |
-| A. Prod 서비스 2개 Settings › Source › **Disable**(자동 배포 끄기) | main에 push돼도 배포 안 됨. 배포는 대시보드 "Deploy Latest Commit"으로 수동 | **권장.** 되돌리기 쉬움(Enable), 비용 없음 |
-| B. Wait for CI | CI 통과 시 자동 배포 계속됨 | 승인 게이트가 아님 → 단독으로는 부족(A 해제 후 보조로) |
-| C. 트리거 브랜치를 `release/production` 등 미사용 브랜치로 변경 | main 병합과 배포 분리 | 가능하나 브랜치 운영 규칙 필요 |
-| D. GitHub main 보호 규칙(PR·승인 필수, 직접 push 금지) | 실수 병합 방지 | 현재 main **보호 규칙 없음**(API 404 확인). A와 병행 권장 |
-권장: **A + D**. Prod 트리거 변경은 사용자 승인 후 진행(이번에는 변경하지 않음). 근거: [Railway GitHub autodeploys](https://docs.railway.com/deployments/github-autodeploys).
+## 6-1. main 자동 배포 차단 · main 보호 규칙 (적용 완료, 2026-11-29 KST, 승인 t185u)
+
+### Railway Production 자동 배포 OFF
+Railway API `deploymentTriggerDelete`로 Prod 트리거 2건을 삭제했다. 서비스의 GitHub 소스 연결(repo, root)은 그대로이고, 배포는 하지 않았다. 앞으로 Prod 배포는 사용자 승인 후 대시보드에서 수동("Deploy Latest Commit" 등)으로만 한다.
+
+| 서비스 | 변경 전 트리거 ID | repo / branch | checkSuites | root | 변경 후 |
+| --- | --- | --- | --- | --- | --- |
+| Backend `33be58b8-…` | `43b8cc6e-b8bd-46bb-8cf5-eebe1399ebc2` | tjddyd55-crypto/global_audition / main | false | `backend` | 트리거 0건 |
+| frontend `4858cd4c-…` | `5344ff0a-cad7-441f-a292-0f6769b8bae3` | tjddyd55-crypto/global_audition / main | false | `frontend/web` | 트리거 0건 |
+| Postgres | 없음 | - | - | - | 변화 없음 |
+
+Development(`8889f456-…`)는 변경 전후 동일: Backend 트리거 `7f6a82f0-9a2b-4f5c-aa2a-4a46c0a93211`, frontend 트리거 `b5ab1a9d-941c-4167-9ef9-461ba2e128df`, 둘 다 develop, checkSuites false.
+
+복구 방법(사용자 승인 시): `railway api` 로 `deploymentTriggerCreate(input:{projectId, environmentId:"0d0b6960-1826-4ff5-a737-97c03907686b", serviceId, provider:"github", repository:"tjddyd55-crypto/global_audition", branch:"main", checkSuites:true, rootDirectory:"backend"|"frontend/web"})`. 또는 대시보드 Settings → Source에서 브랜치를 다시 연결. 다시 켤 때는 checkSuites:true(CI 대기)를 권장한다.
+
+### GitHub main 보호 (ruleset `main-protection`, id 28323804)
+공개 저장소라 무료 플랜에서 ruleset을 쓸 수 있다(결제 없음).
+- 대상: `refs/heads/main`. enforcement: active. **bypass_actors: 없음**(관리자·에이전트도 우회 불가, `current_user_can_bypass: never`).
+- 규칙: 삭제 금지(`deletion`), 강제 push 금지(`non_fast_forward`), PR 필수(`pull_request`, 승인 0명: 1인 저장소라 1명 이상이면 영구 차단), 필수 검사 `release-gate`(GitHub Actions 앱 15368로 고정, strict false).
+- PR 필수 규칙 때문에 main 직접 push는 거부된다. 병합 방식은 merge/squash/rebase 모두 허용.
+- develop: 보호 규칙 없음(변경 전과 동일).
+
+### 필수 검사 설계 (경로 필터 문제)
+`backend-tests`·`frontend-checks`는 `paths` 필터가 있어서, 필수 검사로 걸면 해당 경로를 건드리지 않는 PR은 검사가 생성되지 않아 영구 대기한다. 그래서 `.github/workflows/main-release-gate.yml`을 추가했다.
+- main 대상 PR에서 **항상** 실행된다. 두 워크플로를 `workflow_call`로 경로 필터 없이 호출하고, 결과를 `release-gate` 한 개 검사로 모은다(backend verify + web lint/tsc/jest/build + mobile tsc/jest).
+- develop 대상 PR에서는 `ci/` 브랜치일 때만 실행된다(일반 개발 PR에는 영향 없음).
+- 이 워크플로는 develop에 먼저 병합되고, 출시 PR(develop → main)에 포함되어 그 PR에서 바로 실행된다.
 
 ## 7. 결제
 | 공급자 | 상태 | 근거 |
@@ -122,7 +140,7 @@ bilibili 사용자 약관(국제판) 4.3: 별도 규정이 없으면 비상업�
 본토 회선 없음 → NOT TESTED. 기존 국가 출시와 분리.
 
 ## 사용자 로그인/승인이 필요한 항목
-1. Prod 자동 배포 차단(권장 A+D) 적용 승인
+1. ~~Prod 자동 배포 차단~~ → 적용 완료(§6-1, t185u)
 2. 운영 도메인 결정(구매 이력 없음)
 3. Prod Firebase 프로젝트 생성 승인(Spark 무료)
 4. Google Play Console 로그인 확인(§7-1)

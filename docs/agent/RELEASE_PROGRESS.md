@@ -71,3 +71,13 @@
 | Codex | 사용량 제한 | 재설정 시각 확인 불가, 반복 요청 안 함 |
 
 판정: **NO-GO** (P0 미해결, 외부 승인·자격 대기).
+
+## 2026-11-29 (KST) — Prod 자동 배포 OFF · main 보호 (승인 t185u)
+| 항목 | 상태 | 내용 |
+| --- | --- | --- |
+| Railway Prod 트리거 | PASS | Backend `43b8cc6e-…`, frontend `5344ff0a-…` (main) 삭제 → 0건. 배포 없음. 복구 정보는 PRODUCTION_READINESS §6-1 |
+| Railway Dev 트리거 | PASS | `7f6a82f0-…`, `b5ab1a9d-…` (develop) 전후 동일 |
+| main ruleset | PASS | `main-protection` id 28323804: deletion, non_fast_forward, pull_request(승인 0), required_status_checks `release-gate`; bypass 없음 |
+| develop | PASS | 규칙 없음(변경 전과 동일) |
+| release-gate 워크플로 | 이번 PR | 경로 필터 우회용 집계 검사 |
+| 플랜 제한 | 없음 | 공개 저장소라 ruleset 무료 |

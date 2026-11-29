@@ -15,7 +15,7 @@ Codex 상태: 사용량 제한(재설정 시각 미확인). 재개 지시는 `CO
 | 1.5 | Dev 보존 확인 | Grok | PASS | 전후 동일 |
 | 1.6 | Flyway V1→V83 신규 설치 리허설 | Grok | PASS | 83건, validate, 멱등 |
 | 1.7 | 신규 설치 기본 데이터 안전성 | Codex | FAIL → WAITING FOR CODEX | V17 기본 관리자, MOCK 허용 (P0) |
-| 2.1 | Railway Prod 설정 점검 | Grok | PARTIAL | main 자동 배포 ON, main 보호 규칙 없음 → 차단안 A+D 제안(미적용) |
+| 2.1 | Railway Prod 설정 점검 | Grok | PARTIAL | Prod 자동 배포 OFF, main ruleset 적용(t185u). healthcheck·리소스 제한은 P4 |
 | 2.2 | R2 버킷 | Grok/사용자 | BLOCKED | platform-assets는 다른 프로젝트 공용 → `global-audition-prod` 신규 제안(승인 필요) |
 | 2.3 | Firebase Prod | 사용자 | BLOCKED | 분리 계획 작성(Spark 무료), 생성 승인 필요 |
 | 2.4 | EAS/Play | 사용자 | BLOCKED | Play Console 로그인 확인 목록 작성(§7-1) |
