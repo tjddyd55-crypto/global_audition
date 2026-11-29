@@ -33,6 +33,7 @@ main 병합(= Production 배포, 아래 "main 자동 배포" 참고) · Producti
     WHERE lower(email) = 'superadmin@audition.local'
       AND bootstrap_credential_version IS NULL;      -- 부트스트랩이 관리하는 계정은 건드리지 않음
    ```
+   - **Grok Bot 사전 검증(2026-11-29 KST, 박스 일회용 PG17):** V1→V83 SQL 적용 후 위 UPDATE 실행 → `APPLICANT / SUSPENDED / password_hash='!disabled-seed-account' / recovery NULL`. 2회 실행해도 오류 없음(상태 동일, updated_at만 갱신 → 원하면 `AND account_status <> 'SUSPENDED'` 조건 추가). 컬럼명 모두 실제 스키마와 일치(users.updated_at=V2, recovery_*=V38, bootstrap_credential_version=V80, role CHECK=V49에 APPLICANT 포함). seed 계정 id를 참조하는 다른 테이블 행 0건.
    - `password_hash` NOT NULL 여부·`PasswordEncoder.matches`가 비정상 해시에서 예외 없이 false인지 테스트로 확인(예외면 로그인 실패 처리 확인). 컬럼명은 실제 스키마로 맞출 것.
    - V17은 수정하지 않는다(신규 설치에서도 V17 생성 → V84 즉시 비활성).
 2. **`SuperAdminBootstrapRunner` Production 모드 추가** (Dev 모드 동작은 그대로 유지):
