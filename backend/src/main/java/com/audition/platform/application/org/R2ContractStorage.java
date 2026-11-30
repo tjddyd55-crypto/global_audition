@@ -1,6 +1,7 @@
 package com.audition.platform.application.org;
 
 import com.audition.platform.application.payment.PaymentEnvironmentGuard;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
@@ -33,6 +34,7 @@ public class R2ContractStorage implements ContractObjectStorage {
     private final S3Presigner presigner;
     private final String bucket;
 
+    @Autowired
     public R2ContractStorage(
             PaymentEnvironmentGuard paymentGuard,
             @Value("${app.r2.endpoint:}") String endpoint,
@@ -85,8 +87,8 @@ public class R2ContractStorage implements ContractObjectStorage {
         this.presigner = creds.presigner;
     }
 
-    /** 단위 테스트·통합 테스트용. */
-    public R2ContractStorage(S3Client client, S3Presigner presigner, String bucket) {
+    /** 단위·통합 테스트에서만 직접 호출. */
+    R2ContractStorage(S3Client client, S3Presigner presigner, String bucket) {
         this.production = false;
         this.client = client;
         this.presigner = presigner;
