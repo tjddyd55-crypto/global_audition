@@ -167,6 +167,29 @@ public class JdbcContentTranslationStore implements ContentTranslationStore {
     }
 
     @Override
+    public UUID recordIntakeJob(NewJob job) {
+        jdbc.update("""
+                INSERT INTO content_translation_jobs (
+                    id, content_type, content_id, locale, source_hash, requested_by, agency_id,
+                    status, attempt_count, max_attempts, force, created_at, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, 'COMPLETED', 0, ?, ?, NOW(), NOW())
+                """,
+                job.id(), job.contentType(), job.contentId(), job.locale(), job.sourceHash(),
+                job.requestedBy(), job.agencyId(), job.maxAttempts(), job.force());
+        return job.id();
+    }
+
+    @Override
+    public int countForceIntakesForAuditionSince(UUID userId, UUID auditionId, Instant since) {
+        Integer value = jdbc.queryForObject("""
+                SELECT COUNT(*) FROM content_translation_jobs
+                WHERE requested_by = ? AND content_type = ? AND content_id = ? AND force = TRUE AND created_at >= ?
+                """,
+                Integer.class, userId, ContentTypes.AUDITION_POSTING, auditionId, Timestamp.from(since));
+        return value == null ? 0 : value;
+    }
+
+    @Override
     public Optional<UUID> insertPendingJob(NewJob job) {
         try {
             jdbc.update("""

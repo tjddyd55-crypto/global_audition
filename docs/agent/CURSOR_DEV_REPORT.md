@@ -1,6 +1,6 @@
 # CURSOR_DEV_REPORT — 정식 출시 준비 (Cursor Cloud Agent)
 
-갱신: 2026-11-30 UTC · 최종 develop `7be6774` (Flyway V85+) · P0 PR #184 보존(재약화 없음)
+갱신: 2026-11-30 UTC · develop 기준 PR #194/#195 (ops 보안) · P0 PR #184 보존(재약화 없음)
 
 ## 요약
 
@@ -102,3 +102,14 @@ PayPal Sandbox·비즈니스 계정 준비는 **사용자에게 요구하지 않
 ## P0 회귀
 
 PR #184 동작 변경 없음. MOCK·시드 관리자·부트스트랩 IT 유지.
+
+---
+
+## Ops 보안 수정 (PRODUCTION_READINESS §0-1)
+
+| 항목 | PR | 요약 |
+| --- | --- | --- |
+| CORS + 쿠키 SameSite | [#194](https://github.com/tjddyd55-crypto/global_audition/pull/194) | `*.railway.app` 제거 · `APP_CORS_ALLOWED_ORIGINS` 정확 매칭 · 기본 `APP_AUTH_COOKIE_SAMESITE=Lax` |
+| 오디션 동기 번역 쿼터 | [#195](https://github.com/tjddyd55-crypto/global_audition/pull/195) | `translation-jobs` → `ContentTranslationQuota` + 전역 과금 문자·force 빈도 제한 |
+
+**Railway Dev 변수(이름만):** `APP_CORS_ALLOWED_ORIGINS`, `APP_AUTH_COOKIE_SAMESITE`(선택, 크로스 오리진만 None), `APP_TRANSLATION_QUEUE_AUDITIONFORCEJOBSPERHOUR`(선택)

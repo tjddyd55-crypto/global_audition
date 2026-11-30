@@ -49,6 +49,8 @@ app:
       user-jobs-per-hour: 30
       agency-jobs-per-hour: 200
       global-jobs-per-hour: 2000
+      # 동기 오디션 번역 force=true 시간당(사용자·오디션). 0=무제한. env: APP_TRANSLATION_QUEUE_AUDITIONFORCEJOBSPERHOUR
+      audition-force-jobs-per-hour: ${APP_TRANSLATION_QUEUE_AUDITIONFORCEJOBSPERHOUR:20}
       user-jobs-per-minute: 10
       anonymous-jobs-per-minute: 20
       abuse-jobs-per-hour: 80

@@ -21,6 +21,25 @@ public class ContentTranslationQuota {
         this.properties = properties;
     }
 
+    public void checkAuditionForce(UUID userId, UUID auditionId) {
+        if (userId == null || auditionId == null) {
+            return;
+        }
+        int cap = properties.getAuditionForceJobsPerHour();
+        if (cap <= 0) {
+            return;
+        }
+        Instant hour = Instant.now().minus(1, ChronoUnit.HOURS);
+        if (store.countForceIntakesForAuditionSince(userId, auditionId, hour) >= cap) {
+            reject(ContentTypes.RATE_LIMITED);
+        }
+    }
+
+    public void requireExecutionAllowed(UUID userId, UUID agencyId) {
+        Optional<String> deferred = executionBlock(userId, agencyId);
+        deferred.ifPresent(ContentTranslationQuota::reject);
+    }
+
     public void check(UUID userId, UUID agencyId) {
         Instant now = Instant.now();
         Instant minute = now.minus(1, ChronoUnit.MINUTES);

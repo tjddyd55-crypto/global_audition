@@ -2,10 +2,19 @@ package com.audition.platform.application.i18n;
 
 import com.audition.platform.api.dto.AuditionTranslationView;
 import com.audition.platform.api.dto.TranslationProviderStatusView;
+import com.audition.platform.application.i18n.content.ContentTranslationQuota;
+import com.audition.platform.application.i18n.content.ContentTranslationRows.AttemptFinish;
+import com.audition.platform.application.i18n.content.ContentTranslationRows.NewAttempt;
+import com.audition.platform.application.i18n.content.ContentTranslationRows.NewJob;
+import com.audition.platform.application.i18n.content.ContentTranslationStore;
+import com.audition.platform.application.i18n.content.ContentTypes;
+import com.audition.platform.application.i18n.content.TranslationCostEstimator;
+import com.audition.platform.application.i18n.translation.TranslationDocumentDraft;
 import com.audition.platform.application.i18n.translation.TranslationDraft;
 import com.audition.platform.application.i18n.translation.TranslationDraftValidator;
 import com.audition.platform.application.i18n.translation.TranslationProvider;
 import com.audition.platform.application.i18n.translation.TranslationProviderException;
+import com.audition.platform.application.i18n.translation.TranslationSource;
 import com.audition.platform.application.i18n.translation.TranslationSource;
 import com.audition.platform.domain.audition.Audition;
 import com.audition.platform.domain.audition.AuditionRepository;
@@ -35,16 +44,25 @@ public class AuditionAutoTranslationService {
     private final AuditionTranslationRepository translationRepository;
     private final TranslationProvider translationProvider;
     private final TranslationAttemptRecorder attemptRecorder;
+    private final ContentTranslationQuota quota;
+    private final ContentTranslationStore contentStore;
+    private final TranslationCostEstimator costEstimator;
 
     public AuditionAutoTranslationService(
             AuditionRepository auditionRepository,
             AuditionTranslationRepository translationRepository,
             TranslationProvider translationProvider,
-            TranslationAttemptRecorder attemptRecorder) {
+            TranslationAttemptRecorder attemptRecorder,
+            ContentTranslationQuota quota,
+            ContentTranslationStore contentStore,
+            TranslationCostEstimator costEstimator) {
         this.auditionRepository = auditionRepository;
         this.translationRepository = translationRepository;
         this.translationProvider = translationProvider;
         this.attemptRecorder = attemptRecorder;
+        this.quota = quota;
+        this.contentStore = contentStore;
+        this.costEstimator = costEstimator;
     }
 
     @Transactional(readOnly = true)
@@ -91,13 +109,27 @@ public class AuditionAutoTranslationService {
         if (existing.isPresent() && !force && reusable(audition, existing.get())) {
             return AuditionTranslationMapper.toView(clearStaleIfNeeded(existing.get()));
         }
+        UUID userId = SecurityUtils.getCurrentUserId();
+        UUID agencyId = audition.getOwnerId();
+        UUID intakeJobId = reserveQuotaAndIntake(audition, locale, force, userId, agencyId);
         Long seenVersion = existing.map(AuditionTranslation::getRowVersion).orElse(null);
         UUID attemptId = attemptRecorder.start(audition.getId(), locale, translationProvider.providerId());
+        UUID contentAttemptId = attemptRecorder.startContent(new NewAttempt(
+                UUID.randomUUID(), ContentTypes.AUDITION_POSTING, audition.getId(), locale, intakeJobId,
+                userId, agencyId, translationProvider.providerId()));
         TranslationSource source = TranslationSource.fromAudition(audition);
+        String targetLocale = ContentLocales.normalize(locale);
         try {
-            TranslationDraft draft = translationProvider.translate(source, locale);
+            TranslationDocumentDraft document = translationProvider.translateDocument(
+                    ContentLocales.canonicalTag(source.sourceLocale()),
+                    AuditionTranslationFieldMaps.toFieldMap(source),
+                    targetLocale);
+            TranslationDraft draft = AuditionTranslationFieldMaps.toDraft(document.fields(), source);
             TranslationDraftValidator.validate(source, draft);
             applyIfCurrent(audition, locale, existing.isPresent(), seenVersion, draft);
+            Long cost = costEstimator.estimateMicroUsd(document.usage());
+            attemptRecorder.finishContent(new AttemptFinish(
+                    contentAttemptId, AuditionTranslation.STATUS_COMPLETED, null, null, document.usage(), cost));
             return toView(audition.getId(), locale, attemptRecorder.finish(attemptId, AuditionTranslation.STATUS_COMPLETED, null, null));
         } catch (TranslationConflictException ex) {
             AuditionTranslationAttempt attempt = attemptRecorder.finish(
@@ -108,20 +140,50 @@ public class AuditionAutoTranslationService {
             if (ex.propagate()) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "TRANSLATION_CONFLICT");
             }
+            attemptRecorder.finishContent(new AttemptFinish(
+                    contentAttemptId, AuditionTranslation.STATUS_FAILED,
+                    AuditionTranslation.ERROR_CONCURRENT_EDIT, ex.getMessage(), null, null));
             return toView(audition.getId(), locale, attempt);
         } catch (TranslationProviderException ex) {
+            attemptRecorder.finishContent(new AttemptFinish(
+                    contentAttemptId, AuditionTranslation.STATUS_FAILED, ex.getErrorCode(), ex.getMessage(), null, null));
             return toView(audition.getId(), locale, attemptRecorder.finish(
                     attemptId,
                     AuditionTranslation.STATUS_FAILED,
                     ex.getErrorCode(),
                     publicError(ex.getMessage())));
         } catch (RuntimeException ex) {
+            attemptRecorder.finishContent(new AttemptFinish(
+                    contentAttemptId, AuditionTranslation.STATUS_FAILED,
+                    AuditionTranslation.ERROR_PROVIDER, publicError("번역 작업이 실패했습니다."), null, null));
             return toView(audition.getId(), locale, attemptRecorder.finish(
                     attemptId,
                     AuditionTranslation.STATUS_FAILED,
                     AuditionTranslation.ERROR_PROVIDER,
                     publicError("번역 작업이 실패했습니다.")));
         }
+    }
+
+    private UUID reserveQuotaAndIntake(
+            Audition audition, String locale, boolean force, UUID userId, UUID agencyId) {
+        if (force) {
+            quota.checkAuditionForce(userId, audition.getId());
+        }
+        quota.check(userId, agencyId);
+        quota.requireExecutionAllowed(userId, agencyId);
+        UUID jobId = UUID.randomUUID();
+        String hash = AuditionSourceFingerprint.hash(audition);
+        NewJob intake = new NewJob(
+                jobId,
+                ContentTypes.AUDITION_POSTING,
+                audition.getId(),
+                ContentLocales.normalize(locale),
+                hash,
+                userId,
+                agencyId,
+                1,
+                force);
+        return contentStore.recordIntakeJob(intake);
     }
 
     private void applyIfCurrent(
