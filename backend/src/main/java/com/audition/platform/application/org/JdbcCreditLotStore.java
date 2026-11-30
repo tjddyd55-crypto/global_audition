@@ -93,10 +93,7 @@ public class JdbcCreditLotStore {
                        COALESCE(SUM(CASE WHEN a.status = 'ALLOCATED' AND a.bucket = 'PAID' THEN a.credits ELSE 0 END), 0)::bigint AS paid_credits
                 FROM revenue_attributions ra
                 LEFT JOIN credit_lot_allocations a ON a.usage_credit_transaction_id = ra.credit_transaction_id
-                  AND NOT EXISTS (
-                    SELECT 1 FROM credit_lots lx
-                    WHERE lx.id = a.lot_id AND lx.ledger_environment IN ('MOCK', 'TEST')
-                  )
+                """ + SettlementCreditLotSql.allocationJoinExcludesMockTestLots("a") + """
                 WHERE ra.contract_id = ? AND ra.recognition = 'SALES' AND ra.line_kind = 'REVENUE'
                   AND ra.occurred_at >= ? AND ra.occurred_at < ?
                 GROUP BY ra.id, ra.contract_version_id
@@ -119,10 +116,7 @@ public class JdbcCreditLotStore {
                        COALESCE(SUM(CASE WHEN a.status = 'REVIEW_REQUIRED' THEN a.credits ELSE 0 END), 0)::bigint AS review_credits
                 FROM revenue_attributions ra
                 LEFT JOIN credit_lot_allocations a ON a.usage_credit_transaction_id = ra.credit_transaction_id
-                  AND NOT EXISTS (
-                    SELECT 1 FROM credit_lots lx
-                    WHERE lx.id = a.lot_id AND lx.ledger_environment IN ('MOCK', 'TEST')
-                  )
+                """ + SettlementCreditLotSql.allocationJoinExcludesMockTestLots("a") + """
                 LEFT JOIN crm_agencies g ON g.id = ra.crm_agency_id
                 WHERE ra.contract_id = ? AND ra.recognition = 'SALES' AND ra.line_kind = 'REVENUE'
                   AND ra.occurred_at >= ? AND ra.occurred_at < ?

@@ -119,6 +119,7 @@ public class CountryWorkspaceService {
                 FROM revenue_attributions ra
                 JOIN crm_agencies g ON g.id = ra.crm_agency_id
                 LEFT JOIN credit_lot_allocations al ON al.usage_credit_transaction_id = ra.credit_transaction_id
+                """ + SettlementCreditLotSql.allocationJoinExcludesMockTestLots("al") + """
                 WHERE g.country_code = ? AND ra.recognition = 'SALES' AND ra.line_kind = 'REVENUE'
                 """;
         List<Object> args = new ArrayList<>();
@@ -380,6 +381,7 @@ public class CountryWorkspaceService {
                 FROM revenue_attributions ra
                 JOIN crm_agencies g ON g.id = ra.crm_agency_id
                 LEFT JOIN credit_lot_allocations al ON al.usage_credit_transaction_id = ra.credit_transaction_id
+                """ + SettlementCreditLotSql.allocationJoinExcludesMockTestLots("al") + """
                 WHERE g.country_code = ? AND ra.recognition = 'SALES' AND ra.line_kind = 'REVENUE'
                 """;
         List<Object> args = new ArrayList<>();
