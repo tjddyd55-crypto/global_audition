@@ -81,3 +81,16 @@
 | develop | PASS | 규칙 없음(변경 전과 동일) |
 | release-gate 워크플로 | 이번 PR | 경로 필터 우회용 집계 검사 |
 | 플랜 제한 | 없음 | 공개 저장소라 ruleset 무료 |
+
+## 2026-11-30 (KST) — P0 보안 수정 완료 (Grok Bot, 승인 t186u)
+| 항목 | 상태 | 내용 |
+| --- | --- | --- |
+| P0-A 기본 관리자 | PASS | PR #184: V84 시드 관리자 비활성화, V85 회전 상태, 운영 부트스트랩(비밀 변수 1회 생성·재기동 무변경·회전 ID로만 교체·자동 승격/회수 없음·관리자 없으면 ERROR) |
+| P0-B MOCK 결제 | PASS | fail-closed 가드(`APP_PAYMENT_MOCK_ALLOWED`+환경 허용 목록, production 항상 차단), 어댑터 기준 중앙 차단, TEST 우회 차단, 크레딧 지급 최종 방어, 사용자 콜백 MOCK 전용(실제 PG 주문 위조 PAID 경로 추가 차단) |
+| 테스트 2.3 (14건) | PASS | CI unit 372 / IT 144(skip 1). 신규 IT 3종 + 단위 테스트 |
+| CI / 병합 | PASS | PR #184 → develop `36aecaa` |
+| Dev 배포 | PASS | Backend `93405ae2-7f41-4d22-b228-4a2230431464`, frontend `98b3a475-2385-4641-9b7d-213275b3a635` SUCCESS. Flyway v85 적용, Dev 부트스트랩 정상 |
+| Dev 실측 | PASS | health 200, 시드 계정 공개 비밀번호 로그인 401, 신규 테스트 지원자로 MOCK 결제수단 노출 → 주문 READY → 승인 PAID → 잔액 10. 테스트 계정 `@p0check.test` 2개 Dev에 남음 |
+| 빈 DB 운영 재현 | PASS | 박스 일회용 PG17 + develop jar, `RAILWAY_ENVIRONMENT_NAME=production`, `APP_PAYMENT_MOCK_ALLOWED=true`: V1→V85, 시드 SUSPENDED/APPLICANT, 활성 관리자 0 → ERROR 로그, 비밀 변수로 생성 후 로그인 200, 다른 비밀번호로 재기동해도 원래 비밀번호 200·관리 계정 1개. DB 삭제함 |
+| Railway 변수 | 변경 | Dev Backend `APP_PAYMENT_MOCK_ALLOWED=true`만 추가. Prod 변경 없음 |
+| P1/P2/P2-B | WAITING FOR CODEX | 외부 자격 없이 견고하게 끝낼 수 있는 범위가 작아 문서화(CODEX_HANDOFF) |

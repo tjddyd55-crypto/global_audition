@@ -151,6 +151,6 @@ bilibili 사용자 약관(국제판) 4.3: 별도 규정이 없으면 비상업�
 8. R2 `global-audition-prod` 생성·전용 토큰 발급 승인(§3)
 9. Bilibili 문의 초안 검토·발송 승인
 10. 정책 초안 10종 검토·법률 검토·게시
-11. Production 초기 관리자 이메일·비밀번호를 Railway 비밀 변수로 직접 입력(P0 구현 후)
+11. Production 초기 관리자 `BOOTSTRAP_SUPER_ADMIN_EMAIL`·`BOOTSTRAP_SUPER_ADMIN_PASSWORD`(12자 이상)를 Railway Prod Backend 비밀 변수로 직접 입력(P0 구현 완료, 정식 전환 직전)
 12. 국가별 미성년자 연령 기준 확정(현재 Dev 기본값)
 13. 볼륨 2개는 보존(삭제 안 함)
