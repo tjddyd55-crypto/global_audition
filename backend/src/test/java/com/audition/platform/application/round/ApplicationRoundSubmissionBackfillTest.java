@@ -43,7 +43,8 @@ class ApplicationRoundSubmissionBackfillTest {
                 roundRepository,
                 applicationRepository,
                 auditionRepository,
-                mock(RoundEligibilityService.class));
+                mock(RoundEligibilityService.class),
+                mock(com.audition.platform.application.media.VideoLinkValidation.class));
     }
 
     @Test
