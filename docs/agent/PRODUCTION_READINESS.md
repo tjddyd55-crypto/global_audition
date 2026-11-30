@@ -1,6 +1,6 @@
 # PRODUCTION_READINESS — 운영 환경 점검 (읽기 전용)
 
-마지막 갱신: 2026-11-30 22시대 KST (Grok Bot, t190u 반영). 비밀값은 기록하지 않는다(이름·일치 여부만).
+마지막 갱신: 2026-12-01 01시대 KST (Grok Bot, t191u 반영). 비밀값은 기록하지 않는다(이름·일치 여부만).
 이전 상세 계획: Codex 보고서 `검증결과/global-audition-production-cutover-preparation.md`(사용자 PC, 2026-11-28).
 
 ## 전체 판정: NO-GO
@@ -14,6 +14,48 @@
 | Google 번역 | BLOCKED(승인 필요) | 코드 한도 기본값 §8(전체 월 200만 자 상한 → 최대 약 US$30~40/월). Google NMT 월 50만 자 무료, 이후 US$20/100만 자. 비용 제한 방법: ① 앱 내부 한도(이미 구현, 관리자 설정) ② Cloud Billing 예산 알림(알림만, 자동 차단 아님) ③ API 할당량(일일 문자 수) 제한으로 실질 차단 ④ (선택) 예산 알림 → Pub/Sub → 결제 비활성화. 월 **$50는 검토안**(확정 아님). 별도 GCP 프로젝트 사용, ONE FC 프로젝트 사용 금지 |
 | 도메인 / SSL | BLOCKED(사용자 결정) | 커스텀 도메인 없음(Prod frontend `frontend-production-8613a.up.railway.app`, Backend `backend-production-b968.up.railway.app`). Railway 기본 도메인 인증서 Let's Encrypt, 만료 2027-02-24 → 정상. Prod 서비스는 실행 중 배포가 없어 404(2026-10-23 이후 REMOVED, 의도된 상태). 도메인 확정 후 Railway 커스텀 도메인 → SSL 자동 발급 |
 | Play Console | BLOCKED(사용자 로그인) | 필요 항목 §7-1: 앱 생성(`com.globalaudition.app`), 앱 서명 키 SHA-256(assetlinks용), 데이터 보안 양식, 콘텐츠 등급, 대상 연령(미성년 포함 여부 → 가족 정책), 개인정보처리방침 URL(도메인 필요), 내부 테스트 트랙, 디지털 상품 결제 정책(Play 결제 vs 외부 결제) 결정 |
+
+## 0-2. t191u 실행 결과 (2026-12-01 KST · develop `ee48a28`)
+
+### R2 — PARTIAL (버킷 생성 완료 · 토큰은 대시보드 필요)
+- 계정 전체 무료 사용량: **측정 불가.** 연결된 Cloudflare 커넥터에는 R2 분석(GraphQL `r2StorageAdaptiveGroups`/`r2OperationsAdaptiveGroups`) 기능이 없고, 박스에 Cloudflare API 토큰도 없음 → 대시보드 R2 Overview에서 사용자 확인 필요.
+- 생성 판단: 빈 비공개 버킷은 저장량 0. 생성은 Class A 작업 1건(월 100만 건 무료, 초과 시에도 $0.0000045)이라 사실상 추가 요금 없음. 사용자 승인(t191u)에 따라 **`global-audition-prod` 생성**(2026-12-01 00:46 KST, Standard, 위치 자동 배정 ENAM=북미 동부, 기본 jurisdiction). r2.dev 공개 URL·커스텀 도메인 **미설정(비공개)**. 다른 버킷·Dev 버킷 변경 없음. 참고: 위치는 생성 후 변경 불가(이미지 지연이 문제되면 운영 도메인 확정 시 CDN 캐시로 보완).
+- 버킷 전용 토큰: 커넥터에 토큰 발급 기능 없음 → **사용자 대시보드 작업**: Cloudflare → R2 → *Manage R2 API Tokens* → *Create API token* → 권한 **Object Read & Write** → *Apply to specific buckets only* → `global-audition-prod` → TTL 선택 → 생성 후 Access Key ID / Secret Access Key를 Railway Prod Backend에 직접 입력(또는 박스 `/workspace/secrets/`에 600 권한으로 저장 후 Grok 입력).
+- Railway Prod Backend 값 체크리스트(아직 설정 안 함): `R2_ENDPOINT`=`https://<계정ID>.r2.cloudflarestorage.com` · `R2_BUCKET`=`global-audition-prod` · `R2_ACCESS_KEY` · `R2_SECRET_KEY` · `R2_PUBLIC_URL`(공개 이미지용, 아래 차이 해결 후).
+- 코드 점검(비공개 파일): 계약서는 `contracts/{계약ID}/{파일ID}` 키, 접근 권한 확인(`requireReadable`) 후 **5분 서명 GET 링크**로만 제공 → 적합. 이미지 업로드는 Backend 경유(`audition/`, `profile/`, `thumbnail/` + `m/`·`t/` 파생본)이며 **`R2_PUBLIC_URL` 공개 주소로 제공**됨.
+- **차이(Cursor 작업 필요)**: 공개 이미지와 비공개 계약서가 **같은 버킷**을 씀. 이미지를 보이게 하려면 버킷 공개 접근(커스텀 도메인)이 필요한데, 그러면 키를 아는 사람은 `contracts/`도 받을 수 있음. 해결안: ① 계약서 전용 비공개 버킷 변수 분리(`R2_PRIVATE_BUCKET` 등, 권장) ② 공개 호스트 WAF 규칙으로 `/contracts/*` 차단(무료) ③ 이미지도 Backend 프록시/서명 URL. 해결 전에는 버킷을 공개하지 않음 → Prod 이미지 표시 불가 상태.
+
+### Firebase — PASS (생성) / Expo 분리 — BLOCKED (사용자 Expo 로그인 필요)
+- 생성: 프로젝트 **`global-audition-prod`**(표시 이름 "GLOBAL AUDITION", 프로젝트 번호 731208106006), 결제 계정 미연결 = **Spark(무료)**. Android 앱 **`1:731208106006:android:d0395640296a31e8227537`**, 패키지 `com.globalaudition.app`. SHA 미등록(Play 보류, 서명 SHA는 필요 시 추가).
+- `google-services.json`: 박스 **`/workspace/secrets/global-audition-prod-google-services.json`**(600). 저장소에 넣지 않음.
+- Dev 프로젝트 `global-audition-dev-512607`·앱 `…c64f475b93beb5e8f6955d` 변경 없음(재확인).
+- 운영 EAS 프로젝트 분리 계획(빌드 안 함, Cursor 코드 작업 + 사용자 Expo 로그인):
+  1. 사용자가 expo.dev에서 같은 계정(owner)으로 새 프로젝트 생성(예: slug `global-audition-prod`) → 프로젝트 ID 확보. 박스는 Expo 미로그인(`eas whoami` = Not logged in).
+  2. `app.config.ts`: `EAS_BUILD_PROFILE`이 `production`/`production-apk`이면 `extra.eas.projectId`·`updates.url`(`https://u.expo.dev/<prod ID>`)·`slug`·`owner`를 env(`EXPO_PROD_PROJECT_ID` 등)에서 읽고, 그 외 프로필은 현재 값(`8cde4c16-2ac2-4014-990a-a59048d77496`) 유지. `android.package`, 서명 키, `runtimeVersion` 정책은 그대로.
+  3. 두 프로젝트에 각각 자격 정보: Dev 프로젝트 FCM V1 키 = Dev Firebase 서비스 계정(현행 유지), Prod 프로젝트 FCM V1 키 = `global-audition-prod` 서비스 계정. Android 업로드 키스토어는 같은 키를 Prod 프로젝트에도 등록(키 교체 없음).
+  4. EAS 환경변수 `GOOGLE_SERVICES_JSON`(파일): Dev 프로젝트는 기존 값, Prod 프로젝트 production 환경에 위 파일.
+  5. OTA: Dev 프로젝트 `preview` 채널은 그대로, Prod 프로젝트에 `production` 채널. `eas update`는 프로필별 프로젝트로 발행 → Dev OTA 영향 없음.
+  6. Backend `APP_ANDROID_PUSH_ENABLED`/`APP_ANDROID_PUSH_ACCESS_TOKEN`은 Prod 프로젝트 기준(Expo 액세스 토큰은 Prod 프로젝트 계정에서 발급).
+  7. 검증: preview 빌드는 다시 만들지 않고 기존 기기에서 Dev 푸시·OTA 유지 확인, Prod는 Android 출시 재개 시.
+
+### Google 번역 — PARTIAL (계산·점검 완료 · GCP 설정은 접근 권한 없음)
+- 공식 요금(https://cloud.google.com/translate/pricing, 2026-12-01 확인): NMT 텍스트 번역 **월 50만 자 무료($10 크레딧)**, 이후 **$20/100만 자**. 문자 = 원문 문자 × 대상 언어 수.
+- 계산: 일 100,000자 × 30일 = 300만 자 → (300만 − 50만) × $20/100만 = **$50.00**. 31일 달은 310만 자 → **$52** → 일 한도만으로는 $50을 약간 넘을 수 있음 → **월 300만 자 상한을 함께** 걸면 정확히 $50 이하.
+- 실제 다국어 배수(코드): 공고 동기 번역 `AuditionAutoTranslationService.translateAll`은 `ContentLocales.SUPPORTED` 12개(ko, en, mn, km, uz, zh-CN, zh-TW, ja, zh, es, fr, de) − 원문 = **11개 언어**로 번역. 서비스 언어(PRIMARY)는 8개라 의도는 7개 언어. `zh`는 `normalize`에서 `zh` 그대로 남아 `zh-CN`과 **중복 번역**, es/fr/de는 서비스 언어 밖 → **비용 약 57% 낭비(버그)**.
+- 처리량 예시(공고 원문 3,000자): 11개 언어 = 33,000자/건 → 일 10만 자로 **하루 약 3건**. 7개 언어로 고치면 21,000자/건 → 약 4.7건. 사용자 콘텐츠(소개·채널 등)는 열람 언어별 요청 시 번역이라 추가 소모.
+- 현재 앱 한도(이미 있음): 사용자 시간당 30건·분당 10건·남용 80건, 기획사 시간당 200건, 전체 시간당 2,000건, 익명 분당 20건 / 비용 사용자 일 $5·월 $50, 기획사 일 $20·월 $200, 전체 일 $100·월 $1,000 / 전체 월 과금 문자 200만 자 / 공고 강제 번역 사용자×공고 시간당 20건(#195, `APP_TRANSLATION_QUEUE_AUDITIONFORCEJOBSPERHOUR`). 공고 동기 경로도 이제 quota·전체 합계에 포함(#195). 앱 추정 비용은 무료 50만 자를 빼지 않으므로 보수적.
+- 제안(월 $50 목표, Prod env로 적용 · 기본값 변경 없음): 전체 월 문자 3,000,000(또는 시작은 현행 2,000,000 = 실비 최대 $30) · 전체 일 비용 $2(`…GLOBALDAILYCOSTMICROUSD=2000000` ≈ 10만 자) · 전체 월 비용 $60(앱 추정, 실비 ≈ $50) · 사용자 일 $0.2/월 $1 · 기획사 일 $1(≈5만 자)/월 $10 · 강제 재번역: 공고당 10분 쿨다운 + 하루 3회.
+- **부족한 한도(Cursor 작업용)**:
+  1. 공고 번역 대상이 11개(중복 `zh` + es/fr/de) → `ContentLocales.PRIMARY` 기준 7개로 제한.
+  2. 전체 **일일 문자 수** 상한 없음(일일은 비용만) → `global-daily-billed-characters` 추가 권장.
+  3. 강제 재번역: 현재 사용자×공고×시간당만 제한. **공고 단위(사용자 무관)·기획사 전체 일일 강제 횟수·쿨다운** 없음.
+  4. 사용자별·기획사별 **문자 기준** 한도 없음(비용 기준만 — 단가 고정이면 동등, Google 외 공급자는 단가 0이라 무력화).
+  5. 비용은 완료 후에만 집계 → 동시 요청 시 소폭 초과(사전 예약 없음).
+  6. 한도 값 0 = 무제한(설정 실수 시 무제한) → Prod에서 0 금지 검증 권장.
+- GCP 설정: 박스에 gcloud·GCP 결제 권한 없음, 번역 Prod 프로젝트도 미확정 → **미적용**. 사용자 절차: ① GCP 콘솔 → 결제 → 예산 및 알림 → 예산 만들기(범위: 번역 Prod 프로젝트, 금액 $50/월, 실제 50%·90%·100% + 예상 100% 알림, 수신 결제 관리자 이메일) — 알림만, 차단 아님. ② API 및 서비스 → Cloud Translation API → 할당량 → "v2 and v3 general model characters per day"를 **100,000**으로 낮춤(실제 차단) — 월 상한은 앱 한도로. ③ 번역 API 키/서비스 계정은 이 프로젝트에서만 발급, ONE FC 프로젝트 사용 금지. 모두 무료 설정.
+
+### 운영 관리자 초기화 — PASS (문서)
+- 절차: `docs/ops/prod-super-admin-bootstrap.md`(실제 값 없음).
 
 ## 0-1. 외부 운영 준비 상세 (t190u, 2026-11-30 KST · develop `7462bb4` · 리소스 생성 없음)
 
