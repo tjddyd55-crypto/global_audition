@@ -51,7 +51,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 })
 class PointSettlementExclusionIT {
 
-    private static final String COUNTRY = "P9";
+    private static final String COUNTRY = "PX";
 
     @Autowired private JdbcTemplate jdbc;
     @Autowired private ApplicationSubmitService applications;
@@ -104,11 +104,11 @@ class PointSettlementExclusionIT {
         asSuper(hq);
         countries.createCountry(COUNTRY, "Point Settlement Home", "USD");
         AgencyRow agency = crm.register(new AgencyDraft(
-                COUNTRY, "Point Agency", "Legal", "BR-P9", "C", "c@example.com", "0", "https://example.com", null, owner, "n"));
+                COUNTRY, "Point Agency", "Legal", "BR-PX", "C", "c@example.com", "0", "https://example.com", null, owner, "n"));
         crm.decide(agency.id(), AgencyApproval.SUBMIT, "접수", null);
         crm.decide(agency.id(), AgencyApproval.RECOMMEND, "요청", null);
         crm.decide(agency.id(), AgencyApproval.HQ_APPROVE, "승인", owner);
-        ContractView contract = contracts.create(moneyContract(agency.id(), hq, "QA-P9"));
+        ContractView contract = contracts.create(moneyContract(agency.id(), hq, "QA-PX"));
         pointPolicies.updateSettings(new Settings(true, false, true, true, 300));
         points.adjust(new PointsService.Adjustment(pointApplicant, UUID.randomUUID(), 300, "IT seed", null));
         UUID packageId = insertPackage("qa-p9-paid", 5);
@@ -117,7 +117,7 @@ class PointSettlementExclusionIT {
                 INSERT INTO payment_orders (
                     id, order_no, user_id, package_id, provider, amount, currency, status, credits, bonus_credits, paid_at
                 ) VALUES (?, ?, ?, ?, 'TEST', 5, 'USD', 'PAID', 5, 0, ?)
-                """, paymentId, "QA-P9-" + paymentId, paidApplicant, packageId,
+                """, paymentId, "QA-PX-" + paymentId, paidApplicant, packageId,
                 Timestamp.from(OffsetDateTime.parse("2026-10-04T00:00:00Z").toInstant()));
         credits.applyChargeFromPaymentOrder(paymentOrders.findById(paymentId).orElseThrow());
         UUID audition = insertAudition(owner, agency.id());
@@ -198,11 +198,11 @@ class PointSettlementExclusionIT {
 
     private UUID insertUser(String role) {
         UUID id = UUID.randomUUID();
-        String handle = "p9" + id.toString().replace("-", "").substring(0, 10);
+        String handle = "px" + id.toString().replace("-", "").substring(0, 10);
         jdbc.update("""
                 INSERT INTO users (id, email, password_hash, role, username, display_name, nickname, country_code, birth_date)
                 VALUES (?, ?, 'x', ?, ?, ?, ?, 'PH', '2000-01-01')
-                """, id, handle + "@qa.p9.test", role, handle, handle, handle);
+                """, id, handle + "@qa.px.test", role, handle, handle, handle);
         return id;
     }
 

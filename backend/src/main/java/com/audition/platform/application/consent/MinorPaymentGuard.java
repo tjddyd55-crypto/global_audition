@@ -37,13 +37,13 @@ public class MinorPaymentGuard {
         }
         users.findById(userId).ifPresent(u -> {
             MinorPolicyService.Status status = policies.status(u);
+            if (!status.paymentAllowed()) {
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN, CODE);
+            }
             if (!paymentGuardProperties.isMinorPaidPurchaseAllowed()
                     && status.ageKnown()
                     && status.minor()) {
                 throw new ResponseStatusException(HttpStatus.FORBIDDEN, MINOR_PAID_PURCHASE_BLOCKED);
-            }
-            if (!status.paymentAllowed()) {
-                throw new ResponseStatusException(HttpStatus.FORBIDDEN, CODE);
             }
         });
     }

@@ -19,12 +19,13 @@ public class EffectiveTranslationQueueLimits {
         this.policies = policies;
     }
 
+    /** 관리자 DB 플래그. API·강제 번역은 큐 워커 env 와 분리한다. */
     public boolean autoTranslationEnabled() {
-        return policies.require().autoTranslationEnabled() && ceilings.isEnabled();
+        return policies.require().autoTranslationEnabled();
     }
 
     public boolean queueWorkerEnabled() {
-        return autoTranslationEnabled();
+        return policies.require().autoTranslationEnabled() && ceilings.isEnabled();
     }
 
     public long getGlobalDailyBilledCharacters() {
@@ -90,7 +91,7 @@ public class EffectiveTranslationQueueLimits {
 
     static long effective(long admin, long ceiling) {
         if (admin <= 0) {
-            return admin;
+            return ceiling > 0 ? ceiling : 0;
         }
         if (ceiling <= 0) {
             return admin;
@@ -100,7 +101,7 @@ public class EffectiveTranslationQueueLimits {
 
     static int effectiveInt(int admin, int ceiling) {
         if (admin <= 0) {
-            return admin;
+            return ceiling > 0 ? ceiling : 0;
         }
         if (ceiling <= 0) {
             return admin;
