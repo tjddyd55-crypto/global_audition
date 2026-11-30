@@ -361,6 +361,55 @@ class CreditSettlementExceptionIT {
     }
 
     @Test
+    void mockAndTestPaidLotsExcludedFromWorkspaceUsageLikeSettlement() {
+        setFee(1);
+        UUID hq = insertUser("SUPER_ADMIN");
+        UUID owner = insertUser("AGENCY");
+        UUID applicant = insertUser("APPLICANT");
+        asUser(hq);
+        countries.createCountry(COUNTRY, "Workspace Mock Home", "USD");
+        AgencyRow agency = crm.register(new AgencyDraft(
+                COUNTRY, "Workspace Mock Agency", "Mock Legal", "BR-WM", "C", "c@example.com", "0", "https://example.com", null, owner, "n"));
+        crm.decide(agency.id(), AgencyApproval.SUBMIT, "접수", null);
+        crm.decide(agency.id(), AgencyApproval.RECOMMEND, "요청", null);
+        crm.decide(agency.id(), AgencyApproval.HQ_APPROVE, "승인", owner);
+        ContractView contract = contracts.create(moneyContract(agency.id(), hq, "QA-MOCK-WS"));
+        UUID packageId = insertPackage("qa-mock-ws", 5);
+        UUID paymentId = UUID.randomUUID();
+        jdbc.update("""
+                INSERT INTO payment_orders (
+                    id, order_no, user_id, package_id, provider, environment, amount, currency, status, credits, bonus_credits, paid_at
+                ) VALUES (?, ?, ?, ?, 'MOCK', 'MOCK', 5, 'USD', 'PAID', 5, 0, ?)
+                """, paymentId, "QA-MOCK-WS-" + paymentId, applicant, packageId,
+                Timestamp.from(OffsetDateTime.parse("2026-10-03T00:00:00Z").toInstant()));
+        credits.applyChargeFromPaymentOrder(paymentOrders.findById(paymentId).orElseThrow());
+        UUID audition = insertAudition(owner, agency.id(), "SINGLE");
+        asApplicant(applicant);
+        applications.submitApplication(request(audition, "JP"));
+        placeAuditionApplyUseInOctober(applicant);
+        asUser(hq);
+        attributions.reconcileApplyUses();
+
+        SettlementView settlement = settlements.calculate(COUNTRY, contract.id(), "2026-10");
+        assertEquals(0L, settlement.targetRevenueUsd());
+
+        CountryWorkspaceService.Metrics metrics = workspace.metrics(COUNTRY, "2026-10");
+        assertEquals(0L, metrics.paidUsageCredits());
+
+        List<CountryWorkspaceService.UsagePoint> series = workspace.usage(COUNTRY, "2026-10");
+        CountryWorkspaceService.UsagePoint day = series.stream()
+                .filter(point -> "2026-10-16".equals(point.day()))
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("expected daily usage for apply day"));
+        assertEquals(0L, day.paidCredits());
+        assertEquals(0L, day.settleableUsd());
+        assertEquals(1L, day.applications());
+
+        SettlementView preview = settlements.preview(COUNTRY, contract.id(), "2026-10");
+        assertEquals(0L, preview.targetRevenueUsd());
+    }
+
+    @Test
     void utcMonthBoundarySeparatesConfirmedEmptyAndSelectedMonths() {
         UUID hq = insertUser("SUPER_ADMIN");
         asUser(hq);
