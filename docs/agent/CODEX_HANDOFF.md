@@ -1,8 +1,10 @@
-# CODEX_HANDOFF — Codex 재개 지시 (정식 출시 준비)
+# CODEX_HANDOFF — 개발 지시 (정식 출시 준비)
+
+> **t189u(2026-11-30) 변경: 기본 개발은 Cursor(Composer 2.5).** 아래 P1~P5는 Cursor 담당으로 전환. **Codex는 보조**(독립 코드 리뷰, 복잡한 오류 분석, 특별 기술 검증)로만 쓰고, Cursor가 수정 중인 파일은 건드리지 않는다. 진행 보고는 `CURSOR_DEV_REPORT.md`.
 
 갱신: 2026-11-30 KST (Grok Bot). 기준 develop `36aecaa`(P0 병합) 이후 HEAD, main `a714ba9a…`(ruleset 보호: PR + 필수 검사 `release-gate`, 우회 불가), Flyway 최신 V85 → 신규는 **V86부터**.
 Codex 작업 폴더: `C:\Users\tjddy\Documents\ChatGPT\오디션 플랫폼\global_audition` (develop, 미커밋 0건). 새 클론 금지, `reset --hard`/`clean` 금지. `git fetch && git switch -c <branch> origin/develop`.
-Codex 사용량: 제한 중, 재설정 시각 미확인(추측하지 않음). 자동 재개 기능 없음 → 사용자가 `/workspace/검증결과/codex-resume-prompt.md`(Grok 박스) 내용을 Codex에 붙여 넣어 재개.
+Codex: 보조 전용. 사용 시 Grok Bot이 범위를 지정(`/workspace/검증결과/codex-resume-prompt.md`). Codex 사용량 재설정을 기다리지 않는다.
 
 ## 공통 금지
 main 병합(= Production 배포, 아래 "main 자동 배포" 참고) · Production 배포/DB 쓰기 · R2 변경 · LIVE 결제/키 · 정산 지급 · production OTA · Play 출시 · S25 · 유료 서비스 · 기존 Flyway(V1~V85) 수정 · 정책값(가격·지원비·포인트량·정산율·연령) 확정 · 비밀값 출력/커밋 · 완료 기능 재개발.
@@ -16,7 +18,12 @@ main 병합(= Production 배포, 아래 "main 자동 배포" 참고) · Producti
 - 신규 Flyway는 **V86부터**. 결제 코드에서 MOCK 판단은 `PaymentEnvironmentGuard.permits(adapterCode, environment)` / `MockPaymentDisabledException`을 재사용할 것(environment 문자열만 보는 새 검사 금지).
 - Railway: Dev Backend `APP_PAYMENT_MOCK_ALLOWED=true` 설정됨. Prod에는 넣지 않음. Prod 관리자 변수(`BOOTSTRAP_SUPER_ADMIN_EMAIL/PASSWORD`, 선택 `..._ROTATION_ID`)는 사용자가 Phase 8 직전에 직접 입력.
 
-## P1 — PayPal 운영 결제 (첫 정식 출시 포함)
+## P1 — 토스페이먼츠 통합 결제 검토 (Cursor) · PayPal 직접 = DEFERRED
+- t188u: 결제는 토스페이먼츠 통합(국내 + 해외 카드 + 토스 경유 PayPal). 해외 승인 범위는 토스 심사 대기 → 승인 범위 확인 후 필요한 개발만.
+- 지금 할 일: 기존 Toss 어댑터가 해외 카드·토스 경유 PayPal을 같은 결제위젯/API로 받을 수 있는지 호환성 검토, PayPal 직접 어댑터는 **코드 유지 + Prod 비활성** 확인.
+- 아래 PayPal 직접 연동 상세는 **보류(참고용)**. 토스 해외 계약이 PayPal을 포함하지 않을 때만 재검토.
+
+### (보류) PayPal 직접 연동 상세
 대상: `application/payment/gateway/PayPalAdapter.java`, `GatewayTypes.java`, `PaymentGateway.java`, `PaymentService.java`, `api/GlobalPaymentController.java`, 결제 주문/원장/환불/정산 서비스, 웹 `frontend/web/src/app/[locale]/credits/*`(PayPal 페이지 없음), 모바일 결제 진입.
 - 환경 분리: TEST→`https://api-m.sandbox.paypal.com`, LIVE→`https://api-m.paypal.com` (LIVE 실행은 `liveExecutionAllowed()` 차단 유지).
 - 서버 주문 생성 `POST /v2/checkout/orders`(intent CAPTURE, 서버 금액, `custom_id`=orderNo, `PayPal-Request-Id` 멱등키) + 웹 결제 페이지(JS SDK/approve 링크) + 모바일 진입.

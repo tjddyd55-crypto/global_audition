@@ -1,9 +1,19 @@
 # PRODUCTION_READINESS — 운영 환경 점검 (읽기 전용)
 
-마지막 갱신: 2026-11-29 15시대 KST (Grok Bot, t184u 반영). 비밀값은 기록하지 않는다(이름·일치 여부만).
+마지막 갱신: 2026-11-30 21시대 KST (Grok Bot, t188u·t189u 반영). 비밀값은 기록하지 않는다(이름·일치 여부만).
 이전 상세 계획: Codex 보고서 `검증결과/global-audition-production-cutover-preparation.md`(사용자 PC, 2026-11-28).
 
 ## 전체 판정: NO-GO
+
+## 0. 2026-11-30 운영 준비 보고 (t188u·t189u, 읽기 전용 · 생성·결제 없음)
+| 항목 | 상태 | 확인 내용 / 계획 |
+| --- | --- | --- |
+| 결제 구조 | DEFERRED(PayPal 직접) / BLOCKED(토스 심사) | 토스페이먼츠 통합 결제(국내 + 해외 카드 + 토스 경유 PayPal). 해외 승인 범위는 토스 심사 대기. PayPal 직접 연동은 보류(코드 유지, Prod 비활성). 문의 초안 `docs/agent/toss-inquiry-draft.md`(미발송). Gmail에 토스 가맹 심사·계약 메일 없음(소비자 영수증만) → MID·심사 상태는 사용자가 상점관리자에서 확인 필요 |
+| R2 `global-audition-prod` | BLOCKED(승인 필요) | 2026-11-30 버킷 목록 조회: **없음**(GA는 `global-audition-dev`만). 계획 §3 유지. 비용: 무료 구간 저장 10GB-월, Class A 100만·Class B 1,000만 요청/월, 송신(egress) 무료. 초과 시 저장 US$0.015/GB-월, Class A US$4.50/100만, Class B US$0.36/100만. 초기 이미지 규모(수 GB 이하)면 **월 US$0 예상**. 버킷 생성은 무료지만 지시에 따라 생성하지 않음 |
+| Firebase Prod | BLOCKED(승인 필요) | Spark(무료) 새 프로젝트 `global-audition-prod`(예) → Android 앱 `com.globalaudition.app` 등록 → `google-services.json`을 EAS 파일 변수로(P2, Cursor) → FCM v1 서비스 계정 키는 Railway Prod 비밀 변수(값 출력 금지). FCM 자체 무료, Spark는 결제수단 없음 → 과금 불가. Analytics 비활성 가능 |
+| Google 번역 | BLOCKED(승인 필요) | 코드 한도 기본값 §8(전체 월 200만 자 상한 → 최대 약 US$30~40/월). Google NMT 월 50만 자 무료, 이후 US$20/100만 자. 비용 제한 방법: ① 앱 내부 한도(이미 구현, 관리자 설정) ② Cloud Billing 예산 알림(알림만, 자동 차단 아님) ③ API 할당량(일일 문자 수) 제한으로 실질 차단 ④ (선택) 예산 알림 → Pub/Sub → 결제 비활성화. 월 **$50는 검토안**(확정 아님). 별도 GCP 프로젝트 사용, ONE FC 프로젝트 사용 금지 |
+| 도메인 / SSL | BLOCKED(사용자 결정) | 커스텀 도메인 없음(Prod frontend `frontend-production-8613a.up.railway.app`, Backend `backend-production-b968.up.railway.app`). Railway 기본 도메인 인증서 Let's Encrypt, 만료 2027-02-24 → 정상. Prod 서비스는 실행 중 배포가 없어 404(2026-10-23 이후 REMOVED, 의도된 상태). 도메인 확정 후 Railway 커스텀 도메인 → SSL 자동 발급 |
+| Play Console | BLOCKED(사용자 로그인) | 필요 항목 §7-1: 앱 생성(`com.globalaudition.app`), 앱 서명 키 SHA-256(assetlinks용), 데이터 보안 양식, 콘텐츠 등급, 대상 연령(미성년 포함 여부 → 가족 정책), 개인정보처리방침 URL(도메인 필요), 내부 테스트 트랙, 디지털 상품 결제 정책(Play 결제 vs 외부 결제) 결정 |
 
 ## 1. Railway Production
 | 항목 | 상태 | 확인 내용 |
@@ -146,11 +156,12 @@ bilibili 사용자 약관(국제판) 4.3: 별도 규정이 없으면 비상업�
 3. Prod Firebase 프로젝트 생성 승인(Spark 무료)
 4. Google Play Console 로그인 확인(§7-1)
 5. 토스 가맹점 자료(§7)
-6. PayPal 비즈니스 계정·Sandbox 자격(§7)
-7. Google Cloud Prod 번역 프로젝트·예산(권장 $50/월)
+6. ~~PayPal 비즈니스 계정·Sandbox 자격~~ → **보류**(t188u: PayPal 직접 연동 DEFERRED, 요청하지 않음). 대신 토스 해외 결제 심사 상태·MID 확인
+7. Google Cloud Prod 번역 프로젝트·예산(월 $50은 검토안, 금액 사용자 결정)
 8. R2 `global-audition-prod` 생성·전용 토큰 발급 승인(§3)
 9. Bilibili 문의 초안 검토·발송 승인
-10. 정책 초안 10종 검토·법률 검토·게시
+10. 정책 초안 10종 검토·법률 검토·게시(t188u 반영본, 미성년자 비교 `docs/policies/minor-policy-review.md`)
+14. 결제·정책 결정: 크레딧 패키지(5/10/20/50 예시는 검토안)·국가별 지원비·포인트 적립량·환불 세부·정산 비율 계약(기본 60/40)·미성년자 국가별 기준
 11. Production 초기 관리자 `BOOTSTRAP_SUPER_ADMIN_EMAIL`·`BOOTSTRAP_SUPER_ADMIN_PASSWORD`(12자 이상)를 Railway Prod Backend 비밀 변수로 직접 입력(P0 구현 완료, 정식 전환 직전)
 12. 국가별 미성년자 연령 기준 확정(현재 Dev 기본값)
 13. 볼륨 2개는 보존(삭제 안 함)
