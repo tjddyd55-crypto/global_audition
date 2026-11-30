@@ -137,6 +137,7 @@ spring:
     default-schema: public
     create-schemas: true
     init-sqls: SET search_path TO public
+    # Production 권장: SPRING_FLYWAY_REPAIR_ON_MIGRATE=false (실패 이력 자동 repair 비활성)
     repair-on-migrate: ${SPRING_FLYWAY_REPAIR_ON_MIGRATE:true}
 
 server:
