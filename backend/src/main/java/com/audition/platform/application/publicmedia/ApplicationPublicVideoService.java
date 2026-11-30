@@ -3,6 +3,7 @@ package com.audition.platform.application.publicmedia;
 import com.audition.platform.api.dto.ApplicationPublicVideoDto;
 import com.audition.platform.api.dto.ApplicationRecommendItemDto;
 import com.audition.platform.application.audition.ApplicantCardMetricsLoader;
+import com.audition.platform.application.media.VideoLinkValidation;
 import com.audition.platform.application.vote.VotingRoundPlan;
 import com.audition.platform.domain.audition.Application;
 import com.audition.platform.domain.audition.ApplicationRepository;
@@ -37,6 +38,7 @@ public class ApplicationPublicVideoService {
     private final VoteRepository voteRepository;
     private final ApplicantCardMetricsLoader metricsLoader;
     private final AuditionRepository auditionRepository;
+    private final VideoLinkValidation videoLinks;
 
     public ApplicationPublicVideoService(
             ApplicationRepository applicationRepository,
@@ -45,7 +47,8 @@ public class ApplicationPublicVideoService {
             ApplicationLikeRepository applicationLikeRepository,
             VoteRepository voteRepository,
             ApplicantCardMetricsLoader metricsLoader,
-            AuditionRepository auditionRepository) {
+            AuditionRepository auditionRepository,
+            VideoLinkValidation videoLinks) {
         this.applicationRepository = applicationRepository;
         this.applicationVideoRepository = applicationVideoRepository;
         this.userRepository = userRepository;
@@ -53,6 +56,7 @@ public class ApplicationPublicVideoService {
         this.voteRepository = voteRepository;
         this.metricsLoader = metricsLoader;
         this.auditionRepository = auditionRepository;
+        this.videoLinks = videoLinks;
     }
 
     public ApplicationPublicVideoDto getPublicDetail(UUID applicationId) {
@@ -100,6 +104,7 @@ public class ApplicationPublicVideoService {
         dto.setChannelProfileImageUrl(applicant != null ? applicant.getProfileImageUrl() : null);
         dto.setSubscriberCount(0L);
         dto.setPublishedAt(video.getCreatedAt() != null ? video.getCreatedAt() : app.getCreatedAt());
+        dto.setPlayable(videoLinks.bilibiliPlaybackAllowed(dto.getVideoUrl()));
         return dto;
     }
 

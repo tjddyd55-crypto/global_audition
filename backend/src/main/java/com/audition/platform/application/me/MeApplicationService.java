@@ -3,6 +3,7 @@ package com.audition.platform.application.me;
 import com.audition.platform.api.dto.AuditionRoundSummaryDto;
 import com.audition.platform.api.dto.me.*;
 import com.audition.platform.application.i18n.AuditionLocalizationService;
+import com.audition.platform.application.media.VideoLinkValidation;
 import com.audition.platform.application.i18n.ContentLocaleResolver;
 import com.audition.platform.application.round.AuditionProcessModes;
 import com.audition.platform.application.round.AuditionRoundService;
@@ -34,6 +35,7 @@ public class MeApplicationService {
     private final AuditionRoundService auditionRoundService;
     private final AuditionLocalizationService auditionLocalizationService;
     private final ContentLocaleResolver contentLocaleResolver;
+    private final VideoLinkValidation videoLinks;
 
     public MeApplicationService(
             ApplicationRepository applicationRepository,
@@ -42,7 +44,8 @@ public class MeApplicationService {
             AuditionRepository auditionRepository,
             AuditionRoundService auditionRoundService,
             AuditionLocalizationService auditionLocalizationService,
-            ContentLocaleResolver contentLocaleResolver) {
+            ContentLocaleResolver contentLocaleResolver,
+            VideoLinkValidation videoLinks) {
         this.applicationRepository = applicationRepository;
         this.applicationVideoRepository = applicationVideoRepository;
         this.applicationSnsLinkRepository = applicationSnsLinkRepository;
@@ -50,6 +53,7 @@ public class MeApplicationService {
         this.auditionRoundService = auditionRoundService;
         this.auditionLocalizationService = auditionLocalizationService;
         this.contentLocaleResolver = contentLocaleResolver;
+        this.videoLinks = videoLinks;
     }
 
     private UUID requireApplicant() {
@@ -171,7 +175,7 @@ public class MeApplicationService {
         assertCanEditVideos(app);
         ApplicationVideo video = new ApplicationVideo();
         video.setApplicationId(applicationId);
-        video.setVideoUrl(com.audition.platform.application.media.VideoLinks.audition(req.getVideoUrl()));
+        video.setVideoUrl(videoLinks.audition(req.getVideoUrl()));
         String title = req.getTitle();
         video.setTitle(title != null && !title.isBlank() ? title.trim() : "Audition Video");
         video = applicationVideoRepository.save(video);

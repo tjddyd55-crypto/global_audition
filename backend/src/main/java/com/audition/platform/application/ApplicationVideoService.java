@@ -2,6 +2,7 @@ package com.audition.platform.application;
 
 import com.audition.platform.api.dto.ApplicationVideoResponse;
 import com.audition.platform.api.dto.CreateApplicationVideoRequest;
+import com.audition.platform.application.media.VideoLinkValidation;
 import com.audition.platform.application.round.AuditionManageAccess;
 import com.audition.platform.domain.audition.Application;
 import com.audition.platform.domain.audition.ApplicationRepository;
@@ -25,15 +26,18 @@ public class ApplicationVideoService {
     private final ApplicationRepository applicationRepository;
     private final AuditionRepository auditionRepository;
     private final AuditionManageAccess auditionManageAccess;
+    private final VideoLinkValidation videoLinks;
 
     public ApplicationVideoService(ApplicationVideoRepository applicationVideoRepository,
                                    ApplicationRepository applicationRepository,
                                    AuditionRepository auditionRepository,
-                                   AuditionManageAccess auditionManageAccess) {
+                                   AuditionManageAccess auditionManageAccess,
+                                   VideoLinkValidation videoLinks) {
         this.applicationVideoRepository = applicationVideoRepository;
         this.applicationRepository = applicationRepository;
         this.auditionRepository = auditionRepository;
         this.auditionManageAccess = auditionManageAccess;
+        this.videoLinks = videoLinks;
     }
 
     private static ApplicationVideoResponse toResponse(ApplicationVideo video) {
@@ -73,7 +77,7 @@ public class ApplicationVideoService {
 
         ApplicationVideo video = new ApplicationVideo();
         video.setApplicationId(applicationId);
-        video.setVideoUrl(com.audition.platform.application.media.VideoLinks.audition(request.getVideoUrl()));
+        video.setVideoUrl(videoLinks.audition(request.getVideoUrl()));
         String t = request.getTitle();
         video.setTitle(t != null && !t.isBlank() ? t.trim() : "Audition Video");
         return toResponse(applicationVideoRepository.save(video));

@@ -85,6 +85,9 @@ app:
     allow-legacy-self-charge: ${APP_ALLOW_LEGACY_CREDIT_CHARGE:false}
   # Railway 밖(로컬 등)에서 실행 환경 이름. Railway 에서는 RAILWAY_ENVIRONMENT_NAME 이 우선한다.
   runtime-environment: ${APP_RUNTIME_ENVIRONMENT:}
+  video:
+    bilibili:
+      enabled: ${APP_VIDEO_BILIBILI_ENABLED:}
   payment:
     mock:
       # MOCK 결제는 기본 차단. true 이고 실행 환경이 아래 목록에 있을 때만 허용. production 은 항상 차단.
@@ -134,7 +137,7 @@ spring:
     default-schema: public
     create-schemas: true
     init-sqls: SET search_path TO public
-    repair-on-migrate: true
+    repair-on-migrate: ${SPRING_FLYWAY_REPAIR_ON_MIGRATE:true}
 
 server:
   port: 8080

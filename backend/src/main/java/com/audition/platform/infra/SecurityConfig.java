@@ -53,6 +53,7 @@ public class SecurityConfig {
                 .requestMatchers("/actuator/**", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/credits/public/policies/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/credits/public/runtime").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/public/config").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/payments/public/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/payments/webhooks/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/tags").permitAll()

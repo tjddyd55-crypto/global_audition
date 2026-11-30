@@ -18,10 +18,12 @@ export function webOrigin(raw: string | null | undefined): string | null {
  */
 export function planVideoPlayback(
   raw: string | null | undefined,
-  options?: { autoplay?: boolean; origin?: string | null },
+  options?: { autoplay?: boolean; origin?: string | null; bilibiliEnabled?: boolean },
 ): VideoPlaybackPlan {
+  const bilibiliEnabled = options?.bilibiliEnabled !== false
   const bilibili = bilibiliLink(raw ?? '')
   if (bilibili?.kind === 'video') {
+    if (!bilibiliEnabled) return { kind: 'unsupported' }
     return { kind: 'bilibili', embedUrl: bilibiliEmbed(bilibili, options?.autoplay), originalUrl: bilibili.url }
   }
   const id = extractYoutubeVideoId(raw ?? '')

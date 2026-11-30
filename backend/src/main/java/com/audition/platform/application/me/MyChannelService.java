@@ -11,7 +11,7 @@ import com.audition.platform.application.channel.ChannelPortfolioRules;
 import com.audition.platform.application.channel.PublicChannelDiscoveryService;
 import com.audition.platform.application.channel.YoutubeEmbedChecker;
 import com.audition.platform.application.channel.YoutubeVideoRef;
-import com.audition.platform.application.media.VideoLinks;
+import com.audition.platform.application.media.VideoLinkValidation;
 import com.audition.platform.domain.channel.Channel;
 import com.audition.platform.domain.channel.ChannelRepository;
 import com.audition.platform.domain.channel.ChannelSubscriptionRepository;
@@ -54,6 +54,7 @@ public class MyChannelService {
     private final ChannelVideoEvents videoEvents;
     private final com.audition.platform.application.consent.PrivacySettingsService privacySettings;
     private final com.audition.platform.application.consent.MinorPolicyService minorPolicy;
+    private final VideoLinkValidation videoLinks;
 
     public MyChannelService(ChannelRepository channelRepository,
                             ChannelVideoRepository channelVideoRepository,
@@ -67,8 +68,10 @@ public class MyChannelService {
                             ChannelVideoEvents videoEvents,
                             com.audition.platform.application.consent.PrivacySettingsService privacySettings,
                             com.audition.platform.application.consent.MinorPolicyService minorPolicy,
-            PointRewards pointRewards) {
+            PointRewards pointRewards,
+            VideoLinkValidation videoLinks) {
         this.pointRewards = pointRewards;
+        this.videoLinks = videoLinks;
         this.privacySettings = privacySettings;
         this.minorPolicy = minorPolicy;
         this.discovery = discovery;
@@ -391,7 +394,7 @@ public class MyChannelService {
     public MyChannelVideoDto createVideo(CreateMyChannelVideoRequest req) {
         UUID ownerId = requireApplicant();
         Channel ch = getOrCreateChannel(ownerId);
-        String url = VideoLinks.embeddable(req.getVideoUrl());
+        String url = videoLinks.embeddable(req.getVideoUrl());
         String ytId = YoutubeVideoRef.idOf(url);
         List<ChannelVideo> existing = channelVideoRepository.findByOwnerIdOrderByCreatedAtDesc(ownerId);
         if (existing.size() >= ChannelPortfolioRules.MAX_CHANNEL_VIDEOS) {
@@ -460,7 +463,7 @@ public class MyChannelService {
             v.setVisibility(vis);
         }
         if (req.getVideoUrl() != null && !req.getVideoUrl().isBlank()) {
-            String url = VideoLinks.embeddable(req.getVideoUrl());
+            String url = videoLinks.embeddable(req.getVideoUrl());
             String ytId = YoutubeVideoRef.idOf(url);
             assertUniqueVideo(channelVideoRepository.findByOwnerIdOrderByCreatedAtDesc(ownerId), v.getId(), url, ytId);
             if (ytId == null || !ytId.equals(v.getYoutubeVideoId())) setVideoLink(v, url, ytId);

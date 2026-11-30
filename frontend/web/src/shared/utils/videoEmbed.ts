@@ -8,6 +8,8 @@ import { extractYoutubeVideoId } from '@/shared/audition/youtubeEmbed'
 export type VideoEmbedOptions = {
   /** 모달 등 사용자 제스처 직후 재생용. 인라인 페이지 임베드에는 기본 false 권장 */
   autoplay?: boolean
+  /** 운영 Bilibili 플래그. false 이면 embed 하지 않음. */
+  bilibiliEnabled?: boolean
 }
 
 function appendQueryParam(embedUrl: string, key: string, value: string): string {
@@ -48,8 +50,12 @@ export function isYoutubeShortsLikeUrl(url: string): boolean {
 export function getVideoEmbedSrc(url: string, options?: VideoEmbedOptions): string | null {
   const u = (url ?? '').trim()
   if (!u) return null
+  const bilibiliEnabled = options?.bilibiliEnabled !== false
   const bilibili = bilibiliLink(u)
-  if (bilibili?.kind === 'video') return bilibiliEmbed(bilibili, options?.autoplay)
+  if (bilibili?.kind === 'video') {
+    if (!bilibiliEnabled) return null
+    return bilibiliEmbed(bilibili, options?.autoplay)
+  }
   const id = extractYoutubeVideoId(u)
   if (!id) return null
   return buildYoutubeEmbedPath(id, options)
