@@ -14,7 +14,7 @@ Codex 상태: 사용량 제한(재설정 시각 미확인). 재개 지시는 `CO
 | 1.4 | 영구 저장·사설망·공개 TCP 제거 | Grok | PASS | |
 | 1.5 | Dev 보존 확인 | Grok | PASS | 전후 동일 |
 | 1.6 | Flyway V1→V83 신규 설치 리허설 | Grok | PASS | 83건, validate, 멱등 |
-| 1.7 | 신규 설치 기본 데이터 안전성 | Codex | FAIL → WAITING FOR CODEX | V17 기본 관리자, MOCK 허용 (P0) |
+| 1.7 | 신규 설치 기본 데이터 안전성 | Grok | PASS | P0 PR #184 (V84/V85) |
 | 2.1 | Railway Prod 설정 점검 | Grok | PARTIAL | Prod 자동 배포 OFF, main ruleset 적용(t185u). healthcheck·리소스 제한은 P4 |
 | 2.2 | R2 버킷 | Grok/사용자 | BLOCKED | platform-assets는 다른 프로젝트 공용 → `global-audition-prod` 신규 제안(승인 필요) |
 | 2.3 | Firebase Prod | 사용자 | BLOCKED | 분리 계획 작성(Spark 무료), 생성 승인 필요 |
@@ -26,7 +26,7 @@ Codex 상태: 사용량 제한(재설정 시각 미확인). 재개 지시는 `CO
 | 2.9 | Bilibili 상업 이용 | 사용자 | BLOCKED | 중·영 문의 초안(미발송) + P2-B 기능 플래그 |
 | 2.10 | 운영 정책 문서 | 사용자/법무 | PARTIAL | `docs/policies/` 10종 초안(법률 검토 전) |
 | 3.1 | Codex 재개 지시 | Grok | PASS | CODEX_HANDOFF.md |
-| 4.0 | P0 기본 관리자·MOCK 차단 | Codex | WAITING FOR CODEX | 재현·설계·테스트 14건 = CODEX_HANDOFF |
+| 4.0 | P0 기본 관리자·MOCK 차단 | Grok | PASS | PR #184, develop 36aecaa, Dev SUCCESS |
 | 4.1 | P1 PayPal | Codex | WAITING FOR CODEX | 첫 출시 포함 |
 | 4.2 | P2 Android / P2-B Bilibili 플래그 | Codex | WAITING FOR CODEX | |
 | 4.3 | P3~P5 | Codex | WAITING FOR CODEX | |
