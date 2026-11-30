@@ -33,6 +33,8 @@ public class TranslationQueueProperties {
     private int budgetDeferSeconds = 900;
     /** 워커가 1분에 공급자를 부르는 최대 횟수. 넘으면 작업을 미룬다. */
     private int workerAttemptsPerMinute = 60;
+    /** 오디션 편집기 동기 번역 force=true 호출(시간당·사용자·오디션). 0 이면 무제한. */
+    private int auditionForceJobsPerHour = 20;
     private long inputMicroUsdPerMillion = 0L;
     private long outputMicroUsdPerMillion = 0L;
 
@@ -78,6 +80,10 @@ public class TranslationQueueProperties {
     public void setBudgetDeferSeconds(int budgetDeferSeconds) { this.budgetDeferSeconds = budgetDeferSeconds; }
     public int getWorkerAttemptsPerMinute() { return workerAttemptsPerMinute; }
     public void setWorkerAttemptsPerMinute(int workerAttemptsPerMinute) { this.workerAttemptsPerMinute = workerAttemptsPerMinute; }
+    public int getAuditionForceJobsPerHour() { return auditionForceJobsPerHour; }
+    public void setAuditionForceJobsPerHour(int auditionForceJobsPerHour) {
+        this.auditionForceJobsPerHour = auditionForceJobsPerHour;
+    }
     public long getInputMicroUsdPerMillion() { return inputMicroUsdPerMillion; }
     public void setInputMicroUsdPerMillion(long inputMicroUsdPerMillion) { this.inputMicroUsdPerMillion = inputMicroUsdPerMillion; }
     public long getOutputMicroUsdPerMillion() { return outputMicroUsdPerMillion; }

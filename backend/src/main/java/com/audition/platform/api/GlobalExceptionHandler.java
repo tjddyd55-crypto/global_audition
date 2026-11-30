@@ -33,6 +33,17 @@ import java.util.stream.Collectors;
 public class GlobalExceptionHandler {
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
+    @ExceptionHandler(com.audition.platform.application.i18n.content.ContentTranslationLimitException.class)
+    public ResponseEntity<?> handleContentTranslationLimit(
+            com.audition.platform.application.i18n.content.ContentTranslationLimitException ex, HttpServletRequest request) {
+        HttpStatus status = ex.getStatus();
+        if (useSsotEnvelope(request)) {
+            return ResponseEntity.status(status).body(new ApiFailResponse(ex.getCode()));
+        }
+        return ResponseEntity.status(status).body(
+                new ErrorResponse(String.valueOf(status.value()), ex.getCode(), request.getRequestURI(), Instant.now()));
+    }
+
     @ExceptionHandler(InsufficientCreditsException.class)
     public ResponseEntity<InsufficientCreditsResponse> handleInsufficientCredits(InsufficientCreditsException ex) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new InsufficientCreditsResponse(

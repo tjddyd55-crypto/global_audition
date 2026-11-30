@@ -36,6 +36,13 @@ public interface ContentTranslationStore {
     /** 활성 작업이 이미 있으면 empty. */
     Optional<UUID> insertPendingJob(NewJob job);
 
+    /**
+     * 동기 번역 등 큐 없이 provider를 호출하는 경로의 할당·force 빈도 집계용(즉시 COMPLETED).
+     */
+    UUID recordIntakeJob(NewJob job);
+
+    int countForceIntakesForAuditionSince(UUID userId, UUID auditionId, Instant since);
+
     Optional<StoredJob> findActiveJob(String type, UUID id, String locale);
 
     Optional<StoredJob> findLatestJob(String type, UUID id, String locale);

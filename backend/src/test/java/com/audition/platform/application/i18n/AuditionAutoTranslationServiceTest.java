@@ -1,6 +1,11 @@
 package com.audition.platform.application.i18n;
 
 import com.audition.platform.api.dto.AuditionTranslationView;
+import com.audition.platform.application.i18n.content.ContentTranslationQuota;
+import com.audition.platform.application.i18n.content.ContentTranslationStore;
+import com.audition.platform.application.i18n.content.TranslationCostEstimator;
+import com.audition.platform.application.i18n.translation.ProviderUsage;
+import com.audition.platform.application.i18n.translation.TranslationDocumentDraft;
 import com.audition.platform.application.i18n.translation.TranslationDraft;
 import com.audition.platform.application.i18n.translation.TranslationProvider;
 import com.audition.platform.application.i18n.translation.TranslationProviderException;
@@ -19,7 +24,9 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
@@ -43,6 +50,9 @@ class AuditionAutoTranslationServiceTest {
     private AuditionTranslationRepository translationRepository;
     private TranslationProvider provider;
     private TranslationAttemptRecorder attemptRecorder;
+    private ContentTranslationQuota quota;
+    private ContentTranslationStore contentStore;
+    private TranslationCostEstimator costEstimator;
     private AuditionAutoTranslationService service;
     private Audition audition;
     private final AtomicReference<AuditionTranslation> stored = new AtomicReference<>();
@@ -53,6 +63,9 @@ class AuditionAutoTranslationServiceTest {
         translationRepository = mock(AuditionTranslationRepository.class);
         provider = mock(TranslationProvider.class);
         attemptRecorder = mock(TranslationAttemptRecorder.class);
+        quota = mock(ContentTranslationQuota.class);
+        contentStore = mock(ContentTranslationStore.class);
+        costEstimator = mock(TranslationCostEstimator.class);
         when(provider.providerId()).thenReturn("OPENAI_COMPATIBLE");
         when(provider.isConfigured()).thenReturn(true);
         when(attemptRecorder.start(any(), any(), any())).thenReturn(UUID.randomUUID());
@@ -64,8 +77,11 @@ class AuditionAutoTranslationServiceTest {
             attempt.setErrorMessage(invocation.getArgument(3));
             return attempt;
         });
+        when(contentStore.recordIntakeJob(any())).thenAnswer(invocation -> invocation.<com.audition.platform.application.i18n.content.ContentTranslationRows.NewJob>getArgument(0).id());
+        when(attemptRecorder.startContent(any())).thenReturn(UUID.randomUUID());
+        when(costEstimator.estimateMicroUsd(any())).thenReturn(0L);
         service = new AuditionAutoTranslationService(
-                auditionRepository, translationRepository, provider, attemptRecorder);
+                auditionRepository, translationRepository, provider, attemptRecorder, quota, contentStore, costEstimator);
         audition = audition("원문");
         when(auditionRepository.findById(audition.getId())).thenReturn(Optional.of(audition));
         when(translationRepository.findById(any())).thenAnswer(invocation -> Optional.ofNullable(stored.get()));
@@ -103,7 +119,7 @@ class AuditionAutoTranslationServiceTest {
         assertEquals("수동 제목", manual.getTitle());
         assertEquals(AuditionTranslation.ORIGIN_MANUAL, manual.getOrigin());
         assertEquals(AuditionTranslation.STATUS_COMPLETED, manual.getStatus());
-        verify(provider, never()).translate(any(), any());
+        verify(provider, never()).translateDocument(any(), any(), any());
         verify(attemptRecorder, never()).start(any(), any(), any());
     }
 
@@ -114,7 +130,7 @@ class AuditionAutoTranslationServiceTest {
         manual.setManuallyEdited(true);
         manual.setRowVersion(2L);
         stored.set(manual);
-        when(provider.translate(any(), any())).thenReturn(draft("Auto title"));
+        stubTranslate(draft("Auto title"));
 
         AuditionTranslationView view = service.translateLocale(audition.getId(), "en", true);
 
@@ -135,8 +151,7 @@ class AuditionAutoTranslationServiceTest {
         manual.setDescription("기존 설명");
         manual.setRowVersion(1L);
         stored.set(manual);
-        when(provider.translate(any(), any())).thenReturn(
-                new TranslationDraft("Title", "", "", "", List.of(), List.of(), List.of(), List.of()));
+        stubTranslate(new TranslationDraft("Title", "", "", "", List.of(), List.of(), List.of(), List.of()));
 
         AuditionTranslationView view = service.translateLocale(audition.getId(), "en", true);
 
@@ -157,8 +172,7 @@ class AuditionAutoTranslationServiceTest {
         row.setStatus(AuditionTranslation.STATUS_FAILED);
         row.setRowVersion(4L);
         stored.set(row);
-        when(provider.translate(any(), any())).thenReturn(
-                new TranslationDraft("Title", "Body", "", "", List.of("Vocal"), List.of(), List.of(), List.of()));
+        stubTranslate(new TranslationDraft("Title", "Body", "", "", List.of("Vocal"), List.of(), List.of(), List.of()));
 
         AuditionTranslationView view = service.translateLocale(audition.getId(), "en", false);
 
@@ -175,7 +189,7 @@ class AuditionAutoTranslationServiceTest {
         manual.setManuallyEdited(true);
         manual.setRowVersion(1L);
         stored.set(manual);
-        when(provider.translate(any(), any())).thenThrow(new TranslationProviderException(
+        when(provider.translateDocument(any(), any(), any())).thenThrow(new TranslationProviderException(
                 AuditionTranslation.ERROR_NOT_CONFIGURED,
                 "번역 공급자가 설정되지 않았습니다."));
 
@@ -192,7 +206,7 @@ class AuditionAutoTranslationServiceTest {
 
     @Test
     void firstFailureDoesNotInsertCompletedRow() {
-        when(provider.translate(any(), any())).thenThrow(new TranslationProviderException(
+        when(provider.translateDocument(any(), any(), any())).thenThrow(new TranslationProviderException(
                 AuditionTranslation.ERROR_TIMEOUT,
                 "번역 공급자 응답 시간이 초과되었습니다."));
 
@@ -214,9 +228,10 @@ class AuditionAutoTranslationServiceTest {
         failed.setErrorCode(AuditionTranslation.ERROR_TIMEOUT);
         failed.setRowVersion(3L);
         stored.set(failed);
-        when(provider.translate(any(), any()))
+        TranslationDraft success = draft("Монгол");
+        when(provider.translateDocument(any(), any(), any()))
                 .thenThrow(new TranslationProviderException(AuditionTranslation.ERROR_HTTP, "번역 공급자가 HTTP 500 를 반환했습니다."))
-                .thenReturn(draft("Монгол"));
+                .thenAnswer(invocation -> new TranslationDocumentDraft(fieldMap(success), new ProviderUsage(null, null, null, 50)));
 
         AuditionTranslationView failedView = service.translateLocale(audition.getId(), "mn", false);
         assertEquals(AuditionTranslation.STATUS_FAILED, failed.getStatus());
@@ -247,7 +262,7 @@ class AuditionAutoTranslationServiceTest {
         newer.setRowVersion(2L);
         when(translationRepository.findById(new AuditionTranslationId(audition.getId(), "en")))
                 .thenReturn(Optional.of(seen), Optional.of(newer), Optional.of(newer), Optional.of(newer));
-        when(provider.translate(any(), any())).thenReturn(draft("Auto title"));
+        stubTranslate(draft("Auto title"));
 
         AuditionTranslationView conflict = service.translateLocale(audition.getId(), "en", true);
 
@@ -273,7 +288,7 @@ class AuditionAutoTranslationServiceTest {
         row.setManuallyEdited(true);
         row.setRowVersion(5L);
         stored.set(row);
-        when(provider.translate(any(), any())).thenReturn(draft("Auto title"));
+        stubTranslate(draft("Auto title"));
         when(translationRepository.saveAndFlush(any())).thenThrow(new OptimisticLockingFailureException("version"));
 
         ResponseStatusException ex = assertThrows(
@@ -291,8 +306,7 @@ class AuditionAutoTranslationServiceTest {
     @Test
     void emptySourceFieldIsNotRequired() {
         audition.setDescription("");
-        when(provider.translate(any(), any())).thenReturn(
-                new TranslationDraft("Hello", "", "", "", List.of(), List.of(), List.of(), List.of()));
+        stubTranslate(new TranslationDraft("Hello", "", "", "", List.of(), List.of(), List.of(), List.of()));
 
         AuditionTranslationView view = service.translateLocale(audition.getId(), "en", false);
 
@@ -384,5 +398,23 @@ class AuditionAutoTranslationServiceTest {
 
     private static TranslationDraft draft(String title) {
         return new TranslationDraft(title, "body", "", "", List.of(), List.of(), List.of(), List.of());
+    }
+
+    private void stubTranslate(TranslationDraft draft) {
+        when(provider.translateDocument(any(), any(), any()))
+                .thenAnswer(invocation -> new TranslationDocumentDraft(fieldMap(draft), new ProviderUsage(null, null, null, 100)));
+    }
+
+    private static Map<String, String> fieldMap(TranslationDraft draft) {
+        Map<String, String> fields = new LinkedHashMap<>();
+        fields.put("title", draft.title());
+        fields.put("description", draft.description());
+        fields.put("location", draft.location());
+        fields.put("agencyName", draft.agencyName());
+        fields.put("recruitFields", String.join("\n", draft.recruitFields()));
+        fields.put("qualifications", String.join("\n", draft.qualifications()));
+        fields.put("schedules", String.join("\n", draft.schedules()));
+        fields.put("benefits", String.join("\n", draft.benefits()));
+        return fields;
     }
 }

@@ -139,6 +139,25 @@ public class MemoryContentTranslationStore implements ContentTranslationStore {
     }
 
     @Override
+    public synchronized UUID recordIntakeJob(NewJob job) {
+        MutableJob row = new MutableJob(job);
+        row.status = ContentTypes.JOB_COMPLETED;
+        jobs.add(row);
+        return job.id();
+    }
+
+    @Override
+    public synchronized int countForceIntakesForAuditionSince(UUID userId, UUID auditionId, Instant since) {
+        return (int) jobs.stream()
+                .filter(row -> userId.equals(row.requestedBy)
+                        && auditionId.equals(row.contentId)
+                        && ContentTypes.AUDITION_POSTING.equals(row.type)
+                        && row.force
+                        && !row.createdAt.isBefore(since))
+                .count();
+    }
+
+    @Override
     public synchronized Optional<UUID> insertPendingJob(NewJob job) {
         boolean active = jobs.stream().anyMatch(row -> row.sameKey(job.contentType(), job.contentId(), job.locale())
                 && (ContentTypes.JOB_PENDING.equals(row.status) || ContentTypes.JOB_RUNNING.equals(row.status)));
