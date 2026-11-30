@@ -1090,7 +1090,8 @@
     "GUARDIAN_CONSENT_REQUIRED": "您可以在监护人确认后申请。请从 My profile> 隐私和能见度发送一个监护人链接 。",
     "MINOR_PAYMENT_GUARDIAN_REQUIRED": "在您的监护人确认之前, 无法获取支付。请从 My Profile> 隐私和能见度中发送一个监护人链接 。",
     "BIRTH_DATE_LOCKED": "您无法自行更改您的出生日期。请让管理员改正 。",
-    "MINOR_PAID_PURCHASE_BLOCKED": "在法律审查完成之前，未成年人无法购买付费积分。"
+    "MINOR_PAID_PURCHASE_BLOCKED": "在法律审查完成之前，未成年人无法购买付费积分。",
+    "PAID_PURCHASE_ADULT_VERIFICATION_REQUIRED": "购买付费积分需要在个人资料中填写出生日期和国家/地区。"
   },
   "application": {
     "detailLoadFailed": "无法装入应用程序 。",

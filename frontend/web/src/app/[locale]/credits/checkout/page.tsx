@@ -51,6 +51,8 @@ function CheckoutContent() {
     const code = apiErrorCode(e)
     if (code === 'MINOR_PAYMENT_GUARDIAN_REQUIRED') return tErrors('MINOR_PAYMENT_GUARDIAN_REQUIRED')
     if (code === 'MINOR_PAID_PURCHASE_BLOCKED') return tErrors('MINOR_PAID_PURCHASE_BLOCKED')
+    if (code === 'PAID_PURCHASE_ADULT_VERIFICATION_REQUIRED')
+      return tErrors('PAID_PURCHASE_ADULT_VERIFICATION_REQUIRED')
     return null
   }
   const router = useRouter()
