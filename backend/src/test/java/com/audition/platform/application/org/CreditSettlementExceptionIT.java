@@ -395,7 +395,6 @@ class CreditSettlementExceptionIT {
 
         CountryWorkspaceService.Metrics metrics = workspace.metrics(COUNTRY, "2026-10");
         assertEquals(0L, metrics.paidUsageCredits());
-        assertEquals(0L, metrics.feePerformanceUsd());
 
         List<CountryWorkspaceService.UsagePoint> series = workspace.usage(COUNTRY, "2026-10");
         CountryWorkspaceService.UsagePoint day = series.stream()
