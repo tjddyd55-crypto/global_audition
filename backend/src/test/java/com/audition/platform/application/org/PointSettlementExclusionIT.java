@@ -80,11 +80,16 @@ class PointSettlementExclusionIT {
         SecurityContextHolder.clearContext();
         jdbc.update("UPDATE platform_application_fee SET amount_usd = ? WHERE id = 1", originalFee);
         if (originalPointSettings != null) {
-            asSuper(UUID.randomUUID());
             try {
-                pointPolicies.updateSettings(originalPointSettings);
+                jdbc.queryForList("SELECT id FROM users WHERE email LIKE '%@qa.px.test' AND role = 'SUPER_ADMIN' LIMIT 1", java.util.UUID.class)
+                        .stream()
+                        .findFirst()
+                        .ifPresent(admin -> {
+                            asSuper(admin);
+                            pointPolicies.updateSettings(originalPointSettings);
+                        });
             } catch (RuntimeException ignored) {
-                // super admin 없으면 롤백 생략
+                // 롤백 생략
             }
         }
         jdbc.update("DELETE FROM payout_fx_audit WHERE settlement_id IN (SELECT id FROM monthly_settlements WHERE country_code = ?)", COUNTRY);
@@ -92,6 +97,32 @@ class PointSettlementExclusionIT {
         jdbc.update("DELETE FROM settlement_adjustments WHERE settlement_id IN (SELECT id FROM monthly_settlements WHERE country_code = ?)", COUNTRY);
         jdbc.update("DELETE FROM settlement_lines WHERE settlement_id IN (SELECT id FROM monthly_settlements WHERE country_code = ?)", COUNTRY);
         jdbc.update("DELETE FROM monthly_settlements WHERE country_code = ?", COUNTRY);
+        jdbc.update("""
+                DELETE FROM revenue_attributions
+                WHERE trim(attributed_country) = ?
+                   OR credit_transaction_id IN (SELECT id FROM credit_transactions WHERE user_id IN (SELECT id FROM users WHERE email LIKE '%@qa.px.test'))
+                   OR payment_order_id IN (SELECT id FROM payment_orders WHERE user_id IN (SELECT id FROM users WHERE email LIKE '%@qa.px.test'))
+                   OR application_id IN (SELECT id FROM applications WHERE applicant_id IN (SELECT id FROM users WHERE email LIKE '%@qa.px.test'))
+                """, COUNTRY);
+        jdbc.update("DELETE FROM point_entries WHERE user_id IN (SELECT id FROM users WHERE email LIKE '%@qa.px.test')");
+        jdbc.update("DELETE FROM application_sns_links WHERE application_id IN (SELECT id FROM applications WHERE applicant_id IN (SELECT id FROM users WHERE email LIKE '%@qa.px.test'))");
+        jdbc.update("DELETE FROM application_videos WHERE application_id IN (SELECT id FROM applications WHERE applicant_id IN (SELECT id FROM users WHERE email LIKE '%@qa.px.test'))");
+        jdbc.update("DELETE FROM applications WHERE applicant_id IN (SELECT id FROM users WHERE email LIKE '%@qa.px.test')");
+        jdbc.update("DELETE FROM auditions WHERE owner_id IN (SELECT id FROM users WHERE email LIKE '%@qa.px.test') OR posting_branch_id IN (SELECT id FROM crm_agencies WHERE country_code = ?)", COUNTRY);
+        jdbc.update("DELETE FROM contract_documents WHERE contract_id IN (SELECT id FROM contracts WHERE country_code = ?)", COUNTRY);
+        jdbc.update("DELETE FROM contract_versions WHERE contract_id IN (SELECT id FROM contracts WHERE country_code = ?)", COUNTRY);
+        jdbc.update("DELETE FROM contracts WHERE country_code = ?", COUNTRY);
+        jdbc.update("DELETE FROM crm_activities WHERE country_code = ?", COUNTRY);
+        jdbc.update("DELETE FROM crm_approval_events WHERE crm_agency_id IN (SELECT id FROM crm_agencies WHERE country_code = ?)", COUNTRY);
+        jdbc.update("DELETE FROM crm_stage_events WHERE crm_agency_id IN (SELECT id FROM crm_agencies WHERE country_code = ?)", COUNTRY);
+        jdbc.update("DELETE FROM crm_agencies WHERE country_code = ?", COUNTRY);
+        jdbc.update("DELETE FROM credit_lot_allocations WHERE usage_credit_transaction_id IN (SELECT id FROM credit_transactions WHERE user_id IN (SELECT id FROM users WHERE email LIKE '%@qa.px.test'))");
+        jdbc.update("DELETE FROM credit_transactions WHERE user_id IN (SELECT id FROM users WHERE email LIKE '%@qa.px.test')");
+        jdbc.update("DELETE FROM payment_orders WHERE user_id IN (SELECT id FROM users WHERE email LIKE '%@qa.px.test')");
+        jdbc.update("DELETE FROM credit_packages WHERE name LIKE 'qa-px-%'");
+        jdbc.update("DELETE FROM user_credits WHERE user_id IN (SELECT id FROM users WHERE email LIKE '%@qa.px.test')");
+        jdbc.update("DELETE FROM users WHERE email LIKE '%@qa.px.test'");
+        jdbc.update("DELETE FROM countries WHERE code = ?", COUNTRY);
     }
 
     @Test
@@ -111,7 +142,7 @@ class PointSettlementExclusionIT {
         ContractView contract = contracts.create(moneyContract(agency.id(), hq, "QA-PX"));
         pointPolicies.updateSettings(new Settings(true, false, true, true, 300));
         points.adjust(new PointsService.Adjustment(pointApplicant, UUID.randomUUID(), 300, "IT seed", null));
-        UUID packageId = insertPackage("qa-p9-paid", 5);
+        UUID packageId = insertPackage("qa-px-paid", 5);
         UUID paymentId = UUID.randomUUID();
         jdbc.update("""
                 INSERT INTO payment_orders (
@@ -132,7 +163,13 @@ class PointSettlementExclusionIT {
         asSuper(hq);
         attributions.reconcileApplyUses();
         SettlementView settlement = settlements.calculate(COUNTRY, contract.id(), "2026-10");
-        assertEquals(1L, settlement.targetRevenueUsd(), "포인트 지원은 정산 대상이 아니다");
+        assertEquals(3L, settlement.targetRevenueUsd(), "유료 크레딧 1건(수수료 USD 3); 포인트 지원만 정산 제외");
+        assertEquals(
+                1,
+                jdbc.queryForObject(
+                        "SELECT COUNT(*) FROM revenue_attributions WHERE attributed_country = ? AND recognition = 'SALES'",
+                        Integer.class,
+                        COUNTRY));
         CountryWorkspaceService.Metrics metrics = workspace.metrics(COUNTRY, "2026-10");
         assertEquals(settlement.targetRevenueUsd(), metrics.feePerformanceUsd());
         assertEquals(metrics.settlementBaseUsd(), metrics.feePerformanceUsd());
