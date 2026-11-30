@@ -356,6 +356,8 @@ class CreditSettlementExceptionIT {
         assertEquals(1L, bucketCredits(applicant, "PAID"));
         CountryWorkspaceService.Metrics metrics = workspace.metrics(COUNTRY, "2026-10");
         assertEquals("0.20", metrics.expectedCompensation());
+        assertEquals(october.targetRevenueUsd(), metrics.feePerformanceUsd());
+        assertEquals(metrics.settlementBaseUsd(), metrics.feePerformanceUsd());
         assertEquals(2L, metrics.freeUsageCredits());
         assertEquals(1L, metrics.paidUsageCredits());
     }
@@ -394,6 +396,9 @@ class CreditSettlementExceptionIT {
         assertEquals(0L, settlement.targetRevenueUsd());
 
         CountryWorkspaceService.Metrics metrics = workspace.metrics(COUNTRY, "2026-10");
+        assertEquals(0L, metrics.feePerformanceUsd());
+        assertEquals(settlement.targetRevenueUsd(), metrics.feePerformanceUsd());
+        assertEquals(metrics.settlementBaseUsd(), metrics.feePerformanceUsd());
         assertEquals(0L, metrics.paidUsageCredits());
 
         List<CountryWorkspaceService.UsagePoint> series = workspace.usage(COUNTRY, "2026-10");

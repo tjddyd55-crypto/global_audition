@@ -184,12 +184,13 @@ public class CountryWorkspaceService {
         long approved = countAgencies(code, "APPROVED", actorFilter);
         long live = countAuditions(code, "OPEN", actorFilter);
         long applications = countApplications(code, period, actorFilter);
-        long fees = sumFees(code, period, actorFilter);
+        UsageTotals usage = usageTotals(code, period, actorFilter);
+        // 수수료 실적 = 정산 targetRevenue 와 동일한 payable (MOCK/TEST·REVIEW 제외는 usageTotals).
+        long fees = usage.payableUsd();
         long refunds = sumRefunds(code, period);
         long pending = countAgencies(code, "COUNTRY_REVIEW", actorFilter)
                 + countAgencies(code, "HQ_REVIEW", actorFilter)
                 + countAgencies(code, "PENDING", actorFilter);
-        UsageTotals usage = usageTotals(code, period, actorFilter);
         Integer rate = null;
         String expected = null;
         String expectedStatus = null;
@@ -332,24 +333,6 @@ public class CountryWorkspaceService {
         args.add(code);
         if (period != null) {
             sql += " AND to_char(p.created_at AT TIME ZONE 'UTC', 'YYYY-MM') = ?";
-            args.add(period);
-        }
-        if (staffUserId != null) {
-            sql += assigned(args, staffUserId);
-        }
-        return count(sql, args);
-    }
-
-    private long sumFees(String code, String period, UUID staffUserId) {
-        String sql = """
-                SELECT COALESCE(SUM(ra.applied_fee_usd), 0) FROM revenue_attributions ra
-                JOIN crm_agencies g ON g.id = ra.crm_agency_id
-                WHERE g.country_code = ? AND ra.recognition = 'SALES' AND ra.line_kind = 'REVENUE'
-                """;
-        List<Object> args = new ArrayList<>();
-        args.add(code);
-        if (period != null) {
-            sql += " AND to_char(ra.occurred_at AT TIME ZONE 'UTC', 'YYYY-MM') = ?";
             args.add(period);
         }
         if (staffUserId != null) {
