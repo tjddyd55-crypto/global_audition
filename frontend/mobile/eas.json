@@ -48,7 +48,9 @@
       "env": {
         "EXPO_PUBLIC_WEB_URL": "https://frontend-production-8613a.up.railway.app",
         "EXPO_PUBLIC_API_URL": "https://frontend-production-8613a.up.railway.app/api",
-        "EXPO_PUBLIC_ALLOWED_HOSTS": "frontend-production-8613a.up.railway.app"
+        "EXPO_PUBLIC_ALLOWED_HOSTS": "frontend-production-8613a.up.railway.app",
+        "EXPO_PUBLIC_APP_LINK_HOST": "",
+        "EXPO_PUBLIC_APP_LINK_AUTO_VERIFY": "false"
       },
       "android": {
         "buildType": "app-bundle"
