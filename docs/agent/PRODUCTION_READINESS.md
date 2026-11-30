@@ -68,8 +68,8 @@
   2. 토큰: 권한 **Object Read & Write**, 적용 버킷 **global-audition-prod만**, 만료는 사용자 결정. Dev 토큰과 분리.
   3. CORS: 업로드는 Backend 경유(`uploads.ts`: 브라우저 직접 PUT 금지), 계약서는 서명된 GET 링크 → **CORS 규칙 불필요**. 필요 시 GET/HEAD만 운영 Origin 허용.
   4. 공개 접근: 이미지 공개용 **커스텀 도메인 `cdn.<운영도메인>`**(도메인 확정 후, Cloudflare DNS 필요). r2.dev 공개 URL은 속도 제한이 있어 운영 비권장(임시 검증용만).
-  5. 주의: 계약서도 같은 버킷 `contracts/{uuid}/{uuid}`에 저장됨. 버킷을 공개하면 키를 아는 사람은 읽을 수 있음(키는 무작위 UUID). $0 대안: 공개 호스트에 WAF 사용자 규칙으로 `/contracts/*` 차단(무료 플랜 5개 규칙). 근본 대안: 비공개 파일 전용 버킷 변수 분리(코드 변경, Cursor).
-  6. Railway **Prod Backend** 변수(값 출력 금지): `R2_ENDPOINT`(https://<계정ID>.r2.cloudflarestorage.com), `R2_BUCKET=global-audition-prod`, `R2_ACCESS_KEY`, `R2_SECRET_KEY`, `R2_PUBLIC_URL`. 레거시 `AWS_*`·`AWS_S3_*`는 R2_*가 우선이며 정리는 별도 승인.
+  5. 계약·개인 문서: `R2_PRIVATE_BUCKET`( `app.r2.private-bucket` ) — `ContractService`/`R2ContractStorage`가 계약 객체 전용. 미설정 시 Dev는 `R2_BUCKET` 폴백. **Prod**: `R2_PRIVATE_BUCKET` 필수·`R2_BUCKET`과 달라야 함(`R2ProductionGuards`). 접근은 기존처럼 **단기 서명 URL**(5분).
+  6. Railway **Prod Backend** 변수(값 출력 금지): `R2_ENDPOINT`, `R2_BUCKET`(공개 이미지), `R2_PRIVATE_BUCKET`(계약), `R2_ACCESS_KEY`, `R2_SECRET_KEY`, `R2_PUBLIC_URL`. 레거시 `AWS_*`는 R2_* 우선.
 
 ### Firebase — PARTIAL (계획 완료 · 생성 승인 대기)
 - 프로젝트(읽기 전용): `global-audition-dev-512607`(GLOBAL AUDITION Development), f-ranking-app, jjoin-506406, one-fc-578f9. Prod 프로젝트 없음.
@@ -79,12 +79,14 @@
 - 계획(승인 후): 프로젝트 ID 제안 `global-audition-prod`(사용 중이면 `global-audition-prod-<숫자>`), 표시 이름 "GLOBAL AUDITION", Analytics 끔 → Android 앱 `com.globalaudition.app` 등록 + Play 앱 서명 SHA-256·업로드 키 SHA-256 추가 → `google-services.json`을 EAS 환경변수(파일) `GOOGLE_SERVICES_JSON`의 **production** 환경에만 저장 → Prod 프로젝트 서비스 계정 키(FCM v1)를 EAS 자격(`eas credentials` → Android → FCM V1)에 업로드 → Railway Prod Backend `APP_ANDROID_PUSH_ENABLED=true`, (Expo 보안 푸시 사용 시) `APP_ANDROID_PUSH_ACCESS_TOKEN`.
 - **확인 필요(설계 위험)**: EAS 프로젝트가 하나(`8cde4c16-…`)이고 preview·production이 같은 패키지를 씀. EAS의 FCM V1 키는 프로젝트 안에서 Android 패키지별로 하나라서, Prod 키를 올리면 Dev(preview) 빌드 푸시가 깨질 수 있음. 대안: ① Prod용 별도 EAS 프로젝트(패키지 동일, 설정의 projectId만 프로필별로 다르게 — Cursor 작업) ② Dev/Prod가 같은 Firebase 프로젝트 공유(분리 원칙 위배). 키 업로드 전 사용자 결정 필요.
 
-### Google 번역 — PARTIAL (구조 검증 · **우회 경로 1건 발견**)
-- 한도 위치: `backend/src/main/resources/application.yml` `app.translation.queue.*` → `TranslationQueueProperties`, 검사 `ContentTranslationQuota`(접수 `check()` + 워커 호출 직전 `executionBlock()`).
-- 기본값: 사용자 30건/시간·10건/분·남용 80건/시간, 기획사 200건/시간, 전체 2,000건/시간, 익명 20건/분 / 비용 사용자 일 $5·월 $50, 기획사 일 $20·월 $200, 전체 일 $100·월 $1,000 / **전체 월 과금 문자 2,000,000자**. Google 단가 `APP_TRANSLATION_GOOGLE_MICRO_PER_MILLION_CHARS`(기본 $20/100만 자, 관리자 화면 값 우선). 큐 한도 값은 전용 env 이름이 없지만 Spring 표준 변환으로 env 지정 가능(예: `APP_TRANSLATION_QUEUE_GLOBALMONTHLYBILLEDCHARACTERS`).
-- 동작: 한도 초과 시 접수는 429(`QUOTA_EXCEEDED`/`RATE_LIMITED`/`ABUSE_BLOCKED`), 워커는 공급자 호출 전에 다시 확인하고 초과 시 미룸 → **차단 방식(fail-closed)**. 단, 각 한도 값을 **0으로 두면 그 한도는 무제한**(설계상). 동시 처리분만큼 소폭 초과 가능(배치 4).
-- 테스트(박스 일회용 PG17): `ContentTranslationEngineTest` 22/22, `ContentTranslationQueueIT` 5/5 PASS.
-- **버그(우회)**: `POST /api/auditions/{id}/translation-jobs` → `AuditionAutoTranslationService.translateAll/translateLocale`이 공급자(`TranslationProvider.translate`)를 **직접 호출**하고 `ContentTranslationQuota`를 거치지 않음. 시도 기록은 `audition_translation_attempts`(비용·과금 문자 없음)에 남아 전체 월 문자·비용 합계(`content_translation_attempts`)에도 **잡히지 않음**. 공고 소유 기획사나 관리자가 `force=true`로 반복 호출하면 앱 한도와 무관하게 7개 언어를 계속 번역(1회 수만 자). 웹 공고 편집기(`frontend/web/src/shared/api/auditions/translations.ts`)가 사용. → Cursor 수정 필요: 이 경로도 quota 확인(기획사·사용자·전체) + 과금 문자·추정 비용을 전체 합계에 포함 + force 재번역 빈도 제한.
+### Google 번역 — PARTIAL (앱 한도·동기 경로 보강 · Prod env 제안)
+- 한도 위치: `backend/src/main/resources/application.yml` `app.translation.queue.*` → `TranslationQueueProperties`, 검사 `ContentTranslationQuota`(접수 `check()` + 호출 직전 `reserveForProviderCall()` + 워커 `executionBlock()`).
+- **동기 오디션 경로**: `translateAll`은 `ContentLocales.PRIMARY` 기준 최대 7타깃(원문 제외, zh/zh-CN 중복 없음). `content_translation_jobs`·`content_translation_attempts`에 집계되며, 공급자 호출 전 추정 문자 **원자 예약**(`reserved_billed_characters`, V86).
+- **Force 제한**: 사용자×오디션 시간당(기존) + 오디션 단위 쿨다운·일 최대 + 기획사 일 force 횟수.
+- **문자 상한 env**(0=무제한, Dev 기본): `APP_TRANSLATION_QUEUE_GLOBAL_DAILY_BILLED_CHARACTERS`, `APP_TRANSLATION_QUEUE_GLOBALMONTHLYBILLEDCHARACTERS`, `APP_TRANSLATION_QUEUE_USER_DAILY_BILLED_CHARACTERS`, `APP_TRANSLATION_QUEUE_USER_MONTHLY_BILLED_CHARACTERS`, `APP_TRANSLATION_QUEUE_AGENCY_DAILY_BILLED_CHARACTERS`, `APP_TRANSLATION_QUEUE_AGENCY_MONTHLY_BILLED_CHARACTERS`, `APP_TRANSLATION_QUEUE_AUDITION_FORCE_COOLDOWN_SECONDS`, `APP_TRANSLATION_QUEUE_AUDITION_FORCE_MAX_PER_DAY`, `APP_TRANSLATION_QUEUE_AGENCY_FORCE_MAX_PER_DAY`.
+- **Prod 제안(월 $50 검토안, 미확정)**: 전역 월 3,000,000자·일 100,000자, 사용자 일/월 문자(비용 한도 병행 시 env로 $0.2/$1 환산), 기획사 일/월, force 쿨다운 600초·오디션 일 3회. **운영 기동**: 전역 일·월 문자 상한이 0이면 `TranslationProductionGuards`가 fail-fast.
+- 동작: 한도 초과 시 429 fail-closed. Google 단가 `APP_TRANSLATION_GOOGLE_MICRO_PER_MILLION_CHARS`.
+- **Cloud API 할당량**은 여전히 최종 차단층(앱 한도와 별도).
 - 예산 알림 vs 사용량 제한: Cloud Billing **예산 알림은 통지만**(자동 차단 아님). **API 할당량**(Cloud Translation "Characters per day/per minute")은 넘으면 호출이 거부되는 **실제 차단**.
 - 월 $50 검토안(확정 아님): 예산 $50, 알림 50%/90%/100% + 예상 100%. API 할당량 **일 100,000자**(월 약 300만 자 = 무료 50만 + 유료 250만 ≈ $50 상한). 앱 한도: 전체 월 문자 2,000,000 유지, 전체 월 비용 $1,000 → $50, 전체 일 비용 $100 → $5로 낮춤(Prod env). 위 우회 경로는 앱 한도로 못 막으므로 **API 할당량이 유일한 최종 차단** → 수정 전까지 필수.
 

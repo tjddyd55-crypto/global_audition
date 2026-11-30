@@ -1,5 +1,7 @@
 package com.audition.platform.application.i18n;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
@@ -55,6 +57,17 @@ public final class ContentLocales {
             return language;
         }
         return FALLBACK;
+    }
+
+    /**
+     * 오디션 동기 일괄 번역 대상: 서비스 1급 로케일(PRIMARY)에서 원문 제외(최대 7개).
+     * zh/zh-CN 중복 없음 — PRIMARY는 zh-CN·zh-TW만 포함한다.
+     */
+    public static List<String> autoTranslationTargets(String sourceLocale) {
+        String source = normalize(sourceLocale == null ? DEFAULT : sourceLocale);
+        List<String> ordered = new ArrayList<>(PRIMARY);
+        ordered.sort(String::compareTo);
+        return ordered.stream().filter(locale -> !locale.equals(source)).toList();
     }
 
     public static boolean isSupported(String raw) {

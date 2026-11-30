@@ -27,6 +27,20 @@ public class TranslationQueueProperties {
     private long agencyMonthlyCostMicroUsd = 200_000_000L;
     private long globalMonthlyCostMicroUsd = 1_000_000_000L;
     private long globalMonthlyBilledCharacters = 2_000_000L;
+    /** 전역 일 과금 문자 상한. 0이면 무제한(Dev 기본). */
+    private long globalDailyBilledCharacters = 0L;
+    /** 사용자 일·월 과금 문자 상한. 0이면 무제한. */
+    private long userDailyBilledCharacters = 0L;
+    private long userMonthlyBilledCharacters = 0L;
+    /** 기획사 일·월 과금 문자 상한. 0이면 무제한. */
+    private long agencyDailyBilledCharacters = 0L;
+    private long agencyMonthlyBilledCharacters = 0L;
+    /** 오디션 단위 force 재번역: 사용자 무관 쿨다운(초). 0=끔. */
+    private int auditionForceCooldownSeconds = 0;
+    /** 오디션당 UTC 일 force 최대 횟수. 0=무제한. */
+    private int auditionForceMaxPerDay = 0;
+    /** 기획사 UTC 일 force 최대 횟수. 0=무제한. */
+    private int agencyForceMaxPerDay = 0;
     /** 게시 시 작업량 제한에 걸린 작업을 버리지 않고 이 시간 뒤로 미룬다. */
     private int rateDeferSeconds = 60;
     /** 예산·시간당 상한에 걸린 작업을 미루는 시간. */
@@ -74,6 +88,22 @@ public class TranslationQueueProperties {
     public void setGlobalMonthlyCostMicroUsd(long globalMonthlyCostMicroUsd) { this.globalMonthlyCostMicroUsd = globalMonthlyCostMicroUsd; }
     public long getGlobalMonthlyBilledCharacters() { return globalMonthlyBilledCharacters; }
     public void setGlobalMonthlyBilledCharacters(long globalMonthlyBilledCharacters) { this.globalMonthlyBilledCharacters = globalMonthlyBilledCharacters; }
+    public long getGlobalDailyBilledCharacters() { return globalDailyBilledCharacters; }
+    public void setGlobalDailyBilledCharacters(long globalDailyBilledCharacters) { this.globalDailyBilledCharacters = globalDailyBilledCharacters; }
+    public long getUserDailyBilledCharacters() { return userDailyBilledCharacters; }
+    public void setUserDailyBilledCharacters(long userDailyBilledCharacters) { this.userDailyBilledCharacters = userDailyBilledCharacters; }
+    public long getUserMonthlyBilledCharacters() { return userMonthlyBilledCharacters; }
+    public void setUserMonthlyBilledCharacters(long userMonthlyBilledCharacters) { this.userMonthlyBilledCharacters = userMonthlyBilledCharacters; }
+    public long getAgencyDailyBilledCharacters() { return agencyDailyBilledCharacters; }
+    public void setAgencyDailyBilledCharacters(long agencyDailyBilledCharacters) { this.agencyDailyBilledCharacters = agencyDailyBilledCharacters; }
+    public long getAgencyMonthlyBilledCharacters() { return agencyMonthlyBilledCharacters; }
+    public void setAgencyMonthlyBilledCharacters(long agencyMonthlyBilledCharacters) { this.agencyMonthlyBilledCharacters = agencyMonthlyBilledCharacters; }
+    public int getAuditionForceCooldownSeconds() { return auditionForceCooldownSeconds; }
+    public void setAuditionForceCooldownSeconds(int auditionForceCooldownSeconds) { this.auditionForceCooldownSeconds = auditionForceCooldownSeconds; }
+    public int getAuditionForceMaxPerDay() { return auditionForceMaxPerDay; }
+    public void setAuditionForceMaxPerDay(int auditionForceMaxPerDay) { this.auditionForceMaxPerDay = auditionForceMaxPerDay; }
+    public int getAgencyForceMaxPerDay() { return agencyForceMaxPerDay; }
+    public void setAgencyForceMaxPerDay(int agencyForceMaxPerDay) { this.agencyForceMaxPerDay = agencyForceMaxPerDay; }
     public int getRateDeferSeconds() { return rateDeferSeconds; }
     public void setRateDeferSeconds(int rateDeferSeconds) { this.rateDeferSeconds = rateDeferSeconds; }
     public int getBudgetDeferSeconds() { return budgetDeferSeconds; }

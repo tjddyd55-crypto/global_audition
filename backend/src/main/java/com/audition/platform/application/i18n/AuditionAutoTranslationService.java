@@ -14,7 +14,7 @@ import com.audition.platform.application.i18n.translation.TranslationDraft;
 import com.audition.platform.application.i18n.translation.TranslationDraftValidator;
 import com.audition.platform.application.i18n.translation.TranslationProvider;
 import com.audition.platform.application.i18n.translation.TranslationProviderException;
-import com.audition.platform.application.i18n.translation.TranslationSource;
+import com.audition.platform.application.i18n.translation.TranslationCharacterEstimator;
 import com.audition.platform.application.i18n.translation.TranslationSource;
 import com.audition.platform.domain.audition.Audition;
 import com.audition.platform.domain.audition.AuditionRepository;
@@ -77,10 +77,7 @@ public class AuditionAutoTranslationService {
         Audition audition = load(auditionId);
         requireOwnerOrAdmin(audition);
         List<AuditionTranslationView> views = new ArrayList<>();
-        for (String locale : ContentLocales.SUPPORTED) {
-            if (locale.equals(authoringLocale(audition))) {
-                continue;
-            }
+        for (String locale : ContentLocales.autoTranslationTargets(authoringLocale(audition))) {
             views.add(translateOne(audition, locale, force));
         }
         return views;
@@ -114,10 +111,12 @@ public class AuditionAutoTranslationService {
         UUID intakeJobId = reserveQuotaAndIntake(audition, locale, force, userId, agencyId);
         Long seenVersion = existing.map(AuditionTranslation::getRowVersion).orElse(null);
         UUID attemptId = attemptRecorder.start(audition.getId(), locale, translationProvider.providerId());
+        TranslationSource source = TranslationSource.fromAudition(audition);
+        int estimatedCharacters = TranslationCharacterEstimator.fromSource(source);
         UUID contentAttemptId = attemptRecorder.startContent(new NewAttempt(
                 UUID.randomUUID(), ContentTypes.AUDITION_POSTING, audition.getId(), locale, intakeJobId,
                 userId, agencyId, translationProvider.providerId()));
-        TranslationSource source = TranslationSource.fromAudition(audition);
+        quota.reserveForProviderCall(contentAttemptId, userId, agencyId, estimatedCharacters);
         String targetLocale = ContentLocales.normalize(locale);
         try {
             TranslationDocumentDraft document = translationProvider.translateDocument(
@@ -167,7 +166,7 @@ public class AuditionAutoTranslationService {
     private UUID reserveQuotaAndIntake(
             Audition audition, String locale, boolean force, UUID userId, UUID agencyId) {
         if (force) {
-            quota.checkAuditionForce(userId, audition.getId());
+            quota.checkAuditionForce(userId, agencyId, audition.getId());
         }
         quota.check(userId, agencyId);
         quota.requireExecutionAllowed(userId, agencyId);

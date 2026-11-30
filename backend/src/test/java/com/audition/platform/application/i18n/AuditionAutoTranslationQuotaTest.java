@@ -56,7 +56,7 @@ class AuditionAutoTranslationQuotaTest {
         when(provider.providerId()).thenReturn("MOCK");
         when(provider.isConfigured()).thenReturn(true);
         when(attemptRecorder.start(any(), any(), any())).thenReturn(UUID.randomUUID());
-        when(attemptRecorder.startContent(any())).thenReturn(UUID.randomUUID());
+        when(attemptRecorder.startContent(any())).thenAnswer(invocation -> store.insertAttempt(invocation.getArgument(0)));
         when(attemptRecorder.finish(any(), any(), any(), any())).thenReturn(new AuditionTranslationAttempt());
         when(translationRepository.findById(any())).thenReturn(Optional.empty());
         when(translationRepository.saveAndFlush(any())).thenAnswer(invocation -> invocation.getArgument(0));

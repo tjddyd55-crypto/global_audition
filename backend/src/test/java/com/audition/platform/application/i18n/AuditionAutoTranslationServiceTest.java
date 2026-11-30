@@ -37,6 +37,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.mock;
@@ -64,6 +65,7 @@ class AuditionAutoTranslationServiceTest {
         provider = mock(TranslationProvider.class);
         attemptRecorder = mock(TranslationAttemptRecorder.class);
         quota = mock(ContentTranslationQuota.class);
+        org.mockito.Mockito.doNothing().when(quota).reserveForProviderCall(any(), any(), any(), anyInt());
         contentStore = mock(ContentTranslationStore.class);
         costEstimator = mock(TranslationCostEstimator.class);
         when(provider.providerId()).thenReturn("OPENAI_COMPATIBLE");
@@ -78,7 +80,9 @@ class AuditionAutoTranslationServiceTest {
             return attempt;
         });
         when(contentStore.recordIntakeJob(any())).thenAnswer(invocation -> invocation.<com.audition.platform.application.i18n.content.ContentTranslationRows.NewJob>getArgument(0).id());
-        when(attemptRecorder.startContent(any())).thenReturn(UUID.randomUUID());
+        when(contentStore.insertAttempt(any())).thenAnswer(invocation -> invocation.<com.audition.platform.application.i18n.content.ContentTranslationRows.NewAttempt>getArgument(0).id());
+        when(attemptRecorder.startContent(any())).thenAnswer(invocation ->
+                contentStore.insertAttempt(invocation.getArgument(0)));
         when(costEstimator.estimateMicroUsd(any())).thenReturn(0L);
         service = new AuditionAutoTranslationService(
                 auditionRepository, translationRepository, provider, attemptRecorder, quota, contentStore, costEstimator);

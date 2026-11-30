@@ -5,6 +5,7 @@ import com.audition.platform.application.i18n.content.ContentTranslationRows.Con
 import com.audition.platform.application.i18n.content.ContentTranslationRows.NewJob;
 import com.audition.platform.application.i18n.content.ContentTranslationRows.StoredTranslation;
 import com.audition.platform.application.i18n.content.ContentTranslationSource;
+import com.audition.platform.application.i18n.content.ContentTranslationQuota;
 import com.audition.platform.application.i18n.content.ContentTranslationWorker;
 import com.audition.platform.application.i18n.content.ContentTypes;
 import com.audition.platform.application.i18n.content.MemoryContentTranslationStore;
@@ -232,9 +233,10 @@ class GoogleCloudTranslationProviderTest {
         fields.put("introText", "원문");
         UUID id = UUID.randomUUID();
         ContentTranslationSource source = anyIntro(fields);
+        ContentTranslationQuota quota = new ContentTranslationQuota(store, properties);
         ContentTranslationWorker worker = new ContentTranslationWorker(
                 store, List.of(source), provider, recorder,
-                new TranslationCostEstimator(properties, settings), properties, MAPPER);
+                new TranslationCostEstimator(properties, settings), properties, MAPPER, quota);
         store.insertTranslation(new StoredTranslation(
                 ContentTypes.APPLICATION_INTRO, id, "en", "ko", "hash", 1L,
                 "{\"introText\":\"사람이 고친 문장\"}",

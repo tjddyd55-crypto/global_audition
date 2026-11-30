@@ -30,6 +30,10 @@ import static org.junit.jupiter.api.Assertions.*;
         "spring.datasource.password=${TEST_DB_PASSWORD:postgres}",
         "audition.voting-db-verify=false",
         "app.translation.queue.enabled=false",
+        "app.translation.queue.global-daily-billed-characters=100000",
+        "app.translation.queue.global-monthly-billed-characters=3000000",
+        "app.r2.bucket=prod-public-test",
+        "app.r2.private-bucket=prod-private-test",
         "RAILWAY_ENVIRONMENT_NAME=production",
 })
 class ProductionPayPalAndTestCreditBlockIT {
