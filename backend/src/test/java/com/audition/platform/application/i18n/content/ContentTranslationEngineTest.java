@@ -73,9 +73,10 @@ class ContentTranslationEngineTest {
         service = new ContentTranslationService(
                 java.util.List.of(source), store, new ContentTranslationQuota(store, properties),
                 new LocaleRegistry(), properties, new ObjectMapper());
+        ContentTranslationQuota quota = new ContentTranslationQuota(store, properties);
         worker = new ContentTranslationWorker(
                 store, java.util.List.of(source), provider, recorder,
-                new TranslationCostEstimator(properties), properties, new ObjectMapper());
+                new TranslationCostEstimator(properties), properties, new ObjectMapper(), quota);
     }
 
     @Test

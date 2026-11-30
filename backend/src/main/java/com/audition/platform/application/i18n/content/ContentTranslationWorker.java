@@ -7,6 +7,7 @@ import com.audition.platform.application.i18n.content.ContentTranslationRows.Con
 import com.audition.platform.application.i18n.content.ContentTranslationRows.NewAttempt;
 import com.audition.platform.application.i18n.content.ContentTranslationRows.StoredJob;
 import com.audition.platform.application.i18n.content.ContentTranslationRows.StoredTranslation;
+import com.audition.platform.application.i18n.translation.TranslationCharacterEstimator;
 import com.audition.platform.application.i18n.translation.TranslationDocumentDraft;
 import com.audition.platform.application.i18n.translation.TranslationDraftValidator;
 import com.audition.platform.application.i18n.translation.TranslationProvider;
@@ -47,7 +48,8 @@ public class ContentTranslationWorker {
             TranslationAttemptRecorder attempts,
             TranslationCostEstimator costs,
             TranslationQueueProperties properties,
-            ObjectMapper objectMapper) {
+            ObjectMapper objectMapper,
+            ContentTranslationQuota quota) {
         this.store = store;
         this.sources = sources;
         this.provider = provider;
@@ -55,7 +57,7 @@ public class ContentTranslationWorker {
         this.costs = costs;
         this.properties = properties;
         this.objectMapper = objectMapper;
-        this.quota = new ContentTranslationQuota(store, properties);
+        this.quota = quota;
     }
 
     public int drain() {
@@ -124,6 +126,8 @@ public class ContentTranslationWorker {
                 UUID.randomUUID(), job.contentType(), job.contentId(), job.locale(), job.id(),
                 job.requestedBy(), job.agencyId(), provider.providerId()));
         try {
+            int estimate = TranslationCharacterEstimator.fromFields(snapshot.fields());
+            quota.reserveForProviderCall(attemptId, job.requestedBy(), job.agencyId(), estimate);
             TranslationDocumentDraft draft = provider.translateDocument(snapshot.sourceLocale(), snapshot.fields(), job.locale());
             TranslationDraftValidator.validateFields(snapshot.fields(), draft.fields());
             Long cost = costs.estimateMicroUsd(draft.usage());

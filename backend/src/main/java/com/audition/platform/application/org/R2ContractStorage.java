@@ -35,6 +35,7 @@ public class R2ContractStorage implements ContractObjectStorage {
             @Qualifier("r2S3Client") ObjectProvider<S3Client> clients,
             @Value("${app.r2.endpoint:}") String endpoint,
             @Value("${app.r2.bucket:}") String bucket,
+            @Value("${app.r2.private-bucket:}") String privateBucket,
             @Value("${app.r2.access-key:}") String accessKey,
             @Value("${app.r2.secret-key:}") String secretKey,
             @Value("${app.r2.region:auto}") String region) {
@@ -48,7 +49,8 @@ public class R2ContractStorage implements ContractObjectStorage {
         }
         String signingRegion = StringUtils.hasText(region) ? region.trim() : "auto";
         this.client = existing;
-        this.bucket = bucket.trim();
+        String publicBucket = bucket.trim();
+        this.bucket = StringUtils.hasText(privateBucket) ? privateBucket.trim() : publicBucket;
         this.presigner = S3Presigner.builder()
                 .endpointOverride(URI.create(endpoint.trim()))
                 .credentialsProvider(StaticCredentialsProvider.create(

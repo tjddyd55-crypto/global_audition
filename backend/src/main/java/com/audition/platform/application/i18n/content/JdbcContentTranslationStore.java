@@ -140,7 +140,8 @@ public class JdbcContentTranslationStore implements ContentTranslationStore {
         jdbc.update("""
                 UPDATE content_translation_attempts
                 SET status = ?, error_code = ?, error_message = ?, prompt_tokens = ?, completion_tokens = ?,
-                    total_tokens = ?, billed_characters = ?, estimated_cost_micro_usd = ?, finished_at = NOW()
+                    total_tokens = ?, billed_characters = ?, reserved_billed_characters = NULL,
+                    estimated_cost_micro_usd = ?, finished_at = NOW()
                 WHERE id = ?
                 """,
                 finish.status(), finish.errorCode(), finish.errorMessage(), prompt, completion, total, billed,
@@ -187,6 +188,41 @@ public class JdbcContentTranslationStore implements ContentTranslationStore {
                 """,
                 Integer.class, userId, ContentTypes.AUDITION_POSTING, auditionId, Timestamp.from(since));
         return value == null ? 0 : value;
+    }
+
+    @Override
+    public int countAuditionForceIntakesSince(UUID auditionId, Instant since) {
+        Integer value = jdbc.queryForObject("""
+                SELECT COUNT(*) FROM content_translation_jobs
+                WHERE content_type = ? AND content_id = ? AND force = TRUE AND created_at >= ?
+                """,
+                Integer.class, ContentTypes.AUDITION_POSTING, auditionId, Timestamp.from(since));
+        return value == null ? 0 : value;
+    }
+
+    @Override
+    public int countAgencyForceIntakesSince(UUID agencyId, Instant since) {
+        Integer value = jdbc.queryForObject("""
+                SELECT COUNT(*) FROM content_translation_jobs
+                WHERE agency_id = ? AND force = TRUE AND created_at >= ?
+                """,
+                Integer.class, agencyId, Timestamp.from(since));
+        return value == null ? 0 : value;
+    }
+
+    @Override
+    public void acquireQuotaSerializationLock() {
+        jdbc.execute("SELECT pg_advisory_xact_lock(876543210)");
+    }
+
+    @Override
+    public boolean tryMarkReservedCharacters(UUID attemptId, int characters) {
+        int updated = jdbc.update("""
+                UPDATE content_translation_attempts
+                SET reserved_billed_characters = ?
+                WHERE id = ? AND status = 'PENDING' AND reserved_billed_characters IS NULL
+                """, characters, attemptId);
+        return updated == 1;
     }
 
     @Override
@@ -344,9 +380,43 @@ public class JdbcContentTranslationStore implements ContentTranslationStore {
 
     @Override
     public long sumGlobalBilledCharactersSince(Instant since) {
-        Long value = jdbc.queryForObject(
-                "SELECT COALESCE(SUM(billed_characters), 0) FROM content_translation_attempts WHERE started_at >= ?",
-                Long.class, Timestamp.from(since));
+        return sumGlobalEffectiveBilledCharactersSince(since);
+    }
+
+    @Override
+    public long sumGlobalEffectiveBilledCharactersSince(Instant since) {
+        return sumEffectiveCharacters(
+                "SELECT COALESCE(SUM(" + effectiveCharExpr() + "), 0) FROM content_translation_attempts WHERE started_at >= ?",
+                Timestamp.from(since));
+    }
+
+    @Override
+    public long sumUserEffectiveBilledCharactersSince(UUID userId, Instant since) {
+        return sumEffectiveCharacters(
+                "SELECT COALESCE(SUM(" + effectiveCharExpr() + "), 0) FROM content_translation_attempts "
+                        + "WHERE requested_by = ? AND started_at >= ?",
+                userId, Timestamp.from(since));
+    }
+
+    @Override
+    public long sumAgencyEffectiveBilledCharactersSince(UUID agencyId, Instant since) {
+        return sumEffectiveCharacters(
+                "SELECT COALESCE(SUM(" + effectiveCharExpr() + "), 0) FROM content_translation_attempts "
+                        + "WHERE agency_id = ? AND started_at >= ?",
+                agencyId, Timestamp.from(since));
+    }
+
+    private static String effectiveCharExpr() {
+        return """
+                CASE
+                    WHEN status = 'PENDING' AND reserved_billed_characters IS NOT NULL THEN reserved_billed_characters
+                    WHEN billed_characters IS NOT NULL THEN billed_characters
+                    ELSE 0
+                END""";
+    }
+
+    private long sumEffectiveCharacters(String sql, Object... args) {
+        Long value = jdbc.queryForObject(sql, Long.class, args);
         return value == null ? 0L : value;
     }
 

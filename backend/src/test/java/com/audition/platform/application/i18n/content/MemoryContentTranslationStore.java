@@ -126,6 +126,7 @@ public class MemoryContentTranslationStore implements ContentTranslationStore {
                 attempt.errorCode = finish.errorCode();
                 attempt.usage = finish.usage();
                 attempt.cost = finish.estimatedCostMicroUsd();
+                attempt.reservedBilledCharacters = null;
             }
         }
     }
@@ -155,6 +156,41 @@ public class MemoryContentTranslationStore implements ContentTranslationStore {
                         && row.force
                         && !row.createdAt.isBefore(since))
                 .count();
+    }
+
+    @Override
+    public synchronized int countAuditionForceIntakesSince(UUID auditionId, Instant since) {
+        return (int) jobs.stream()
+                .filter(row -> auditionId.equals(row.contentId)
+                        && ContentTypes.AUDITION_POSTING.equals(row.type)
+                        && row.force
+                        && !row.createdAt.isBefore(since))
+                .count();
+    }
+
+    @Override
+    public synchronized int countAgencyForceIntakesSince(UUID agencyId, Instant since) {
+        return (int) jobs.stream()
+                .filter(row -> agencyId.equals(row.agencyId) && row.force && !row.createdAt.isBefore(since))
+                .count();
+    }
+
+    @Override
+    public synchronized void acquireQuotaSerializationLock() {
+        // Memory store uses synchronized methods.
+    }
+
+    @Override
+    public synchronized boolean tryMarkReservedCharacters(UUID attemptId, int characters) {
+        for (MutableAttempt attempt : attempts) {
+            if (attempt.id.equals(attemptId)
+                    && ContentTypes.JOB_PENDING.equals(attempt.status)
+                    && attempt.reservedBilledCharacters == null) {
+                attempt.reservedBilledCharacters = characters;
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override
@@ -277,10 +313,41 @@ public class MemoryContentTranslationStore implements ContentTranslationStore {
 
     @Override
     public synchronized long sumGlobalBilledCharactersSince(Instant since) {
+        return sumGlobalEffectiveBilledCharactersSince(since);
+    }
+
+    @Override
+    public synchronized long sumGlobalEffectiveBilledCharactersSince(Instant since) {
         return attempts.stream()
-                .filter(row -> !row.startedAt.isBefore(since) && row.usage != null && row.usage.billedCharacters() != null)
-                .mapToLong(row -> row.usage.billedCharacters())
+                .filter(row -> !row.startedAt.isBefore(since))
+                .mapToLong(MemoryContentTranslationStore::effectiveCharacters)
                 .sum();
+    }
+
+    @Override
+    public synchronized long sumUserEffectiveBilledCharactersSince(UUID userId, Instant since) {
+        return attempts.stream()
+                .filter(row -> userId.equals(row.requestedBy) && !row.startedAt.isBefore(since))
+                .mapToLong(MemoryContentTranslationStore::effectiveCharacters)
+                .sum();
+    }
+
+    @Override
+    public synchronized long sumAgencyEffectiveBilledCharactersSince(UUID agencyId, Instant since) {
+        return attempts.stream()
+                .filter(row -> agencyId.equals(row.agencyId) && !row.startedAt.isBefore(since))
+                .mapToLong(MemoryContentTranslationStore::effectiveCharacters)
+                .sum();
+    }
+
+    private static long effectiveCharacters(MutableAttempt row) {
+        if (ContentTypes.JOB_PENDING.equals(row.status) && row.reservedBilledCharacters != null) {
+            return row.reservedBilledCharacters;
+        }
+        if (row.usage != null && row.usage.billedCharacters() != null) {
+            return row.usage.billedCharacters();
+        }
+        return 0L;
     }
 
     public synchronized List<StoredJob> jobs() {
@@ -357,6 +424,7 @@ public class MemoryContentTranslationStore implements ContentTranslationStore {
         private String errorCode;
         private com.audition.platform.application.i18n.translation.ProviderUsage usage;
         private Long cost;
+        private Integer reservedBilledCharacters;
 
         private MutableAttempt(NewAttempt attempt) {
             this.id = attempt.id();

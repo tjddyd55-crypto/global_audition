@@ -21,6 +21,8 @@ app:
     access-key: ${R2_ACCESS_KEY:${AWS_ACCESS_KEY_ID:}}
     secret-key: ${R2_SECRET_KEY:${AWS_SECRET_ACCESS_KEY:}}
     bucket: ${R2_BUCKET:${AWS_BUCKET:}}
+    # 계약·개인 문서 전용 비공개 버킷. 미설정 시 bucket(공개 이미지) 폴백 — Dev 호환.
+    private-bucket: ${R2_PRIVATE_BUCKET:}
     public-url: ${R2_PUBLIC_URL:${AWS_S3_PUBLIC_BASE_URL:}}
     region: ${AWS_REGION:auto}
   # 향후 영상·대용량 파일 전용 AWS S3. 이미지와 클라이언트 빈을 공유하지 않는다.
@@ -60,7 +62,16 @@ app:
       user-monthly-cost-micro-usd: 50000000
       agency-monthly-cost-micro-usd: 200000000
       global-monthly-cost-micro-usd: 1000000000
-      global-monthly-billed-characters: 2000000
+      global-monthly-billed-characters: ${APP_TRANSLATION_QUEUE_GLOBALMONTHLYBILLEDCHARACTERS:2000000}
+      # 0=무제한(Dev). Prod 제안: 100000 (일 ~$2 상한).
+      global-daily-billed-characters: ${APP_TRANSLATION_QUEUE_GLOBAL_DAILY_BILLED_CHARACTERS:0}
+      user-daily-billed-characters: ${APP_TRANSLATION_QUEUE_USER_DAILY_BILLED_CHARACTERS:0}
+      user-monthly-billed-characters: ${APP_TRANSLATION_QUEUE_USER_MONTHLY_BILLED_CHARACTERS:0}
+      agency-daily-billed-characters: ${APP_TRANSLATION_QUEUE_AGENCY_DAILY_BILLED_CHARACTERS:0}
+      agency-monthly-billed-characters: ${APP_TRANSLATION_QUEUE_AGENCY_MONTHLY_BILLED_CHARACTERS:0}
+      audition-force-cooldown-seconds: ${APP_TRANSLATION_QUEUE_AUDITION_FORCE_COOLDOWN_SECONDS:0}
+      audition-force-max-per-day: ${APP_TRANSLATION_QUEUE_AUDITION_FORCE_MAX_PER_DAY:0}
+      agency-force-max-per-day: ${APP_TRANSLATION_QUEUE_AGENCY_FORCE_MAX_PER_DAY:0}
       # 0이면 추정 비용은 0. 실사용 단가는 환경 변수로만 넣는다.
       input-micro-usd-per-million: ${APP_TRANSLATION_INPUT_MICRO_PER_MILLION:0}
       output-micro-usd-per-million: ${APP_TRANSLATION_OUTPUT_MICRO_PER_MILLION:0}
