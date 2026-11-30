@@ -174,7 +174,8 @@ class PointSettlementExclusionIT {
         assertEquals(settlement.targetRevenueUsd(), metrics.feePerformanceUsd());
         assertEquals(metrics.settlementBaseUsd(), metrics.feePerformanceUsd());
         assertEquals(0L, metrics.freeUsageCredits());
-        assertEquals(1L, metrics.paidUsageCredits());
+        assertEquals(3L, metrics.paidUsageCredits(), "유료 크레딧 지원 1건(수수료 3
+크레딧)");
     }
 
     private void shiftOctoberUses(UUID pointUser, UUID paidUser) {
