@@ -60,9 +60,10 @@ class ProductionFlywayFreshInstallIT {
                 rs.next();
                 assertEquals(0, rs.getInt("c"));
             }
-            try (ResultSet rs = st.executeQuery("SELECT MAX(version) AS v FROM flyway_schema_history")) {
+            try (ResultSet rs = st.executeQuery(
+                    "SELECT version FROM flyway_schema_history ORDER BY installed_rank DESC LIMIT 1")) {
                 rs.next();
-                int latestVersion = rs.getInt("v");
+                int latestVersion = Integer.parseInt(rs.getString("version"));
                 assertTrue(latestVersion >= 85, () -> "latest flyway version=" + latestVersion);
             }
         }

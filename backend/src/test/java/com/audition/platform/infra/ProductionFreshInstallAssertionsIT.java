@@ -41,15 +41,23 @@ class ProductionFreshInstallAssertionsIT {
     }
 
     @Test
-    void minorPoliciesCarryDevDefaultNotes() {
+    void minorPolicyNotesMatchPostV72FlywayState() {
         TestDatabase.assertLocal();
         List<Map<String, Object>> rows = jdbc.queryForList(
                 "SELECT country_code, note FROM country_minor_policies WHERE note IS NOT NULL");
         assertFalse(rows.isEmpty());
         for (Map<String, Object> row : rows) {
+            String country = String.valueOf(row.get("country_code"));
             String note = String.valueOf(row.get("note"));
-            assertTrue(note.contains("Dev 기본값"),
-                    () -> "expected Dev default note for " + row.get("country_code") + " got: " + note);
+            assertFalse(note.isBlank());
+            if ("KR".equals(country)) {
+                assertTrue(note.contains("한국 초기 기준"), () -> "KR note: " + note);
+            } else if ("DEFAULT".equals(country)) {
+                assertTrue(note.contains("Dev 기본값"), () -> "DEFAULT note: " + note);
+            } else {
+                assertTrue(note.contains("미확정") || note.contains("Dev 기본값"),
+                        () -> "expected policy note for " + country + ": " + note);
+            }
         }
     }
 
