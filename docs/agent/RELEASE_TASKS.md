@@ -1,7 +1,23 @@
 # RELEASE_TASKS — 정식 출시 작업 목록
 
-갱신: 2026-11-29 KST · 상태: PASS / PARTIAL / IN PROGRESS / WAITING FOR CODEX / BLOCKED / NOT TESTED / FAIL
-Codex 상태: 사용량 제한(재설정 시각 미확인). 재개 지시는 `CODEX_HANDOFF.md`.
+갱신: 2026-11-30 KST (t188u·t189u) · 상태: PASS / PARTIAL / IN PROGRESS / DEFERRED / BLOCKED / NOT TESTED / FAIL
+역할(t189u): **Grok Bot** 총괄·검증·PR·Railway·외부 설정 / **Cursor(Composer 2.5)** 기본 개발 / **Codex** 보조(독립 코드 리뷰·복잡한 오류 분석만). 같은 파일 동시 수정 금지.
+현재 Cursor 진행 중 작업 보고: `docs/agent/CURSOR_DEV_REPORT.md`(Cursor 소유).
+
+## 우선순위 (t189u)
+| P | 내용 | 담당 | 상태 |
+| --- | --- | --- | --- |
+| P0 | 기본 관리자·MOCK 결제 보안 수정 보호 | Grok | PASS (PR #184) — 회귀 시 재확인 |
+| P1 | 토스페이먼츠 통합 결제 코드 검토 + 해외 심사 대기. **PayPal 직접 연동 DEFERRED**(Prod 비활성 유지) | Cursor / 사용자(심사) | IN PROGRESS (코드 검토) · BLOCKED (토스 해외 심사) |
+| P2 | Android 운영 환경(Prod API, Firebase, FCM, HTTPS App Links, EAS 운영 빌드 설정) + Bilibili 플래그 | Cursor | IN PROGRESS · Firebase Prod/도메인은 사용자 승인 대기 |
+| P3 | 신규 Prod DB 검증(전체 Flyway, 운영 기본 데이터, 관리자 보안, 테스트 데이터 차단) | Cursor(CI 고정) / Grok(재현 PASS) | IN PROGRESS |
+| P4 | 운영 서버·보안(Railway, R2, 도메인, SSL, 번역, 환경변수·권한) | Grok / 사용자 | BLOCKED (승인·결정 대기, 계획 PRODUCTION_READINESS §0) |
+| P5 | 전체 테스트·회귀 | Cursor + Grok | NOT TESTED |
+| P6 | 운영 정책·외부 승인 | 사용자 / 법무 | PARTIAL (t188u 반영 초안) |
+| P7 | 출시 후보 확정 | Grok | NOT TESTED |
+| P8 | 사용자 승인 후 정식 전환 | 사용자 | NOT TESTED |
+
+## 세부 작업
 
 | # | 작업 | 담당 | 상태 | 비고 |
 | --- | --- | --- | --- | --- |
@@ -20,21 +36,21 @@ Codex 상태: 사용량 제한(재설정 시각 미확인). 재개 지시는 `CO
 | 2.3 | Firebase Prod | 사용자 | BLOCKED | 분리 계획 작성(Spark 무료), 생성 승인 필요 |
 | 2.4 | EAS/Play | 사용자 | BLOCKED | Play Console 로그인 확인 목록 작성(§7-1) |
 | 2.5 | 도메인 | 사용자 | BLOCKED | 구매 이력 없음(읽기 전용 조회) |
-| 2.6 | Toss | 사용자 | BLOCKED | 필요 자료 목록 작성(§7) |
-| 2.7 | PayPal | Codex/사용자 | WAITING FOR CODEX | P1(첫 출시 포함) + Sandbox 자격 필요 |
-| 2.8 | Google 번역 운영 | 사용자 | BLOCKED | 사용량 시뮬레이션 완료, 예산 $50/월 권장(미설정) |
+| 2.6 | 토스페이먼츠 통합 결제(해외 포함) | 사용자 | BLOCKED | 해외 결제 심사 대기. 문의 초안 `toss-inquiry-draft.md`(미발송) |
+| 2.7 | PayPal 직접 연동 | — | DEFERRED | 토스 해외 계약 범위 확인 대기. 코드 유지·Prod 비활성, PayPal 키 요청 안 함 |
+| 2.8 | Google 번역 운영 | 사용자 | BLOCKED | 사용량·비용 제한 방법 정리(PRODUCTION_READINESS §0). 월 $50은 검토안 |
 | 2.9 | Bilibili 상업 이용 | 사용자 | BLOCKED | 중·영 문의 초안(미발송) + P2-B 기능 플래그 |
-| 2.10 | 운영 정책 문서 | 사용자/법무 | PARTIAL | `docs/policies/` 10종 초안(법률 검토 전) |
-| 3.1 | Codex 재개 지시 | Grok | PASS | CODEX_HANDOFF.md |
+| 2.10 | 운영 정책 문서 | 사용자/법무 | PARTIAL | `docs/policies/` 10종 t188u 반영(법률 검토 전) + 미성년자 구현 비교 `minor-policy-review.md` |
+| 3.1 | 개발 지시 문서 | Grok | PASS | CODEX_HANDOFF.md(이제 Cursor 기본 / Codex 보조) |
 | 4.0 | P0 기본 관리자·MOCK 차단 | Grok | PASS | PR #184, develop 36aecaa, Dev SUCCESS |
-| 4.1 | P1 PayPal | Codex | WAITING FOR CODEX | 첫 출시 포함 |
-| 4.2 | P2 Android / P2-B Bilibili 플래그 | Codex | WAITING FOR CODEX | |
-| 4.3 | P3~P5 | Codex | WAITING FOR CODEX | |
-| 5.x | Dev 최종 검증·Sandbox | Grok+Codex | NOT TESTED | |
+| 4.1 | P1 토스 통합 결제 검토 / PayPal 직접 | Cursor | IN PROGRESS / DEFERRED | PayPal 직접은 Prod 비활성만 |
+| 4.2 | P2 Android / Bilibili 플래그 | Cursor | IN PROGRESS | |
+| 4.3 | P3 빈 DB CI 고정·크레딧/정산 점검, P4 코드 항목, P5 | Cursor | IN PROGRESS / NOT TESTED | |
+| 5.x | Dev 최종 검증·토스 TEST | Grok+Cursor | NOT TESTED | 토스 TEST E2E는 공식 테스트 키 필요 |
 | 6.x | 출시 후보 고정 | Grok | NOT TESTED | |
 | 7.x | 사용자 최종 승인 | 사용자 | NOT TESTED | |
 | 8.x | 정식 전환 | 승인 후 | NOT TESTED | |
 
 ## 기존 QA 잔여 (170건 기준, 원본: Grok 박스 `검증결과/final-qa/REPORT.md`)
-- NOT IMPLEMENTED 4건(중국어 간체·번체, 푸시, App Links)은 이후 Codex PR #171~#179에서 구현·검증 보고됨 → 출시 전 회귀에서 재확인.
+- NOT IMPLEMENTED 4건(중국어 간체·번체, 푸시, App Links)은 이후 PR #171~#179에서 구현·검증 보고됨 → 출시 전 회귀에서 재확인.
 - PARTIAL 7건(크레딧·포인트 표시 구분, 모바일 웹 지원 등)·NOT TESTED 1건(S25 채널 수정·7개 언어)은 Phase 5에서 재검증.

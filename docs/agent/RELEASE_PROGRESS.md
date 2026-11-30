@@ -94,3 +94,13 @@
 | 빈 DB 운영 재현 | PASS | 박스 일회용 PG17 + develop jar, `RAILWAY_ENVIRONMENT_NAME=production`, `APP_PAYMENT_MOCK_ALLOWED=true`: V1→V85, 시드 SUSPENDED/APPLICANT, 활성 관리자 0 → ERROR 로그, 비밀 변수로 생성 후 로그인 200, 다른 비밀번호로 재기동해도 원래 비밀번호 200·관리 계정 1개. DB 삭제함 |
 | Railway 변수 | 변경 | Dev Backend `APP_PAYMENT_MOCK_ALLOWED=true`만 추가. Prod 변경 없음 |
 | P1/P2/P2-B | WAITING FOR CODEX | 외부 자격 없이 견고하게 끝낼 수 있는 범위가 작아 문서화(CODEX_HANDOFF) |
+
+## 2026-11-30 (KST) — t188u 정책·결제 구조, t189u 개발 도구 변경 반영 (Grok Bot, 문서만)
+| 항목 | 상태 | 내용 |
+| --- | --- | --- |
+| 정책 초안 10종 | PARTIAL | t188u 반영: 1 USD = 1 Credit, 환전·양도 불가, 패키지 관리자 설정(5/10/20/50 = 검토안), 유료/무료 크레딧·포인트 구분, 국가별 지원비, 포인트 관리자 토글·유효기간 없음·부정 회수 감사 기록, 정산 본사 60%/파트너 40%(기존 기획 기본안, 계약별), 공고 기획사 국가 귀속, 사용된 유료 크레딧만, 월 정산. PayPal 직접 문구 → 토스 통합 결제. 표시 규칙: 기존 확정 / 기존 기획 기본안 / 신규 검토안 / 사용자 검토. 법률 검토 전 |
+| 미성년자 구현 비교 | PASS(검토) | `docs/policies/minor-policy-review.md`: 하한 연령 없음, 미성년 영상 공개 범위 제한 미구현, 미성년 결제 취소 절차 없음, KR 외 값 미확정 |
+| 토스 문의 초안 | PASS(초안) | `docs/agent/toss-inquiry-draft.md` 미발송. Gmail에 가맹 심사 메일 없음 |
+| PayPal 직접 | DEFERRED | 토스 해외 계약 범위 확인 대기 |
+| 담당 전환 | PASS | WAITING FOR CODEX → Cursor. Codex 보조 전용. 우선순위 P0~P8 |
+| 운영 준비 보고 | PASS(보고) | R2 Prod 버킷 없음(생성 안 함, 예상 월 $0), Firebase Spark 계획, 번역 비용 제한 방법, 도메인 없음·Railway SSL 정상, Play 필요 항목 → PRODUCTION_READINESS §0 |
