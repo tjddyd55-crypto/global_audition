@@ -8,6 +8,7 @@ import com.audition.platform.application.i18n.content.ContentTranslationRows.New
 import com.audition.platform.application.i18n.content.ContentTranslationRows.NewJob;
 import com.audition.platform.application.i18n.content.ContentTranslationStore;
 import com.audition.platform.application.i18n.content.ContentTypes;
+import com.audition.platform.application.i18n.content.EffectiveTranslationQueueLimits;
 import com.audition.platform.application.i18n.content.TranslationCostEstimator;
 import com.audition.platform.application.i18n.translation.TranslationDocumentDraft;
 import com.audition.platform.application.i18n.translation.TranslationDraft;
@@ -47,6 +48,7 @@ public class AuditionAutoTranslationService {
     private final ContentTranslationQuota quota;
     private final ContentTranslationStore contentStore;
     private final TranslationCostEstimator costEstimator;
+    private final EffectiveTranslationQueueLimits queueLimits;
 
     public AuditionAutoTranslationService(
             AuditionRepository auditionRepository,
@@ -55,7 +57,8 @@ public class AuditionAutoTranslationService {
             TranslationAttemptRecorder attemptRecorder,
             ContentTranslationQuota quota,
             ContentTranslationStore contentStore,
-            TranslationCostEstimator costEstimator) {
+            TranslationCostEstimator costEstimator,
+            EffectiveTranslationQueueLimits queueLimits) {
         this.auditionRepository = auditionRepository;
         this.translationRepository = translationRepository;
         this.translationProvider = translationProvider;
@@ -63,6 +66,7 @@ public class AuditionAutoTranslationService {
         this.quota = quota;
         this.contentStore = contentStore;
         this.costEstimator = costEstimator;
+        this.queueLimits = queueLimits;
     }
 
     @Transactional(readOnly = true)
@@ -98,6 +102,7 @@ public class AuditionAutoTranslationService {
     }
 
     private AuditionTranslationView translateOne(Audition audition, String locale, boolean force) {
+        requireAutoTranslationEnabled();
         AuditionTranslationId id = new AuditionTranslationId(audition.getId(), locale);
         Optional<AuditionTranslation> existing = translationRepository.findById(id);
         if (existing.isPresent() && isProtected(existing.get()) && !force) {
@@ -160,6 +165,12 @@ public class AuditionAutoTranslationService {
                     AuditionTranslation.STATUS_FAILED,
                     AuditionTranslation.ERROR_PROVIDER,
                     publicError("번역 작업이 실패했습니다.")));
+        }
+    }
+
+    private void requireAutoTranslationEnabled() {
+        if (!queueLimits.autoTranslationEnabled()) {
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "AUTO_TRANSLATION_DISABLED");
         }
     }
 

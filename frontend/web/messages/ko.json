@@ -1089,7 +1089,8 @@
     "VOTING_DISABLED_FOR_ROUND": "이 회차는 투표를 진행하지 않습니다.",
     "GUARDIAN_CONSENT_REQUIRED": "보호자 확인 후 지원할 수 있습니다. 마이프로필 > 개인정보 및 공개 설정에서 보호자 확인 링크를 보내 주세요.",
     "MINOR_PAYMENT_GUARDIAN_REQUIRED": "보호자 확인 전에는 결제할 수 없습니다. 마이프로필 > 개인정보 및 공개 설정에서 보호자 확인 링크를 보내 주세요.",
-    "BIRTH_DATE_LOCKED": "생년월일은 직접 바꿀 수 없습니다. 관리자에게 정정을 요청해 주세요."
+    "BIRTH_DATE_LOCKED": "생년월일은 직접 바꿀 수 없습니다. 관리자에게 정정을 요청해 주세요.",
+    "MINOR_PAID_PURCHASE_BLOCKED": "법무 검토가 끝날 때까지 미성년자는 유료 크레딧을 구매할 수 없습니다."
   },
   "application": {
     "detailLoadFailed": "지원서를 불러오지 못했습니다.",

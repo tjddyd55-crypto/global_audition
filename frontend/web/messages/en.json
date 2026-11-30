@@ -1089,7 +1089,8 @@
     "VOTING_DISABLED_FOR_ROUND": "Voting is not open for this round.",
     "GUARDIAN_CONSENT_REQUIRED": "You can apply after guardian confirmation. Send a guardian link from My profile > Privacy & visibility.",
     "MINOR_PAYMENT_GUARDIAN_REQUIRED": "Payment is not available until your guardian confirms. Send a guardian link from My Profile > Privacy & visibility.",
-    "BIRTH_DATE_LOCKED": "You cannot change your date of birth yourself. Please ask an admin to correct it."
+    "BIRTH_DATE_LOCKED": "You cannot change your date of birth yourself. Please ask an admin to correct it.",
+    "MINOR_PAID_PURCHASE_BLOCKED": "Paid credit purchases are not available for minors until legal review is complete."
   },
   "application": {
     "detailLoadFailed": "Could not load the application.",

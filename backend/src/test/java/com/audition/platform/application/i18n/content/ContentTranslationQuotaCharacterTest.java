@@ -25,7 +25,7 @@ class ContentTranslationQuotaCharacterTest {
         properties = new TranslationQueueProperties();
         properties.setGlobalDailyBilledCharacters(100);
         properties.setGlobalMonthlyBilledCharacters(1_000);
-        quota = new ContentTranslationQuota(store, properties);
+        quota = new ContentTranslationQuota(store, TestTranslationQueueLimits.mirror(properties));
     }
 
     @Test
