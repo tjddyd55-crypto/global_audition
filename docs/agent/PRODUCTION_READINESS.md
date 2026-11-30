@@ -19,7 +19,7 @@
 
 ### R2 — PARTIAL (버킷 생성 완료 · 토큰은 대시보드 필요)
 - 계정 전체 무료 사용량: **측정 불가.** 연결된 Cloudflare 커넥터에는 R2 분석(GraphQL `r2StorageAdaptiveGroups`/`r2OperationsAdaptiveGroups`) 기능이 없고, 박스에 Cloudflare API 토큰도 없음 → 대시보드 R2 Overview에서 사용자 확인 필요.
-- 생성 판단: 빈 비공개 버킷은 저장량 0이라 생성 자체로 추가 요금이 없음(관리 작업은 무료). 사용자 승인(t191u)에 따라 **`global-audition-prod` 생성**(2026-12-01 00:46 KST, Standard, 위치 자동 배정 ENAM=북미 동부, 기본 jurisdiction). r2.dev 공개 URL·커스텀 도메인 **미설정(비공개)**. 다른 버킷·Dev 버킷 변경 없음. 참고: 위치는 생성 후 변경 불가(이미지 지연이 문제되면 운영 도메인 확정 시 CDN 캐시로 보완).
+- 생성 판단: 빈 비공개 버킷은 저장량 0. 생성은 Class A 작업 1건(월 100만 건 무료, 초과 시에도 $0.0000045)이라 사실상 추가 요금 없음. 사용자 승인(t191u)에 따라 **`global-audition-prod` 생성**(2026-12-01 00:46 KST, Standard, 위치 자동 배정 ENAM=북미 동부, 기본 jurisdiction). r2.dev 공개 URL·커스텀 도메인 **미설정(비공개)**. 다른 버킷·Dev 버킷 변경 없음. 참고: 위치는 생성 후 변경 불가(이미지 지연이 문제되면 운영 도메인 확정 시 CDN 캐시로 보완).
 - 버킷 전용 토큰: 커넥터에 토큰 발급 기능 없음 → **사용자 대시보드 작업**: Cloudflare → R2 → *Manage R2 API Tokens* → *Create API token* → 권한 **Object Read & Write** → *Apply to specific buckets only* → `global-audition-prod` → TTL 선택 → 생성 후 Access Key ID / Secret Access Key를 Railway Prod Backend에 직접 입력(또는 박스 `/workspace/secrets/`에 600 권한으로 저장 후 Grok 입력).
 - Railway Prod Backend 값 체크리스트(아직 설정 안 함): `R2_ENDPOINT`=`https://<계정ID>.r2.cloudflarestorage.com` · `R2_BUCKET`=`global-audition-prod` · `R2_ACCESS_KEY` · `R2_SECRET_KEY` · `R2_PUBLIC_URL`(공개 이미지용, 아래 차이 해결 후).
 - 코드 점검(비공개 파일): 계약서는 `contracts/{계약ID}/{파일ID}` 키, 접근 권한 확인(`requireReadable`) 후 **5분 서명 GET 링크**로만 제공 → 적합. 이미지 업로드는 Backend 경유(`audition/`, `profile/`, `thumbnail/` + `m/`·`t/` 파생본)이며 **`R2_PUBLIC_URL` 공개 주소로 제공**됨.
