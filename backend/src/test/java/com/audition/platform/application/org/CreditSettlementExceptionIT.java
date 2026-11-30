@@ -167,12 +167,24 @@ class CreditSettlementExceptionIT {
         jdbc.update("""
                 INSERT INTO payment_orders (
                     id, order_no, user_id, package_id, provider, amount, currency, status, credits, bonus_credits
-                ) VALUES (?, ?, ?, ?, 'TEST', 10, 'USD', 'READY', 10, 0)
+                ) VALUES (?, ?, ?, ?, 'MOCK', 10, 'USD', 'READY', 10, 0)
                 """, UUID.randomUUID(), orderNo, applicant, packageId);
         asApplicant(applicant);
         payments.handleSuccessCallback(orderNo, "dup-1", JsonNodeFactory.instance.objectNode(), applicant);
         payments.handleSuccessCallback(orderNo, "dup-1", JsonNodeFactory.instance.objectNode(), applicant);
         assertEquals(1, count("SELECT COUNT(*) FROM credit_transactions WHERE user_id = '" + applicant + "' AND type = 'CHARGE' AND reference_id = '" + orderNo + "'"));
+        assertEquals(10L, balance(applicant));
+
+        // 사용자 콜백은 MOCK 주문 전용이다. 실제 PG 주문을 사용자가 PAID 로 만들 수 없다.
+        String realPgNo = "QA-EX-PG-" + UUID.randomUUID();
+        jdbc.update("""
+                INSERT INTO payment_orders (
+                    id, order_no, user_id, package_id, provider, amount, currency, status, credits, bonus_credits
+                ) VALUES (?, ?, ?, ?, 'PAYPAL', 10, 'USD', 'READY', 10, 0)
+                """, UUID.randomUUID(), realPgNo, applicant, packageId);
+        ResponseStatusException realPg = assertThrows(ResponseStatusException.class,
+                () -> payments.handleSuccessCallback(realPgNo, "forged", JsonNodeFactory.instance.objectNode(), applicant));
+        assertEquals("CALLBACK_REQUIRES_MOCK", realPg.getReason());
         assertEquals(10L, balance(applicant));
 
         String tossNo = "QA-EX-TOSS-" + UUID.randomUUID();

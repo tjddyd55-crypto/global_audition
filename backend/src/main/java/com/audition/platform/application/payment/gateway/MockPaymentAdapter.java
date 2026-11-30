@@ -7,6 +7,7 @@ import com.audition.platform.application.payment.gateway.GatewayTypes.GatewayRef
 import com.audition.platform.application.payment.gateway.GatewayTypes.GatewaySession;
 import com.audition.platform.application.payment.gateway.GatewayTypes.GatewayWebhook;
 import com.audition.platform.application.payment.gateway.GatewayTypes.Outcome;
+import com.audition.platform.application.payment.PaymentEnvironmentGuard;
 import com.audition.platform.domain.payment.PaymentOrder;
 import org.springframework.stereotype.Component;
 
@@ -19,12 +20,18 @@ import java.util.Set;
 
 /**
  * 키 없이 개발·테스트 전용으로 성공, 실패, 취소, 지연, 네트워크 오류, 환불을 재현한다.
- * 운영 프로필에서는 PaymentEnvironmentGuard 가 호출 자체를 막는다.
+ * 허용된 개발·테스트 환경이 아니면 {@link PaymentEnvironmentGuard} 와 {@link PaymentProviderRegistry} 가 호출 자체를 막는다.
  */
 @Component
 public class MockPaymentAdapter implements PaymentGateway {
 
     public static final String CODE = "MOCK";
+
+    private final PaymentEnvironmentGuard guard;
+
+    public MockPaymentAdapter(PaymentEnvironmentGuard guard) {
+        this.guard = guard;
+    }
 
     @Override
     public String adapterCode() {
@@ -33,7 +40,7 @@ public class MockPaymentAdapter implements PaymentGateway {
 
     @Override
     public boolean implemented() {
-        return true;
+        return guard.mockAllowed();
     }
 
     @Override

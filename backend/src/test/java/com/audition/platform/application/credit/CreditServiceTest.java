@@ -1,5 +1,7 @@
 package com.audition.platform.application.credit;
 
+import com.audition.platform.application.payment.PaymentEnvironmentGuard;
+
 import com.audition.platform.api.dto.CreditPolicyPublicDto;
 import com.audition.platform.application.fee.GlobalApplicationFeeService;
 import com.audition.platform.domain.credit.CreditTransaction;
@@ -31,6 +33,11 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class CreditServiceTest {
+    private static final PaymentEnvironmentGuard MOCK_ALLOWED_GUARD = new PaymentEnvironmentGuard(
+            new org.springframework.mock.env.MockEnvironment()
+                    .withProperty("app.runtime-environment", "test")
+                    .withProperty("app.payment.mock.allowed", "true"));
+
 
     private CreditPolicyRepository policyRepository;
     private UserCreditRepository walletRepository;
@@ -46,7 +53,7 @@ class CreditServiceTest {
         applicationFeeService = mock(GlobalApplicationFeeService.class);
         CreditPolicyPublicSnapshotCache cache = new CreditPolicyPublicSnapshotCache();
         creditService = new CreditService(
-                policyRepository, walletRepository, txRepository, cache, applicationFeeService);
+                policyRepository, walletRepository, txRepository, cache, applicationFeeService, MOCK_ALLOWED_GUARD);
     }
 
     @Test
@@ -154,7 +161,8 @@ class CreditServiceTest {
                 walletRepository,
                 txRepository,
                 new CreditPolicyPublicSnapshotCache(),
-                applicationFeeService);
+                applicationFeeService,
+                MOCK_ALLOWED_GUARD);
         CreditPolicyPublicDto paid = creditService.getPolicyPublicSnapshot(CreditPolicyKey.AUDITION_APPLY);
         assertEquals("CREDIT", paid.getApplicationPaymentMode());
         assertEquals(2, paid.getApplicationFeeUsd());

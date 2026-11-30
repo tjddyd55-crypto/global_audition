@@ -1,30 +1,113 @@
 package com.audition.platform.application.payment;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 
+import java.util.Arrays;
+import java.util.Locale;
+import java.util.Set;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.stream.Collectors;
+
 /**
- * MOCK 크레딧은 개발·테스트에서만 지급한다. LIVE 결제는 이 단계에서 실행하지 않는다.
+ * MOCK 결제는 명시적으로 허용된 개발·테스트 환경에서만 동작한다(fail-closed).
+ *
+ * <p>허용 조건(모두 충족):
+ * <ol>
+ *   <li>{@code app.payment.mock.allowed} ({@code APP_PAYMENT_MOCK_ALLOWED}) 가 {@code true}</li>
+ *   <li>실행 환경 이름이 {@code app.payment.mock.environments}
+ *       ({@code APP_PAYMENT_MOCK_ENVIRONMENTS}, 기본 {@code development,test,local}) 에 포함</li>
+ *   <li>어떤 신호로도 운영 환경이 아님</li>
+ * </ol>
+ * 실행 환경 이름은 {@code RAILWAY_ENVIRONMENT_NAME} → {@code RAILWAY_ENVIRONMENT} → {@code app.runtime-environment}
+ * 순서로 정한다. 알 수 없으면 차단한다. LIVE 결제는 이 단계에서 실행하지 않는다.
  */
 @Component
 public class PaymentEnvironmentGuard {
 
+    public static final String MOCK = "MOCK";
+    static final String DEFAULT_MOCK_ENVIRONMENTS = "development,test,local";
+    private static final Set<String> PRODUCTION_NAMES = Set.of("production", "prod");
+    private static final Logger log = LoggerFactory.getLogger(PaymentEnvironmentGuard.class);
+
     private final Environment environment;
+    private final AtomicBoolean misconfigurationLogged = new AtomicBoolean();
 
     public PaymentEnvironmentGuard(Environment environment) {
         this.environment = environment;
     }
 
     public boolean mockAllowed() {
-        for (String profile : environment.getActiveProfiles()) {
-            if (profile != null && (profile.equalsIgnoreCase("prod") || profile.equalsIgnoreCase("production"))) {
-                return false;
+        if (production()) {
+            if (flagEnabled() && misconfigurationLogged.compareAndSet(false, true)) {
+                log.warn("[payment] APP_PAYMENT_MOCK_ALLOWED=true is ignored in production. MOCK payments stay disabled.");
             }
+            return false;
         }
-        return true;
+        if (!flagEnabled()) {
+            return false;
+        }
+        String name = environmentName();
+        return !name.isEmpty() && allowedEnvironments().contains(name);
+    }
+
+    /** True when the adapter or the configured environment refers to the MOCK provider. */
+    public static boolean isMock(String adapterCode, String environmentCode) {
+        return MOCK.equalsIgnoreCase(trim(adapterCode)) || MOCK.equalsIgnoreCase(trim(environmentCode));
+    }
+
+    /** MOCK 이 아니거나, MOCK 이면서 현재 환경에서 허용된 경우에만 true. */
+    public boolean permits(String adapterCode, String environmentCode) {
+        return !isMock(adapterCode, environmentCode) || mockAllowed();
     }
 
     public boolean liveExecutionAllowed() {
         return false;
+    }
+
+    public boolean production() {
+        for (String key : new String[]{"RAILWAY_ENVIRONMENT_NAME", "RAILWAY_ENVIRONMENT", "app.runtime-environment"}) {
+            if (PRODUCTION_NAMES.contains(normalized(environment.getProperty(key)))) {
+                return true;
+            }
+        }
+        for (String profile : environment.getActiveProfiles()) {
+            if (PRODUCTION_NAMES.contains(normalized(profile))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    String environmentName() {
+        for (String key : new String[]{"RAILWAY_ENVIRONMENT_NAME", "RAILWAY_ENVIRONMENT", "app.runtime-environment"}) {
+            String value = normalized(environment.getProperty(key));
+            if (!value.isEmpty()) {
+                return value;
+            }
+        }
+        return "";
+    }
+
+    private boolean flagEnabled() {
+        return "true".equals(normalized(environment.getProperty("app.payment.mock.allowed")));
+    }
+
+    private Set<String> allowedEnvironments() {
+        String raw = environment.getProperty("app.payment.mock.environments", DEFAULT_MOCK_ENVIRONMENTS);
+        return Arrays.stream(raw.split(","))
+                .map(PaymentEnvironmentGuard::normalized)
+                .filter(v -> !v.isEmpty() && !PRODUCTION_NAMES.contains(v))
+                .collect(Collectors.toUnmodifiableSet());
+    }
+
+    private static String normalized(String value) {
+        return value == null ? "" : value.strip().toLowerCase(Locale.ROOT);
+    }
+
+    private static String trim(String value) {
+        return value == null ? "" : value.strip();
     }
 }
