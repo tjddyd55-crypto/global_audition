@@ -13,7 +13,8 @@ import locales from '../web/messages/locales.json'
  * - EXPO_PUBLIC_ALLOWED_HOSTS: WebView 내부 호스트 목록.
  * - EAS_BUILD_PROFILE: EAS 빌드 프로필 이름.
  */
-const DEFAULT_WEB_URL = 'https://frontend-production-8613a.up.railway.app'
+/** Railway 임시 호스트. 운영 도메인 확정 후 EAS production `EXPO_PUBLIC_WEB_URL`로 덮어쓴다. */
+const FALLBACK_WEB_URL = 'https://frontend-production-8613a.up.railway.app'
 
 /**
  * EAS 프로필별 기본 웹 origin (eas.json build.*.env 와 같은 값).
@@ -23,21 +24,27 @@ const DEFAULT_WEB_URL = 'https://frontend-production-8613a.up.railway.app'
  */
 export const PROFILE_WEB_URLS: Readonly<Record<string, string>> = {
   preview: 'https://frontend-develop-3d3e.up.railway.app',
+  production: FALLBACK_WEB_URL,
 }
 
 export function resolveWebUrl(env: Record<string, string | undefined>): string {
   const explicit = env.EXPO_PUBLIC_WEB_URL?.trim()
   if (explicit) return explicit
   const profile = env.EAS_BUILD_PROFILE?.trim()
-  return (profile && PROFILE_WEB_URLS[profile]) || DEFAULT_WEB_URL
+  return (profile && PROFILE_WEB_URLS[profile]) || FALLBACK_WEB_URL
 }
 
 export default ({ config }: ConfigContext): ExpoConfig => {
   const webUrl = resolveWebUrl(process.env)
   const apiUrl = process.env.EXPO_PUBLIC_API_URL?.trim() || `${webUrl.replace(/\/+$/, '')}/api`
   const allowedHosts = parseHosts(process.env.EXPO_PUBLIC_ALLOWED_HOSTS, webUrl)
-  const developmentLinks = process.env.EAS_BUILD_PROFILE === 'preview' && webUrl === PROFILE_WEB_URLS.preview
-  const googleServicesFile = developmentLinks ? process.env.GOOGLE_SERVICES_JSON?.trim() : undefined
+  const profile = process.env.EAS_BUILD_PROFILE?.trim() ?? 'local'
+  const developmentLinks = profile === 'preview' && webUrl === PROFILE_WEB_URLS.preview
+  const productionProfile = profile === 'production' || profile === 'production-apk'
+  const googleServicesFile =
+    (developmentLinks || productionProfile) ? process.env.GOOGLE_SERVICES_JSON?.trim() : undefined
+  const appLinkHost = process.env.EXPO_PUBLIC_APP_LINK_HOST?.trim().toLowerCase()
+  const appLinkAutoVerify = process.env.EXPO_PUBLIC_APP_LINK_AUTO_VERIFY === 'true'
   const uuidPattern = '........-....-....-....-............'
   const publicPaths = [...locales.publicSelector, 'zh'].flatMap(locale => [
     `/${locale}/auditions/${uuidPattern}`,
@@ -100,6 +107,14 @@ export default ({ config }: ConfigContext): ExpoConfig => {
           })),
           category: ['BROWSABLE', 'DEFAULT'],
         }] : []),
+        ...(productionProfile && appLinkHost ? [{
+          action: 'VIEW',
+          autoVerify: appLinkAutoVerify,
+          data: publicPaths.map(pathPattern => ({
+            scheme: 'https', host: appLinkHost, pathPattern,
+          })),
+          category: ['BROWSABLE', 'DEFAULT'],
+        }] : []),
         {
           action: 'VIEW',
           autoVerify: false,
@@ -155,7 +170,9 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       apiUrl,
       allowedHosts,
       androidPushConfigured: Boolean(googleServicesFile),
-      buildProfile: process.env.EAS_BUILD_PROFILE ?? 'local',
+      buildProfile: profile,
+      appLinkHost: appLinkHost ?? null,
+      appLinkAutoVerify,
       // EAS 프로젝트 연결 식별자. `eas init` 결과를 동적 config(app.config.ts)에
       // 자동 주입할 수 없어 수동으로 박아둔다. 프로젝트를 다시 생성하거나
       // 전환할 때만 교체하면 된다(그 외 상황에서는 건드리지 말 것).
