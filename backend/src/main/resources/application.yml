@@ -83,6 +83,13 @@ app:
   # 기본 false. true 일 때만 결제 주문 없이 POST /api/credits/charge 가 지갑을 늘린다.
   credits:
     allow-legacy-self-charge: ${APP_ALLOW_LEGACY_CREDIT_CHARGE:false}
+  # Railway 밖(로컬 등)에서 실행 환경 이름. Railway 에서는 RAILWAY_ENVIRONMENT_NAME 이 우선한다.
+  runtime-environment: ${APP_RUNTIME_ENVIRONMENT:}
+  payment:
+    mock:
+      # MOCK 결제는 기본 차단. true 이고 실행 환경이 아래 목록에 있을 때만 허용. production 은 항상 차단.
+      allowed: ${APP_PAYMENT_MOCK_ALLOWED:false}
+      environments: ${APP_PAYMENT_MOCK_ENVIRONMENTS:development,test,local}
 
 spring:
   application:

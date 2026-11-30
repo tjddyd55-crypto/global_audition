@@ -87,7 +87,11 @@ public class PaymentService {
     @Transactional(readOnly = true)
     public List<Map<String, Object>> providerViews() {
         SuperAdminAuthHelper.requireSuperAdmin();
-        return catalog.providers().stream().map(this::providerView).toList();
+        boolean mockAllowed = guard.mockAllowed();
+        return catalog.providers().stream()
+                .filter(row -> mockAllowed || !PaymentEnvironmentGuard.isMock(row.adapterCode(), row.environment()))
+                .map(this::providerView)
+                .toList();
     }
 
     @Transactional(readOnly = true)
@@ -201,6 +205,9 @@ public class PaymentService {
         if (order.getStatus() != PaymentOrderStatus.READY) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "ORDER_NOT_CONFIRMABLE");
         }
+        if (!guard.permits(order.getProvider(), order.getEnvironment())) {
+            throw new MockPaymentDisabledException();
+        }
         ProviderRow provider = requireProvider(order.getProviderConfigId());
         assertExecutable(provider);
         PaymentGateway gateway = registry.require(provider.adapterCode());
@@ -265,6 +272,9 @@ public class PaymentService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "REFUND_CREDITS_INVALID");
         }
         ProviderRow provider = requireProvider(order.getProviderConfigId());
+        if (!guard.permits(order.getProvider(), order.getEnvironment()) || !guard.permits(provider.adapterCode(), provider.environment())) {
+            throw new MockPaymentDisabledException();
+        }
         PaymentGateway gateway = registry.require(provider.adapterCode());
         GatewayRefund gatewayRefund = gateway.refund(
                 order, new GatewayCommand(null, null, null, idempotencyKey, refundMinor), context(provider));
@@ -298,8 +308,8 @@ public class PaymentService {
     @Transactional
     public Map<String, Object> receiveWebhook(String providerId, String rawBody, String signature) {
         ProviderRow provider = requireProvider(providerId);
-        if ("MOCK".equals(provider.environment()) && !guard.mockAllowed()) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "MOCK_DISABLED");
+        if (!guard.permits(provider.adapterCode(), provider.environment())) {
+            throw new MockPaymentDisabledException();
         }
         if ("LIVE".equals(provider.environment())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "LIVE_EXECUTION_DISABLED");
@@ -357,6 +367,18 @@ public class PaymentService {
         }
         if ("LIVE".equals(environment) || "LIVE_READY".equals(contractStatus)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "LIVE_EXECUTION_DISABLED");
+        }
+        boolean mockProvider = PaymentEnvironmentGuard.isMock(current.adapterCode(), current.environment());
+        String requestedEnv = environment == null ? null : environment.trim().toUpperCase(Locale.ROOT);
+        if (mockProvider && requestedEnv != null && !PaymentEnvironmentGuard.MOCK.equals(requestedEnv)) {
+            // MOCK 공급자의 environment 를 TEST 등으로 바꿔 환경 검사를 우회하지 못하게 한다.
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "MOCK_ENVIRONMENT_LOCKED");
+        }
+        if (!mockProvider && PaymentEnvironmentGuard.MOCK.equals(requestedEnv)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "MOCK_ENVIRONMENT_RESERVED");
+        }
+        if (mockProvider && Boolean.TRUE.equals(enabled) && !guard.mockAllowed()) {
+            throw new MockPaymentDisabledException();
         }
         String nextEnv = environment == null ? current.environment() : environment.trim().toUpperCase(Locale.ROOT);
         String nextStatus = contractStatus == null ? current.contractStatus() : contractStatus.trim().toUpperCase(Locale.ROOT);
@@ -559,7 +581,7 @@ public class PaymentService {
     public Map<String, Object> runAdminMockTest(String email, UUID packageId, String paymentCountry, String scenario) {
         SuperAdminAuthHelper.requireSuperAdmin();
         if (!guard.mockAllowed()) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "MOCK_DISABLED");
+            throw new MockPaymentDisabledException();
         }
         PaymentCatalogStore.UserRef user = catalog.userByEmail(email)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "USER_NOT_FOUND"));
@@ -660,8 +682,8 @@ public class PaymentService {
         if ("LIVE".equals(provider.environment()) || !guard.liveExecutionAllowed() && "LIVE".equals(provider.environment())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "LIVE_EXECUTION_DISABLED");
         }
-        if ("MOCK".equals(provider.environment()) && !guard.mockAllowed()) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "MOCK_DISABLED");
+        if (!guard.permits(provider.adapterCode(), provider.environment())) {
+            throw new MockPaymentDisabledException();
         }
     }
 
@@ -670,7 +692,8 @@ public class PaymentService {
                 row.providerId(), row.environment(), row.contractStatus(), row.connectionStatus(),
                 row.providerEnabled(), row.implemented(), row.providerCountries(), row.providerCurrencies(),
                 row.providerMethods(), row.paymentCountry(), row.merchantCountry(), row.methodCode(),
-                row.currency(), row.enabled()), guard.mockAllowed(), guard.liveExecutionAllowed());
+                row.currency(), row.enabled()), guard.mockAllowed(), guard.liveExecutionAllowed())
+                && guard.permits(row.adapterCode(), row.environment());
     }
 
     private MethodRow requireAvailableMethod(String paymentCountry, String providerId, String methodCode) {

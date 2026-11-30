@@ -25,6 +25,9 @@ public final class PaymentMethodGate {
         if (!contains(offer.providerMethods(), offer.methodCode())) {
             return false;
         }
+        if (PaymentEnvironmentGuard.isMock(offer.providerId(), offer.environment()) && !mockAllowed) {
+            return false;
+        }
         String status = offer.contractStatus() == null ? "" : offer.contractStatus();
         if ("APPROVAL_PENDING".equals(status) || "NOT_CONFIGURED".equals(status)
                 || "TEST_FAILED".equals(status) || "DISABLED".equals(status)) {

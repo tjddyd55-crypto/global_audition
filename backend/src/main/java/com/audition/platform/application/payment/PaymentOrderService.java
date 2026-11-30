@@ -93,7 +93,7 @@ public class PaymentOrderService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "지원하지 않는 결제 provider입니다.");
         }
         if (MockPaymentProvider.CODE.equals(code) && !paymentEnvironmentGuard.mockAllowed()) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "MOCK_DISABLED");
+            throw new MockPaymentDisabledException();
         }
         CreditPackage pkg = creditPackageRepository.findById(packageId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "패키지를 찾을 수 없습니다."));
@@ -334,8 +334,12 @@ public class PaymentOrderService {
         if (isToss(order.getProvider())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "토스 주문은 /api/payments/toss/confirm 을 사용하세요.");
         }
-        if (MockPaymentProvider.CODE.equalsIgnoreCase(order.getProvider()) && !paymentEnvironmentGuard.mockAllowed()) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "MOCK_DISABLED");
+        // 사용자 콜백으로 PAID 를 만들 수 있는 것은 MOCK 주문뿐이다. 실제 PG 주문은 서버 간 승인·웹훅으로만 처리한다.
+        if (!MockPaymentProvider.CODE.equalsIgnoreCase(order.getProvider())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "CALLBACK_REQUIRES_MOCK");
+        }
+        if (!paymentEnvironmentGuard.mockAllowed()) {
+            throw new MockPaymentDisabledException();
         }
         if (order.getStatus() == PaymentOrderStatus.PAID) {
             return;

@@ -10,9 +10,13 @@ import com.audition.platform.domain.credit.CreditTransaction;
 import com.audition.platform.domain.credit.CreditTransactionRepository;
 import com.audition.platform.domain.credit.UserCredit;
 import com.audition.platform.domain.credit.UserCreditRepository;
+import com.audition.platform.application.payment.MockPaymentDisabledException;
+import com.audition.platform.application.payment.PaymentEnvironmentGuard;
 import com.audition.platform.domain.payment.PaymentOrder;
 import com.audition.platform.domain.payment.PaymentOrderStatus;
 import com.audition.platform.domain.credit.CreditTransactionSpecifications;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -36,23 +40,28 @@ public class CreditService {
     public static final String MODE_FREE = "FREE";
     public static final String MODE_CREDIT = "CREDIT";
 
+    private static final Logger log = LoggerFactory.getLogger(CreditService.class);
+
     private final CreditPolicyRepository creditPolicyRepository;
     private final UserCreditRepository userCreditRepository;
     private final CreditTransactionRepository creditTransactionRepository;
     private final CreditPolicyPublicSnapshotCache creditPolicyPublicSnapshotCache;
     private final GlobalApplicationFeeService globalApplicationFeeService;
+    private final PaymentEnvironmentGuard paymentEnvironmentGuard;
 
     public CreditService(
             CreditPolicyRepository creditPolicyRepository,
             UserCreditRepository userCreditRepository,
             CreditTransactionRepository creditTransactionRepository,
             CreditPolicyPublicSnapshotCache creditPolicyPublicSnapshotCache,
-            GlobalApplicationFeeService globalApplicationFeeService) {
+            GlobalApplicationFeeService globalApplicationFeeService,
+            PaymentEnvironmentGuard paymentEnvironmentGuard) {
         this.creditPolicyRepository = creditPolicyRepository;
         this.userCreditRepository = userCreditRepository;
         this.creditTransactionRepository = creditTransactionRepository;
         this.creditPolicyPublicSnapshotCache = creditPolicyPublicSnapshotCache;
         this.globalApplicationFeeService = globalApplicationFeeService;
+        this.paymentEnvironmentGuard = paymentEnvironmentGuard;
     }
 
     @Transactional(readOnly = true)
@@ -293,6 +302,11 @@ public class CreditService {
     public long applyChargeFromPaymentOrder(PaymentOrder order) {
         if (order.getStatus() != PaymentOrderStatus.PAID) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "PAID 주문만 크레딧 지급이 가능합니다.");
+        }
+        // 최종 방어선: 어떤 경로로 PAID 가 되었든 운영 등 허용되지 않은 환경의 MOCK 주문에는 크레딧을 지급하지 않는다.
+        if (!paymentEnvironmentGuard.permits(order.getProvider(), order.getEnvironment())) {
+            log.warn("[payment] Credit grant refused for a MOCK order outside allowed environments. orderNo={}", order.getOrderNo());
+            throw new MockPaymentDisabledException();
         }
         UUID userId = order.getUserId();
         String ref = order.getOrderNo();

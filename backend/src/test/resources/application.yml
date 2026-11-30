@@ -7,6 +7,11 @@ spring:
 
 # 단위 테스트: R2 플레이스홀더(실 연결 없음). r2S3Client는 엔드포인트 등 비어 있으면 미등록.
 app:
+  # 테스트 컨텍스트는 명시적인 test 환경이며 MOCK 결제를 허용한다(운영 차단 테스트는 별도 속성으로 재현).
+  runtime-environment: test
+  payment:
+    mock:
+      allowed: true
   youtube:
     oembed-check:
       enabled: false

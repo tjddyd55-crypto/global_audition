@@ -91,7 +91,7 @@ class GlobalPaymentFlowIT {
 
     @Test
     void mockKrwTopUpRefundWebhookAndJpShareStayOutOfLivePayout() {
-        UUID hq = jdbc.queryForObject("SELECT id FROM users WHERE role = 'SUPER_ADMIN' ORDER BY created_at LIMIT 1", UUID.class);
+        UUID hq = JapanPaymentFixture.hq(jdbc);
         UUID jpAdmin = jdbc.queryForObject(
                 "SELECT id FROM users WHERE role = 'COUNTRY_ADMIN' AND email LIKE 'jp-rep2%' LIMIT 1", UUID.class);
         asUser(hq, "SUPER_ADMIN");

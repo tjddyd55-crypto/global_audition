@@ -14,17 +14,36 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.time.Instant;
+import java.util.HexFormat;
+import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** Keeps the configured Railway Development login as the sole super administrator. */
+/**
+ * Configures the super administrator from Railway secret variables.
+ *
+ * <p>Development: keeps the configured login as the sole super administrator (unchanged behaviour).
+ *
+ * <p>Production: creates the administrator once when no bootstrap-managed account exists. Restarts
+ * never change it. Credentials are replaced only when {@code BOOTSTRAP_SUPER_ADMIN_ROTATION_ID}
+ * changes. Other administrators are never revoked and an existing member is never promoted.
+ */
 @Component
 public class SuperAdminBootstrapRunner implements ApplicationListener<ApplicationReadyEvent> {
     private static final Logger log = LoggerFactory.getLogger(SuperAdminBootstrapRunner.class);
     private static final Pattern EMAIL = Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
+    static final String SEED_EMAIL = "superadmin@audition.local";
+    static final String SEED_MIGRATION = "db/migration/V17__seed_super_admin_user.sql";
+    static final int PRODUCTION_MIN_PASSWORD_LENGTH = 12;
+    private static final Pattern BCRYPT = Pattern.compile("\\$2[aby]\\$\\d{2}\\$[./A-Za-z0-9]{53}");
 
     private final UserRepository users;
     private final PasswordEncoder passwords;
@@ -44,6 +63,10 @@ public class SuperAdminBootstrapRunner implements ApplicationListener<Applicatio
 
     void applyConfiguration(Environment env) {
         String railway = env.getProperty("RAILWAY_ENVIRONMENT_NAME", "").strip();
+        if ("production".equalsIgnoreCase(railway)) {
+            applyProduction(env);
+            return;
+        }
         if (!"development".equalsIgnoreCase(railway)) return;
         String email = env.getProperty("BOOTSTRAP_SUPER_ADMIN_EMAIL", "").strip().toLowerCase(Locale.ROOT);
         String password = env.getProperty("BOOTSTRAP_SUPER_ADMIN_PASSWORD", "");
@@ -121,6 +144,126 @@ public class SuperAdminBootstrapRunner implements ApplicationListener<Applicatio
     private static void setNewVersion(User admin) {
         admin.setBootstrapCredentialVersion(UUID.randomUUID());
         admin.setUpdatedAt(Instant.now());
+    }
+
+    private void applyProduction(Environment env) {
+        String email = env.getProperty("BOOTSTRAP_SUPER_ADMIN_EMAIL", "").strip().toLowerCase(Locale.ROOT);
+        String password = env.getProperty("BOOTSTRAP_SUPER_ADMIN_PASSWORD", "");
+        String rotationId = env.getProperty("BOOTSTRAP_SUPER_ADMIN_ROTATION_ID", "").strip();
+
+        jdbc.execute("SELECT pg_advisory_xact_lock(18679, 80)");
+        User managed = users.findByBootstrapCredentialVersionIsNotNull().orElse(null);
+
+        if (email.isEmpty() && password.isEmpty()) {
+            reportReadiness(managed);
+            return;
+        }
+        String problem = productionProblem(email, password);
+        if (problem != null) {
+            log.error("[super-admin bootstrap] Production credentials rejected: {}. Nothing was changed.", problem);
+            reportReadiness(managed);
+            return;
+        }
+
+        if (managed == null) {
+            if (users.findByEmail(email).isPresent()) {
+                log.error("[super-admin bootstrap] The configured email already belongs to an existing account. "
+                        + "It is never promoted automatically. Configure a new email.");
+                reportReadiness(null);
+                return;
+            }
+            create(email, password);
+            saveRotation(rotationId);
+            log.info("[super-admin bootstrap] Production administrator created.");
+            return;
+        }
+
+        if (!"ACTIVE".equals(managed.getAccountStatus()) || !OrgRoles.hq(managed.getRole())) {
+            log.error("[super-admin bootstrap] The managed production administrator is inactive or no longer an administrator. "
+                    + "Nothing was changed.");
+            return;
+        }
+        if (rotationId.isEmpty() || sha256(rotationId).equals(storedRotation())) {
+            log.info("[super-admin bootstrap] Production administrator already configured. No changes.");
+            return;
+        }
+        if (!email.equals(managed.getEmail()) && users.findByEmail(email).isPresent()) {
+            log.error("[super-admin bootstrap] Rotation rejected: the configured email belongs to another account.");
+            return;
+        }
+        managed.setEmail(email);
+        managed.setPasswordHash(passwords.encode(password));
+        managed.setRecoveryCodeHash(null);
+        managed.setRecoveryCodeLookup(null);
+        managed.setRecoveryCodeIssuedAt(null);
+        managed.setRecoveryFailedAttempts(0);
+        managed.setRecoveryLockedUntil(null);
+        setNewVersion(managed);
+        users.save(managed);
+        saveRotation(rotationId);
+        log.info("[super-admin bootstrap] Production administrator credentials rotated. Previous sessions are invalid.");
+    }
+
+    private void reportReadiness(User managed) {
+        boolean ready = managed != null && "ACTIVE".equals(managed.getAccountStatus()) && OrgRoles.hq(managed.getRole());
+        if (!ready) {
+            Integer active = jdbc.queryForObject("""
+                    SELECT COUNT(*) FROM users
+                     WHERE role IN ('SUPER_ADMIN', 'GLOBAL_SUPER_ADMIN') AND account_status = 'ACTIVE'
+                    """, Integer.class);
+            ready = active != null && active > 0;
+        }
+        if (!ready) {
+            log.error("[super-admin bootstrap] Production has no active super administrator. Set "
+                    + "BOOTSTRAP_SUPER_ADMIN_EMAIL and BOOTSTRAP_SUPER_ADMIN_PASSWORD as Railway secret variables before opening the service.");
+        }
+    }
+
+    private String productionProblem(String email, String password) {
+        if (!validEmail(email)) return "invalid email";
+        if (SEED_EMAIL.equals(email)) return "the public seed email is not allowed";
+        int bytes = password.getBytes(StandardCharsets.UTF_8).length;
+        if (password.isBlank() || password.codePointCount(0, password.length()) < PRODUCTION_MIN_PASSWORD_LENGTH || bytes > 72) {
+            return "password must have at least " + PRODUCTION_MIN_PASSWORD_LENGTH + " characters and at most 72 UTF-8 bytes";
+        }
+        for (String publicHash : publicSeedHashes()) {
+            if (passwords.matches(password, publicHash)) return "the publicly documented seed password is not allowed";
+        }
+        return null;
+    }
+
+    /** Hashes published in the seed migration; a password matching one of them is public knowledge. */
+    static List<String> publicSeedHashes() {
+        try (InputStream in = SuperAdminBootstrapRunner.class.getClassLoader().getResourceAsStream(SEED_MIGRATION)) {
+            if (in == null) return List.of();
+            Matcher m = BCRYPT.matcher(new String(in.readAllBytes(), StandardCharsets.UTF_8));
+            List<String> hashes = new java.util.ArrayList<>();
+            while (m.find()) hashes.add(m.group());
+            return hashes;
+        } catch (IOException ex) {
+            return List.of();
+        }
+    }
+
+    private String storedRotation() {
+        List<String> rows = jdbc.queryForList(
+                "SELECT rotation_id_sha256 FROM super_admin_bootstrap_state WHERE id = 1", String.class);
+        return rows.isEmpty() ? null : rows.get(0);
+    }
+
+    private void saveRotation(String rotationId) {
+        jdbc.update("""
+                INSERT INTO super_admin_bootstrap_state (id, rotation_id_sha256, applied_at) VALUES (1, ?, NOW())
+                ON CONFLICT (id) DO UPDATE SET rotation_id_sha256 = EXCLUDED.rotation_id_sha256, applied_at = NOW()
+                """, rotationId.isEmpty() ? null : sha256(rotationId));
+    }
+
+    static String sha256(String value) {
+        try {
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8)));
+        } catch (NoSuchAlgorithmException ex) {
+            throw new IllegalStateException(ex);
+        }
     }
 
     private static boolean validEmail(String value) {

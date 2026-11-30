@@ -25,6 +25,8 @@ final class JapanPaymentFixture {
     static final UUID JP_REP_APPOINTMENT = UUID.fromString("a0495a80-0000-4000-8000-00000000c002");
     static final UUID JP_PAID_SETTLEMENT = UUID.fromString("a0495a80-0000-4000-8000-00000000d001");
     static final String JP_REP_EMAIL = "jp-rep2@pay.fixture.test";
+    /** 본사 관리자 픽스처. V84 이후 V17 시드 계정은 관리자가 아니므로 테스트가 직접 보장한다. */
+    static final UUID HQ_ADMIN = UUID.fromString("a0495a80-0000-4000-8000-00000000f001");
 
     private JapanPaymentFixture() {
     }
@@ -35,8 +37,7 @@ final class JapanPaymentFixture {
                 INSERT INTO countries (code, name, status, default_currency)
                 VALUES ('JP', 'Japan', 'ACTIVE', 'JPY') ON CONFLICT (code) DO NOTHING
                 """);
-        UUID hq = jdbc.queryForObject(
-                "SELECT id FROM users WHERE role = 'SUPER_ADMIN' ORDER BY created_at LIMIT 1", UUID.class);
+        UUID hq = hq(jdbc);
         user(jdbc, JP_AGENCY_OWNER, "jp-agency-owner@pay.fixture.test", "AGENCY", "payfixjpowner");
         user(jdbc, JP_REP, JP_REP_EMAIL, "COUNTRY_ADMIN", "payfixjprep2");
         jdbc.update("""
@@ -87,6 +88,12 @@ final class JapanPaymentFixture {
                 """, JP_PAID_SETTLEMENT, JP_CONTRACT, SettlementMath.BASIS_PAID_USAGE, SettlementMath.ROUNDING_HALF_UP,
                 new BigDecimal("1.00"), new BigDecimal("0.20"), new BigDecimal("0.80"));
         return JP_REP;
+    }
+
+    /** 테스트 DB 안의 본사(SUPER_ADMIN) 관리자 ID. 없으면 고정 ID 로 만든다. */
+    static UUID hq(JdbcTemplate jdbc) {
+        user(jdbc, HQ_ADMIN, "hq-admin@pay.fixture.test", "SUPER_ADMIN", "payfixhqadmin");
+        return HQ_ADMIN;
     }
 
     private static void user(JdbcTemplate jdbc, UUID id, String email, String role, String handle) {

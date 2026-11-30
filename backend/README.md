@@ -24,6 +24,25 @@ Railway의 Development 백엔드 Variables에서 아래 두 값을 설정하고 
 그 외의 기존 슈퍼 관리자 계정은 일반 지원자 권한으로 바뀌며 계정과 데이터는 보존됩니다.
 지정한 계정의 로그인 정보 또는 권한이 변경되면 기존 세션과 복구 코드가 무효화됩니다. 설정이 비어 있거나 유효하지 않으면 계정과 역할을 그대로 유지합니다.
 
+### Production 슈퍼 관리자 (Railway 비밀 변수)
+
+V17 시드 계정(`superadmin@audition.local`)은 V84에서 모든 환경에서 비활성화됩니다(SUSPENDED, 관리자 권한 제거, 비밀번호 무효).
+Production 관리자는 Railway **Production** 백엔드 Variables에 사용자가 직접 넣습니다(값은 저장소·채팅·보고서에 남기지 않습니다).
+
+- `BOOTSTRAP_SUPER_ADMIN_EMAIL` — 새 이메일(시드 이메일·기존 회원 이메일은 거부, 기존 회원 자동 승격 없음)
+- `BOOTSTRAP_SUPER_ADMIN_PASSWORD` — 12자 이상, UTF-8 기준 최대 72바이트(공개된 시드 비밀번호는 거부)
+- `BOOTSTRAP_SUPER_ADMIN_ROTATION_ID` — 선택. 비밀번호를 바꿀 때만 이전과 다른 임의 문자열로 바꿉니다(DB에는 SHA-256만 저장)
+
+동작: 관리 계정이 없을 때만 한 번 생성합니다. 재시작·재배포해도 비밀번호와 세션은 바뀌지 않으며, 다른 관리자 권한을 회수하지 않습니다.
+변수가 없고 활성 슈퍼 관리자도 없으면 기동 로그에 `ERROR [super-admin bootstrap] Production has no active super administrator`가 남습니다 → 서비스 공개 전 반드시 설정합니다.
+
+### MOCK 결제 (fail-closed)
+
+- `APP_PAYMENT_MOCK_ALLOWED` — 기본 `false`. `true`이고 실행 환경이 허용 목록에 있을 때만 MOCK 결제 허용
+- `APP_PAYMENT_MOCK_ENVIRONMENTS` — 기본 `development,test,local`
+- 실행 환경 이름: `RAILWAY_ENVIRONMENT_NAME` → `RAILWAY_ENVIRONMENT` → `APP_RUNTIME_ENVIRONMENT`. `production`이면 위 값과 무관하게 항상 차단
+- Railway Development 백엔드에는 `APP_PAYMENT_MOCK_ALLOWED=true`, Production에는 설정하지 않습니다.
+
 ### 관리 API 403 (역할은 맞는데 API만 거절될 때)
 
 JWT의 `role` 클레임은 **로그인 시점** DB 값으로 발급됩니다. DB에서 `users.role`을 `SUPER_ADMIN`으로 바꾼 뒤에는 **반드시 다시 로그인**해야 새 토큰에 반영됩니다.

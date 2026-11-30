@@ -463,8 +463,7 @@ class PaymentStabilizationIT {
     }
 
     private UUID hq() {
-        return jdbc.queryForObject(
-                "SELECT id FROM users WHERE role = 'SUPER_ADMIN' ORDER BY created_at LIMIT 1", UUID.class);
+        return JapanPaymentFixture.hq(jdbc);
     }
 
     private static void asUser(UUID id, String role) {
