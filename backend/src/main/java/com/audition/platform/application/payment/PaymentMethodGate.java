@@ -9,7 +9,8 @@ public final class PaymentMethodGate {
     private PaymentMethodGate() {
     }
 
-    public static boolean available(MethodOffer offer, boolean mockAllowed, boolean liveExecutionAllowed) {
+    public static boolean available(
+            MethodOffer offer, boolean mockAllowed, boolean liveExecutionAllowed, boolean payPalUserFacingAllowed) {
         if (offer == null || !offer.methodEnabled() || !offer.providerEnabled() || !offer.implemented()) {
             return false;
         }
@@ -23,6 +24,10 @@ public final class PaymentMethodGate {
             return false;
         }
         if (!contains(offer.providerMethods(), offer.methodCode())) {
+            return false;
+        }
+        if (PaymentEnvironmentGuard.PAYPAL.equalsIgnoreCase(trim(offer.providerId()))
+                && !payPalUserFacingAllowed) {
             return false;
         }
         if (PaymentEnvironmentGuard.isMock(offer.providerId(), offer.environment()) && !mockAllowed) {
@@ -42,6 +47,10 @@ public final class PaymentMethodGate {
         return "TEST".equals(offer.environment())
                 && "TEST_READY".equals(status)
                 && "CONNECTED".equals(offer.connectionStatus());
+    }
+
+    private static String trim(String value) {
+        return value == null ? "" : value.strip();
     }
 
     private static boolean contains(String csv, String token) {

@@ -161,10 +161,12 @@ class GlobalPaymentFlowIT {
         String secret = payments.mockWebhookSecretForTest("MOCK");
         String body = "{\"eventId\":\"evt-pay-flow\",\"orderNo\":\"" + hookNo + "\",\"type\":\"PAYMENT_SUCCESS\"}";
         String signature = com.audition.platform.application.payment.gateway.MockPaymentAdapter.sign(body, secret);
-        assertEquals("PAID", payments.receiveWebhook("MOCK", body, signature).get("status"));
-        assertEquals("DUPLICATE", payments.receiveWebhook("MOCK", body, signature).get("status"));
+        var delivery = com.audition.platform.application.payment.gateway.GatewayTypes.WebhookDelivery.legacy(signature);
+        assertEquals("PAID", payments.receiveWebhook("MOCK", body, delivery).get("status"));
+        assertEquals("DUPLICATE", payments.receiveWebhook("MOCK", body, delivery).get("status"));
         assertEquals(1, charges(applicant, hookNo));
-        assertThrows(ResponseStatusException.class, () -> payments.receiveWebhook("MOCK", body, "bad-signature"));
+        assertThrows(ResponseStatusException.class,
+                () -> payments.receiveWebhook("MOCK", body, com.audition.platform.application.payment.gateway.GatewayTypes.WebhookDelivery.legacy("bad-signature")));
 
         CreateApplicationRequest apply = new CreateApplicationRequest();
         apply.setAuditionId(TOKYO);

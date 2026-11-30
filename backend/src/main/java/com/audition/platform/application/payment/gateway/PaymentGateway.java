@@ -6,6 +6,7 @@ import com.audition.platform.application.payment.gateway.GatewayTypes.GatewayCon
 import com.audition.platform.application.payment.gateway.GatewayTypes.GatewayRefund;
 import com.audition.platform.application.payment.gateway.GatewayTypes.GatewaySession;
 import com.audition.platform.application.payment.gateway.GatewayTypes.GatewayWebhook;
+import com.audition.platform.application.payment.gateway.GatewayTypes.WebhookDelivery;
 import com.audition.platform.domain.payment.PaymentOrder;
 
 import java.util.Set;
@@ -27,5 +28,5 @@ public interface PaymentGateway {
 
     GatewayRefund refund(PaymentOrder order, GatewayCommand command, GatewayContext context);
 
-    GatewayWebhook verifyWebhook(String rawBody, String signature, GatewayContext context);
+    GatewayWebhook verifyWebhook(String rawBody, WebhookDelivery delivery, GatewayContext context);
 }
