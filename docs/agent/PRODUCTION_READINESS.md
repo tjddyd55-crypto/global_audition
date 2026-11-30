@@ -1,6 +1,6 @@
 # PRODUCTION_READINESS — 운영 환경 점검 (읽기 전용)
 
-마지막 갱신: 2026-12-01 01시대 KST (Grok Bot, t191u 반영). 비밀값은 기록하지 않는다(이름·일치 여부만).
+마지막 갱신: 2026-12-01 01시대 KST (Grok Bot, t193u 반영). 비밀값은 기록하지 않는다(이름·일치 여부만).
 이전 상세 계획: Codex 보고서 `검증결과/global-audition-production-cutover-preparation.md`(사용자 PC, 2026-11-28).
 
 ## 전체 판정: NO-GO
@@ -14,6 +14,26 @@
 | Google 번역 | BLOCKED(승인 필요) | 코드 한도 기본값 §8(전체 월 200만 자 상한 → 최대 약 US$30~40/월). Google NMT 월 50만 자 무료, 이후 US$20/100만 자. 비용 제한 방법: ① 앱 내부 한도(이미 구현, 관리자 설정) ② Cloud Billing 예산 알림(알림만, 자동 차단 아님) ③ API 할당량(일일 문자 수) 제한으로 실질 차단 ④ (선택) 예산 알림 → Pub/Sub → 결제 비활성화. 월 **$50는 검토안**(확정 아님). 별도 GCP 프로젝트 사용, ONE FC 프로젝트 사용 금지 |
 | 도메인 / SSL | BLOCKED(사용자 결정) | 커스텀 도메인 없음(Prod frontend `frontend-production-8613a.up.railway.app`, Backend `backend-production-b968.up.railway.app`). Railway 기본 도메인 인증서 Let's Encrypt, 만료 2027-02-24 → 정상. Prod 서비스는 실행 중 배포가 없어 404(2026-10-23 이후 REMOVED, 의도된 상태). 도메인 확정 후 Railway 커스텀 도메인 → SSL 자동 발급 |
 | Play Console | BLOCKED(사용자 로그인) | 필요 항목 §7-1: 앱 생성(`com.globalaudition.app`), 앱 서명 키 SHA-256(assetlinks용), 데이터 보안 양식, 콘텐츠 등급, 대상 연령(미성년 포함 여부 → 가족 정책), 개인정보처리방침 URL(도메인 필요), 내부 테스트 트랙, 디지털 상품 결제 정책(Play 결제 vs 외부 결제) 결정 |
+
+## 0-3. t193u 결과 (2026-12-01 KST · develop `dd68e14`, Flyway V86)
+
+### R2
+- 계정 전체 무료 사용량: **측정 불가(재시도).** Cloudflare 커넥터에 R2 분석 기능 없음, `Cloudflare-observability` 커넥터는 인증 필요(needsAuth)이며 Workers 관측용, 박스에 API 토큰·wrangler 로그인 없음. 초과 증거도 없음.
+- 생성: **`global-audition-prod-private`**(2026-12-01 01:22 KST, Standard, ENAM, 비공개, r2.dev·커스텀 도메인 없음). 빈 버킷이라 저장 비용 0, 생성은 Class A 1건.
+- 역할·토큰·Railway 변수: `docs/ops/r2-buckets.md`. 코드가 자격 증명 한 쌍으로 두 버킷을 쓰므로 현재는 **두 버킷에만 걸린 토큰 1개**. Production에서 `R2_PRIVATE_BUCKET` 미설정 시 계약서가 공개 버킷으로 폴백 → fail-closed 보완 필요(Cursor).
+
+### Google 번역 무료 제공량
+- 공식 근거: Google Cloud Free Tier 문서 "monthly usage limits that are calculated **per billing account**"(https://cloud.google.com/free/docs/free-cloud-features), 번역 요금표 "First 500,000 characters per month — Free (applied as $10 credit every month)", "Credit usage applies collectively to both Basic and Advanced … does not roll over"(https://cloud.google.com/translate/pricing). → 무료 50만 자는 **결제 계정 단위**로, 같은 결제 계정의 모든 프로젝트가 **공유**.
+- 다른 프로젝트 사용 여부: **확인 불가.** 박스에 gcloud·GCP 결제 조회 권한 없음, Firebase 커넥터는 결제·API 사용량을 보여주지 않음(Firebase 프로젝트 4개: f-ranking-app, global-audition-dev-512607, jjoin-506406, one-fc-578f9 + 신규 global-audition-prod). Dev GA 번역이 같은 결제 계정이면 무료분을 Dev가 먼저 쓸 수 있음.
+- 재계산: 무료분 없음 가정 → $50 = **2,500,000자/월**. 31일 기준 일 80,000자(2,480,000자). 무료분 전부 사용 가능 → 3,000,000자/월($50), 일 100,000자.
+- 권장 운영 상한(무료분 공유가 확인될 때까지): **월 2,500,000자 · 일 80,000자** + GCP API 할당량 일 80,000자. 무료분이 GA Prod 전용으로 확인되면 월 3,000,000 · 일 100,000으로 상향.
+- GCP 설정 변경 없음.
+
+### Cursor Bugbot 자동 실행
+- 저장소: `.cursor/BUGBOT.md` 등 Bugbot 설정 파일 **없음**.
+- 실제 실행 기록(GitHub check run "Cursor Bugbot", 앱 `cursor`): #196(2026-11-30 22:03 KST) 실행·success, #197(Grok 문서 PR, 2026-12-01 00:49 KST) **자동 실행**·success(수동 요청 없음). #198·#199(Cursor 에이전트 PR, 00:59·01:04 KST)에는 Bugbot check **없음**.
+- 판단: 최소 #197 시점까지 **PR 생성 시 자동 실행**이 켜져 있었음(정책 "기본 수동"과 불일치). #198·#199에 없는 이유(설정 변경·에이전트 PR 제외·한도)는 대시보드 없이 확인 불가.
+- 대시보드 확인 절차(사용자 로그인): cursor.com → Dashboard → **Bugbot**(또는 Integrations → GitHub) → 저장소 `tjddyd55-crypto/global_audition` 설정에서 자동 실행(“Run on all PRs”/“Automatically review PRs”)을 끄고 수동(PR 댓글 `bugbot run` 등 멘션 시에만)으로 설정, 효과 수준 Low/Default, Autofix 끔. 같은 화면에서 저장소별 사용량도 확인.
 
 ## 0-2. t191u 실행 결과 (2026-12-01 KST · develop `ee48a28`)
 
