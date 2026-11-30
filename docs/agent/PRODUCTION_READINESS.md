@@ -1,6 +1,6 @@
 # PRODUCTION_READINESS — 운영 환경 점검 (읽기 전용)
 
-마지막 갱신: 2026-11-30 21시대 KST (Grok Bot, t188u·t189u 반영). 비밀값은 기록하지 않는다(이름·일치 여부만).
+마지막 갱신: 2026-11-30 22시대 KST (Grok Bot, t190u 반영). 비밀값은 기록하지 않는다(이름·일치 여부만).
 이전 상세 계획: Codex 보고서 `검증결과/global-audition-production-cutover-preparation.md`(사용자 PC, 2026-11-28).
 
 ## 전체 판정: NO-GO
@@ -14,6 +14,50 @@
 | Google 번역 | BLOCKED(승인 필요) | 코드 한도 기본값 §8(전체 월 200만 자 상한 → 최대 약 US$30~40/월). Google NMT 월 50만 자 무료, 이후 US$20/100만 자. 비용 제한 방법: ① 앱 내부 한도(이미 구현, 관리자 설정) ② Cloud Billing 예산 알림(알림만, 자동 차단 아님) ③ API 할당량(일일 문자 수) 제한으로 실질 차단 ④ (선택) 예산 알림 → Pub/Sub → 결제 비활성화. 월 **$50는 검토안**(확정 아님). 별도 GCP 프로젝트 사용, ONE FC 프로젝트 사용 금지 |
 | 도메인 / SSL | BLOCKED(사용자 결정) | 커스텀 도메인 없음(Prod frontend `frontend-production-8613a.up.railway.app`, Backend `backend-production-b968.up.railway.app`). Railway 기본 도메인 인증서 Let's Encrypt, 만료 2027-02-24 → 정상. Prod 서비스는 실행 중 배포가 없어 404(2026-10-23 이후 REMOVED, 의도된 상태). 도메인 확정 후 Railway 커스텀 도메인 → SSL 자동 발급 |
 | Play Console | BLOCKED(사용자 로그인) | 필요 항목 §7-1: 앱 생성(`com.globalaudition.app`), 앱 서명 키 SHA-256(assetlinks용), 데이터 보안 양식, 콘텐츠 등급, 대상 연령(미성년 포함 여부 → 가족 정책), 개인정보처리방침 URL(도메인 필요), 내부 테스트 트랙, 디지털 상품 결제 정책(Play 결제 vs 외부 결제) 결정 |
+
+## 0-1. 외부 운영 준비 상세 (t190u, 2026-11-30 KST · develop `7462bb4` · 리소스 생성 없음)
+
+### R2 — PARTIAL (생성 계획 완료 · 사용량 확인은 사용자 대시보드 필요)
+- 버킷 현황(읽기 전용): 계정 버킷 11개. GA는 `global-audition-dev`만 있고 `global-audition-prod`는 없음. `platform-assets`(APAC, Standard)는 조회만 함, 변경 없음.
+- 무료 구간은 **버킷별이 아니라 계정 전체 합산**(Standard 저장 10GB-월, Class A 100만/월, Class B 1,000만/월, egress 무료). 다른 프로젝트 버킷(platform-assets, jci-korea-media-prod 등)과 합산되므로, **현재 사용량은 Cloudflare 대시보드 R2 Overview에서 사용자가 확인해야 함**(쓸 수 있는 연결에 사용량 조회 기능 없음). GA 초기 사용량(이미지 수백 MB~수 GB)은 소량이라 기존 합계가 10GB 미만이면 **추가 비용 $0**.
+- 권한: Cloudflare 연결(MCP)로 버킷 생성은 가능. **버킷 전용 API 토큰 발급 기능은 없음** → 대시보드 R2 → Manage R2 API Tokens에서 사용자가 발급(또는 로그인 후 Grok이 진행).
+- 생성 계획(승인 후):
+  1. `global-audition-prod` 생성(Standard, 위치 자동/APAC, 기본 jurisdiction). 생성 무료.
+  2. 토큰: 권한 **Object Read & Write**, 적용 버킷 **global-audition-prod만**, 만료는 사용자 결정. Dev 토큰과 분리.
+  3. CORS: 업로드는 Backend 경유(`uploads.ts`: 브라우저 직접 PUT 금지), 계약서는 서명된 GET 링크 → **CORS 규칙 불필요**. 필요 시 GET/HEAD만 운영 Origin 허용.
+  4. 공개 접근: 이미지 공개용 **커스텀 도메인 `cdn.<운영도메인>`**(도메인 확정 후, Cloudflare DNS 필요). r2.dev 공개 URL은 속도 제한이 있어 운영 비권장(임시 검증용만).
+  5. 주의: 계약서도 같은 버킷 `contracts/{uuid}/{uuid}`에 저장됨. 버킷을 공개하면 키를 아는 사람은 읽을 수 있음(키는 무작위 UUID). $0 대안: 공개 호스트에 WAF 사용자 규칙으로 `/contracts/*` 차단(무료 플랜 5개 규칙). 근본 대안: 비공개 파일 전용 버킷 변수 분리(코드 변경, Cursor).
+  6. Railway **Prod Backend** 변수(값 출력 금지): `R2_ENDPOINT`(https://<계정ID>.r2.cloudflarestorage.com), `R2_BUCKET=global-audition-prod`, `R2_ACCESS_KEY`, `R2_SECRET_KEY`, `R2_PUBLIC_URL`. 레거시 `AWS_*`·`AWS_S3_*`는 R2_*가 우선이며 정리는 별도 승인.
+
+### Firebase — PARTIAL (계획 완료 · 생성 승인 대기)
+- 프로젝트(읽기 전용): `global-audition-dev-512607`(GLOBAL AUDITION Development), f-ranking-app, jjoin-506406, one-fc-578f9. Prod 프로젝트 없음.
+- Dev 앱: "GLOBAL AUDITION Preview" `1:326725018856:android:c64f475b93beb5e8f6955d`, 패키지 `com.globalaudition.app`, SHA 3개. 변경 없음.
+- 같은 패키지명은 서로 다른 Firebase 프로젝트에 각각 등록 가능 → Prod 프로젝트에 `com.globalaudition.app` 재등록 가능.
+- Spark(무료): FCM 무료, 결제 계정 미연결 → 과금 불가. 계정당 프로젝트 생성 한도는 gcloud 없이 확인 불가(한도 초과 시 생성이 실패만 함, 비용 없음).
+- 계획(승인 후): 프로젝트 ID 제안 `global-audition-prod`(사용 중이면 `global-audition-prod-<숫자>`), 표시 이름 "GLOBAL AUDITION", Analytics 끔 → Android 앱 `com.globalaudition.app` 등록 + Play 앱 서명 SHA-256·업로드 키 SHA-256 추가 → `google-services.json`을 EAS 환경변수(파일) `GOOGLE_SERVICES_JSON`의 **production** 환경에만 저장 → Prod 프로젝트 서비스 계정 키(FCM v1)를 EAS 자격(`eas credentials` → Android → FCM V1)에 업로드 → Railway Prod Backend `APP_ANDROID_PUSH_ENABLED=true`, (Expo 보안 푸시 사용 시) `APP_ANDROID_PUSH_ACCESS_TOKEN`.
+- **확인 필요(설계 위험)**: EAS 프로젝트가 하나(`8cde4c16-…`)이고 preview·production이 같은 패키지를 씀. EAS의 FCM V1 키는 프로젝트 안에서 Android 패키지별로 하나라서, Prod 키를 올리면 Dev(preview) 빌드 푸시가 깨질 수 있음. 대안: ① Prod용 별도 EAS 프로젝트(패키지 동일, 설정의 projectId만 프로필별로 다르게 — Cursor 작업) ② Dev/Prod가 같은 Firebase 프로젝트 공유(분리 원칙 위배). 키 업로드 전 사용자 결정 필요.
+
+### Google 번역 — PARTIAL (구조 검증 · **우회 경로 1건 발견**)
+- 한도 위치: `backend/src/main/resources/application.yml` `app.translation.queue.*` → `TranslationQueueProperties`, 검사 `ContentTranslationQuota`(접수 `check()` + 워커 호출 직전 `executionBlock()`).
+- 기본값: 사용자 30건/시간·10건/분·남용 80건/시간, 기획사 200건/시간, 전체 2,000건/시간, 익명 20건/분 / 비용 사용자 일 $5·월 $50, 기획사 일 $20·월 $200, 전체 일 $100·월 $1,000 / **전체 월 과금 문자 2,000,000자**. Google 단가 `APP_TRANSLATION_GOOGLE_MICRO_PER_MILLION_CHARS`(기본 $20/100만 자, 관리자 화면 값 우선). 큐 한도 값은 전용 env 이름이 없지만 Spring 표준 변환으로 env 지정 가능(예: `APP_TRANSLATION_QUEUE_GLOBALMONTHLYBILLEDCHARACTERS`).
+- 동작: 한도 초과 시 접수는 429(`QUOTA_EXCEEDED`/`RATE_LIMITED`/`ABUSE_BLOCKED`), 워커는 공급자 호출 전에 다시 확인하고 초과 시 미룸 → **차단 방식(fail-closed)**. 단, 각 한도 값을 **0으로 두면 그 한도는 무제한**(설계상). 동시 처리분만큼 소폭 초과 가능(배치 4).
+- 테스트(박스 일회용 PG17): `ContentTranslationEngineTest` 22/22, `ContentTranslationQueueIT` 5/5 PASS.
+- **버그(우회)**: `POST /api/auditions/{id}/translation-jobs` → `AuditionAutoTranslationService.translateAll/translateLocale`이 공급자(`TranslationProvider.translate`)를 **직접 호출**하고 `ContentTranslationQuota`를 거치지 않음. 시도 기록은 `audition_translation_attempts`(비용·과금 문자 없음)에 남아 전체 월 문자·비용 합계(`content_translation_attempts`)에도 **잡히지 않음**. 공고 소유 기획사나 관리자가 `force=true`로 반복 호출하면 앱 한도와 무관하게 7개 언어를 계속 번역(1회 수만 자). 웹 공고 편집기(`frontend/web/src/shared/api/auditions/translations.ts`)가 사용. → Cursor 수정 필요: 이 경로도 quota 확인(기획사·사용자·전체) + 과금 문자·추정 비용을 전체 합계에 포함 + force 재번역 빈도 제한.
+- 예산 알림 vs 사용량 제한: Cloud Billing **예산 알림은 통지만**(자동 차단 아님). **API 할당량**(Cloud Translation "Characters per day/per minute")은 넘으면 호출이 거부되는 **실제 차단**.
+- 월 $50 검토안(확정 아님): 예산 $50, 알림 50%/90%/100% + 예상 100%. API 할당량 **일 100,000자**(월 약 300만 자 = 무료 50만 + 유료 250만 ≈ $50 상한). 앱 한도: 전체 월 문자 2,000,000 유지, 전체 월 비용 $1,000 → $50, 전체 일 비용 $100 → $5로 낮춤(Prod env). 위 우회 경로는 앱 한도로 못 막으므로 **API 할당량이 유일한 최종 차단** → 수정 전까지 필수.
+
+### 운영 도메인 — PARTIAL (대부분 env 설정 가능 · 보안 버그 1건)
+| 위치 | 설정 방식 | 하드코딩 |
+| --- | --- | --- |
+| Backend CORS | `APP_CORS_ALLOWED_ORIGINS`(추가 목록) | **`https://*.up.railway.app`, `https://*.railway.app` 상시 허용 + allowCredentials** (`AppCorsConfig`) |
+| Backend 공개 URL | `app.public-base-url`(env `APP_PUBLIC_BASE_URL`, 기본 `http://localhost:8080`, `MeVaultService` 사용) | Prod에서 미설정 시 localhost 링크 → Prod 변수 필요 |
+| Web | 요청 Origin 기준 + `BACKEND_PROXY_ORIGIN` | 없음 |
+| 결제 리다이렉트 | 프론트에서 현재 Origin으로 생성 | 없음 |
+| 이메일 링크 | 메일 발송 기능 없음 | 해당 없음 |
+| Mobile API/Web | `EXPO_PUBLIC_WEB_URL`/`EXPO_PUBLIC_API_URL`/`EXPO_PUBLIC_ALLOWED_HOSTS` | `eas.json` production 값과 `app.config.ts`·`src/config/env.ts` 대체값 = `frontend-production-8613a.up.railway.app`, preview = `frontend-develop-3d3e.up.railway.app` (설정 파일 수정으로 교체) |
+| App Links | `EXPO_PUBLIC_APP_LINK_HOST`, `EXPO_PUBLIC_APP_LINK_AUTO_VERIFY`; Web `ANDROID_APP_LINK_HOSTS`, `ANDROID_APP_LINK_SHA256_FINGERPRINTS`, `ANDROID_PREVIEW_APP_LINK_SHA256` | preview 호스트는 PROFILE_WEB_URLS에서 |
+| 기타 | — | `scripts/dev/*.py`(Dev 도구), 테스트 파일 |
+- **보안 버그(High)**: 인증 쿠키가 `SameSite=None`(기본 `APP_AUTH_COOKIE_SAMESITE=None`)이고, CORS가 모든 `*.railway.app` Origin에 자격 증명을 허용. Dev에서 읽기 전용 사전 요청(OPTIONS)으로 확인: Backend·frontend 모두 `Origin: https://attacker-probe.up.railway.app`에 `access-control-allow-origin` 그대로 반사 + `allow-credentials: true`. 누구나 Railway에 무료로 페이지를 올려 로그인한 사용자의 브라우저로 API를 호출하고 응답을 읽을 수 있음(브라우저가 서드파티 쿠키를 보내는 경우). → Cursor 수정: railway 와일드카드 제거(Dev는 env로 정확한 Origin만), Prod는 `APP_CORS_ALLOWED_ORIGINS` 정확한 목록, 같은 Origin 프록시 구조이므로 쿠키 `SameSite=Lax` 검토.
 
 ## 1. Railway Production
 | 항목 | 상태 | 확인 내용 |
