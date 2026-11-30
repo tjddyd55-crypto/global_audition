@@ -37,6 +37,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 /**
  * 자동화된 정산·대시보드 로직 검증(실결제·PG 검증 아님).
  * Testcontainers 대신 로컬 Postgres {@link com.audition.platform.infra.TestDatabase} 패턴.
+ * <p>지원 취소→포인트/크레딧 환급: 현재 프로덕션에 해당 API·서비스 경로가 없어
+ * (AUDITION_APPLY USE 역분개·{@code point_entries.REFUND} 미사용) cancel 케이스 IT는 포함하지 않는다.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
 @TestPropertySource(properties = {
