@@ -2,7 +2,7 @@ package com.audition.platform.application.applications;
 
 import com.audition.platform.api.dto.CreateApplicationRequest;
 import com.audition.platform.domain.util.ApplicationBirthdates;
-import com.audition.platform.application.media.VideoLinks;
+import com.audition.platform.application.media.VideoLinkValidation;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -23,6 +23,12 @@ import java.util.Set;
  */
 @Service
 public class ApplicationValidationService {
+
+    private final VideoLinkValidation videoLinks;
+
+    public ApplicationValidationService(VideoLinkValidation videoLinks) {
+        this.videoLinks = videoLinks;
+    }
 
     private static final Set<String> ALLOWED_NATIONALITIES = com.audition.platform.application.user.NationalityCodes.ALLOWED;
 
@@ -70,7 +76,7 @@ public class ApplicationValidationService {
     }
 
     public String validateAuditionVideoUrl(String rawVideoUrl) {
-        return VideoLinks.audition(rawVideoUrl);
+        return videoLinks.audition(rawVideoUrl);
     }
 
     public List<NormalizedSnsLink> normalizeSnsPayload(List<CreateApplicationRequest.SnsLinkItem> raw) {

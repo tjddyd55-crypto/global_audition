@@ -9,7 +9,7 @@ import com.audition.platform.domain.audition.Audition;
 import com.audition.platform.domain.audition.AuditionRepository;
 import com.audition.platform.domain.audition.AuditionRound;
 import com.audition.platform.domain.audition.AuditionRoundRepository;
-import com.audition.platform.application.media.VideoLinks;
+import com.audition.platform.application.media.VideoLinkValidation;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,18 +31,21 @@ public class ApplicationRoundSubmissionService {
     private final ApplicationRepository applicationRepository;
     private final AuditionRepository auditionRepository;
     private final RoundEligibilityService roundEligibilityService;
+    private final VideoLinkValidation videoLinks;
 
     public ApplicationRoundSubmissionService(
             ApplicationRoundSubmissionRepository submissionRepository,
             AuditionRoundRepository roundRepository,
             ApplicationRepository applicationRepository,
             AuditionRepository auditionRepository,
-            RoundEligibilityService roundEligibilityService) {
+            RoundEligibilityService roundEligibilityService,
+            VideoLinkValidation videoLinks) {
         this.submissionRepository = submissionRepository;
         this.roundRepository = roundRepository;
         this.applicationRepository = applicationRepository;
         this.auditionRepository = auditionRepository;
         this.roundEligibilityService = roundEligibilityService;
+        this.videoLinks = videoLinks;
     }
 
     @Transactional
@@ -148,9 +151,9 @@ public class ApplicationRoundSubmissionService {
         }
     }
 
-    private static void applyRequestToSubmission(ApplicationRoundSubmission sub, MeRoundSubmitRequest req) {
+    private void applyRequestToSubmission(ApplicationRoundSubmission sub, MeRoundSubmitRequest req) {
         if (req.getVideoUrl() != null) {
-            sub.setVideoUrl(req.getVideoUrl().isBlank() ? null : VideoLinks.embeddable(req.getVideoUrl()));
+            sub.setVideoUrl(req.getVideoUrl().isBlank() ? null : videoLinks.embeddable(req.getVideoUrl()));
         }
         if (req.getFileUrl() != null) {
             sub.setFileUrl(blankToNull(req.getFileUrl().trim()));
