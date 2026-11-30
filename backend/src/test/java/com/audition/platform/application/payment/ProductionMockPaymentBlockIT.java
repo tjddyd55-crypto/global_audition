@@ -108,7 +108,8 @@ class ProductionMockPaymentBlockIT {
         assertForbidden(() -> payments.confirm(applicant, ready.getOrderNo(), "SUCCESS", ready.getChargeAmountMinor(), null));
         assertForbidden(() -> legacyOrders.handleSuccessCallback(ready.getOrderNo(), "tx", null, applicant));
         String body = "{\"eventId\":\"evt-" + UUID.randomUUID() + "\",\"orderNo\":\"" + ready.getOrderNo() + "\",\"type\":\"PAYMENT_SUCCESS\"}";
-        assertForbidden(() -> payments.receiveWebhook("MOCK", body, "any-signature"));
+        assertForbidden(() -> payments.receiveWebhook("MOCK", body,
+                com.audition.platform.application.payment.gateway.GatewayTypes.WebhookDelivery.legacy("any-signature")));
 
         as(hq, "SUPER_ADMIN");
         assertForbidden(() -> payments.runAdminMockTest(applicantEmail(), pkg, "KR", "SUCCESS"));
@@ -150,7 +151,8 @@ class ProductionMockPaymentBlockIT {
         jdbc.update("UPDATE payment_orders SET environment = 'TEST' WHERE order_no = ?", ready.getOrderNo());
         assertForbidden(() -> payments.confirm(applicant, ready.getOrderNo(), "SUCCESS", ready.getChargeAmountMinor(), null));
         String body = "{\"eventId\":\"evt-" + UUID.randomUUID() + "\",\"orderNo\":\"" + ready.getOrderNo() + "\",\"type\":\"PAYMENT_SUCCESS\"}";
-        assertForbidden(() -> payments.receiveWebhook("MOCK", body, "any-signature"));
+        assertForbidden(() -> payments.receiveWebhook("MOCK", body,
+                com.audition.platform.application.payment.gateway.GatewayTypes.WebhookDelivery.legacy("any-signature")));
         assertEquals(0L, credits.getBalance(applicant));
     }
 

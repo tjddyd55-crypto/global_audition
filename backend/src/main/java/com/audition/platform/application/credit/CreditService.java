@@ -303,9 +303,13 @@ public class CreditService {
         if (order.getStatus() != PaymentOrderStatus.PAID) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "PAID 주문만 크레딧 지급이 가능합니다.");
         }
-        // 최종 방어선: 어떤 경로로 PAID 가 되었든 운영 등 허용되지 않은 환경의 MOCK 주문에는 크레딧을 지급하지 않는다.
-        if (!paymentEnvironmentGuard.permits(order.getProvider(), order.getEnvironment())) {
-            log.warn("[payment] Credit grant refused for a MOCK order outside allowed environments. orderNo={}", order.getOrderNo());
+        // 최종 방어선: MOCK·TEST(운영) 등 허용되지 않은 PG 환경 주문에는 크레딧을 지급하지 않는다.
+        if (!paymentEnvironmentGuard.paidCreditGrantAllowed(order.getProvider(), order.getEnvironment())) {
+            log.warn(
+                    "[payment] Credit grant refused for order outside paid-credit policy. orderNo={} provider={} env={}",
+                    order.getOrderNo(),
+                    order.getProvider(),
+                    order.getEnvironment());
             throw new MockPaymentDisabledException();
         }
         UUID userId = order.getUserId();

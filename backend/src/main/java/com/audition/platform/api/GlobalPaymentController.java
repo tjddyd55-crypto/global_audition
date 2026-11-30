@@ -1,6 +1,7 @@
 package com.audition.platform.api;
 
 import com.audition.platform.application.payment.PaymentService;
+import com.audition.platform.application.payment.gateway.GatewayTypes.WebhookDelivery;
 import com.audition.platform.infra.SecurityUtils;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -73,8 +74,12 @@ public class GlobalPaymentController {
     public Map<String, Object> webhook(
             @PathVariable String providerId,
             @RequestBody String rawBody,
-            @RequestHeader(value = "X-Payment-Signature", required = false) String signature) {
-        return paymentService.receiveWebhook(providerId, rawBody, signature);
+            @RequestHeader(value = "X-Payment-Signature", required = false) String signature,
+            @RequestHeader(value = "tosspayments-webhook-signature", required = false) String tossSignature,
+            @RequestHeader(value = "tosspayments-webhook-transmission-time", required = false) String tossTransmissionTime,
+            @RequestHeader(value = "tosspayments-webhook-transmission-id", required = false) String tossTransmissionId) {
+        WebhookDelivery delivery = new WebhookDelivery(signature, tossSignature, tossTransmissionTime, tossTransmissionId);
+        return paymentService.receiveWebhook(providerId, rawBody, delivery);
     }
 
     private static UUID requireUser() {

@@ -6,6 +6,7 @@ import com.audition.platform.application.payment.gateway.GatewayTypes.GatewayCon
 import com.audition.platform.application.payment.gateway.GatewayTypes.GatewayRefund;
 import com.audition.platform.application.payment.gateway.GatewayTypes.GatewaySession;
 import com.audition.platform.application.payment.gateway.GatewayTypes.GatewayWebhook;
+import com.audition.platform.application.payment.gateway.GatewayTypes.WebhookDelivery;
 import com.audition.platform.application.payment.gateway.GatewayTypes.Outcome;
 import com.audition.platform.domain.payment.PaymentOrder;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -115,7 +116,8 @@ public class PayPalAdapter implements PaymentGateway {
     }
 
     @Override
-    public GatewayWebhook verifyWebhook(String rawBody, String signature, GatewayContext context) {
+    public GatewayWebhook verifyWebhook(String rawBody, WebhookDelivery delivery, GatewayContext context) {
+        String signature = delivery == null ? null : delivery.legacySignature();
         if (context.webhookSecret() == null || signature == null) {
             return new GatewayWebhook(false, null, null, null);
         }

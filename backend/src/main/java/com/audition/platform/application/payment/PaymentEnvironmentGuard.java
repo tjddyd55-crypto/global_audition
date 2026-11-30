@@ -28,6 +28,7 @@ import java.util.stream.Collectors;
 public class PaymentEnvironmentGuard {
 
     public static final String MOCK = "MOCK";
+    public static final String PAYPAL = "PAYPAL";
     static final String DEFAULT_MOCK_ENVIRONMENTS = "development,test,local";
     private static final Set<String> PRODUCTION_NAMES = Set.of("production", "prod");
     private static final Logger log = LoggerFactory.getLogger(PaymentEnvironmentGuard.class);
@@ -65,6 +66,25 @@ public class PaymentEnvironmentGuard {
 
     public boolean liveExecutionAllowed() {
         return false;
+    }
+
+    /** Direct PayPal checkout is deferred; never expose it as a user-facing method in production (fail-closed). */
+    public boolean payPalUserFacingAllowed() {
+        return !production();
+    }
+
+    /**
+     * Production must not treat Toss TEST keys, MOCK, or any non-LIVE PG environment as real paid credit grants.
+     * LIVE is still gated by {@link #liveExecutionAllowed()} at order execution time.
+     */
+    public boolean paidCreditGrantAllowed(String adapterCode, String environmentCode) {
+        if (!permits(adapterCode, environmentCode)) {
+            return false;
+        }
+        if (production() && !"LIVE".equalsIgnoreCase(trim(environmentCode))) {
+            return false;
+        }
+        return true;
     }
 
     public boolean production() {

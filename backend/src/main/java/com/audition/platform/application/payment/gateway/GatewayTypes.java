@@ -41,4 +41,16 @@ public final class GatewayTypes {
 
     public record GatewayWebhook(boolean signatureValid, String eventId, String orderNo, Outcome outcome) {
     }
+
+    /** Inbound webhook metadata. Toss v2 uses dedicated headers; legacy integrations use {@link #legacySignature}. */
+    public record WebhookDelivery(
+            String legacySignature,
+            String tossSignatureHeader,
+            String tossTransmissionTime,
+            String tossTransmissionId) {
+
+        public static WebhookDelivery legacy(String signature) {
+            return new WebhookDelivery(signature, null, null, null);
+        }
+    }
 }

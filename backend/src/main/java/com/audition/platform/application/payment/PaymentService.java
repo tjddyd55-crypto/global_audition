@@ -14,6 +14,8 @@ import com.audition.platform.application.payment.gateway.GatewayTypes.GatewayCon
 import com.audition.platform.application.payment.gateway.GatewayTypes.GatewayRefund;
 import com.audition.platform.application.payment.gateway.GatewayTypes.GatewaySession;
 import com.audition.platform.application.payment.gateway.GatewayTypes.GatewayWebhook;
+import com.audition.platform.application.payment.gateway.GatewayTypes.WebhookDelivery;
+import com.audition.platform.application.payment.gateway.TossPaymentsAdapter;
 import com.audition.platform.application.payment.gateway.GatewayTypes.Outcome;
 import com.audition.platform.application.payment.gateway.PaymentGateway;
 import com.audition.platform.application.payment.gateway.PaymentGatewayException;
@@ -24,6 +26,7 @@ import com.audition.platform.domain.payment.PaymentOrder;
 import com.audition.platform.domain.payment.PaymentOrderRepository;
 import com.audition.platform.domain.payment.PaymentOrderStatus;
 import com.audition.platform.infra.SecurityUtils;
+import com.fasterxml.jackson.databind.JsonNode;
 import jakarta.persistence.EntityManager;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -306,7 +309,7 @@ public class PaymentService {
     }
 
     @Transactional
-    public Map<String, Object> receiveWebhook(String providerId, String rawBody, String signature) {
+    public Map<String, Object> receiveWebhook(String providerId, String rawBody, WebhookDelivery delivery) {
         ProviderRow provider = requireProvider(providerId);
         if (!guard.permits(provider.adapterCode(), provider.environment())) {
             throw new MockPaymentDisabledException();
@@ -315,7 +318,7 @@ public class PaymentService {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "LIVE_EXECUTION_DISABLED");
         }
         PaymentGateway gateway = registry.require(provider.adapterCode());
-        GatewayWebhook webhook = gateway.verifyWebhook(rawBody, signature, context(provider));
+        GatewayWebhook webhook = gateway.verifyWebhook(rawBody, delivery, context(provider));
         String hash = sha256(rawBody);
         if (!webhook.signatureValid() || webhook.eventId() == null) {
             catalog.insertWebhook(UUID.randomUUID(), provider.id(), provider.environment(),
@@ -341,8 +344,41 @@ public class PaymentService {
         if (order.getStatus() == PaymentOrderStatus.PAID) {
             return Map.of("status", "ALREADY_PAID");
         }
-        applyOutcome(order, new GatewayConfirm(webhook.outcome(), "WH-" + webhook.eventId(), null));
+        if (webhook.outcome() == Outcome.PAID && TossPaymentsAdapter.CODE.equalsIgnoreCase(provider.adapterCode())) {
+            String paymentKeyFromBody = parsePaymentKey(rawBody);
+            if (paymentKeyFromBody != null && !paymentKeyFromBody.isBlank()) {
+                order.setPaymentKey(paymentKeyFromBody);
+            }
+            GatewayConfirm confirmed = confirmTossWebhookPayment(order, provider);
+            if (confirmed.outcome() != Outcome.PAID) {
+                catalog.insertError(order.getOrderNo(), provider.id(), confirmed.reason(), confirmed.reason());
+                return Map.of("status", "REJECTED", "reason", confirmed.reason() == null ? "" : confirmed.reason());
+            }
+            applyOutcome(order, confirmed);
+        } else {
+            applyOutcome(order, new GatewayConfirm(webhook.outcome(), "WH-" + webhook.eventId(), null));
+        }
         return Map.of("status", order.getStatus().name(), "eventId", webhook.eventId());
+    }
+
+    private GatewayConfirm confirmTossWebhookPayment(PaymentOrder order, ProviderRow provider) {
+        SecretRow secret = catalog.secret(provider.id(), provider.environment()).orElse(null);
+        String plain = secret == null ? null : decryptQuiet(secret.secretCipher());
+        if (plain == null || plain.isBlank()) {
+            return new GatewayConfirm(Outcome.FAILED, null, "TOSS_SECRET_MISSING");
+        }
+        String paymentKey = order.getPaymentKey();
+        if (paymentKey == null || paymentKey.isBlank()) {
+            return new GatewayConfirm(Outcome.FAILED, null, "TOSS_PAYMENT_KEY_MISSING");
+        }
+        try {
+            JsonNode payload = tossPaymentsClient.getPayment(plain, paymentKey);
+            TossPaymentsAdapter adapter = (TossPaymentsAdapter) registry.require(TossPaymentsAdapter.CODE);
+            return adapter.confirmFromPaymentJson(
+                    payload, paymentKey, order.getOrderNo(), order.getChargeAmountMinor(), order.getChargeCurrency());
+        } catch (Exception ex) {
+            return new GatewayConfirm(Outcome.FAILED, paymentKey, "TOSS_WEBHOOK_VERIFY_FAILED");
+        }
     }
 
     @Transactional(readOnly = true)
@@ -685,6 +721,9 @@ public class PaymentService {
         if (!guard.permits(provider.adapterCode(), provider.environment())) {
             throw new MockPaymentDisabledException();
         }
+        if (PaymentEnvironmentGuard.PAYPAL.equalsIgnoreCase(provider.adapterCode()) && !guard.payPalUserFacingAllowed()) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "PAYPAL_DISABLED_IN_PRODUCTION");
+        }
     }
 
     private boolean offerAvailable(MethodRow row) {
@@ -692,7 +731,7 @@ public class PaymentService {
                 row.providerId(), row.environment(), row.contractStatus(), row.connectionStatus(),
                 row.providerEnabled(), row.implemented(), row.providerCountries(), row.providerCurrencies(),
                 row.providerMethods(), row.paymentCountry(), row.merchantCountry(), row.methodCode(),
-                row.currency(), row.enabled()), guard.mockAllowed(), guard.liveExecutionAllowed())
+                row.currency(), row.enabled()), guard.mockAllowed(), guard.liveExecutionAllowed(), guard.payPalUserFacingAllowed())
                 && guard.permits(row.adapterCode(), row.environment());
     }
 
@@ -817,7 +856,7 @@ public class PaymentService {
         body.put("operable", PaymentMethodGate.available(new PaymentMethodGate.MethodOffer(
                 row.id(), row.environment(), row.contractStatus(), row.connectionStatus(), row.enabled(), row.implemented(),
                 row.countries(), row.currencies(), row.methods(), first(row.countries()), "KR", first(row.methods()),
-                first(row.currencies()), true), guard.mockAllowed(), guard.liveExecutionAllowed()));
+                first(row.currencies()), true), guard.mockAllowed(), guard.liveExecutionAllowed(), guard.payPalUserFacingAllowed()));
         body.put("updatedAt", row.updatedAt().toString());
         return body;
     }
@@ -896,6 +935,25 @@ public class PaymentService {
         }
         String value = raw.trim();
         return value.length() <= 4 ? "****" : "****" + value.substring(value.length() - 4);
+    }
+
+    private static String parsePaymentKey(String rawBody) {
+        if (rawBody == null || rawBody.isBlank()) {
+            return null;
+        }
+        String[] keys = {"paymentKey", "payment_key"};
+        for (String key : keys) {
+            String needle = "\"" + key + "\":\"";
+            int start = rawBody.indexOf(needle);
+            if (start >= 0) {
+                int from = start + needle.length();
+                int end = rawBody.indexOf('"', from);
+                if (end > from) {
+                    return rawBody.substring(from, end);
+                }
+            }
+        }
+        return null;
     }
 
     private static String sha256(String raw) {

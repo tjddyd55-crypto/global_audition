@@ -68,4 +68,21 @@ class PaymentEnvironmentGuardTest {
         assertTrue(blocked.permits("TOSS", "TEST"));
         assertTrue(blocked.permits("PAYPAL", "TEST"));
     }
+
+    @Test
+    void productionBlocksPayPalUserFacingAndTestCreditGrants() {
+        var prod = guard(new MockEnvironment().withProperty("RAILWAY_ENVIRONMENT_NAME", "production"));
+        assertFalse(prod.payPalUserFacingAllowed());
+        assertFalse(prod.paidCreditGrantAllowed("TOSS", "TEST"));
+        assertTrue(prod.paidCreditGrantAllowed("TOSS", "LIVE"));
+    }
+
+    @Test
+    void developmentAllowsTestCreditGrantPath() {
+        var dev = guard(new MockEnvironment()
+                .withProperty("RAILWAY_ENVIRONMENT_NAME", "development")
+                .withProperty("app.payment.mock.allowed", "true"));
+        assertTrue(dev.payPalUserFacingAllowed());
+        assertTrue(dev.paidCreditGrantAllowed("TOSS", "TEST"));
+    }
 }
