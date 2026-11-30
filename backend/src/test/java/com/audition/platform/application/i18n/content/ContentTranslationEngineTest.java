@@ -70,10 +70,11 @@ class ContentTranslationEngineTest {
             store.finishAttempt(invocation.getArgument(0));
             return null;
         }).when(recorder).finishContent(any());
+        EffectiveTranslationQueueLimits limits = TestTranslationQueueLimits.mirror(properties);
         service = new ContentTranslationService(
-                java.util.List.of(source), store, new ContentTranslationQuota(store, properties),
+                java.util.List.of(source), store, new ContentTranslationQuota(store, limits),
                 new LocaleRegistry(), properties, new ObjectMapper());
-        ContentTranslationQuota quota = new ContentTranslationQuota(store, properties);
+        ContentTranslationQuota quota = new ContentTranslationQuota(store, limits);
         worker = new ContentTranslationWorker(
                 store, java.util.List.of(source), provider, recorder,
                 new TranslationCostEstimator(properties), properties, new ObjectMapper(), quota);

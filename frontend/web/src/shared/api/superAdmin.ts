@@ -87,6 +87,67 @@ export type CreditGrantReason = (typeof CREDIT_GRANT_REASONS)[number]
 /** 단일/대량 지급 공통 상한 (백엔드와 동일) */
 export const MAX_CREDIT_GRANT_AMOUNT = 10_000
 
+export type TranslationQuotaPolicyView = {
+  autoTranslationEnabled: boolean
+  activeTranslationTargets: string[]
+  autoTranslationTargetCount: number
+  viewingDefault: string
+  agencyUiLocale: string
+  superAdminUiLocale: string
+  publicSelector: string[]
+  uiLocales: string[]
+  globalMonthlyCostMicroUsd: number
+  adminGlobalDailyBilledCharacters: number
+  adminGlobalMonthlyBilledCharacters: number
+  adminUserDailyBilledCharacters: number
+  adminUserMonthlyBilledCharacters: number
+  adminAgencyDailyBilledCharacters: number
+  adminAgencyMonthlyBilledCharacters: number
+  adminAuditionForceCooldownSeconds: number
+  adminAuditionForceMaxPerDay: number
+  adminAgencyForceMaxPerDay: number
+  ceilingGlobalDailyBilledCharacters: number
+  ceilingGlobalMonthlyBilledCharacters: number
+  ceilingUserDailyBilledCharacters: number
+  ceilingUserMonthlyBilledCharacters: number
+  ceilingAgencyDailyBilledCharacters: number
+  ceilingAgencyMonthlyBilledCharacters: number
+  ceilingAuditionForceCooldownSeconds: number
+  ceilingAuditionForceMaxPerDay: number
+  ceilingAgencyForceMaxPerDay: number
+  effectiveGlobalDailyBilledCharacters: number
+  effectiveGlobalMonthlyBilledCharacters: number
+  effectiveUserDailyBilledCharacters: number
+  effectiveUserMonthlyBilledCharacters: number
+  effectiveAgencyDailyBilledCharacters: number
+  effectiveAgencyMonthlyBilledCharacters: number
+  effectiveAuditionForceCooldownSeconds: number
+  effectiveAuditionForceMaxPerDay: number
+  effectiveAgencyForceMaxPerDay: number
+  usageDailyBilledCharacters: number
+  usageMonthlyBilledCharacters: number
+  estimatedCostMicroUsd: number
+  remainingDailyCharacters: number | null
+  remainingMonthlyCharacters: number | null
+  overDailyLimit: boolean
+  overMonthlyLimit: boolean
+  usageMonth: string
+  updatedAt?: string | null
+}
+
+export type TranslationQuotaPolicyPatch = Partial<{
+  autoTranslationEnabled: boolean
+  globalDailyBilledCharacters: number
+  globalMonthlyBilledCharacters: number
+  userDailyBilledCharacters: number
+  userMonthlyBilledCharacters: number
+  agencyDailyBilledCharacters: number
+  agencyMonthlyBilledCharacters: number
+  auditionForceCooldownSeconds: number
+  auditionForceMaxPerDay: number
+  agencyForceMaxPerDay: number
+}>
+
 export const superAdminApi = {
   listCreditPolicies: async (): Promise<CreditPolicyRow[]> => {
     const { data } = await apiClient.get<CreditPolicyRow[]>('/admin/credit-policies')
@@ -178,17 +239,12 @@ export const superAdminApi = {
   },
 
   translationPolicy: async () => {
-    const { data } = await apiClient.get<{
-      viewingDefault: string
-      agencyUiLocale: string
-      superAdminUiLocale: string
-      publicSelector: string[]
-      uiLocales: string[]
-      activeTranslationTargets: string[]
-      globalDailyCostMicroUsd: number
-      globalMonthlyCostMicroUsd: number
-      globalMonthlyBilledCharacters: number
-    }>('/admin/translation-settings/policy')
+    const { data } = await apiClient.get<TranslationQuotaPolicyView>('/admin/translation-settings/policy')
+    return data
+  },
+
+  patchTranslationQuotaPolicy: async (body: TranslationQuotaPolicyPatch) => {
+    const { data } = await apiClient.patch<TranslationQuotaPolicyView>('/admin/translation-settings/policy', body)
     return data
   },
 

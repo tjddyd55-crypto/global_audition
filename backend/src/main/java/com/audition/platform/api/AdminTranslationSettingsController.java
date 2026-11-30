@@ -1,7 +1,8 @@
 package com.audition.platform.api;
 
 import com.audition.platform.api.dto.TranslationErrorView;
-import com.audition.platform.api.dto.TranslationPolicyView;
+import com.audition.platform.api.dto.TranslationQuotaPolicyPatchRequest;
+import com.audition.platform.api.dto.TranslationQuotaPolicyView;
 import com.audition.platform.api.dto.TranslationProbeView;
 import com.audition.platform.api.dto.TranslationSettingsPatchRequest;
 import com.audition.platform.api.dto.TranslationSettingsView;
@@ -26,14 +27,17 @@ public class AdminTranslationSettingsController {
     private final TranslationSettingsService translationSettingsService;
     private final GoogleCloudTranslationProvider google;
     private final TranslationAdminQuery adminQuery;
+    private final com.audition.platform.application.i18n.content.TranslationQuotaPolicyService quotaPolicy;
 
     public AdminTranslationSettingsController(
             TranslationSettingsService translationSettingsService,
             GoogleCloudTranslationProvider google,
-            TranslationAdminQuery adminQuery) {
+            TranslationAdminQuery adminQuery,
+            com.audition.platform.application.i18n.content.TranslationQuotaPolicyService quotaPolicy) {
         this.translationSettingsService = translationSettingsService;
         this.google = google;
         this.adminQuery = adminQuery;
+        this.quotaPolicy = quotaPolicy;
     }
 
     @GetMapping
@@ -62,8 +66,13 @@ public class AdminTranslationSettingsController {
     }
 
     @GetMapping("/policy")
-    public TranslationPolicyView policy() {
-        return adminQuery.policy();
+    public TranslationQuotaPolicyView policy() {
+        return quotaPolicy.view();
+    }
+
+    @PatchMapping("/policy")
+    public TranslationQuotaPolicyView patchPolicy(@RequestBody TranslationQuotaPolicyPatchRequest request) {
+        return quotaPolicy.update(request);
     }
 
     @GetMapping("/queue")

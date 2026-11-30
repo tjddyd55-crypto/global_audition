@@ -6,6 +6,8 @@ import com.audition.platform.application.i18n.content.ContentTranslationRows.New
 import com.audition.platform.application.i18n.content.ContentTypes;
 import com.audition.platform.application.i18n.content.MemoryContentTranslationStore;
 import com.audition.platform.application.i18n.content.TranslationCostEstimator;
+import com.audition.platform.application.i18n.content.EffectiveTranslationQueueLimits;
+import com.audition.platform.application.i18n.content.TestTranslationQueueLimits;
 import com.audition.platform.application.i18n.content.TranslationQueueProperties;
 import com.audition.platform.application.i18n.translation.ProviderUsage;
 import com.audition.platform.application.i18n.translation.TranslationDocumentDraft;
@@ -39,6 +41,7 @@ class AuditionAutoTranslationQuotaTest {
     private final MemoryContentTranslationStore store = new MemoryContentTranslationStore();
     private TranslationQueueProperties properties;
     private ContentTranslationQuota quota;
+    private EffectiveTranslationQueueLimits queueLimits;
     private AuditionAutoTranslationService service;
     private Audition audition;
     private TranslationProvider provider;
@@ -48,7 +51,8 @@ class AuditionAutoTranslationQuotaTest {
         properties = new TranslationQueueProperties();
         properties.setUserJobsPerHour(100);
         properties.setAuditionForceJobsPerHour(1);
-        quota = new ContentTranslationQuota(store, properties);
+        queueLimits = TestTranslationQueueLimits.mirror(properties);
+        quota = new ContentTranslationQuota(store, queueLimits);
         AuditionRepository auditionRepository = mock(AuditionRepository.class);
         AuditionTranslationRepository translationRepository = mock(AuditionTranslationRepository.class);
         provider = mock(TranslationProvider.class);
@@ -62,7 +66,7 @@ class AuditionAutoTranslationQuotaTest {
         when(translationRepository.saveAndFlush(any())).thenAnswer(invocation -> invocation.getArgument(0));
         service = new AuditionAutoTranslationService(
                 auditionRepository, translationRepository, provider, attemptRecorder, quota, store,
-                new TranslationCostEstimator(properties));
+                new TranslationCostEstimator(properties), queueLimits);
         audition = new Audition();
         audition.setId(UUID.randomUUID());
         audition.setOwnerId(UUID.randomUUID());
@@ -94,7 +98,8 @@ class AuditionAutoTranslationQuotaTest {
     @Test
     void userHourlyQuotaBlocksBeforeProvider() {
         properties.setUserJobsPerHour(1);
-        quota = new ContentTranslationQuota(store, properties);
+        queueLimits = TestTranslationQueueLimits.mirror(properties);
+        quota = new ContentTranslationQuota(store, queueLimits);
         store.recordIntakeJob(new NewJob(UUID.randomUUID(), ContentTypes.AUDITION_POSTING, audition.getId(), "en",
                 "h", audition.getOwnerId(), audition.getOwnerId(), 1, false));
 
@@ -106,7 +111,7 @@ class AuditionAutoTranslationQuotaTest {
         when(attemptRecorder.start(any(), any(), any())).thenReturn(UUID.randomUUID());
         service = new AuditionAutoTranslationService(
                 repo, translationRepository, provider, attemptRecorder, quota, store,
-                new TranslationCostEstimator(properties));
+                new TranslationCostEstimator(properties), queueLimits);
 
         assertThrows(ContentTranslationLimitException.class, () -> service.translateLocale(audition.getId(), "mn", false));
         verify(provider, never()).translateDocument(any(), any(), any());

@@ -7,16 +7,16 @@ import org.springframework.stereotype.Component;
 public class ContentTranslationScheduler {
 
     private final ContentTranslationWorker worker;
-    private final TranslationQueueProperties properties;
+    private final EffectiveTranslationQueueLimits limits;
 
-    public ContentTranslationScheduler(ContentTranslationWorker worker, TranslationQueueProperties properties) {
+    public ContentTranslationScheduler(ContentTranslationWorker worker, EffectiveTranslationQueueLimits limits) {
         this.worker = worker;
-        this.properties = properties;
+        this.limits = limits;
     }
 
     @Scheduled(fixedDelayString = "${app.translation.queue.poll-ms:5000}")
     public void poll() {
-        if (!properties.isEnabled()) {
+        if (!limits.queueWorkerEnabled()) {
             return;
         }
         worker.drain();

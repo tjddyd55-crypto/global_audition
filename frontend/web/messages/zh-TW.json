@@ -1089,7 +1089,8 @@
     "VOTING_DISABLED_FOR_ROUND": "本輪投票不開放。",
     "GUARDIAN_CONSENT_REQUIRED": "您可以在監護人確認後申請。請從 My profile> 隱私和能見度傳送一個監護人連結 。",
     "MINOR_PAYMENT_GUARDIAN_REQUIRED": "在您的監護人確認之前, 無法獲取支付。請從 My Profile> 隱私和能見度中傳送一個監護人連結 。",
-    "BIRTH_DATE_LOCKED": "您無法自行更改您的出生日期。請讓管理員改正 。"
+    "BIRTH_DATE_LOCKED": "您無法自行更改您的出生日期。請讓管理員改正 。",
+    "MINOR_PAID_PURCHASE_BLOCKED": "在法律審查完成之前，未成年人無法購買付費點數。"
   },
   "application": {
     "detailLoadFailed": "無法裝入應用程式 。",

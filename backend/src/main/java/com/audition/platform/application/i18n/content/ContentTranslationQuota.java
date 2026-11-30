@@ -15,9 +15,9 @@ import java.util.UUID;
 public class ContentTranslationQuota {
 
     private final ContentTranslationStore store;
-    private final TranslationQueueProperties properties;
+    private final EffectiveTranslationQueueLimits properties;
 
-    public ContentTranslationQuota(ContentTranslationStore store, TranslationQueueProperties properties) {
+    public ContentTranslationQuota(ContentTranslationStore store, EffectiveTranslationQueueLimits properties) {
         this.store = store;
         this.properties = properties;
     }

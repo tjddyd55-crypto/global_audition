@@ -1,6 +1,6 @@
 package com.audition.platform.infra;
 
-import com.audition.platform.application.i18n.content.TranslationQueueProperties;
+import com.audition.platform.application.i18n.content.EffectiveTranslationQueueLimits;
 import com.audition.platform.application.payment.PaymentEnvironmentGuard;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
@@ -18,11 +18,11 @@ import java.util.List;
 public class TranslationProductionGuards implements ApplicationRunner {
 
     private final PaymentEnvironmentGuard paymentGuard;
-    private final TranslationQueueProperties properties;
+    private final EffectiveTranslationQueueLimits limits;
 
-    public TranslationProductionGuards(PaymentEnvironmentGuard paymentGuard, TranslationQueueProperties properties) {
+    public TranslationProductionGuards(PaymentEnvironmentGuard paymentGuard, EffectiveTranslationQueueLimits limits) {
         this.paymentGuard = paymentGuard;
-        this.properties = properties;
+        this.limits = limits;
     }
 
     @Override
@@ -31,11 +31,11 @@ public class TranslationProductionGuards implements ApplicationRunner {
             return;
         }
         List<String> errors = new ArrayList<>();
-        if (properties.getGlobalMonthlyBilledCharacters() <= 0) {
+        if (limits.getGlobalMonthlyBilledCharacters() <= 0) {
             errors.add("app.translation.queue.global-monthly-billed-characters must be > 0 in production "
                     + "(env APP_TRANSLATION_QUEUE_GLOBALMONTHLYBILLEDCHARACTERS)");
         }
-        if (properties.getGlobalDailyBilledCharacters() <= 0) {
+        if (limits.getGlobalDailyBilledCharacters() <= 0) {
             errors.add("app.translation.queue.global-daily-billed-characters must be > 0 in production "
                     + "(env APP_TRANSLATION_QUEUE_GLOBAL_DAILY_BILLED_CHARACTERS)");
         }

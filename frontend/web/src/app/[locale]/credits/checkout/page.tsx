@@ -47,8 +47,12 @@ function CheckoutContent() {
   const t = useTranslations('payments')
   const tCommon = useTranslations('common')
   const tErrors = useTranslations('errors')
-  const minorPaymentMessage = (e: unknown) =>
-    apiErrorCode(e) === 'MINOR_PAYMENT_GUARDIAN_REQUIRED' ? tErrors('MINOR_PAYMENT_GUARDIAN_REQUIRED') : null
+  const minorPaymentMessage = (e: unknown) => {
+    const code = apiErrorCode(e)
+    if (code === 'MINOR_PAYMENT_GUARDIAN_REQUIRED') return tErrors('MINOR_PAYMENT_GUARDIAN_REQUIRED')
+    if (code === 'MINOR_PAID_PURCHASE_BLOCKED') return tErrors('MINOR_PAID_PURCHASE_BLOCKED')
+    return null
+  }
   const router = useRouter()
   const searchParams = useSearchParams()
   const packageId = searchParams.get('packageId')?.trim() ?? ''

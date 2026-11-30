@@ -3,6 +3,7 @@ package com.audition.platform.application.i18n;
 import com.audition.platform.api.dto.AuditionTranslationView;
 import com.audition.platform.application.i18n.content.ContentTranslationQuota;
 import com.audition.platform.application.i18n.content.ContentTranslationStore;
+import com.audition.platform.application.i18n.content.EffectiveTranslationQueueLimits;
 import com.audition.platform.application.i18n.content.TranslationCostEstimator;
 import com.audition.platform.application.i18n.translation.ProviderUsage;
 import com.audition.platform.application.i18n.translation.TranslationDocumentDraft;
@@ -84,8 +85,11 @@ class AuditionAutoTranslationServiceTest {
         when(attemptRecorder.startContent(any())).thenAnswer(invocation ->
                 contentStore.insertAttempt(invocation.getArgument(0)));
         when(costEstimator.estimateMicroUsd(any())).thenReturn(0L);
+        EffectiveTranslationQueueLimits queueLimits = mock(EffectiveTranslationQueueLimits.class);
+        when(queueLimits.autoTranslationEnabled()).thenReturn(true);
         service = new AuditionAutoTranslationService(
-                auditionRepository, translationRepository, provider, attemptRecorder, quota, contentStore, costEstimator);
+                auditionRepository, translationRepository, provider, attemptRecorder, quota, contentStore, costEstimator,
+                queueLimits);
         audition = audition("원문");
         when(auditionRepository.findById(audition.getId())).thenReturn(Optional.of(audition));
         when(translationRepository.findById(any())).thenAnswer(invocation -> Optional.ofNullable(stored.get()));

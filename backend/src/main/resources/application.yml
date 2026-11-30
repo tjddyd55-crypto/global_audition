@@ -102,6 +102,8 @@ app:
     bilibili:
       enabled: ${APP_VIDEO_BILIBILI_ENABLED:}
   payment:
+    # false: 미성년 판정 사용자의 유료 크레딧 구매 차단(법무 검토 전). 무료 지원·무료 크레딧 불변.
+    minor-paid-purchase-allowed: ${APP_PAYMENT_MINOR_PAID_PURCHASE_ALLOWED:false}
     mock:
       # MOCK 결제는 기본 차단. true 이고 실행 환경이 아래 목록에 있을 때만 허용. production 은 항상 차단.
       allowed: ${APP_PAYMENT_MOCK_ALLOWED:false}

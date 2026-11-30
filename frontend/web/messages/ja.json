@@ -1089,7 +1089,8 @@
     "VOTING_DISABLED_FOR_ROUND": "投票は、このラウンドでは開いていません。",
     "GUARDIAN_CONSENT_REQUIRED": "保護者確認の後に申請することができます。マイプロファイル>プライバシーと可視性から保護者のリンクを送信してください。",
     "MINOR_PAYMENT_GUARDIAN_REQUIRED": "ガーディアンが確認するまでのお支払いはできません。マイプロフィール > プライバシーと可視性から保護者のリンクを送信してください。",
-    "BIRTH_DATE_LOCKED": "生年月日は変更できません。管理者に確認をお願いしてください。"
+    "BIRTH_DATE_LOCKED": "生年月日は変更できません。管理者に確認をお願いしてください。",
+    "MINOR_PAID_PURCHASE_BLOCKED": "法務審査が完了するまで、未成年者は有料クレジットを購入できません。"
   },
   "application": {
     "detailLoadFailed": "アプリケーションをロードできませんでした。",

@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { isAxiosError } from 'axios'
-import { superAdminApi } from '@/shared/api/superAdmin'
+import { superAdminApi, type TranslationQuotaPolicyPatch } from '@/shared/api/superAdmin'
 
 function errorMessage(err: unknown): string {
   if (isAxiosError(err)) {
@@ -53,6 +53,17 @@ export default function TranslationSettingsPage() {
   const [googleCost, setGoogleCost] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [probe, setProbe] = useState<string | null>(null)
+  const [quotaError, setQuotaError] = useState<string | null>(null)
+  const [autoTranslationEnabled, setAutoTranslationEnabled] = useState(true)
+  const [globalDailyChars, setGlobalDailyChars] = useState('0')
+  const [globalMonthlyChars, setGlobalMonthlyChars] = useState('0')
+  const [userDailyChars, setUserDailyChars] = useState('0')
+  const [userMonthlyChars, setUserMonthlyChars] = useState('0')
+  const [agencyDailyChars, setAgencyDailyChars] = useState('0')
+  const [agencyMonthlyChars, setAgencyMonthlyChars] = useState('0')
+  const [forceCooldownSec, setForceCooldownSec] = useState('0')
+  const [forceMaxPerDay, setForceMaxPerDay] = useState('0')
+  const [agencyForceMaxPerDay, setAgencyForceMaxPerDay] = useState('0')
 
   useEffect(() => {
     if (!settings.data) return
@@ -63,6 +74,43 @@ export default function TranslationSettingsPage() {
     setGoogleLocation(settings.data.googleLocation ?? 'global')
     setGoogleModel(settings.data.googleModel ?? 'general/nmt')
   }, [settings.data])
+
+  useEffect(() => {
+    if (!policy.data) return
+    setAutoTranslationEnabled(policy.data.autoTranslationEnabled)
+    setGlobalDailyChars(String(policy.data.adminGlobalDailyBilledCharacters))
+    setGlobalMonthlyChars(String(policy.data.adminGlobalMonthlyBilledCharacters))
+    setUserDailyChars(String(policy.data.adminUserDailyBilledCharacters))
+    setUserMonthlyChars(String(policy.data.adminUserMonthlyBilledCharacters))
+    setAgencyDailyChars(String(policy.data.adminAgencyDailyBilledCharacters))
+    setAgencyMonthlyChars(String(policy.data.adminAgencyMonthlyBilledCharacters))
+    setForceCooldownSec(String(policy.data.adminAuditionForceCooldownSeconds))
+    setForceMaxPerDay(String(policy.data.adminAuditionForceMaxPerDay))
+    setAgencyForceMaxPerDay(String(policy.data.adminAgencyForceMaxPerDay))
+  }, [policy.data])
+
+  const saveQuota = useMutation({
+    mutationFn: () => {
+      const body: TranslationQuotaPolicyPatch = {
+        autoTranslationEnabled,
+        globalDailyBilledCharacters: Number(globalDailyChars),
+        globalMonthlyBilledCharacters: Number(globalMonthlyChars),
+        userDailyBilledCharacters: Number(userDailyChars),
+        userMonthlyBilledCharacters: Number(userMonthlyChars),
+        agencyDailyBilledCharacters: Number(agencyDailyChars),
+        agencyMonthlyBilledCharacters: Number(agencyMonthlyChars),
+        auditionForceCooldownSeconds: Number(forceCooldownSec),
+        auditionForceMaxPerDay: Number(forceMaxPerDay),
+        agencyForceMaxPerDay: Number(agencyForceMaxPerDay),
+      }
+      return superAdminApi.patchTranslationQuotaPolicy(body)
+    },
+    onSuccess: async () => {
+      setQuotaError(null)
+      await qc.invalidateQueries({ queryKey: ['superAdmin', 'translation-policy'] })
+    },
+    onError: (err) => setQuotaError(errorMessage(err)),
+  })
 
   const save = useMutation({
     mutationFn: () =>
@@ -211,12 +259,118 @@ export default function TranslationSettingsPage() {
           onChange={(e) => setApiKey(e.target.value)}
         />
       </label>
-      <h2 className="mb-2 mt-6 text-base font-semibold">운영 언어와 예산</h2>
-      <p className="mb-4 text-sm text-gray-600" data-testid="translation-policy">
+      <h2 className="mb-2 mt-6 text-base font-semibold">운영 언어</h2>
+      <p className="mb-4 text-sm text-gray-600" data-testid="translation-policy-locales">
         {policy.data
-          ? `공개 UI ${policy.data.viewingDefault} (${policy.data.publicSelector.join(', ')}), 기획사 ${policy.data.agencyUiLocale}, 슈퍼관리자 ${policy.data.superAdminUiLocale}. 번역 대상 ${policy.data.activeTranslationTargets.join(', ')}. 월 예산 ${policy.data.globalMonthlyCostMicroUsd} micro-USD / ${policy.data.globalMonthlyBilledCharacters}자.`
+          ? `공개 UI ${policy.data.viewingDefault} (${policy.data.publicSelector.join(', ')}), 기획사 ${policy.data.agencyUiLocale}, 슈퍼관리자 ${policy.data.superAdminUiLocale}. 자동 번역 대상 ${policy.data.activeTranslationTargets.join(', ')} (${policy.data.autoTranslationTargetCount}개). env 월 비용 상한 ${policy.data.globalMonthlyCostMicroUsd} micro-USD.`
           : '정책을 불러오는 중'}
       </p>
+      <h2 className="mb-2 text-base font-semibold">번역 할당량 정책</h2>
+      <p className="mb-2 text-sm text-gray-600">
+        저장 값은 DB 단일 출처이며, 실제 집행은 min(관리자 값, Railway env 상한)입니다. 0은 무제한(개발). 운영에서는 전역 일·월 문자 0 저장 불가.
+      </p>
+      {policy.data ? (
+        <div className="mb-4 rounded border border-gray-200 p-3 text-sm" data-testid="translation-policy">
+          <p className="mb-2">
+            사용량({policy.data.usageMonth}): 일 {policy.data.usageDailyBilledCharacters.toLocaleString()}자 / 월{' '}
+            {policy.data.usageMonthlyBilledCharacters.toLocaleString()}자 · 추정 {policy.data.estimatedCostMicroUsd}{' '}
+            micro-USD
+            {policy.data.remainingDailyCharacters != null
+              ? ` · 일 잔여 ${policy.data.remainingDailyCharacters.toLocaleString()}자`
+              : ''}
+            {policy.data.remainingMonthlyCharacters != null
+              ? ` · 월 잔여 ${policy.data.remainingMonthlyCharacters.toLocaleString()}자`
+              : ''}
+            {policy.data.overDailyLimit ? ' · 일 한도 초과' : ''}
+            {policy.data.overMonthlyLimit ? ' · 월 한도 초과' : ''}
+          </p>
+          <label className="mb-3 flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={autoTranslationEnabled}
+              onChange={(e) => setAutoTranslationEnabled(e.target.checked)}
+            />
+            자동 번역 활성화 (env에서 큐가 꺼져 있으면 실제로는 비활성)
+          </label>
+          <div className="grid gap-2 sm:grid-cols-2">
+            <QuotaField
+              label="전역 일 문자"
+              value={globalDailyChars}
+              onChange={setGlobalDailyChars}
+              ceiling={policy.data.ceilingGlobalDailyBilledCharacters}
+              effective={policy.data.effectiveGlobalDailyBilledCharacters}
+            />
+            <QuotaField
+              label="전역 월 문자"
+              value={globalMonthlyChars}
+              onChange={setGlobalMonthlyChars}
+              ceiling={policy.data.ceilingGlobalMonthlyBilledCharacters}
+              effective={policy.data.effectiveGlobalMonthlyBilledCharacters}
+            />
+            <QuotaField
+              label="사용자 일 문자"
+              value={userDailyChars}
+              onChange={setUserDailyChars}
+              ceiling={policy.data.ceilingUserDailyBilledCharacters}
+              effective={policy.data.effectiveUserDailyBilledCharacters}
+            />
+            <QuotaField
+              label="사용자 월 문자"
+              value={userMonthlyChars}
+              onChange={setUserMonthlyChars}
+              ceiling={policy.data.ceilingUserMonthlyBilledCharacters}
+              effective={policy.data.effectiveUserMonthlyBilledCharacters}
+            />
+            <QuotaField
+              label="기획사 일 문자"
+              value={agencyDailyChars}
+              onChange={setAgencyDailyChars}
+              ceiling={policy.data.ceilingAgencyDailyBilledCharacters}
+              effective={policy.data.effectiveAgencyDailyBilledCharacters}
+            />
+            <QuotaField
+              label="기획사 월 문자"
+              value={agencyMonthlyChars}
+              onChange={setAgencyMonthlyChars}
+              ceiling={policy.data.ceilingAgencyMonthlyBilledCharacters}
+              effective={policy.data.effectiveAgencyMonthlyBilledCharacters}
+            />
+            <QuotaField
+              label="오디션 force 쿨다운(초)"
+              value={forceCooldownSec}
+              onChange={setForceCooldownSec}
+              ceiling={policy.data.ceilingAuditionForceCooldownSeconds}
+              effective={policy.data.effectiveAuditionForceCooldownSeconds}
+            />
+            <QuotaField
+              label="오디션 일 force 최대"
+              value={forceMaxPerDay}
+              onChange={setForceMaxPerDay}
+              ceiling={policy.data.ceilingAuditionForceMaxPerDay}
+              effective={policy.data.effectiveAuditionForceMaxPerDay}
+            />
+            <QuotaField
+              label="기획사 일 force 최대"
+              value={agencyForceMaxPerDay}
+              onChange={setAgencyForceMaxPerDay}
+              ceiling={policy.data.ceilingAgencyForceMaxPerDay}
+              effective={policy.data.effectiveAgencyForceMaxPerDay}
+            />
+          </div>
+          {quotaError ? <p className="mt-2 text-red-700">{quotaError}</p> : null}
+          <button
+            type="button"
+            className="mt-3 rounded border border-gray-800 px-3 py-1 disabled:opacity-50"
+            disabled={saveQuota.isPending}
+            onClick={() => saveQuota.mutate()}
+            data-testid="translation-quota-save"
+          >
+            할당량 저장
+          </button>
+        </div>
+      ) : (
+        <p className="mb-4 text-sm text-gray-600">할당량 정책을 불러오는 중</p>
+      )}
       <h2 className="mb-2 text-base font-semibold">번역 큐</h2>
       <div className="mb-4 text-sm text-gray-700" data-testid="translation-queue">
         {queue.data ? (
@@ -283,5 +437,35 @@ export default function TranslationSettingsPage() {
         저장
       </button>
     </div>
+  )
+}
+
+function QuotaField({
+  label,
+  value,
+  onChange,
+  ceiling,
+  effective,
+}: {
+  label: string
+  value: string
+  onChange: (v: string) => void
+  ceiling: number
+  effective: number
+}) {
+  return (
+    <label className="block text-sm">
+      {label}
+      <input
+        type="number"
+        min={0}
+        className="mt-1 w-full rounded border px-2 py-1"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+      />
+      <span className="text-xs text-gray-500">
+        env 상한 {ceiling > 0 ? ceiling.toLocaleString() : '무제한(0)'} · 적용 {effective > 0 ? effective.toLocaleString() : '무제한(0)'}
+      </span>
+    </label>
   )
 }

@@ -161,7 +161,10 @@ class MinorPolicyConsentIT {
             assertFalse(p.get(f).asBoolean(), "신규 회원 선택 공개 기본 OFF: " + f);
         }
         UUID teenId = UUID.fromString(teen.get("userId").asText());
-        paymentGuard.require(teenId); // KR 14세 이상 미성년자는 보호자 확인 없이 결제 가능
+        var teenPay = assertThrows(org.springframework.web.server.ResponseStatusException.class,
+                () -> paymentGuard.require(teenId));
+        assertEquals("MINOR_PAID_PURCHASE_BLOCKED", teenPay.getReason(),
+                "법무 검토 전 미성년 판정 사용자 유료 구매 차단(가입·지원 불변)");
         JsonNode child = signup(nick(), LocalDate.now().minusYears(13).toString(), "KR");
         UUID childId = UUID.fromString(child.get("userId").asText());
         var ex = assertThrows(org.springframework.web.server.ResponseStatusException.class, () -> paymentGuard.require(childId));

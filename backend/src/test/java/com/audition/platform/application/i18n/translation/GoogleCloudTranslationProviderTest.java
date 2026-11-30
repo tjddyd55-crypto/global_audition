@@ -6,6 +6,7 @@ import com.audition.platform.application.i18n.content.ContentTranslationRows.New
 import com.audition.platform.application.i18n.content.ContentTranslationRows.StoredTranslation;
 import com.audition.platform.application.i18n.content.ContentTranslationSource;
 import com.audition.platform.application.i18n.content.ContentTranslationQuota;
+import com.audition.platform.application.i18n.content.TestTranslationQueueLimits;
 import com.audition.platform.application.i18n.content.ContentTranslationWorker;
 import com.audition.platform.application.i18n.content.ContentTypes;
 import com.audition.platform.application.i18n.content.MemoryContentTranslationStore;
@@ -233,7 +234,8 @@ class GoogleCloudTranslationProviderTest {
         fields.put("introText", "원문");
         UUID id = UUID.randomUUID();
         ContentTranslationSource source = anyIntro(fields);
-        ContentTranslationQuota quota = new ContentTranslationQuota(store, properties);
+        ContentTranslationQuota quota =
+                new ContentTranslationQuota(store, TestTranslationQueueLimits.mirror(properties));
         ContentTranslationWorker worker = new ContentTranslationWorker(
                 store, List.of(source), provider, recorder,
                 new TranslationCostEstimator(properties, settings), properties, MAPPER, quota);
