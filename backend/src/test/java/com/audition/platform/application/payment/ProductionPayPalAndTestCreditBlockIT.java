@@ -120,6 +120,6 @@ class ProductionPayPalAndTestCreditBlockIT {
 
     private static void as(UUID userId, String role) {
         SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(
-                userId.toString(), null, List.of(new SimpleGrantedAuthority("ROLE_" + role))));
+                userId, "n/a", List.of(new SimpleGrantedAuthority("ROLE_" + role))));
     }
 }
