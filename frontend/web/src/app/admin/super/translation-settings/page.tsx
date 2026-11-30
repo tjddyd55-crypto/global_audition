@@ -269,6 +269,10 @@ export default function TranslationSettingsPage() {
       <p className="mb-2 text-sm text-gray-600">
         저장 값은 DB 단일 출처이며, 실제 집행은 min(관리자 값, Railway env 상한)입니다. 0은 무제한(개발). 운영에서는 전역 일·월 문자 0 저장 불가.
       </p>
+      <p className="mb-4 text-sm text-gray-600" data-testid="translation-prod-targets">
+        운영 목표(월 번역 예산 $50): 전역 월 2,500,000자 · 전역 일 80,000자 · 강제 재번역 쿨다운 600초(10분) · 오디션당 일 3회. Railway env
+        상한·슈퍼관리자 저장값·문서(PRODUCTION_READINESS)를 동일하게 맞춘다.
+      </p>
       {policy.data ? (
         <div className="mb-4 rounded border border-gray-200 p-3 text-sm" data-testid="translation-policy">
           <p className="mb-2">

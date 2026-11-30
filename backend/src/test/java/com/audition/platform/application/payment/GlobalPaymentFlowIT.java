@@ -237,8 +237,8 @@ class GlobalPaymentFlowIT {
         UUID id = UUID.randomUUID();
         String handle = "pay" + id.toString().replace("-", "").substring(0, 8);
         jdbc.update("""
-                INSERT INTO users (id, email, password_hash, role, username, display_name, nickname, country_code)
-                VALUES (?, ?, 'x', 'APPLICANT', ?, ?, ?, 'KR')
+                INSERT INTO users (id, email, password_hash, role, username, display_name, nickname, country_code, birth_date)
+                VALUES (?, ?, 'x', 'APPLICANT', ?, ?, ?, 'KR', '1995-05-05')
                 """, id, handle + "@pay.flow.test", handle, handle, handle);
         return id;
     }

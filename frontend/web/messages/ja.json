@@ -1090,7 +1090,8 @@
     "GUARDIAN_CONSENT_REQUIRED": "保護者確認の後に申請することができます。マイプロファイル>プライバシーと可視性から保護者のリンクを送信してください。",
     "MINOR_PAYMENT_GUARDIAN_REQUIRED": "ガーディアンが確認するまでのお支払いはできません。マイプロフィール > プライバシーと可視性から保護者のリンクを送信してください。",
     "BIRTH_DATE_LOCKED": "生年月日は変更できません。管理者に確認をお願いしてください。",
-    "MINOR_PAID_PURCHASE_BLOCKED": "法務審査が完了するまで、未成年者は有料クレジットを購入できません。"
+    "MINOR_PAID_PURCHASE_BLOCKED": "法務審査が完了するまで、未成年者は有料クレジットを購入できません。",
+    "PAID_PURCHASE_ADULT_VERIFICATION_REQUIRED": "有料クレジットの購入にはプロフィールの生年月日と国の登録が必要です。"
   },
   "application": {
     "detailLoadFailed": "アプリケーションをロードできませんでした。",

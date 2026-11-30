@@ -20,13 +20,13 @@
 ### R2
 - 계정 전체 무료 사용량: **측정 불가(재시도).** Cloudflare 커넥터에 R2 분석 기능 없음, `Cloudflare-observability` 커넥터는 인증 필요(needsAuth)이며 Workers 관측용, 박스에 API 토큰·wrangler 로그인 없음. 초과 증거도 없음.
 - 생성: **`global-audition-prod-private`**(2026-12-01 01:22 KST, Standard, ENAM, 비공개, r2.dev·커스텀 도메인 없음). 빈 버킷이라 저장 비용 0, 생성은 Class A 1건.
-- 역할·토큰·Railway 변수: `docs/ops/r2-buckets.md`. 코드가 자격 증명 한 쌍으로 두 버킷을 쓰므로 현재는 **두 버킷에만 걸린 토큰 1개**. Production에서 `R2_PRIVATE_BUCKET` 미설정 시 계약서가 공개 버킷으로 폴백 → fail-closed 보완 필요(Cursor).
+- 역할·토큰·Railway 변수: `docs/ops/r2-buckets.md`. **공개/비공개 토큰 2쌍** (`R2_*` vs `R2_PRIVATE_*`). Production: 비공개 버킷·비공개 자격 미설정 시 계약 저장 기동/요청 거부.
 
 ### Google 번역 무료 제공량
 - 공식 근거: Google Cloud Free Tier 문서 "monthly usage limits that are calculated **per billing account**"(https://cloud.google.com/free/docs/free-cloud-features), 번역 요금표 "First 500,000 characters per month — Free (applied as $10 credit every month)", "Credit usage applies collectively to both Basic and Advanced … does not roll over"(https://cloud.google.com/translate/pricing). → 무료 50만 자는 **결제 계정 단위**로, 같은 결제 계정의 모든 프로젝트가 **공유**.
 - 다른 프로젝트 사용 여부: **확인 불가.** 박스에 gcloud·GCP 결제 조회 권한 없음, Firebase 커넥터는 결제·API 사용량을 보여주지 않음(Firebase 프로젝트 4개: f-ranking-app, global-audition-dev-512607, jjoin-506406, one-fc-578f9 + 신규 global-audition-prod). Dev GA 번역이 같은 결제 계정이면 무료분을 Dev가 먼저 쓸 수 있음.
-- 재계산: 무료분 없음 가정 → $50 = **2,500,000자/월**. 31일 기준 일 80,000자(2,480,000자). 무료분 전부 사용 가능 → 3,000,000자/월($50), 일 100,000자.
-- 권장 운영 상한(무료분 공유가 확인될 때까지): **월 2,500,000자 · 일 80,000자** + GCP API 할당량 일 80,000자. 무료분이 GA Prod 전용으로 확인되면 월 3,000,000 · 일 100,000으로 상향.
+- **통일 운영 상한(월 $50)**: 무료 50만 자 이후 과금 기준 → **월 2,500,000자 · 일 80,000자**. (31일 달 일 한도만으로는 소폭 초과 가능 → 월 상한 필수.)
+- GCP API 할당량 권장: **일 80,000자**(앱 한도와 동일).
 - GCP 설정 변경 없음.
 
 ### Cursor Bugbot 자동 실행
@@ -60,12 +60,12 @@
 
 ### Google 번역 — PARTIAL (계산·점검 완료 · GCP 설정은 접근 권한 없음)
 - 공식 요금(https://cloud.google.com/translate/pricing, 2026-12-01 확인): NMT 텍스트 번역 **월 50만 자 무료($10 크레딧)**, 이후 **$20/100만 자**. 문자 = 원문 문자 × 대상 언어 수.
-- 계산: 일 100,000자 × 30일 = 300만 자 → (300만 − 50만) × $20/100만 = **$50.00**. 31일 달은 310만 자 → **$52** → 일 한도만으로는 $50을 약간 넘을 수 있음 → **월 300만 자 상한을 함께** 걸면 정확히 $50 이하.
+- 계산: 일 80,000자 × 31일 = 248만 자; 월 **2,500,000자** 상한과 병행 시 (250만 − 50만) × $20/100만 ≈ **$40**~$50 구간(무료분·다국어 배수에 따라 변동).
 - 실제 다국어 배수(코드): 공고 동기 번역 `AuditionAutoTranslationService.translateAll`은 `ContentLocales.SUPPORTED` 12개(ko, en, mn, km, uz, zh-CN, zh-TW, ja, zh, es, fr, de) − 원문 = **11개 언어**로 번역. 서비스 언어(PRIMARY)는 8개라 의도는 7개 언어. `zh`는 `normalize`에서 `zh` 그대로 남아 `zh-CN`과 **중복 번역**, es/fr/de는 서비스 언어 밖 → **비용 약 57% 낭비(버그)**.
 - 처리량 예시(공고 원문 3,000자): 11개 언어 = 33,000자/건 → 일 10만 자로 **하루 약 3건**. 7개 언어로 고치면 21,000자/건 → 약 4.7건. 사용자 콘텐츠(소개·채널 등)는 열람 언어별 요청 시 번역이라 추가 소모.
 - 현재 앱 한도(이미 있음): 사용자 시간당 30건·분당 10건·남용 80건, 기획사 시간당 200건, 전체 시간당 2,000건, 익명 분당 20건 / 비용 사용자 일 $5·월 $50, 기획사 일 $20·월 $200, 전체 일 $100·월 $1,000 / 전체 월 과금 문자 200만 자 / 공고 강제 번역 사용자×공고 시간당 20건(#195, `APP_TRANSLATION_QUEUE_AUDITIONFORCEJOBSPERHOUR`). 공고 동기 경로도 이제 quota·전체 합계에 포함(#195). 앱 추정 비용은 무료 50만 자를 빼지 않으므로 보수적.
-- 제안(월 $50 목표, Prod env로 적용 · 기본값 변경 없음): 전체 월 문자 3,000,000(또는 시작은 현행 2,000,000 = 실비 최대 $30) · 전체 일 비용 $2(`…GLOBALDAILYCOSTMICROUSD=2000000` ≈ 10만 자) · 전체 월 비용 $60(앱 추정, 실비 ≈ $50) · 사용자 일 $0.2/월 $1 · 기획사 일 $1(≈5만 자)/월 $10 · 강제 재번역: 공고당 10분 쿨다운 + 하루 3회.
-- **운영 목표(문서·슈퍼관리자 UI, V87 `platform_translation_quota_policy`)**: env 상한과 동일하게 맞춘다 — 전역 일 **100,000**자 · 전역 월 **3,000,000**자 · force 쿨다운 **600초(10분)** · 오디션 일 force **3**회. 적용값 = min(슈퍼관리자 저장값, Railway env). 운영에서 전역 0(무제한) 저장·기동 거부.
+- Prod env(개발 application.yml 기본값 변경 없음): 전역 월 문자 **2,500,000** · 전역 일 **80,000** · `APP_TRANSLATION_QUEUE_GLOBALMONTHLYBILLEDCHARACTERS` / `APP_TRANSLATION_QUEUE_GLOBAL_DAILY_BILLED_CHARACTERS` · 강제 재번역 쿨다운 **600초** · 오디션 일 **3**회.
+- **운영 목표(문서·슈퍼관리자 UI, V87)**: 위 값과 동일. 적용값 = min(슈퍼관리자 DB, Railway env). 전역 0 저장·Prod 기동 거부.
 - **부족한 한도(Cursor 작업용)**:
   1. 공고 번역 대상이 11개(중복 `zh` + es/fr/de) → `ContentLocales.PRIMARY` 기준 7개로 제한.
   2. 전체 **일일 문자 수** 상한 없음(일일은 비용만) → `global-daily-billed-characters` 추가 권장.
@@ -73,7 +73,7 @@
   4. 사용자별·기획사별 **문자 기준** 한도 없음(비용 기준만 — 단가 고정이면 동등, Google 외 공급자는 단가 0이라 무력화).
   5. 비용은 완료 후에만 집계 → 동시 요청 시 소폭 초과(사전 예약 없음).
   6. 한도 값 0 = 무제한(설정 실수 시 무제한) → Prod에서 0 금지 검증 권장.
-- GCP 설정: 박스에 gcloud·GCP 결제 권한 없음, 번역 Prod 프로젝트도 미확정 → **미적용**. 사용자 절차: ① GCP 콘솔 → 결제 → 예산 및 알림 → 예산 만들기(범위: 번역 Prod 프로젝트, 금액 $50/월, 실제 50%·90%·100% + 예상 100% 알림, 수신 결제 관리자 이메일) — 알림만, 차단 아님. ② API 및 서비스 → Cloud Translation API → 할당량 → "v2 and v3 general model characters per day"를 **100,000**으로 낮춤(실제 차단) — 월 상한은 앱 한도로. ③ 번역 API 키/서비스 계정은 이 프로젝트에서만 발급, ONE FC 프로젝트 사용 금지. 모두 무료 설정.
+- GCP 설정: 박스에 gcloud·GCP 결제 권한 없음 → **미적용**. 사용자 절차: ① 예산 $50/월 알림 ② Translation API 일 할당량 **80,000자** ③ GA Prod 전용 프로젝트·키.
 
 ### 운영 관리자 초기화 — PASS (문서)
 - 절차: `docs/ops/prod-super-admin-bootstrap.md`(실제 값 없음).
@@ -90,7 +90,7 @@
   3. CORS: 업로드는 Backend 경유(`uploads.ts`: 브라우저 직접 PUT 금지), 계약서는 서명된 GET 링크 → **CORS 규칙 불필요**. 필요 시 GET/HEAD만 운영 Origin 허용.
   4. 공개 접근: 이미지 공개용 **커스텀 도메인 `cdn.<운영도메인>`**(도메인 확정 후, Cloudflare DNS 필요). r2.dev 공개 URL은 속도 제한이 있어 운영 비권장(임시 검증용만).
   5. 계약·개인 문서: `R2_PRIVATE_BUCKET`( `app.r2.private-bucket` ) — `ContractService`/`R2ContractStorage`가 계약 객체 전용. 미설정 시 Dev는 `R2_BUCKET` 폴백. **Prod**: `R2_PRIVATE_BUCKET` 필수·`R2_BUCKET`과 달라야 함(`R2ProductionGuards`). 접근은 기존처럼 **단기 서명 URL**(5분).
-  6. Railway **Prod Backend** 변수(값 출력 금지): `R2_ENDPOINT`, `R2_BUCKET`(공개 이미지), `R2_PRIVATE_BUCKET`(계약), `R2_ACCESS_KEY`, `R2_SECRET_KEY`, `R2_PUBLIC_URL`. 레거시 `AWS_*`는 R2_* 우선.
+  6. Railway **Prod Backend**: `R2_ENDPOINT`, `R2_BUCKET`, `R2_PRIVATE_BUCKET`, `R2_ACCESS_KEY`, `R2_SECRET_KEY`, `R2_PRIVATE_ACCESS_KEY`, `R2_PRIVATE_SECRET_KEY`, `R2_PUBLIC_URL`. 레거시 `AWS_*`는 R2_* 우선.
 
 ### Firebase — PARTIAL (계획 완료 · 생성 승인 대기)
 - 프로젝트(읽기 전용): `global-audition-dev-512607`(GLOBAL AUDITION Development), f-ranking-app, jjoin-506406, one-fc-578f9. Prod 프로젝트 없음.
@@ -105,11 +105,11 @@
 - **동기 오디션 경로**: `translateAll`은 `ContentLocales.PRIMARY` 기준 최대 7타깃(원문 제외, zh/zh-CN 중복 없음). `content_translation_jobs`·`content_translation_attempts`에 집계되며, 공급자 호출 전 추정 문자 **원자 예약**(`reserved_billed_characters`, V86).
 - **Force 제한**: 사용자×오디션 시간당(기존) + 오디션 단위 쿨다운·일 최대 + 기획사 일 force 횟수.
 - **문자 상한 env**(0=무제한, Dev 기본): `APP_TRANSLATION_QUEUE_GLOBAL_DAILY_BILLED_CHARACTERS`, `APP_TRANSLATION_QUEUE_GLOBALMONTHLYBILLEDCHARACTERS`, `APP_TRANSLATION_QUEUE_USER_DAILY_BILLED_CHARACTERS`, `APP_TRANSLATION_QUEUE_USER_MONTHLY_BILLED_CHARACTERS`, `APP_TRANSLATION_QUEUE_AGENCY_DAILY_BILLED_CHARACTERS`, `APP_TRANSLATION_QUEUE_AGENCY_MONTHLY_BILLED_CHARACTERS`, `APP_TRANSLATION_QUEUE_AUDITION_FORCE_COOLDOWN_SECONDS`, `APP_TRANSLATION_QUEUE_AUDITION_FORCE_MAX_PER_DAY`, `APP_TRANSLATION_QUEUE_AGENCY_FORCE_MAX_PER_DAY`.
-- **Prod 제안(월 $50 검토안, 미확정)**: 전역 월 3,000,000자·일 100,000자, 사용자 일/월 문자(비용 한도 병행 시 env로 $0.2/$1 환산), 기획사 일/월, force 쿨다운 600초·오디션 일 3회. **운영 기동**: 전역 일·월 문자 상한이 0이면 `TranslationProductionGuards`가 fail-fast.
+- **Prod(월 $50)**: 전역 월 **2,500,000**자·일 **80,000**자, force 600초·오디션 일 3회. **운영 기동**: 전역 일·월 0이면 `TranslationProductionGuards` fail-fast.
 - 동작: 한도 초과 시 429 fail-closed. Google 단가 `APP_TRANSLATION_GOOGLE_MICRO_PER_MILLION_CHARS`.
 - **Cloud API 할당량**은 여전히 최종 차단층(앱 한도와 별도).
 - 예산 알림 vs 사용량 제한: Cloud Billing **예산 알림은 통지만**(자동 차단 아님). **API 할당량**(Cloud Translation "Characters per day/per minute")은 넘으면 호출이 거부되는 **실제 차단**.
-- 월 $50 검토안(확정 아님): 예산 $50, 알림 50%/90%/100% + 예상 100%. API 할당량 **일 100,000자**(월 약 300만 자 = 무료 50만 + 유료 250만 ≈ $50 상한). 앱 한도: 전체 월 문자 2,000,000 유지, 전체 월 비용 $1,000 → $50, 전체 일 비용 $100 → $5로 낮춤(Prod env). 위 우회 경로는 앱 한도로 못 막으므로 **API 할당량이 유일한 최종 차단** → 수정 전까지 필수.
+- 월 $50: GCP 예산 알림 + API 일 **80,000자** + 앱 전역 월 **2,500,000**자. API 할당량은 우회 경로에 대한 최종 차단층.
 
 ### 운영 도메인 — PARTIAL (대부분 env 설정 가능 · 보안 버그 1건)
 | 위치 | 설정 방식 | 하드코딩 |

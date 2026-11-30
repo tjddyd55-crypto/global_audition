@@ -23,6 +23,11 @@ app:
     bucket: ${R2_BUCKET:${AWS_BUCKET:}}
     # 계약·개인 문서 전용 비공개 버킷. 미설정 시 bucket(공개 이미지) 폴백 — Dev 호환.
     private-bucket: ${R2_PRIVATE_BUCKET:}
+    # 비공개 버킷 전용 자격 증명. 운영 필수. Dev: 미설정 시 공개 키 폴백.
+    private-access-key: ${R2_PRIVATE_ACCESS_KEY:}
+    private-secret-key: ${R2_PRIVATE_SECRET_KEY:}
+    # 비공개 endpoint 분리(선택). 비우면 endpoint 와 동일.
+    private-endpoint: ${R2_PRIVATE_ENDPOINT:}
     public-url: ${R2_PUBLIC_URL:${AWS_S3_PUBLIC_BASE_URL:}}
     region: ${AWS_REGION:auto}
   # 향후 영상·대용량 파일 전용 AWS S3. 이미지와 클라이언트 빈을 공유하지 않는다.
@@ -63,7 +68,7 @@ app:
       agency-monthly-cost-micro-usd: 200000000
       global-monthly-cost-micro-usd: 1000000000
       global-monthly-billed-characters: ${APP_TRANSLATION_QUEUE_GLOBALMONTHLYBILLEDCHARACTERS:2000000}
-      # 0=무제한(Dev). Prod 제안: 100000 (일 ~$2 상한).
+      # 0=무제한(Dev). Prod env 상한: 80000 (월 $50 목표와 정합).
       global-daily-billed-characters: ${APP_TRANSLATION_QUEUE_GLOBAL_DAILY_BILLED_CHARACTERS:0}
       user-daily-billed-characters: ${APP_TRANSLATION_QUEUE_USER_DAILY_BILLED_CHARACTERS:0}
       user-monthly-billed-characters: ${APP_TRANSLATION_QUEUE_USER_MONTHLY_BILLED_CHARACTERS:0}

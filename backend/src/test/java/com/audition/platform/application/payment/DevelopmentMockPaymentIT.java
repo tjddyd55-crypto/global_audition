@@ -88,8 +88,8 @@ class DevelopmentMockPaymentIT {
         UUID id = UUID.randomUUID();
         String handle = "dmf" + id.toString().replace("-", "").substring(0, 8);
         jdbc.update("""
-                INSERT INTO users (id, email, password_hash, role, username, display_name, nickname, country_code)
-                VALUES (?, ?, 'x', 'APPLICANT', ?, ?, ?, 'US')
+                INSERT INTO users (id, email, password_hash, role, username, display_name, nickname, country_code, birth_date)
+                VALUES (?, ?, 'x', 'APPLICANT', ?, ?, ?, 'US', '1995-05-05')
                 """, id, handle + DOMAIN, handle, handle, handle);
         return id;
     }

@@ -1090,7 +1090,8 @@
     "GUARDIAN_CONSENT_REQUIRED": "Vasiy tasdigʻidan keyin ariza berish mumkin. Profilim > Maxfiylik va koʻrinish boʻlimidan havola yuboring.",
     "MINOR_PAYMENT_GUARDIAN_REQUIRED": "Vasiy tasdiqlamaguncha toʻlov qilib boʻlmaydi.",
     "BIRTH_DATE_LOCKED": "Tugʻilgan sanani oʻzingiz oʻzgartira olmaysiz.",
-    "MINOR_PAID_PURCHASE_BLOCKED": "Huquqiy tekshiruv tugaguncha voyaga yetmaganlar pullik kredit sotib ololmaydi."
+    "MINOR_PAID_PURCHASE_BLOCKED": "Huquqiy tekshiruv tugaguncha voyaga yetmaganlar pullik kredit sotib ololmaydi.",
+    "PAID_PURCHASE_ADULT_VERIFICATION_REQUIRED": "Pullik kredit sotib olish uchun tugʻilgan sana va mamlakat profilda kerak."
   },
   "application": {
     "detailLoadFailed": "Arizani yuklab boʻlmadi.",

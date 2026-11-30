@@ -98,8 +98,8 @@ final class JapanPaymentFixture {
 
     private static void user(JdbcTemplate jdbc, UUID id, String email, String role, String handle) {
         jdbc.update("""
-                INSERT INTO users (id, email, password_hash, role, username, display_name, nickname, country_code)
-                VALUES (?, ?, 'x', ?, ?, ?, ?, 'JP') ON CONFLICT (id) DO NOTHING
+                INSERT INTO users (id, email, password_hash, role, username, display_name, nickname, country_code, birth_date)
+                VALUES (?, ?, 'x', ?, ?, ?, ?, 'JP', '1995-05-05') ON CONFLICT (id) DO NOTHING
                 """, id, email, role, handle, handle, handle);
     }
 }
