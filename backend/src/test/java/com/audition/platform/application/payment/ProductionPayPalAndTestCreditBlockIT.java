@@ -110,10 +110,11 @@ class ProductionPayPalAndTestCreditBlockIT {
 
     private UUID user() {
         UUID id = UUID.randomUUID();
+        String handle = "pp" + id.toString().substring(0, 8);
         jdbc.update("""
-                INSERT INTO users (id, email, password_hash, role, account_status, created_at, updated_at)
-                VALUES (?, ?, 'x', 'APPLICANT', 'ACTIVE', NOW(), NOW())
-                """, id, id + DOMAIN);
+                INSERT INTO users (id, email, password_hash, role, username, display_name, nickname, country_code, account_status, created_at, updated_at)
+                VALUES (?, ?, 'x', 'APPLICANT', ?, ?, ?, 'KR', 'ACTIVE', NOW(), NOW())
+                """, id, handle + DOMAIN, handle, handle, handle);
         return id;
     }
 
