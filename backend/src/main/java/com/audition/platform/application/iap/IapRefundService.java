@@ -212,11 +212,16 @@ public class IapRefundService {
             }
         }
         if (command.storeTransactionId() != null && !command.storeTransactionId().isBlank()) {
-            IapStoreReceipt hit = receipts
-                    .findByChannelAndStoreTransactionId(channel, command.storeTransactionId().trim())
-                    .orElse(null);
+            String txHint = command.storeTransactionId().trim();
+            IapStoreReceipt hit = receipts.findByChannelAndStoreTransactionId(channel, txHint).orElse(null);
             if (hit != null) {
                 return hit;
+            }
+            if (IapChannel.APPLE_IAP.name().equals(channel)) {
+                hit = receipts.findByPurchaseToken(txHint).orElse(null);
+                if (hit != null) {
+                    return hit;
+                }
             }
         }
         if (command.originalTransactionId() != null && !command.originalTransactionId().isBlank()) {

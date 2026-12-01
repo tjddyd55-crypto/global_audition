@@ -90,9 +90,9 @@ class IapAppleRefundOriginalTransactionIT {
         jdbc.update("""
                 INSERT INTO payment_orders (
                     id, user_id, order_no, package_id, provider, amount, currency, status, credits, bonus_credits,
-                    environment, provider_config_id, method_code, credits_issued, created_at, updated_at)
-                VALUES (?, ?, 'ORD-ORIG-1', ?, 'APPLE_IAP', 3, 'USD', 'PAID', 3, 0,
-                    'TEST', 'APPLE_IAP', 'IN_APP', 3, NOW(), NOW())
+                    environment, provider_config_id, method_code, credits_issued, refunded_credits, created_at, updated_at)
+                VALUES (?, ?, 'ORD-ORIG-1', ?, 'APPLE_IAP', 3, 'USD', 'PAID', 0, 0,
+                    'TEST', 'APPLE_IAP', 'IN_APP', 0, 0, NOW(), NOW())
                 """, orderId, user, pkg);
         jdbc.update("""
                 INSERT INTO iap_store_receipts (
