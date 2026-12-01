@@ -70,6 +70,12 @@ public class IapStoreReceipt {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt = Instant.now();
 
+    @Column(name = "reprocess_attempts", nullable = false)
+    private int reprocessAttempts;
+
+    @Column(name = "last_reprocess_at")
+    private Instant lastReprocessAt;
+
     public UUID getId() {
         return id;
     }
@@ -204,5 +210,21 @@ public class IapStoreReceipt {
 
     public void setUpdatedAt(Instant updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public int getReprocessAttempts() {
+        return reprocessAttempts;
+    }
+
+    public void setReprocessAttempts(int reprocessAttempts) {
+        this.reprocessAttempts = reprocessAttempts;
+    }
+
+    public Instant getLastReprocessAt() {
+        return lastReprocessAt;
+    }
+
+    public void setLastReprocessAt(Instant lastReprocessAt) {
+        this.lastReprocessAt = lastReprocessAt;
     }
 }

@@ -73,9 +73,30 @@ Mobile (expo-iap) → POST /api/iap/orders → payment_orders (READY)
 
 - 결제·회계 변경 완료 후 필요 시 Default 1회 수동 검토 (본 PR merge 전 팀 정책에 따름). **이번 에이전트 실행에서 Bugbot 미실행.**
 
-## 남은 작업 (다음 PR 후보)
+## 환불·웹훅 (V91)
 
-1. RTDN / Apple Server Notifications V2 웹훅 → 환불·voided purchases ↔ `CreditService` 환불 정산 연동
-2. `PaymentService` 정산·수수료 스토어 리포트 ingest
-3. 미완료 거래 재검증 배치·관리자 재처리 UI
-4. 스토어 콘솔 consumable SKU 실등록 및 실기기 E2E
+- `POST /api/payments/webhooks/GOOGLE_PLAY` — RTDN Pub/Sub push (선택 `GOOGLE_PUBSUB_AUDIENCE`)
+- `POST /api/payments/webhooks/APPLE_IAP` — Server Notifications V2 (`signedPayload` JWS)
+- Voided Purchases 폴링: `app.iap.voided-poll.enabled=true`
+- 환불 멱등: `iap_refund_events.idempotency_key`
+- 크레딧 회수: `CreditService.refundLinkedCredits` + lot 잔량 기준 partial
+- 전량 사용 후 환불: `credits_unrecoverable` 기록 + 정산 EXPECTED (신규 차감/제재 정책 없음)
+
+## 정산 스냅샷
+
+- `iap_settlement_facts`: charge/refund/fee/tax/net, 60/40 split, applicant/store/settlement country, EXPECTED|CONFIRMED
+- `revenue_attributions` REFUND: cash link 존재 시 `IapAttributionBridge` 자동 기록
+
+## 관리자
+
+- `/admin/super/payments/iap-ops` — 대시보드, 미처리 consume, 재검증, 환불 목록
+- API: `/api/admin/iap/dashboard|refunds|pending-consumes|orders/{orderNo}/reverify`
+
+## TEST-IAP 가드
+
+- Production / LIVE 주문 / `app.iap.live.enabled` 에서 TEST verifier **항상 거부** (`ProductionIapTestVerifierBlockIT`)
+
+## 남은 BLOCKED
+
+1. Play/App Store 콘솔 SKU·유료 계약·실기기 Sandbox E2E
+2. Apple JWS **프로덕션** 루트 인증서 full path (Library 연동) — LIVE 키 배포 시 강화

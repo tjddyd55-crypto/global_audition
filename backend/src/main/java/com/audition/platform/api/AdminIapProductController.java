@@ -1,7 +1,12 @@
 package com.audition.platform.api;
 
+import com.audition.platform.application.iap.IapAdminDashboardService;
 import com.audition.platform.application.iap.IapAdminService;
+import com.audition.platform.application.iap.IapRefundService;
+import com.audition.platform.application.iap.IapReprocessService;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -16,9 +21,19 @@ import java.util.UUID;
 public class AdminIapProductController {
 
     private final IapAdminService admin;
+    private final IapRefundService refunds;
+    private final IapReprocessService reprocess;
+    private final IapAdminDashboardService dashboard;
 
-    public AdminIapProductController(IapAdminService admin) {
+    public AdminIapProductController(
+            IapAdminService admin,
+            IapRefundService refunds,
+            IapReprocessService reprocess,
+            IapAdminDashboardService dashboard) {
         this.admin = admin;
+        this.refunds = refunds;
+        this.reprocess = reprocess;
+        this.dashboard = dashboard;
     }
 
     @GetMapping("/products")
@@ -42,6 +57,26 @@ public class AdminIapProductController {
     @GetMapping("/connection")
     public Map<String, Object> connection() {
         return admin.connectionStatus();
+    }
+
+    @GetMapping("/dashboard")
+    public Map<String, Object> dashboardView() {
+        return dashboard.summary();
+    }
+
+    @GetMapping("/refunds")
+    public List<Map<String, Object>> refunds() {
+        return refunds.recentRefunds();
+    }
+
+    @GetMapping("/pending-consumes")
+    public List<Map<String, Object>> pendingConsumes() {
+        return reprocess.pendingConsumes();
+    }
+
+    @PostMapping("/orders/{orderNo}/reverify")
+    public Map<String, Object> reverify(@PathVariable String orderNo) {
+        return reprocess.adminReverify(orderNo);
     }
 
     public record UpsertBody(

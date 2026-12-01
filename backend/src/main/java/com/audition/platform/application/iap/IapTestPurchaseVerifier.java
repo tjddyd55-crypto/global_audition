@@ -37,10 +37,28 @@ public class IapTestPurchaseVerifier implements StorePurchaseVerifier {
     }
 
     public boolean active() {
+        return permitsTestVerifier();
+    }
+
+    public boolean permitsTestVerifier() {
+        if (properties.isLiveEnabled()) {
+            return false;
+        }
         return properties.isTestVerifierEnabled()
                 && environmentGuard.testCheckoutAllowed()
+                && !environmentGuard.liveCheckoutAllowed()
                 && properties.getTestSigningSecret() != null
                 && !properties.getTestSigningSecret().isBlank();
+    }
+
+    public boolean permitsToken(String environment, String purchaseToken) {
+        if (purchaseToken == null || !purchaseToken.startsWith(TOKEN_PREFIX)) {
+            return false;
+        }
+        if ("LIVE".equalsIgnoreCase(environment)) {
+            return false;
+        }
+        return permitsTestVerifier();
     }
 
     public StorePurchaseVerification tryVerify(IapChannel channel, VerifyStorePurchaseCommand command) {

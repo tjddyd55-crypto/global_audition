@@ -40,6 +40,7 @@ public class IapPaymentService {
     private final GooglePlayPurchaseVerifier googleVerifier;
     private final AppleStorePurchaseVerifier appleVerifier;
     private final IapTestPurchaseVerifier testVerifier;
+    private final IapSettlementRecorder settlementRecorder;
 
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     private com.audition.platform.application.consent.MinorPaymentGuard minorPaymentGuard;
@@ -55,7 +56,8 @@ public class IapPaymentService {
             PaymentEnvironmentGuard paymentEnvironmentGuard,
             GooglePlayPurchaseVerifier googleVerifier,
             AppleStorePurchaseVerifier appleVerifier,
-            IapTestPurchaseVerifier testVerifier) {
+            IapTestPurchaseVerifier testVerifier,
+            IapSettlementRecorder settlementRecorder) {
         this.productRepository = productRepository;
         this.receiptRepository = receiptRepository;
         this.orderRepository = orderRepository;
@@ -67,6 +69,7 @@ public class IapPaymentService {
         this.googleVerifier = googleVerifier;
         this.appleVerifier = appleVerifier;
         this.testVerifier = testVerifier;
+        this.settlementRecorder = settlementRecorder;
     }
 
     @Transactional(readOnly = true)
@@ -263,14 +266,19 @@ public class IapPaymentService {
         order.setUpdatedAt(now);
         orderRepository.save(order);
         creditService.applyChargeFromPaymentOrder(order);
+        settlementRecorder.recordPurchase(order, receipt, IapChannel.parse(order.getProvider()));
     }
 
     private StorePurchaseVerification verifyWithStores(
             IapChannel channel, StorePurchaseVerifier.VerifyStorePurchaseCommand command) {
-        if (testVerifier.active()
-                && command.purchaseToken() != null
-                && command.purchaseToken().startsWith(IapTestPurchaseVerifier.TOKEN_PREFIX)) {
-            return testVerifier.tryVerify(channel, command);
+        if (command.purchaseToken() != null && command.purchaseToken().startsWith(IapTestPurchaseVerifier.TOKEN_PREFIX)) {
+            if ("LIVE".equalsIgnoreCase(command.environment()) || paymentEnvironmentGuard.production()) {
+                return StorePurchaseVerification.rejected("TEST_TOKEN_BLOCKED_IN_LIVE");
+            }
+            if (testVerifier.permitsToken(command.environment(), command.purchaseToken())) {
+                return testVerifier.tryVerify(channel, command);
+            }
+            return StorePurchaseVerification.rejected("TEST_VERIFIER_DISABLED");
         }
         return switch (channel) {
             case GOOGLE_PLAY -> googleVerifier.verify(command);
