@@ -34,6 +34,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
@@ -117,7 +118,11 @@ public class AuditionAutoTranslationService {
         Long seenVersion = existing.map(AuditionTranslation::getRowVersion).orElse(null);
         UUID attemptId = attemptRecorder.start(audition.getId(), locale, translationProvider.providerId());
         TranslationSource source = TranslationSource.fromAudition(audition);
-        int estimatedCharacters = TranslationCharacterEstimator.fromSource(source);
+        PartialTranslationPlanner.Plan plan = PartialTranslationPlanner.planAudition(
+                force, audition, existing.orElse(null));
+        int estimatedCharacters = plan.partial() && existing.isPresent()
+                ? TranslationCharacterEstimator.fromFields(plan.requestFields())
+                : TranslationCharacterEstimator.fromSource(source);
         UUID contentAttemptId = attemptRecorder.startContent(new NewAttempt(
                 UUID.randomUUID(), ContentTypes.AUDITION_POSTING, audition.getId(), locale, intakeJobId,
                 userId, agencyId, translationProvider.providerId()));
@@ -126,9 +131,13 @@ public class AuditionAutoTranslationService {
         try {
             TranslationDocumentDraft document = translationProvider.translateDocument(
                     ContentLocales.canonicalTag(source.sourceLocale()),
-                    AuditionTranslationFieldMaps.toFieldMap(source),
+                    plan.requestFields(),
                     targetLocale);
-            TranslationDraft draft = AuditionTranslationFieldMaps.toDraft(document.fields(), source);
+            Map<String, String> providerResult = document.fields();
+            Map<String, String> mergedFields = plan.partial() && existing.isPresent()
+                    ? PartialTranslationPlanner.mergeAuditionTranslation(existing.get(), providerResult)
+                    : providerResult;
+            TranslationDraft draft = AuditionTranslationFieldMaps.toDraft(mergedFields, source);
             TranslationDraftValidator.validate(source, draft);
             applyIfCurrent(audition, locale, existing.isPresent(), seenVersion, draft);
             Long cost = costEstimator.estimateMicroUsd(document.usage());

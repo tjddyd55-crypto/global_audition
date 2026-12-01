@@ -1,5 +1,6 @@
 package com.audition.platform.application.i18n.content;
 
+import com.audition.platform.application.i18n.PartialTranslationPlanner;
 import com.audition.platform.application.i18n.SourceFieldHashes;
 import com.audition.platform.application.i18n.TranslationAttemptRecorder;
 import com.audition.platform.application.i18n.content.ContentTranslationRows.AttemptFinish;
@@ -20,6 +21,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -126,12 +128,27 @@ public class ContentTranslationWorker {
                 UUID.randomUUID(), job.contentType(), job.contentId(), job.locale(), job.id(),
                 job.requestedBy(), job.agencyId(), provider.providerId()));
         try {
-            int estimate = TranslationCharacterEstimator.fromFields(snapshot.fields());
+            PartialTranslationPlanner.Plan plan = PartialTranslationPlanner.planContent(
+                    job.force(), snapshot.fields(),
+                    existing == null ? null : existing.sourceFieldHashes());
+            int estimate = plan.partial() && existing != null
+                    ? TranslationCharacterEstimator.fromFields(plan.requestFields())
+                    : TranslationCharacterEstimator.fromFields(snapshot.fields());
             quota.reserveForProviderCall(attemptId, job.requestedBy(), job.agencyId(), estimate);
-            TranslationDocumentDraft draft = provider.translateDocument(snapshot.sourceLocale(), snapshot.fields(), job.locale());
-            TranslationDraftValidator.validateFields(snapshot.fields(), draft.fields());
+            TranslationDocumentDraft draft = provider.translateDocument(
+                    snapshot.sourceLocale(), plan.requestFields(), job.locale());
+            Map<String, String> resultFields = draft.fields();
+            if (plan.partial() && existing != null && present(existing.bodyJson())) {
+                resultFields = PartialTranslationPlanner.mergeContentFields(
+                        PartialTranslationPlanner.parseStoredContentFields(existing.bodyJson()),
+                        draft.fields());
+            }
+            if (plan.partial()) {
+                TranslationDraftValidator.validateFields(plan.requestFields(), draft.fields());
+            }
+            TranslationDraftValidator.validateFields(snapshot.fields(), resultFields);
             Long cost = costs.estimateMicroUsd(draft.usage());
-            saveAuto(snapshot, job, existing, draft);
+            saveAuto(snapshot, job, existing, new TranslationDocumentDraft(resultFields, draft.usage()));
             attempts.finishContent(new AttemptFinish(
                     attemptId, AuditionTranslation.STATUS_COMPLETED, null, null, draft.usage(), cost));
             store.finishJob(job.id(), ContentTypes.JOB_COMPLETED, null, null);
@@ -148,6 +165,10 @@ public class ContentTranslationWorker {
             }
             store.finishJob(job.id(), ContentTypes.JOB_FAILED, ex.getErrorCode(), ex.getMessage());
         }
+    }
+
+    private static boolean present(String raw) {
+        return raw != null && !raw.isBlank();
     }
 
     private void blocked(StoredJob job, String code) {
