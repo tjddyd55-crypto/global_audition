@@ -210,6 +210,44 @@ class AuditionCancelRefundIT {
     }
 
     @Test
+    void previewMatchesMockPaidAndAdminGrantWithoutManualRebuild() {
+        setFee(1);
+        UUID agency = user("agency-dev-prev", "AGENCY");
+        UUID freeApplicant = user("app-admin-grant", "APPLICANT");
+        UUID paidApplicant = user("app-mock-paid", "APPLICANT");
+        UUID audition = audition(agency);
+        asApplicant(freeApplicant);
+        credits.grantCredits(freeApplicant, 1, CreditGrantReason.ADMIN_GRANT, "free", agency, "free");
+        submit.submitApplication(request(audition));
+        UUID packageId = insertPackage("acr-dev-mock", 5);
+        UUID paymentId = UUID.randomUUID();
+        jdbc.update("""
+                INSERT INTO payment_orders (
+                    id, order_no, user_id, package_id, provider, amount, currency, status, credits, bonus_credits, paid_at, environment
+                ) VALUES (?, ?, ?, ?, 'MOCK', 1, 'USD', 'PAID', 5, 0, ?, 'TEST')
+                """, paymentId, "ACR-DEV-" + paymentId, paidApplicant, packageId,
+                Timestamp.from(OffsetDateTime.parse("2026-10-04T00:00:00Z").toInstant()));
+        credits.applyChargeFromPaymentOrder(paymentOrders.findById(paymentId).orElseThrow());
+        asApplicant(paidApplicant);
+        submit.submitApplication(request(audition));
+        asAgency(agency);
+        AuditionCancelService.AuditionCancelPreview preview = cancelService.preview(audition);
+        assertEquals(2, preview.totalApplications());
+        assertEquals(2, preview.refundTargets());
+        assertEquals(1, preview.paidCredits(), "preview must attribute MOCK-paid application fee to PAID");
+        assertEquals(1, preview.freeCredits(), "preview must attribute ADMIN_GRANT application fee to FREE");
+        cancelService.cancel(audition, "dev-preview-fix");
+        long sumPaid = jdbc.queryForObject(
+                "SELECT COALESCE(SUM(credit_paid_restored),0) FROM application_refunds WHERE audition_id = ?",
+                Long.class, audition);
+        long sumFree = jdbc.queryForObject(
+                "SELECT COALESCE(SUM(credit_free_restored),0) FROM application_refunds WHERE audition_id = ?",
+                Long.class, audition);
+        assertEquals(preview.paidCredits(), sumPaid);
+        assertEquals(preview.freeCredits(), sumFree);
+    }
+
+    @Test
     void paidAndFreeBucketsPreservedInRestores() {
         setFee(3);
         UUID agency = user("agency-mix", "AGENCY");
