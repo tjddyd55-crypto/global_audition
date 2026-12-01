@@ -144,17 +144,16 @@ public class ApplicationRefundService {
         if (refundCredits <= 0) {
             return new RefundOutcome("NONE", null, null, 0, 0, 0);
         }
-        Instant restoreAt = Instant.now();
-        if (properties.getPaidLotExtensionDays() > 0) {
-            restoreAt = restoreAt.plusSeconds(properties.getPaidLotExtensionDays() * 86_400L);
-        }
+        Instant now = Instant.now();
+        Instant paidRestoreAt = paidLotRestoreAt(now);
         BucketSplit split = bucketSplitFromLedger(row);
         long paid = split.paid();
         long free = split.free();
         if (split.allocations().isEmpty()) {
-            insertRestore(applicationId, row.id(), "FREE", free, null, null, restoreAt);
+            insertRestore(applicationId, row.id(), "FREE", free, null, null, now);
         } else {
             for (AllocRow alloc : split.allocations()) {
+                Instant occurredAt = "PAID".equals(alloc.bucket()) ? paidRestoreAt : now;
                 insertRestore(
                         applicationId,
                         row.id(),
@@ -162,7 +161,7 @@ public class ApplicationRefundService {
                         alloc.credits(),
                         alloc.paymentOrderId(),
                         alloc.payableUsd(),
-                        restoreAt);
+                        occurredAt);
             }
         }
         UUID creditTxId = credits.refundAuditionApplicationFee(
@@ -374,6 +373,17 @@ public class ApplicationRefundService {
                         "applicationId", applicationId.toString()),
                 "/my/applications/" + applicationId,
                 "audition-cancel-refund:" + applicationId);
+    }
+
+    /**
+     * 유상 lot 복원 시 replay 순서 조정(선택). 0이면 즉시 사용 가능(무기한 정책과 동일). 달력 만료가 아님.
+     */
+    private Instant paidLotRestoreAt(Instant base) {
+        int days = properties.getPaidLotExtensionDays();
+        if (days <= 0) {
+            return base;
+        }
+        return base.plusSeconds(days * 86_400L);
     }
 
     private static String truncate(String s) {

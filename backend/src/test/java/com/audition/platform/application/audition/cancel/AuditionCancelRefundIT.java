@@ -19,6 +19,7 @@ import com.audition.platform.application.points.PointsService;
 import com.audition.platform.domain.payment.PaymentOrderRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -494,30 +495,118 @@ class AuditionCancelRefundIT {
     }
 
     @Test
-    void paidLotRestoreOccurredAtHonorsExtensionDays() {
+    void paidRefundRestoreNearNowWhenExtensionDisabledByDefault() {
         setFee(3);
-        UUID agency = user("agency-ext", "AGENCY");
-        UUID applicant = user("app-ext", "APPLICANT");
+        UUID agency = user("agency-no-ext", "AGENCY");
+        UUID applicant = user("app-no-ext", "APPLICANT");
         UUID audition = audition(agency);
-        UUID packageId = insertPackage("acr-ext", 5);
+        UUID packageId = insertPackage("acr-no-ext", 5);
         UUID paymentId = UUID.randomUUID();
+        Instant paidAt = Instant.now();
         jdbc.update("""
                 INSERT INTO payment_orders (
                     id, order_no, user_id, package_id, provider, amount, currency, status, credits, bonus_credits, paid_at
                 ) VALUES (?, ?, ?, ?, 'TEST', 5, 'USD', 'PAID', 5, 0, ?)
-                """, paymentId, "ACR-EXT-" + paymentId, applicant, packageId, Timestamp.from(Instant.now()));
+                """, paymentId, "ACR-NOEXT-" + paymentId, applicant, packageId, Timestamp.from(paidAt));
         credits.applyChargeFromPaymentOrder(paymentOrders.findById(paymentId).orElseThrow());
         asApplicant(applicant);
         submit.submitApplication(request(audition));
         Instant beforeCancel = Instant.now();
         asAgency(agency);
-        cancelService.cancel(audition, "extension");
-        Instant minAllowed = beforeCancel.plus(364, ChronoUnit.DAYS);
+        cancelService.cancel(audition, "no extension default");
+        Instant afterCancel = Instant.now();
         Timestamp restoreAt = jdbc.queryForObject("""
                 SELECT occurred_at FROM application_credit_refund_restores WHERE bucket = 'PAID' LIMIT 1
                 """, Timestamp.class);
         assertNotNull(restoreAt);
-        assertFalse(restoreAt.toInstant().isBefore(minAllowed));
+        assertFalse(restoreAt.toInstant().isBefore(beforeCancel.minusSeconds(5)));
+        assertFalse(restoreAt.toInstant().isAfter(afterCancel.plusSeconds(5)));
+    }
+
+    @Test
+    void existingRefundRestoreTimestampNotRewrittenOnLaterCancel() {
+        setFee(1);
+        UUID agency = user("agency-grand", "AGENCY");
+        UUID applicantA = user("app-grand-a", "APPLICANT");
+        UUID applicantB = user("app-grand-b", "APPLICANT");
+        UUID audition = audition(agency);
+        Instant legacyRestore = Instant.parse("2030-06-01T00:00:00Z");
+        asApplicant(applicantA);
+        credits.grantCredits(applicantA, 2, CreditGrantReason.ADMIN_GRANT, "a", agency, "it");
+        UUID appA = submit.submitApplication(request(audition)).getId();
+        jdbc.update("""
+                INSERT INTO application_refunds (
+                    id, application_id, audition_id, initiated_by, status, payment_rail,
+                    credit_paid_restored, credit_free_restored, point_amount_restored, completed_at, created_at, updated_at
+                ) VALUES (?, ?, ?, ?, 'SUCCEEDED', 'CREDIT', 0, 1, 0, NOW(), NOW(), NOW())
+                """, UUID.randomUUID(), appA, audition, agency);
+        jdbc.update("""
+                INSERT INTO application_credit_refund_restores (
+                    id, application_id, source_use_transaction_id, bucket, credits, payment_order_id, cash_usd, occurred_at, created_at
+                ) VALUES (?, ?, (SELECT id FROM credit_transactions WHERE user_id = ? AND type = 'USE' LIMIT 1),
+                    'FREE', 1, NULL, NULL, ?, NOW())
+                """, UUID.randomUUID(), appA, applicantA, Timestamp.from(legacyRestore));
+        asApplicant(applicantB);
+        credits.grantCredits(applicantB, 1, CreditGrantReason.ADMIN_GRANT, "b", agency, "it");
+        submit.submitApplication(request(audition));
+        asAgency(agency);
+        cancelService.cancel(audition, "grandfather");
+        Timestamp kept = jdbc.queryForObject(
+                "SELECT occurred_at FROM application_credit_refund_restores WHERE application_id = ?",
+                Timestamp.class, appA);
+        assertEquals(legacyRestore, kept.toInstant());
+    }
+
+    @Nested
+    @TestPropertySource(properties = "app.application-refund.paid-lot-extension-days=365")
+    class PaidLotExtensionDaysOverride {
+        @Test
+        void paidLotRestoreOccurredAtHonorsExtensionDays() {
+            setFee(3);
+            UUID agency = user("agency-ext", "AGENCY");
+            UUID applicant = user("app-ext", "APPLICANT");
+            UUID audition = audition(agency);
+            UUID packageId = insertPackage("acr-ext", 5);
+            UUID paymentId = UUID.randomUUID();
+            jdbc.update("""
+                    INSERT INTO payment_orders (
+                        id, order_no, user_id, package_id, provider, amount, currency, status, credits, bonus_credits, paid_at
+                    ) VALUES (?, ?, ?, ?, 'TEST', 5, 'USD', 'PAID', 5, 0, ?)
+                    """, paymentId, "ACR-EXT-" + paymentId, applicant, packageId, Timestamp.from(Instant.now()));
+            credits.applyChargeFromPaymentOrder(paymentOrders.findById(paymentId).orElseThrow());
+            asApplicant(applicant);
+            submit.submitApplication(request(audition));
+            Instant beforeCancel = Instant.now();
+            asAgency(agency);
+            cancelService.cancel(audition, "extension");
+            Instant minAllowed = beforeCancel.plus(364, ChronoUnit.DAYS);
+            Timestamp restoreAt = jdbc.queryForObject("""
+                    SELECT occurred_at FROM application_credit_refund_restores WHERE bucket = 'PAID' LIMIT 1
+                    """, Timestamp.class);
+            assertNotNull(restoreAt);
+            assertFalse(restoreAt.toInstant().isBefore(minAllowed));
+        }
+
+        @Test
+        void freeRefundRestoreStaysNearNowWhenPaidExtensionConfigured() {
+            setFee(2);
+            UUID agency = user("agency-free-ext", "AGENCY");
+            UUID applicant = user("app-free-ext", "APPLICANT");
+            UUID audition = audition(agency);
+            asApplicant(applicant);
+            credits.grantCredits(applicant, 2, CreditGrantReason.ADMIN_GRANT, "free", agency, "it");
+            submit.submitApplication(request(audition));
+            Instant beforeCancel = Instant.now();
+            asAgency(agency);
+            cancelService.cancel(audition, "free near now");
+            Instant afterCancel = Instant.now();
+            Timestamp freeRestore = jdbc.queryForObject("""
+                    SELECT occurred_at FROM application_credit_refund_restores WHERE bucket = 'FREE' LIMIT 1
+                    """, Timestamp.class);
+            assertNotNull(freeRestore);
+            assertFalse(freeRestore.toInstant().isBefore(beforeCancel.minusSeconds(5)));
+            assertFalse(freeRestore.toInstant().isAfter(afterCancel.plusSeconds(5)));
+        }
     }
 
     @Test
