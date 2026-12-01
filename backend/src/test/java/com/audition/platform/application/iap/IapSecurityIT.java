@@ -47,6 +47,8 @@ class IapSecurityIT {
     void cleanup() {
         SecurityContextHolder.clearContext();
         String users = "SELECT id FROM users WHERE email LIKE '%" + DOMAIN + "'";
+        jdbc.update("DELETE FROM iap_refund_events WHERE user_id IN (" + users + ")");
+        jdbc.update("DELETE FROM iap_settlement_facts WHERE payment_order_id IN (SELECT id FROM payment_orders WHERE user_id IN (" + users + "))");
         jdbc.update("DELETE FROM iap_store_receipts WHERE user_id IN (" + users + ")");
         jdbc.update("DELETE FROM payment_orders WHERE user_id IN (" + users + ")");
         jdbc.update("DELETE FROM credit_transactions WHERE user_id IN (" + users + ")");

@@ -86,7 +86,18 @@ public class IapAppleNotificationService {
 
     private JsonNode decodeJwsPayload(String jws) {
         try {
+            if (jws.startsWith(IapAppleJwsVerifier.TEST_JWS_PREFIX)) {
+                String body = jws.substring(IapAppleJwsVerifier.TEST_JWS_PREFIX.length());
+                int dot = body.lastIndexOf('.');
+                if (dot < 0) {
+                    return objectMapper.createObjectNode();
+                }
+                return objectMapper.readTree(body.substring(0, dot));
+            }
             String[] parts = jws.split("\\.");
+            if (parts.length < 2) {
+                return objectMapper.createObjectNode();
+            }
             byte[] payload = Base64.getUrlDecoder().decode(parts[1]);
             return objectMapper.readTree(payload);
         } catch (Exception ex) {

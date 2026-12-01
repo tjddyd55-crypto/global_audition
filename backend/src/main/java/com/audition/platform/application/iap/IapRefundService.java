@@ -73,6 +73,9 @@ public class IapRefundService {
         }
         long requested = order.getCredits() + order.getBonusCredits();
         long remaining = creditLots.paidRemaining(order.getId());
+        if (remaining <= 0 && order.getStatus() == PaymentOrderStatus.PAID) {
+            remaining = Math.min(requested, credits.getBalance(order.getUserId()));
+        }
         long revocable = Math.min(requested, remaining);
         long unrecoverable = Math.max(0, requested - revocable);
         String creditRef = "IAP-REFUND-" + idempotencyKey;
