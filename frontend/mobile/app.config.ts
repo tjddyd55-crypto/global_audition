@@ -57,7 +57,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     name: 'Global Audition',
     slug: 'global-audition',
     scheme: 'globalaudition',
-    version: developmentLinks ? '1.1.2' : '1.0.0',
+    version: developmentLinks ? '1.2.0' : '1.0.0',
     orientation: 'portrait',
     icon: './assets/icon.png',
     userInterfaceStyle: 'light',
@@ -154,6 +154,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       'expo-router',
       'expo-secure-store',
       'expo-localization',
+      'expo-iap',
       ...(developmentLinks ? ['./plugins/withAndroidPendingIntent'] : []),
       ...(developmentLinks ? [['expo-notifications', { defaultChannel: 'activity' }] as [string, Record<string, string>]] : []),
       [

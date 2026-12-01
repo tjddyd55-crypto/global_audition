@@ -487,6 +487,21 @@ export const superAdminApi = {
     return data
   },
 
+  listIapProducts: async (): Promise<IapProductAdminRow[]> => {
+    const { data } = await apiClient.get<IapProductAdminRow[]>('/admin/iap/products')
+    return data
+  },
+
+  upsertIapProduct: async (body: IapProductAdminUpsert): Promise<IapProductAdminRow> => {
+    const { data } = await apiClient.put<IapProductAdminRow>('/admin/iap/products', body)
+    return data
+  },
+
+  iapStoreConnection: async (): Promise<{ googleConfigured: boolean; appleConfigured: boolean }> => {
+    const { data } = await apiClient.get<{ googleConfigured: boolean; appleConfigured: boolean }>('/admin/iap/connection')
+    return data
+  },
+
   listPaymentProviders: async (): Promise<PaymentProviderAdmin[]> => {
     const { data } = await apiClient.get<PaymentProviderAdmin[]>('/admin/payment-providers')
     return data
@@ -642,6 +657,30 @@ export const superAdminApi = {
     const { data } = await apiClient.post(`/payments/${encodeURIComponent(orderNo)}/cancel`, { reason })
     return data
   },
+}
+
+export type IapProductAdminRow = {
+  id: string | null
+  creditPackageId: string
+  googleProductId?: string | null
+  appleProductId?: string | null
+  googleEnabled: boolean
+  appleEnabled: boolean
+  sortOrder: number
+  active: boolean
+  notes?: string | null
+  updatedAt?: string
+}
+
+export type IapProductAdminUpsert = {
+  creditPackageId: string
+  googleProductId?: string
+  appleProductId?: string
+  googleEnabled: boolean
+  appleEnabled: boolean
+  sortOrder: number
+  active: boolean
+  notes?: string
 }
 
 export type PaymentProviderAdmin = {
