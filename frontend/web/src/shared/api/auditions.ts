@@ -16,6 +16,8 @@ import {
   listManageApplications,
   getApplicationAgencyDetail,
   updateApplicationStatus,
+  previewAuditionCancel,
+  cancelAudition,
 } from './auditions/manage'
 import {
   listAuditionTranslations,
@@ -65,6 +67,8 @@ export const auditionApi = {
   listManageApplications,
   getApplicationAgencyDetail,
   updateApplicationStatus,
+  previewAuditionCancel,
+  cancelAudition,
   listTranslations: listAuditionTranslations,
   upsertTranslation: upsertAuditionTranslation,
   translationProvider: getTranslationProviderStatus,

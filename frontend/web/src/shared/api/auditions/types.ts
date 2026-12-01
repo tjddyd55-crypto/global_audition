@@ -130,6 +130,7 @@ export type ManageAuditionHeader = {
   id: string
   title: string
   description: string
+  status?: string
   processMode: string
   maxRoundNumber: number | null
 }

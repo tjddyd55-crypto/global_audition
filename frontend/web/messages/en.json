@@ -491,7 +491,11 @@
     "introTitle": "Intro · motivation",
     "noIntro": "No intro written.",
     "backToDetailPage": "Application detail",
-    "browseArrow": "Browse auditions →"
+    "browseArrow": "Browse auditions →",
+    "auditionCancelled": "This audition was cancelled by the agency.",
+    "cancelReason": "Reason: {reason}",
+    "refundSummary": "Refunded on {date} — paid {paid}, free {free} credits, {points} points",
+    "refundStatus": "Refund status: {status}"
   },
   "vote": {
     "candidateNumber": "No. {n}",
@@ -898,7 +902,8 @@
     "postingBranchLoading": "Loading posting branches…",
     "postingBranchSavedName": "Saved branch",
     "postingBranchUnusable": "The saved posting branch {name} ({country}) can no longer be used. Choose another branch.",
-    "postingBranchUnusableUnknown": "The saved posting branch can no longer be used. Choose another branch."
+    "postingBranchUnusableUnknown": "The saved posting branch can no longer be used. Choose another branch.",
+    "statusCancelled": "Cancelled"
   },
   "country": {
     "KR": "Korea",
@@ -1043,7 +1048,26 @@
     "noAuditionsHint": "No auditions yet. Create a posting in Audition management first.",
     "pickAudition": "Select an audition.",
     "navTalents": "Talent search",
-    "navCasting": "Casting offers"
+    "navCasting": "Casting offers",
+    "cancelAuditionTitle": "Cancel audition (full fee refund)",
+    "cancelAuditionHint": "Not the same as closing recruitment (CLOSED). Cancelling blocks new applications and refunds fees actually charged.",
+    "cancelOpenPreview": "Preview cancellation",
+    "cancelPreviewLoading": "Loading preview…",
+    "cancelPreviewFailed": "Could not load preview.",
+    "cancelPreviewTotal": "Total applicants {n}",
+    "cancelPreviewTargets": "Refund targets {n}",
+    "cancelPreviewPaidCredits": "Paid credits {n}",
+    "cancelPreviewFreeCredits": "Free credits {n}",
+    "cancelPreviewPoints": "Points {n}",
+    "cancelPreviewSettlement": "Settlement adjustment (USD) {n}",
+    "cancelReasonLabel": "Cancellation reason",
+    "cancelReasonPlaceholder": "Reason shown to applicants.",
+    "cancelConfirm": "Cancel this audition and refund fees. Continue?",
+    "cancelExecute": "Cancel audition",
+    "cancelClosePreview": "Close",
+    "cancelDone": "Audition cancelled and refunds processed.",
+    "cancelFailed": "Failed to cancel audition.",
+    "cancelAlready": "This audition is already cancelled."
   },
   "errors": {
     "BILIBILI_SHORT_LINK_UNAVAILABLE": "The short link could not be resolved. Enter the original Bilibili video URL.",
@@ -1183,7 +1207,9 @@
     "savedDeadlineToggle": "Saved audition deadlines (3 days and 1 day before)",
     "newMatchToggle": "New matching postings",
     "resultsToggle": "Audition results",
-    "offersToggle": "Casting offers"
+    "offersToggle": "Casting offers",
+    "auditionCancelRefundTitle": "Audition cancelled — fee refund",
+    "auditionCancelRefundBody": "\"{auditionTitle}\" was cancelled. Paid {paidCredits}, free {freeCredits} credits, {points} points refunded. Reason: {cancelReason}"
   },
   "vault": {
     "title": "Creative vault",

@@ -6,7 +6,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
-public class MyApplicationDetailDto {
+public class MyApplicationDetailDto extends ApplicationRefundViewFields {
 
     private String applicationId;
     private String auditionId;

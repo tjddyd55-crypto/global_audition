@@ -77,6 +77,7 @@ export const listManageApplications = async (
       id: String(audition.id ?? ''),
       title: String(audition.title ?? ''),
       description: audition.description != null ? String(audition.description) : '',
+      status: audition.status != null ? String(audition.status) : 'OPEN',
       processMode: audition.processMode != null ? String(audition.processMode) : 'SINGLE',
       maxRoundNumber: (() => {
         const v = audition.maxRoundNumber
@@ -178,6 +179,50 @@ export const updateApplicationStatus = async (
   return unwrapData<{ applicationId: string; status: string }>(data)
 }
 
+export type AuditionCancelPreview = {
+  auditionId: string
+  totalApplications: number
+  refundTargets: number
+  paidCredits: number
+  freeCredits: number
+  points: number
+  settlementAdjustmentUsd: number
+  auditionTitle: string
+}
+
+export type AuditionCancelResult = {
+  auditionId: string
+  refundsSucceeded: number
+  refundsFailed: number
+  reason: string
+}
+
+export const previewAuditionCancel = async (auditionId: string): Promise<AuditionCancelPreview> => {
+  const { data } = await apiClient.get<Record<string, unknown>>(`/auditions/${auditionId}/cancel/preview`)
+  const body = unwrapData<Record<string, unknown>>(data)
+  return {
+    auditionId: String(body.auditionId ?? auditionId),
+    totalApplications: Number(body.totalApplications ?? 0),
+    refundTargets: Number(body.refundTargets ?? 0),
+    paidCredits: Number(body.paidCredits ?? 0),
+    freeCredits: Number(body.freeCredits ?? 0),
+    points: Number(body.points ?? 0),
+    settlementAdjustmentUsd: Number(body.settlementAdjustmentUsd ?? 0),
+    auditionTitle: String(body.auditionTitle ?? ''),
+  }
+}
+
+export const cancelAudition = async (auditionId: string, reason: string): Promise<AuditionCancelResult> => {
+  const { data } = await apiClient.post<Record<string, unknown>>(`/auditions/${auditionId}/cancel`, { reason })
+  const body = unwrapData<Record<string, unknown>>(data)
+  return {
+    auditionId: String(body.auditionId ?? auditionId),
+    refundsSucceeded: Number(body.refundsSucceeded ?? 0),
+    refundsFailed: Number(body.refundsFailed ?? 0),
+    reason: String(body.reason ?? reason),
+  }
+}
+
 export const manageAuditionApi = {
   createAudition,
   updateAudition,
@@ -186,4 +231,6 @@ export const manageAuditionApi = {
   listManageApplications,
   getApplicationAgencyDetail,
   updateApplicationStatus,
+  previewAuditionCancel,
+  cancelAudition,
 }

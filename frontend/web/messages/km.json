@@ -491,7 +491,11 @@
     "introTitle": "ការណែនាំខ្លួន · ហេតុផល",
     "noIntro": "មិនបានសរសេរការណែនាំខ្លួនទេ។",
     "backToDetailPage": "ព័ត៌មានលម្អិតពាក្យស្នើសុំ",
-    "browseArrow": "រកមើលការប្រឡងជម្រើស →"
+    "browseArrow": "រកមើលការប្រឡងជម្រើស →",
+    "auditionCancelled": "This audition was cancelled by the agency.",
+    "cancelReason": "Reason: {reason}",
+    "refundSummary": "Refunded on {date} — paid {paid}, free {free} credits, {points} points",
+    "refundStatus": "Refund status: {status}"
   },
   "vote": {
     "candidateNumber": "លេខ {n}",
@@ -898,7 +902,8 @@
     "postingBranchLoading": "កំពុងផ្ទុកសាខាផ្សាយ…",
     "postingBranchSavedName": "សាខាដែលបានរក្សាទុក",
     "postingBranchUnusable": "សាខាផ្សាយដែលបានរក្សាទុក {name} ({country}) មិនអាចប្រើបានទៀតទេ។ សូមជ្រើសរើសសាខាផ្សេង។",
-    "postingBranchUnusableUnknown": "សាខាផ្សាយដែលបានរក្សាទុកមិនអាចប្រើបានទៀតទេ។ សូមជ្រើសរើសសាខាផ្សេង។"
+    "postingBranchUnusableUnknown": "សាខាផ្សាយដែលបានរក្សាទុកមិនអាចប្រើបានទៀតទេ។ សូមជ្រើសរើសសាខាផ្សេង។",
+    "statusCancelled": "Cancelled"
   },
   "country": {
     "KR": "កូរ៉េ",
@@ -1043,7 +1048,26 @@
     "noAuditionsHint": "មិនទាន់មានការប្រឡងជម្រើសទេ។ សូមបង្កើតការប្រកាសក្នុងការគ្រប់គ្រងការប្រឡងជម្រើសជាមុន។",
     "pickAudition": "សូមជ្រើសរើសការប្រឡងជម្រើស។",
     "navTalents": "ស្វែងរកទេពកោសល្យ",
-    "navCasting": "សំណើ Casting"
+    "navCasting": "សំណើ Casting",
+    "cancelAuditionTitle": "Cancel audition (full fee refund)",
+    "cancelAuditionHint": "Not the same as closing recruitment (CLOSED). Cancelling blocks new applications and refunds fees actually charged.",
+    "cancelOpenPreview": "Preview cancellation",
+    "cancelPreviewLoading": "Loading preview…",
+    "cancelPreviewFailed": "Could not load preview.",
+    "cancelPreviewTotal": "Total applicants {n}",
+    "cancelPreviewTargets": "Refund targets {n}",
+    "cancelPreviewPaidCredits": "Paid credits {n}",
+    "cancelPreviewFreeCredits": "Free credits {n}",
+    "cancelPreviewPoints": "Points {n}",
+    "cancelPreviewSettlement": "Settlement adjustment (USD) {n}",
+    "cancelReasonLabel": "Cancellation reason",
+    "cancelReasonPlaceholder": "Reason shown to applicants.",
+    "cancelConfirm": "Cancel this audition and refund fees. Continue?",
+    "cancelExecute": "Cancel audition",
+    "cancelClosePreview": "Close",
+    "cancelDone": "Audition cancelled and refunds processed.",
+    "cancelFailed": "Failed to cancel audition.",
+    "cancelAlready": "This audition is already cancelled."
   },
   "errors": {
     "BILIBILI_SHORT_LINK_UNAVAILABLE": "មិនអាចពិនិត្យតំណខ្លីបាន។ សូមបញ្ចូលតំណវីដេអូដើមពី Bilibili។",
@@ -1183,7 +1207,9 @@
     "savedDeadlineToggle": "ការផុតកំណត់ការប្រឡងដែលបានរក្សាទុក (៣ថ្ងៃ និង ១ថ្ងៃមុន)",
     "newMatchToggle": "ការប្រកាសថ្មីដែលសមនឹងអ្នក",
     "resultsToggle": "លទ្ធផលការប្រឡង",
-    "offersToggle": "ការស្នើសុំ Casting"
+    "offersToggle": "ការស្នើសុំ Casting",
+    "auditionCancelRefundTitle": "Audition cancelled — fee refund",
+    "auditionCancelRefundBody": "\"{auditionTitle}\" was cancelled. Paid {paidCredits}, free {freeCredits} credits, {points} points refunded. Reason: {cancelReason}"
   },
   "vault": {
     "title": "ឃ្លាំងស្នាដៃ",

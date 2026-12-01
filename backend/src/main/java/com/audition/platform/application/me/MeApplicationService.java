@@ -2,6 +2,7 @@ package com.audition.platform.application.me;
 
 import com.audition.platform.api.dto.AuditionRoundSummaryDto;
 import com.audition.platform.api.dto.me.*;
+import com.audition.platform.application.audition.cancel.ApplicationRefundViewService;
 import com.audition.platform.application.i18n.AuditionLocalizationService;
 import com.audition.platform.application.media.VideoLinkValidation;
 import com.audition.platform.application.i18n.ContentLocaleResolver;
@@ -36,6 +37,7 @@ public class MeApplicationService {
     private final AuditionLocalizationService auditionLocalizationService;
     private final ContentLocaleResolver contentLocaleResolver;
     private final VideoLinkValidation videoLinks;
+    private final ApplicationRefundViewService refundViews;
 
     public MeApplicationService(
             ApplicationRepository applicationRepository,
@@ -45,7 +47,8 @@ public class MeApplicationService {
             AuditionRoundService auditionRoundService,
             AuditionLocalizationService auditionLocalizationService,
             ContentLocaleResolver contentLocaleResolver,
-            VideoLinkValidation videoLinks) {
+            VideoLinkValidation videoLinks,
+            ApplicationRefundViewService refundViews) {
         this.applicationRepository = applicationRepository;
         this.applicationVideoRepository = applicationVideoRepository;
         this.applicationSnsLinkRepository = applicationSnsLinkRepository;
@@ -54,6 +57,7 @@ public class MeApplicationService {
         this.auditionLocalizationService = auditionLocalizationService;
         this.contentLocaleResolver = contentLocaleResolver;
         this.videoLinks = videoLinks;
+        this.refundViews = refundViews;
     }
 
     private UUID requireApplicant() {
@@ -102,6 +106,7 @@ public class MeApplicationService {
             dto.setAuditionTitle(auditionTitle(app.getAuditionId(), requestedLocale));
             dto.setAppliedAt(app.getCreatedAt());
             dto.setStatus(MeApiMapping.applicationStatusToApi(app.getStatus()));
+            refundViews.enrichMe(app.getId(), app.getAuditionId(), dto);
             return dto;
         }).collect(Collectors.toList());
         MyApplicationsPageDto page = new MyApplicationsPageDto();
@@ -156,6 +161,7 @@ public class MeApplicationService {
             row.setUrl(link.getUrl());
             return row;
         }).collect(Collectors.toList()));
+        refundViews.enrichMe(app.getId(), app.getAuditionId(), dto);
         return dto;
     }
 

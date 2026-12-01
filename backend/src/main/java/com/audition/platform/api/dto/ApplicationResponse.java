@@ -33,6 +33,14 @@ public class ApplicationResponse {
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private List<ApplicationVideoItem> videos;
 
+    private String auditionStatus;
+    private String auditionCancelReason;
+    private String refundStatus;
+    private Instant refundCompletedAt;
+    private Long refundPaidCredits;
+    private Long refundFreeCredits;
+    private Long refundPoints;
+
     public UUID getId() { return id; }
     public void setId(UUID id) { this.id = id; }
     public UUID getAuditionId() { return auditionId; }
@@ -79,4 +87,19 @@ public class ApplicationResponse {
     public void setVideos(List<ApplicationVideoItem> videos) {
         this.videos = videos;
     }
+
+    public String getAuditionStatus() { return auditionStatus; }
+    public void setAuditionStatus(String auditionStatus) { this.auditionStatus = auditionStatus; }
+    public String getAuditionCancelReason() { return auditionCancelReason; }
+    public void setAuditionCancelReason(String auditionCancelReason) { this.auditionCancelReason = auditionCancelReason; }
+    public String getRefundStatus() { return refundStatus; }
+    public void setRefundStatus(String refundStatus) { this.refundStatus = refundStatus; }
+    public Instant getRefundCompletedAt() { return refundCompletedAt; }
+    public void setRefundCompletedAt(Instant refundCompletedAt) { this.refundCompletedAt = refundCompletedAt; }
+    public Long getRefundPaidCredits() { return refundPaidCredits; }
+    public void setRefundPaidCredits(Long refundPaidCredits) { this.refundPaidCredits = refundPaidCredits; }
+    public Long getRefundFreeCredits() { return refundFreeCredits; }
+    public void setRefundFreeCredits(Long refundFreeCredits) { this.refundFreeCredits = refundFreeCredits; }
+    public Long getRefundPoints() { return refundPoints; }
+    public void setRefundPoints(Long refundPoints) { this.refundPoints = refundPoints; }
 }

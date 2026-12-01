@@ -112,6 +112,12 @@ export type MyApplicationListItem = {
   auditionTitle: string
   status: ApplicationStatus
   createdAt: string
+  auditionStatus?: string | null
+  refundStatus?: string | null
+  refundCompletedAt?: string | null
+  refundPaidCredits?: number
+  refundFreeCredits?: number
+  refundPoints?: number
 }
 
 export type ApplicationDetail = {

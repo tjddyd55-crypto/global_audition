@@ -37,6 +37,8 @@ public class CreditService {
     /** 기존 원장 reason. 제품 용어 CREDIT_PURCHASE 와 동일 의미. */
     public static final String REASON_PACKAGE_PURCHASE = "PACKAGE_PURCHASE";
     public static final String REASON_SIGNUP_REWARD = "SIGNUP_REWARD";
+    /** 기획사 오디션 취소 시 지원비 크레딧 복원. reference_id = application UUID */
+    public static final String REASON_AUDITION_CANCEL_REFUND = "AUDITION_CANCEL_REFUND";
     public static final String MODE_FREE = "FREE";
     public static final String MODE_CREDIT = "CREDIT";
 
@@ -493,6 +495,48 @@ public class CreditService {
                 before,
                 after);
         return after;
+    }
+
+    /**
+     * 기획사 오디션 취소 시 지원비 크레딧 전액 복원. reference_id = application UUID.
+     */
+    @Transactional
+    public UUID refundAuditionApplicationFee(
+            UUID userId, UUID applicationId, long credits, Long appliedFeeUsd, UUID grantedBy) {
+        if (credits < 1) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "REFUND_CREDITS_INVALID");
+        }
+        String ref = applicationId.toString();
+        var existing = creditTransactionRepository.findFirstByUserIdAndTypeAndReasonAndReferenceId(
+                userId, CreditTransactionType.CHARGE, REASON_AUDITION_CANCEL_REFUND, ref);
+        if (existing.isPresent()) {
+            return existing.get().getId();
+        }
+        userCreditRepository.ensureWalletRow(userId);
+        UserCredit wallet = userCreditRepository.findByUserIdForUpdate(userId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "크레딧 지갑을 준비할 수 없습니다."));
+        long before = wallet.getBalance();
+        long after = before + credits;
+        wallet.setBalance(after);
+        wallet.setUpdatedAt(Instant.now());
+        userCreditRepository.save(wallet);
+        persistCreditTransaction(
+                userId,
+                credits,
+                CreditTransactionType.CHARGE,
+                REASON_AUDITION_CANCEL_REFUND,
+                ref,
+                grantedBy,
+                "audition_cancel_refund",
+                before,
+                after,
+                appliedFeeUsd,
+                credits);
+        return creditTransactionRepository
+                .findFirstByUserIdAndTypeAndReasonAndReferenceId(
+                        userId, CreditTransactionType.CHARGE, REASON_AUDITION_CANCEL_REFUND, ref)
+                .map(CreditTransaction::getId)
+                .orElseThrow();
     }
 
     @Transactional(readOnly = true)

@@ -5,7 +5,7 @@
  */
 import { stripImageUrlResizeParams } from '@/shared/utils/imageDisplayUrl'
 
-export type AuditionStatus = 'DRAFT' | 'OPEN' | 'CLOSED'
+export type AuditionStatus = 'DRAFT' | 'OPEN' | 'CLOSED' | 'CANCELLED'
 
 /** API·DB 대표 이미지 — R2 업로드 `urls` 키와 동일 */
 export type AuditionImages = {

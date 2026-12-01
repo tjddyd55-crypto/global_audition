@@ -8,6 +8,7 @@ import com.audition.platform.api.dto.ApplicationStatusPatchDataDto;
 import com.audition.platform.api.dto.ApplicationVideoItem;
 import com.audition.platform.api.dto.ManageApplicationsPageDataDto;
 import com.audition.platform.api.dto.CreateApplicationRequest;
+import com.audition.platform.application.audition.cancel.ApplicationRefundViewService;
 import com.audition.platform.application.me.MeApiMapping;
 import com.audition.platform.application.ranking.ApplicationRankingService;
 import com.audition.platform.application.round.AuditionManageAccess;
@@ -51,6 +52,7 @@ public class ApplicationService {
     private final ApplicationStatusHistoryRepository applicationStatusHistoryRepository;
     private final RoundNotificationService roundNotificationService;
     private final AuditionManageAccess auditionManageAccess;
+    private final ApplicationRefundViewService refundViews;
 
     public ApplicationService(
             ApplicationRepository applicationRepository,
@@ -61,7 +63,8 @@ public class ApplicationService {
             ApplicationSnsLinkRepository applicationSnsLinkRepository,
             ApplicationStatusHistoryRepository applicationStatusHistoryRepository,
             RoundNotificationService roundNotificationService,
-            AuditionManageAccess auditionManageAccess) {
+            AuditionManageAccess auditionManageAccess,
+            ApplicationRefundViewService refundViews) {
         this.applicationRepository = applicationRepository;
         this.auditionRepository = auditionRepository;
         this.userRepository = userRepository;
@@ -71,6 +74,7 @@ public class ApplicationService {
         this.applicationStatusHistoryRepository = applicationStatusHistoryRepository;
         this.roundNotificationService = roundNotificationService;
         this.auditionManageAccess = auditionManageAccess;
+        this.refundViews = refundViews;
     }
 
     private void recordApplicationStatusChange(
@@ -260,6 +264,7 @@ public class ApplicationService {
                     if (a != null) {
                         r.setAuditionTitle(a.getTitle());
                     }
+                    refundViews.enrich(app.getId(), app.getAuditionId(), r);
                     return r;
                 })
                 .collect(Collectors.toList());

@@ -44,6 +44,20 @@ export default function MyApplicationsScreen() {
           <StatusPill label={applicationStatusLabel(item.status)} tone={toneForApplicationStatus(item.status)} />
           <Text style={styles.title}>{item.auditionTitle}</Text>
           <Text style={styles.meta}>{applicationResultCopy(item.status)}</Text>
+          {item.auditionStatus === 'CANCELLED' ? (
+            <Text style={styles.meta}>{t('myApplications.auditionCancelled', { defaultValue: 'Audition cancelled.' })}</Text>
+          ) : null}
+          {item.refundStatus === 'SUCCEEDED' ? (
+            <Text style={styles.meta}>
+              {t('myApplications.refundSummary', {
+                defaultValue: 'Refunded — paid {{paid}}, free {{free}} credits, {{points}} points',
+                paid: item.refundPaidCredits ?? 0,
+                free: item.refundFreeCredits ?? 0,
+                points: item.refundPoints ?? 0,
+                date: item.refundCompletedAt ?? '',
+              })}
+            </Text>
+          ) : null}
         </Pressable>
       ))}
       {!query.isLoading && (query.data?.length ?? 0) === 0 ? (

@@ -24,6 +24,7 @@ import {
   ApplicantRoundTabs,
   ApplicantStatsGrid,
 } from '@/components/audition/manage'
+import AuditionCancelPanel from '@/components/audition/manage/AuditionCancelPanel'
 import AgencyDetailPanel from '@/components/audition/manage/detail/AgencyDetailPanel'
 import { useApplicantManageFilters } from '@/components/audition/manage/hooks/useApplicantManageFilters'
 import { ApplicantListRow } from '@/components/audition/manage/list'
@@ -226,6 +227,12 @@ export function ApplicantManagementView({
         subtitle={displaySubtitle}
         applicantTotalCount={applicantTotalCount}
         maxRoundNumber={auditionHeader?.maxRoundNumber ?? null}
+      />
+
+      <AuditionCancelPanel
+        auditionId={auditionId}
+        auditionStatus={auditionHeader?.status}
+        queryKeyPrefix={queryKeyPrefix}
       />
 
       <ApplicantManagementContentShell>

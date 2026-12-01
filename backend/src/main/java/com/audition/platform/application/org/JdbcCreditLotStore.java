@@ -28,6 +28,7 @@ public class JdbcCreditLotStore {
         List<Lot> lots = new ArrayList<>();
         lots.addAll(paymentLots());
         lots.addAll(freeLots());
+        lots.addAll(cancelRefundLots());
         List<Use> uses = uses();
         CreditAllocation.Replay replay = CreditAllocation.replay(lots, uses, policy);
         jdbc.update("DELETE FROM credit_lot_allocations");
@@ -194,6 +195,36 @@ public class JdbcCreditLotStore {
             }
             return rows;
         }).stream().flatMap(List::stream).toList();
+    }
+
+    private List<Lot> cancelRefundLots() {
+        return jdbc.query("""
+                SELECT ap.applicant_id AS user_id,
+                       r.bucket,
+                       r.credits,
+                       r.payment_order_id,
+                       COALESCE(r.cash_usd, 0) AS cash_usd,
+                       r.occurred_at
+                FROM application_credit_refund_restores r
+                JOIN applications ap ON ap.id = r.application_id
+                """, (rs, n) -> {
+            UUID userId = rs.getObject("user_id", UUID.class);
+            String bucket = rs.getString("bucket");
+            long credits = rs.getLong("credits");
+            UUID paymentId = rs.getObject("payment_order_id", UUID.class);
+            long cash = rs.getLong("cash_usd");
+            Instant at = rs.getTimestamp("occurred_at").toInstant();
+            boolean parity = cash > 0 || CreditAllocation.FREE.equals(bucket);
+            return new Lot(
+                    UUID.randomUUID(),
+                    userId,
+                    paymentId,
+                    CreditAllocation.PAID.equals(bucket) ? CreditAllocation.PAID : CreditAllocation.FREE,
+                    credits,
+                    cash,
+                    parity,
+                    at);
+        });
     }
 
     private List<Lot> freeLots() {

@@ -491,7 +491,11 @@
     "introTitle": "イントロ・モチベーション",
     "noIntro": "記述されるイントロ無し。",
     "backToDetailPage": "アプリケーションの詳細",
-    "browseArrow": "オーディションを閲覧 →"
+    "browseArrow": "オーディションを閲覧 →",
+    "auditionCancelled": "This audition was cancelled by the agency.",
+    "cancelReason": "Reason: {reason}",
+    "refundSummary": "Refunded on {date} — paid {paid}, free {free} credits, {points} points",
+    "refundStatus": "Refund status: {status}"
   },
   "vote": {
     "candidateNumber": "候補者番号 {n}",
@@ -898,7 +902,8 @@
     "postingBranchLoading": "投稿のブランチをロードする...",
     "postingBranchSavedName": "保存されたブランチ",
     "postingBranchUnusable": "保存された投稿ブランチ {name} ({country}) は使用できません。別のブランチを選択します。",
-    "postingBranchUnusableUnknown": "保存された投稿ブランチは使用できません。別のブランチを選択します。"
+    "postingBranchUnusableUnknown": "保存された投稿ブランチは使用できません。別のブランチを選択します。",
+    "statusCancelled": "キャンセル"
   },
   "country": {
     "KR": "韓国人",
@@ -1043,7 +1048,26 @@
     "noAuditionsHint": "オーディションはまだありません。 オーディション管理の最初の投稿を作成します。",
     "pickAudition": "オーディションを選択します。",
     "navTalents": "タレント検索",
-    "navCasting": "鋳造オファー"
+    "navCasting": "鋳造オファー",
+    "cancelAuditionTitle": "Cancel audition (full fee refund)",
+    "cancelAuditionHint": "Not the same as closing recruitment (CLOSED). Cancelling blocks new applications and refunds fees actually charged.",
+    "cancelOpenPreview": "Preview cancellation",
+    "cancelPreviewLoading": "Loading preview…",
+    "cancelPreviewFailed": "Could not load preview.",
+    "cancelPreviewTotal": "Total applicants {n}",
+    "cancelPreviewTargets": "Refund targets {n}",
+    "cancelPreviewPaidCredits": "Paid credits {n}",
+    "cancelPreviewFreeCredits": "Free credits {n}",
+    "cancelPreviewPoints": "Points {n}",
+    "cancelPreviewSettlement": "Settlement adjustment (USD) {n}",
+    "cancelReasonLabel": "Cancellation reason",
+    "cancelReasonPlaceholder": "Reason shown to applicants.",
+    "cancelConfirm": "Cancel this audition and refund fees. Continue?",
+    "cancelExecute": "Cancel audition",
+    "cancelClosePreview": "Close",
+    "cancelDone": "Audition cancelled and refunds processed.",
+    "cancelFailed": "Failed to cancel audition.",
+    "cancelAlready": "This audition is already cancelled."
   },
   "errors": {
     "BILIBILI_SHORT_LINK_UNAVAILABLE": "短縮リンクを確認できませんでした。Bilibiliの元の動画URLを入力してください。",
@@ -1183,7 +1207,9 @@
     "savedDeadlineToggle": "保存されたオーディション期限(3日前から1日前まで)",
     "newMatchToggle": "新しいマッチング投稿",
     "resultsToggle": "オーディション結果",
-    "offersToggle": "鋳造オファー"
+    "offersToggle": "鋳造オファー",
+    "auditionCancelRefundTitle": "Audition cancelled — fee refund",
+    "auditionCancelRefundBody": "\"{auditionTitle}\" was cancelled. Paid {paidCredits}, free {freeCredits} credits, {points} points refunded. Reason: {cancelReason}"
   },
   "vault": {
     "title": "クリエイティブボルト",
