@@ -224,7 +224,7 @@ class AuditionCancelRefundIT {
         jdbc.update("""
                 INSERT INTO payment_orders (
                     id, order_no, user_id, package_id, provider, amount, currency, status, credits, bonus_credits, paid_at, environment
-                ) VALUES (?, ?, ?, ?, 'MOCK', 1, 'USD', 'PAID', 5, 0, ?, 'TEST')
+                ) VALUES (?, ?, ?, ?, 'MOCK', 5, 'USD', 'PAID', 5, 0, ?, 'TEST')
                 """, paymentId, "ACR-DEV-" + paymentId, paidApplicant, packageId,
                 Timestamp.from(OffsetDateTime.parse("2026-10-04T00:00:00Z").toInstant()));
         credits.applyChargeFromPaymentOrder(paymentOrders.findById(paymentId).orElseThrow());
