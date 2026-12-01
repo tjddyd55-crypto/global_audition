@@ -30,7 +30,7 @@ import java.util.UUID;
 @Service
 public class ApplicationRefundService {
 
-    /** 취소 미리보기·실행 공통 추정(읽기 전용). */
+    /** 취소 미리보기·실행 공통 추정(preview는 lot replay로 파생 allocation 갱신). */
     public record RefundEstimate(
             boolean refundable, long paidCredits, long freeCredits, long points, long settlementAdjustmentUsd) {}
 
