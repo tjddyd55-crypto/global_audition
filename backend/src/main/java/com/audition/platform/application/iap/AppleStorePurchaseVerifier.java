@@ -141,7 +141,7 @@ public class AppleStorePurchaseVerifier implements StorePurchaseVerifier {
 
     private static UUID parseAppAccountToken(String token, UUID expected) {
         if (token == null || token.isBlank()) {
-            return expected;
+            return null;
         }
         try {
             UUID parsed = UUID.fromString(token.trim());

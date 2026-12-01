@@ -13,4 +13,10 @@ public interface IapRefundEventRepository extends JpaRepository<IapRefundEvent, 
     Optional<IapRefundEvent> findByChannelAndExternalEventId(String channel, String externalEventId);
 
     List<IapRefundEvent> findTop100ByOrderByCreatedAtDesc();
+
+    boolean existsByChannelAndStorePurchaseToken(String channel, String storePurchaseToken);
+
+    boolean existsByChannelAndStoreTransactionId(String channel, String storeTransactionId);
+
+    boolean existsByChannelAndOriginalTransactionId(String channel, String originalTransactionId);
 }

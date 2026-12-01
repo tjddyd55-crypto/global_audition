@@ -3,7 +3,6 @@ package com.audition.platform.application.iap;
 import com.audition.platform.application.payment.PaymentCatalogStore;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.nio.charset.StandardCharsets;
@@ -21,23 +20,29 @@ public class IapGoogleRtdnService {
     private final IapRefundService refunds;
     private final PaymentCatalogStore catalog;
     private final IapGuardProperties properties;
-    private final String pubsubAudience;
+    private final GooglePubSubPushAuth pushAuth;
+    private final GooglePlayPurchaseVerifier googleVerifier;
+    private final IapTestPurchaseVerifier testVerifier;
 
     public IapGoogleRtdnService(
             ObjectMapper objectMapper,
             IapRefundService refunds,
             PaymentCatalogStore catalog,
             IapGuardProperties properties,
-            @Value("${GOOGLE_PUBSUB_AUDIENCE:}") String pubsubAudience) {
+            GooglePubSubPushAuth pushAuth,
+            GooglePlayPurchaseVerifier googleVerifier,
+            IapTestPurchaseVerifier testVerifier) {
         this.objectMapper = objectMapper;
         this.refunds = refunds;
         this.catalog = catalog;
         this.properties = properties;
-        this.pubsubAudience = pubsubAudience;
+        this.pushAuth = pushAuth;
+        this.googleVerifier = googleVerifier;
+        this.testVerifier = testVerifier;
     }
 
     public Map<String, Object> receivePubSubPush(String rawBody, String authorization) {
-        if (!authorizationValid(authorization)) {
+        if (!pushAuth.verifyAuthorization(authorization)) {
             catalog.insertError(null, IapChannel.GOOGLE_PLAY.name(), "RTDN_AUTH_INVALID", "Pub/Sub auth failed");
             return Map.of("status", "AUTH_INVALID");
         }
@@ -57,11 +62,16 @@ public class IapGoogleRtdnService {
                 int type = oneTime.path("notificationType").asInt();
                 if (type == 2) {
                     String token = oneTime.path("purchaseToken").asText();
+                    String sku = oneTime.path("sku").asText(null);
+                    if (!confirmPlayRefund(token, sku, type)) {
+                        return Map.of("status", "PLAY_API_REFUND_UNCONFIRMED", "messageId", messageId);
+                    }
                     return refunds.processStoreRefund(new IapRefundService.StoreRefundCommand(
                             IapChannel.GOOGLE_PLAY,
                             messageId,
                             "ONE_TIME_PRODUCT_CANCELED",
                             token,
+                            null,
                             null,
                             null,
                             null,
@@ -73,12 +83,17 @@ public class IapGoogleRtdnService {
             JsonNode voided = data.path("voidedPurchaseNotification");
             if (!voided.isMissingNode()) {
                 String token = voided.path("purchaseToken").asText();
+                String sku = voided.path("sku").asText(null);
+                if (!confirmPlayRefund(token, sku, -1)) {
+                    return Map.of("status", "PLAY_API_REFUND_UNCONFIRMED", "messageId", messageId);
+                }
                 return refunds.processStoreRefund(new IapRefundService.StoreRefundCommand(
                         IapChannel.GOOGLE_PLAY,
                         messageId,
                         "VOIDED_PURCHASE",
                         token,
                         voided.path("orderId").asText(null),
+                        null,
                         null,
                         null,
                         null,
@@ -102,15 +117,21 @@ public class IapGoogleRtdnService {
         }
     }
 
-    private boolean authorizationValid(String authorization) {
-        if (pubsubAudience == null || pubsubAudience.isBlank()) {
-            return true;
-        }
-        if (authorization == null || !authorization.startsWith("Bearer ")) {
+    private boolean confirmPlayRefund(String purchaseToken, String sku, int notificationType) {
+        if (purchaseToken == null || purchaseToken.isBlank()) {
             return false;
         }
-        String token = authorization.substring("Bearer ".length()).trim();
-        return !token.isBlank();
+        if (purchaseToken.startsWith(IapTestPurchaseVerifier.TOKEN_PREFIX) && testVerifier.active()) {
+            return true;
+        }
+        if (sku == null || sku.isBlank() || !googleVerifier.configured()) {
+            return false;
+        }
+        GooglePlayPurchaseVerifier.PlayPurchaseSnapshot snap = googleVerifier.fetchPurchaseSnapshot(sku, purchaseToken);
+        if (!snap.ok()) {
+            return false;
+        }
+        return snap.refundedOrCanceled() || notificationType == 2;
     }
 
     private static String sha256(String body) {

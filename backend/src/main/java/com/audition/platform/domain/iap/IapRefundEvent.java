@@ -38,6 +38,15 @@ public class IapRefundEvent {
     @Column(name = "user_id")
     private UUID userId;
 
+    @Column(name = "store_purchase_token", length = 512)
+    private String storePurchaseToken;
+
+    @Column(name = "store_transaction_id", length = 256)
+    private String storeTransactionId;
+
+    @Column(name = "original_transaction_id", length = 256)
+    private String originalTransactionId;
+
     @Column(name = "event_type", nullable = false, length = 64)
     private String eventType;
 
@@ -135,6 +144,30 @@ public class IapRefundEvent {
 
     public void setUserId(UUID userId) {
         this.userId = userId;
+    }
+
+    public String getStorePurchaseToken() {
+        return storePurchaseToken;
+    }
+
+    public void setStorePurchaseToken(String storePurchaseToken) {
+        this.storePurchaseToken = storePurchaseToken;
+    }
+
+    public String getStoreTransactionId() {
+        return storeTransactionId;
+    }
+
+    public void setStoreTransactionId(String storeTransactionId) {
+        this.storeTransactionId = storeTransactionId;
+    }
+
+    public String getOriginalTransactionId() {
+        return originalTransactionId;
+    }
+
+    public void setOriginalTransactionId(String originalTransactionId) {
+        this.originalTransactionId = originalTransactionId;
     }
 
     public String getEventType() {

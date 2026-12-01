@@ -9,18 +9,16 @@ import {
   purchaseUpdatedListener,
   requestPurchase,
   finishTransaction,
+  getAvailablePurchases,
   type Product,
   type Purchase,
 } from 'expo-iap'
+import { toIapPurchaseResult, type IapPurchaseResult } from './iapPurchaseParse'
+
+export type { IapPurchaseResult } from './iapPurchaseParse'
 
 function isExpoGo(): boolean {
   return Constants.appOwnership === 'expo'
-}
-
-export type IapPurchaseResult = {
-  productId: string
-  purchaseToken?: string
-  signedTransaction?: string
 }
 
 export function useNativeIap(storeProductIds: string[]) {
@@ -73,24 +71,16 @@ export function useNativeIap(storeProductIds: string[]) {
         return Promise.reject(new Error('IAP_NATIVE_UNAVAILABLE'))
       }
       return new Promise((resolve, reject) => {
-        const updateSub = purchaseUpdatedListener(async (purchase: Purchase) => {
+        const updateSub = purchaseUpdatedListener((purchase: Purchase) => {
           updateSub.remove()
           try {
             if (purchase.productId !== storeProductId) {
               reject(new Error('IAP_PRODUCT_MISMATCH'))
               return
             }
-            await finishTransaction({ purchase, isConsumable: true })
-            resolve({
-              productId: purchase.productId,
-              purchaseToken: purchase.purchaseToken ?? purchase.transactionId ?? undefined,
-              signedTransaction:
-                'signedTransaction' in purchase
-                  ? (purchase as Purchase & { signedTransaction?: string }).signedTransaction
-                  : undefined,
-            })
+            resolve(toIapPurchaseResult(purchase))
           } catch (ex) {
-            reject(ex instanceof Error ? ex : new Error('IAP_FINISH_FAILED'))
+            reject(ex instanceof Error ? ex : new Error('IAP_PURCHASE_PARSE_FAILED'))
           }
         })
         const errSub = purchaseErrorListener((err) => {
@@ -116,5 +106,25 @@ export function useNativeIap(storeProductIds: string[]) {
     [nativeAvailable],
   )
 
-  return { ready, products, error, nativeAvailable, purchaseProduct }
+  const completePurchaseOnDevice = useCallback(async (purchase: Purchase) => {
+    await finishTransaction({ purchase, isConsumable: true })
+  }, [])
+
+  const listUnfinishedPurchases = useCallback(async (): Promise<IapPurchaseResult[]> => {
+    if (!nativeAvailable) {
+      return []
+    }
+    const pending = await getAvailablePurchases()
+    return (pending ?? []).map((row) => toIapPurchaseResult(row))
+  }, [nativeAvailable])
+
+  return {
+    ready,
+    products,
+    error,
+    nativeAvailable,
+    purchaseProduct,
+    completePurchaseOnDevice,
+    listUnfinishedPurchases,
+  }
 }

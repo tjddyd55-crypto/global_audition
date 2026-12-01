@@ -24,6 +24,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -41,6 +42,7 @@ public class IapPaymentService {
     private final AppleStorePurchaseVerifier appleVerifier;
     private final IapTestPurchaseVerifier testVerifier;
     private final IapSettlementRecorder settlementRecorder;
+    private final IapRefundService refundService;
 
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     private com.audition.platform.application.consent.MinorPaymentGuard minorPaymentGuard;
@@ -57,7 +59,8 @@ public class IapPaymentService {
             GooglePlayPurchaseVerifier googleVerifier,
             AppleStorePurchaseVerifier appleVerifier,
             IapTestPurchaseVerifier testVerifier,
-            IapSettlementRecorder settlementRecorder) {
+            IapSettlementRecorder settlementRecorder,
+            IapRefundService refundService) {
         this.productRepository = productRepository;
         this.receiptRepository = receiptRepository;
         this.orderRepository = orderRepository;
@@ -70,6 +73,7 @@ public class IapPaymentService {
         this.appleVerifier = appleVerifier;
         this.testVerifier = testVerifier;
         this.settlementRecorder = settlementRecorder;
+        this.refundService = refundService;
     }
 
     @Transactional(readOnly = true)
@@ -185,6 +189,11 @@ public class IapPaymentService {
         if (order.getStatus() != PaymentOrderStatus.READY) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "검증할 수 없는 주문 상태입니다.");
         }
+        String expectedSku = expectedStoreProductId(order, channel);
+        if (storeProductId == null || !expectedSku.equals(storeProductId.trim())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "STORE_PRODUCT_CLIENT_MISMATCH");
+        }
+        refundService.assertPurchaseNotRefunded(channel, purchaseToken, resolveTransactionHint(purchaseToken, signedTransaction));
         var command = new StorePurchaseVerifier.VerifyStorePurchaseCommand(
                 userId, order.getOrderNo(), storeProductId, purchaseToken, signedTransaction, order.getEnvironment());
         StorePurchaseVerification verification = verifyWithStores(channel, command);
@@ -194,6 +203,10 @@ public class IapPaymentService {
             order.setUpdatedAt(Instant.now());
             orderRepository.save(order);
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, verification.failureCode());
+        }
+        assertStoreProductMatchesOrder(channel, order, verification.storeProductId());
+        if (verification.storeProductId() != null && !expectedSku.equals(verification.storeProductId().trim())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "STORE_PRODUCT_STORE_MISMATCH");
         }
         String txId = verification.storeTransactionId();
         if (txId == null || txId.isBlank()) {
@@ -284,6 +297,38 @@ public class IapPaymentService {
             case GOOGLE_PLAY -> googleVerifier.verify(command);
             case APPLE_IAP -> appleVerifier.verify(command);
         };
+    }
+
+    private String expectedStoreProductId(PaymentOrder order, IapChannel channel) {
+        IapStoreProduct mapping = productRepository.findByCreditPackageId(order.getPackageId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "IAP 상품 매핑이 없습니다."));
+        String sku = mapping.storeProductIdFor(channel);
+        if (sku == null || sku.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "스토어 상품 ID가 없습니다.");
+        }
+        return sku.trim();
+    }
+
+    private void assertStoreProductMatchesOrder(IapChannel channel, PaymentOrder order, String storeReportedSku) {
+        if (storeReportedSku == null || storeReportedSku.isBlank()) {
+            return;
+        }
+        Optional<IapStoreProduct> bySku = switch (channel) {
+            case GOOGLE_PLAY -> productRepository.findByGoogleProductIdAndActiveTrue(storeReportedSku.trim());
+            case APPLE_IAP -> productRepository.findByAppleProductIdAndActiveTrue(storeReportedSku.trim());
+        };
+        bySku.ifPresent(mapping -> {
+            if (!mapping.getCreditPackageId().equals(order.getPackageId())) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "STORE_PRODUCT_PACKAGE_MISMATCH");
+            }
+        });
+    }
+
+    private static String resolveTransactionHint(String purchaseToken, String signedTransaction) {
+        if (signedTransaction != null && !signedTransaction.isBlank()) {
+            return null;
+        }
+        return purchaseToken;
     }
 
     private void requireChannelEnabled(IapChannel channel) {

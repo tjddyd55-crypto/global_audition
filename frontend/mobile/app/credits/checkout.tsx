@@ -55,10 +55,12 @@ export default function CreditCheckoutScreen() {
       const order = await iapApi.createOrder(packageId, channel)
       let purchaseToken: string | undefined
       let signedTransaction: string | undefined
+      let pendingPurchase: Awaited<ReturnType<typeof iap.purchaseProduct>>['pendingPurchase']
       if (iap.nativeAvailable) {
         const purchase = await iap.purchaseProduct(mapping.storeProductId, order.appAccountToken)
         purchaseToken = purchase.purchaseToken
         signedTransaction = purchase.signedTransaction
+        pendingPurchase = purchase.pendingPurchase
       } else {
         throw new Error('IAP_NATIVE_UNAVAILABLE')
       }
@@ -71,6 +73,9 @@ export default function CreditCheckoutScreen() {
       })
       if (verified.receiptId) {
         await iapApi.consumeAck(verified.receiptId, true)
+      }
+      if (pendingPurchase) {
+        await iap.completePurchaseOnDevice(pendingPurchase)
       }
       await queryClient.invalidateQueries({ queryKey: queryKeys.creditBalance })
       setMessage(t('payments.iapSuccess'))

@@ -1,6 +1,7 @@
 package com.audition.platform.application.iap;
 
 import com.audition.platform.application.credit.CreditService;
+import com.audition.platform.application.credit.SuperAdminAuthHelper;
 import com.audition.platform.application.payment.PaymentCatalogStore;
 import com.audition.platform.domain.iap.IapRefundEvent;
 import com.audition.platform.domain.iap.IapRefundEventRepository;
@@ -60,7 +61,8 @@ public class IapRefundService {
         if (receipt == null) {
             catalog.insertError(null, command.channel().name(), "IAP_REFUND_UNKNOWN_TOKEN",
                     "No matching receipt for refund event");
-            return Map.of("status", "UNKNOWN_RECEIPT");
+            saveOrphanRefundEvent(command);
+            return Map.of("status", "UNKNOWN_RECEIPT", "recorded", true);
         }
         PaymentOrder order = orders.findById(receipt.getPaymentOrderId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "ORDER_NOT_FOUND"));
@@ -132,6 +134,9 @@ public class IapRefundService {
                     "CREDITS_ALREADY_CONSUMED unrecoverable=" + unrecoverable + "; manual settlement review");
         }
         event.setAttributionRecorded(attributed);
+        event.setStorePurchaseToken(command.purchaseToken());
+        event.setStoreTransactionId(command.storeTransactionId());
+        event.setOriginalTransactionId(command.originalTransactionId());
         event.setRawPayload(command.rawPayload());
         refundEvents.save(event);
         return Map.of(
@@ -141,8 +146,28 @@ public class IapRefundService {
                 "orderNo", order.getOrderNo());
     }
 
+    public void assertPurchaseNotRefunded(IapChannel channel, String purchaseToken, String storeTransactionId) {
+        if (channel == null) {
+            return;
+        }
+        String ch = channel.name();
+        if (purchaseToken != null && !purchaseToken.isBlank()
+                && refundEvents.existsByChannelAndStorePurchaseToken(ch, purchaseToken.trim())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "IAP_PURCHASE_REFUNDED");
+        }
+        if (storeTransactionId != null && !storeTransactionId.isBlank()
+                && refundEvents.existsByChannelAndStoreTransactionId(ch, storeTransactionId.trim())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "IAP_PURCHASE_REFUNDED");
+        }
+        if (storeTransactionId != null && !storeTransactionId.isBlank()
+                && refundEvents.existsByChannelAndOriginalTransactionId(ch, storeTransactionId.trim())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "IAP_PURCHASE_REFUNDED");
+        }
+    }
+
     @Transactional(readOnly = true)
     public java.util.List<Map<String, Object>> recentRefunds() {
+        SuperAdminAuthHelper.requireSuperAdmin();
         return refundEvents.findTop100ByOrderByCreatedAtDesc().stream().map(row -> {
             java.util.Map<String, Object> view = new java.util.LinkedHashMap<>();
             view.put("id", row.getId().toString());
@@ -158,16 +183,52 @@ public class IapRefundService {
         }).toList();
     }
 
+    private void saveOrphanRefundEvent(StoreRefundCommand command) {
+        String idempotencyKey = command.channel().name() + ":" + command.externalEventId();
+        if (refundEvents.findByIdempotencyKey(idempotencyKey).isPresent()) {
+            return;
+        }
+        IapRefundEvent event = new IapRefundEvent();
+        event.setChannel(command.channel().name());
+        event.setExternalEventId(command.externalEventId());
+        event.setIdempotencyKey(idempotencyKey);
+        event.setEventType(command.eventType());
+        event.setStorePurchaseToken(trim(command.purchaseToken()));
+        event.setStoreTransactionId(trim(command.storeTransactionId()));
+        event.setOriginalTransactionId(trim(command.originalTransactionId()));
+        event.setProcessed(false);
+        event.setSettlementPhase("EXPECTED");
+        event.setSettlementNote("UNKNOWN_RECEIPT; block future verify until manual review");
+        event.setRawPayload(command.rawPayload());
+        refundEvents.save(event);
+    }
+
     private IapStoreReceipt resolveReceipt(StoreRefundCommand command) {
+        String channel = command.channel().name();
         if (command.purchaseToken() != null && !command.purchaseToken().isBlank()) {
-            return receipts.findByPurchaseToken(command.purchaseToken().trim()).orElse(null);
+            IapStoreReceipt hit = receipts.findByPurchaseToken(command.purchaseToken().trim()).orElse(null);
+            if (hit != null) {
+                return hit;
+            }
         }
         if (command.storeTransactionId() != null && !command.storeTransactionId().isBlank()) {
-            return receipts.findByChannelAndStoreTransactionId(
-                            command.channel().name(), command.storeTransactionId().trim())
+            IapStoreReceipt hit = receipts
+                    .findByChannelAndStoreTransactionId(channel, command.storeTransactionId().trim())
+                    .orElse(null);
+            if (hit != null) {
+                return hit;
+            }
+        }
+        if (command.originalTransactionId() != null && !command.originalTransactionId().isBlank()) {
+            return receipts
+                    .findByChannelAndStoreTransactionId(channel, command.originalTransactionId().trim())
                     .orElse(null);
         }
         return null;
+    }
+
+    private static String trim(String value) {
+        return value == null || value.isBlank() ? null : value.trim();
     }
 
     public record StoreRefundCommand(
@@ -176,6 +237,7 @@ public class IapRefundService {
             String eventType,
             String purchaseToken,
             String storeTransactionId,
+            String originalTransactionId,
             Long refundAmountMinor,
             Long storeFeeMinor,
             Long taxMinor,

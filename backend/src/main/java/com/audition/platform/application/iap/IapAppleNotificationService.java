@@ -57,14 +57,16 @@ public class IapAppleNotificationService {
                 tx = jwsDecoder.decodePayload(signedTx);
             }
             String transactionId = tx.path("transactionId").asText();
+            String originalTransactionId = tx.path("originalTransactionId").asText(null);
             String productId = tx.path("productId").asText();
             if (isRefundType(notificationType)) {
                 return refunds.processStoreRefund(new IapRefundService.StoreRefundCommand(
                         IapChannel.APPLE_IAP,
                         notificationUuid,
                         notificationType,
+                        null,
                         transactionId,
-                        transactionId,
+                        originalTransactionId,
                         null,
                         null,
                         null,

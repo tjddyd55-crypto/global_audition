@@ -15,4 +15,8 @@ public interface IapStoreProductRepository extends JpaRepository<IapStoreProduct
     List<IapStoreProduct> findByActiveTrueAndGoogleEnabledTrueOrderBySortOrderAsc();
 
     List<IapStoreProduct> findByActiveTrueAndAppleEnabledTrueOrderBySortOrderAsc();
+
+    Optional<IapStoreProduct> findByGoogleProductIdAndActiveTrue(String googleProductId);
+
+    Optional<IapStoreProduct> findByAppleProductIdAndActiveTrue(String appleProductId);
 }

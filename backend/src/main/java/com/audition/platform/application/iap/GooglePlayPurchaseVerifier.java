@@ -11,6 +11,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
@@ -63,8 +65,7 @@ public class GooglePlayPurchaseVerifier implements StorePurchaseVerifier {
         }
         String packageName = properties.getAndroidPackageName();
         String productId = command.storeProductId();
-        String url = "https://androidpublisher.googleapis.com/androidpublisher/v3/applications/"
-                + packageName + "/purchases/products/" + productId + "/tokens/" + token;
+        String url = productPurchaseUrl(packageName, productId, token);
         try {
             String accessToken = accessTokens.accessToken();
             Request request = new Request.Builder()
@@ -103,9 +104,70 @@ public class GooglePlayPurchaseVerifier implements StorePurchaseVerifier {
         }
     }
 
-    private static UUID parseObfuscatedUser(String obfuscated, UUID expected) {
+    /**
+     * Re-query Play API for RTDN/voided handling. Does not grant credits — confirms purchase row exists.
+     */
+    public PlayPurchaseSnapshot fetchPurchaseSnapshot(String productId, String token) {
+        if (!configured || productId == null || productId.isBlank() || token == null || token.isBlank()) {
+            return PlayPurchaseSnapshot.unavailable();
+        }
+        String packageName = properties.getAndroidPackageName();
+        String url = productPurchaseUrl(packageName, productId, token);
+        try {
+            String accessToken = accessTokens.accessToken();
+            Request request = new Request.Builder()
+                    .url(url)
+                    .header("Authorization", "Bearer " + accessToken)
+                    .get()
+                    .build();
+            try (Response response = http.newCall(request).execute()) {
+                String body = response.body() == null ? "" : response.body().string();
+                if (!response.isSuccessful()) {
+                    return PlayPurchaseSnapshot.unavailable();
+                }
+                JsonNode json = objectMapper.readTree(body);
+                return new PlayPurchaseSnapshot(
+                        true,
+                        json.path("purchaseState").asInt(-1),
+                        json.path("consumptionState").asInt(-1),
+                        json.path("obfuscatedExternalAccountId").asText(null),
+                        json.path("orderId").asText(null),
+                        json);
+            }
+        } catch (IOException ex) {
+            log.warn("[iap] Google snapshot IO error", ex);
+            return PlayPurchaseSnapshot.unavailable();
+        }
+    }
+
+    public record PlayPurchaseSnapshot(
+            boolean ok,
+            int purchaseState,
+            int consumptionState,
+            String obfuscatedAccountId,
+            String orderId,
+            JsonNode raw) {
+        static PlayPurchaseSnapshot unavailable() {
+            return new PlayPurchaseSnapshot(false, -1, -1, null, null, null);
+        }
+
+        boolean refundedOrCanceled() {
+            return ok && purchaseState == 1;
+        }
+    }
+
+    static String productPurchaseUrl(String packageName, String productId, String token) {
+        return "https://androidpublisher.googleapis.com/androidpublisher/v3/applications/"
+                + URLEncoder.encode(packageName, StandardCharsets.UTF_8)
+                + "/purchases/products/"
+                + URLEncoder.encode(productId, StandardCharsets.UTF_8)
+                + "/tokens/"
+                + URLEncoder.encode(token, StandardCharsets.UTF_8);
+    }
+
+    static UUID parseObfuscatedUser(String obfuscated, UUID expected) {
         if (obfuscated == null || obfuscated.isBlank()) {
-            return expected;
+            return null;
         }
         try {
             UUID parsed = UUID.fromString(obfuscated.trim());
