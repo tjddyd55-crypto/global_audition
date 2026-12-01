@@ -30,7 +30,7 @@ import java.util.UUID;
 @Service
 public class ApplicationRefundService {
 
-    /** 취소 미리보기·실행 공통 추정(읽기 전용). */
+    /** 취소 미리보기·실행 공통 추정(preview는 lot replay로 파생 allocation 갱신). */
     public record RefundEstimate(
             boolean refundable, long paidCredits, long freeCredits, long points, long settlementAdjustmentUsd) {}
 
@@ -66,7 +66,7 @@ public class ApplicationRefundService {
         this.properties = properties;
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public RefundEstimate estimateRefund(UUID applicationId, UUID auditionId) {
         if (paidWithPoints(applicationId)) {
             Long amount = jdbc.queryForObject("""
@@ -86,22 +86,9 @@ public class ApplicationRefundService {
         if (row.credits() <= 0) {
             return new RefundEstimate(false, 0, 0, 0, 0);
         }
-        long paid = 0;
-        long free = 0;
-        List<AllocRow> allocations = loadAllocations(row.id());
-        if (allocations.isEmpty()) {
-            free = row.credits();
-        } else {
-            for (AllocRow alloc : allocations) {
-                if ("PAID".equals(alloc.bucket())) {
-                    paid += alloc.credits();
-                } else {
-                    free += alloc.credits();
-                }
-            }
-        }
+        BucketSplit split = bucketSplitFromLedger(row);
         long settlementAdj = estimateSettlementAdjustmentUsd(row.id(), applicationId, row.appliedFeeUsd());
-        return new RefundEstimate(true, paid, free, 0, settlementAdj);
+        return new RefundEstimate(true, split.paid(), split.free(), 0, settlementAdj);
     }
 
     @Transactional
@@ -157,19 +144,17 @@ public class ApplicationRefundService {
         if (refundCredits <= 0) {
             return new RefundOutcome("NONE", null, null, 0, 0, 0);
         }
-        lots.rebuild();
-        long paid = 0;
-        long free = 0;
         Instant restoreAt = Instant.now();
         if (properties.getPaidLotExtensionDays() > 0) {
             restoreAt = restoreAt.plusSeconds(properties.getPaidLotExtensionDays() * 86_400L);
         }
-        List<AllocRow> allocations = loadAllocations(row.id());
-        if (allocations.isEmpty()) {
-            free = refundCredits;
+        BucketSplit split = bucketSplitFromLedger(row);
+        long paid = split.paid();
+        long free = split.free();
+        if (split.allocations().isEmpty()) {
             insertRestore(applicationId, row.id(), "FREE", free, null, null, restoreAt);
         } else {
-            for (AllocRow alloc : allocations) {
+            for (AllocRow alloc : split.allocations()) {
                 insertRestore(
                         applicationId,
                         row.id(),
@@ -178,11 +163,6 @@ public class ApplicationRefundService {
                         alloc.paymentOrderId(),
                         alloc.payableUsd(),
                         restoreAt);
-                if ("PAID".equals(alloc.bucket())) {
-                    paid += alloc.credits();
-                } else {
-                    free += alloc.credits();
-                }
             }
         }
         UUID creditTxId = credits.refundAuditionApplicationFee(
@@ -399,6 +379,30 @@ public class ApplicationRefundService {
     private static String truncate(String s) {
         return s.length() > 500 ? s.substring(0, 500) : s;
     }
+
+    /**
+     * 실행·미리보기 공통: lot replay 후 USE 트랜잭션의 PAID/FREE 분해.
+     */
+    private BucketSplit bucketSplitFromLedger(UseRow row) {
+        lots.rebuild();
+        List<AllocRow> allocations = loadAllocations(row.id());
+        long paid = 0;
+        long free = 0;
+        if (allocations.isEmpty()) {
+            free = row.credits();
+        } else {
+            for (AllocRow alloc : allocations) {
+                if ("PAID".equals(alloc.bucket())) {
+                    paid += alloc.credits();
+                } else {
+                    free += alloc.credits();
+                }
+            }
+        }
+        return new BucketSplit(paid, free, allocations);
+    }
+
+    private record BucketSplit(long paid, long free, List<AllocRow> allocations) {}
 
     private record RefundRow(UUID id, String status) {}
     private record UseRow(UUID id, long credits, Long appliedFeeUsd) {}

@@ -39,7 +39,8 @@ public class AuditionCancelService {
         this.org = org;
     }
 
-    @Transactional(readOnly = true)
+    /** lot replay(rebuild)가 파생 allocation을 갱신하므로 read-only 트랜잭션 불가. */
+    @Transactional
     public AuditionCancelPreview preview(UUID auditionId) {
         Audition audition = access.requireManagedAudition(auditionId);
         if ("CANCELLED".equals(audition.getStatus())) {
