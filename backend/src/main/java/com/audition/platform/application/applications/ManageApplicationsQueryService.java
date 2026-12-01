@@ -165,6 +165,7 @@ public class ManageApplicationsQueryService {
         header.setId(audition.getId().toString());
         header.setTitle(audition.getTitle() != null ? audition.getTitle() : "");
         header.setDescription(audition.getDescription() != null ? audition.getDescription() : "");
+        header.setStatus(audition.getStatus() != null ? audition.getStatus() : "OPEN");
         header.setProcessMode(audition.getProcessMode() != null ? audition.getProcessMode() : "SINGLE");
         header.setMaxRoundNumber(audition.getMaxRoundNumber());
         dto.setAudition(header);

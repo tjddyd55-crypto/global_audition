@@ -491,7 +491,11 @@
     "introTitle": "자기소개 · 지원 동기",
     "noIntro": "작성된 내용이 없습니다.",
     "backToDetailPage": "지원서 상세",
-    "browseArrow": "오디션 보기 →"
+    "browseArrow": "오디션 보기 →",
+    "auditionCancelled": "기획사 사정으로 오디션이 취소되었습니다.",
+    "cancelReason": "취소 사유: {reason}",
+    "refundSummary": "반환 완료({date}) — 유상 {paid}·무상 {free} 크레딧, 포인트 {points}",
+    "refundStatus": "반환 상태: {status}"
   },
   "vote": {
     "candidateNumber": "기호 {n}번",
@@ -898,7 +902,8 @@
     "postingBranchLoading": "게시 지점을 불러오는 중…",
     "postingBranchSavedName": "저장된 지점",
     "postingBranchUnusable": "저장된 게시 지점 {name} ({country})은 더 이상 사용할 수 없습니다. 다른 지점을 선택해 주세요.",
-    "postingBranchUnusableUnknown": "저장된 게시 지점은 더 이상 사용할 수 없습니다. 다른 지점을 선택해 주세요."
+    "postingBranchUnusableUnknown": "저장된 게시 지점은 더 이상 사용할 수 없습니다. 다른 지점을 선택해 주세요.",
+    "statusCancelled": "취소"
   },
   "country": {
     "KR": "한국",
@@ -1043,7 +1048,26 @@
     "noAuditionsHint": "등록된 오디션이 없습니다. 오디션 관리에서 공고를 만든 뒤 이용해 주세요.",
     "pickAudition": "오디션을 선택해 주세요.",
     "navTalents": "인재 검색",
-    "navCasting": "캐스팅 제안"
+    "navCasting": "캐스팅 제안",
+    "cancelAuditionTitle": "오디션 취소(지원비 전액 반환)",
+    "cancelAuditionHint": "모집 마감(CLOSED)과 다릅니다. 취소 시 신규 지원·심사가 차단되고 실제 부담한 지원비가 반환됩니다.",
+    "cancelOpenPreview": "취소 미리보기",
+    "cancelPreviewLoading": "미리보기 불러오는 중…",
+    "cancelPreviewFailed": "미리보기를 불러오지 못했습니다.",
+    "cancelPreviewTotal": "전체 지원자 {n}명",
+    "cancelPreviewTargets": "반환 대상 {n}명",
+    "cancelPreviewPaidCredits": "유상 크레딧 {n}",
+    "cancelPreviewFreeCredits": "무상 크레딧 {n}",
+    "cancelPreviewPoints": "포인트 {n}",
+    "cancelPreviewSettlement": "정산 조정(USD) {n}",
+    "cancelReasonLabel": "취소 사유",
+    "cancelReasonPlaceholder": "지원자에게 공지될 취소 사유를 입력하세요.",
+    "cancelConfirm": "오디션을 취소하고 지원비를 반환합니다. 계속할까요?",
+    "cancelExecute": "오디션 취소 실행",
+    "cancelClosePreview": "닫기",
+    "cancelDone": "오디션이 취소되었고 반환이 처리되었습니다.",
+    "cancelFailed": "오디션 취소에 실패했습니다.",
+    "cancelAlready": "이 오디션은 이미 취소되었습니다."
   },
   "errors": {
     "BILIBILI_SHORT_LINK_UNAVAILABLE": "단축 링크를 확인하지 못했습니다. Bilibili 원본 영상 주소를 입력해 주세요.",
@@ -1183,7 +1207,9 @@
     "savedDeadlineToggle": "관심 오디션 마감 안내 (3일 전·1일 전)",
     "newMatchToggle": "조건에 맞는 신규 공고",
     "resultsToggle": "오디션 심사 결과",
-    "offersToggle": "캐스팅 제안"
+    "offersToggle": "캐스팅 제안",
+    "auditionCancelRefundTitle": "오디션 취소·지원비 반환",
+    "auditionCancelRefundBody": "\"{auditionTitle}\" 오디션이 취소되었습니다. 유상 {paidCredits}·무상 {freeCredits} 크레딧, 포인트 {points} 반환. 사유: {cancelReason}"
   },
   "vault": {
     "title": "창작물 보관소",

@@ -141,6 +141,12 @@ export function parseMyApplicationList(raw: unknown): MyApplicationListItem[] {
       auditionTitle: asString(row.auditionTitle),
       status: asString(row.status, 'SUBMITTED') as ApplicationStatus,
       createdAt: asString(row.appliedAt || row.createdAt),
+      auditionStatus: row.auditionStatus != null ? asString(row.auditionStatus) : null,
+      refundStatus: row.refundStatus != null ? asString(row.refundStatus) : null,
+      refundCompletedAt: row.refundCompletedAt != null ? asString(row.refundCompletedAt) : null,
+      refundPaidCredits: row.refundPaidCredits != null ? asNumber(row.refundPaidCredits) : undefined,
+      refundFreeCredits: row.refundFreeCredits != null ? asNumber(row.refundFreeCredits) : undefined,
+      refundPoints: row.refundPoints != null ? asNumber(row.refundPoints) : undefined,
     }
   })
 }

@@ -51,7 +51,8 @@ class MeApplicationListTitleTest {
                 mock(AuditionRoundService.class),
                 localization,
                 locales,
-                mock(com.audition.platform.application.media.VideoLinkValidation.class));
+                mock(com.audition.platform.application.media.VideoLinkValidation.class),
+                mock(com.audition.platform.application.audition.cancel.ApplicationRefundViewService.class));
 
         Audition audition = new Audition();
         audition.setId(auditionId);

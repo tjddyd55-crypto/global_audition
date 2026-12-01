@@ -14,6 +14,13 @@ export interface ApplicationResponse {
 
 export interface ApplicationResponseWithAudition extends ApplicationResponse {
   auditionTitle?: string
+  auditionStatus?: string | null
+  auditionCancelReason?: string | null
+  refundStatus?: string | null
+  refundCompletedAt?: string | null
+  refundPaidCredits?: number
+  refundFreeCredits?: number
+  refundPoints?: number
 }
 
 export type CreateApplicationPayload = {
@@ -73,21 +80,22 @@ export const applicationApi = {
     const { data } = await apiClient.get<unknown>('/me/applications')
     const page = unwrapData<{ items: Array<Record<string, unknown>>; total: number }>(data)
     return (page.items ?? []).map((item) => {
-      const i = item as {
-        applicationId: string
-        auditionId: string
-        auditionTitle: string
-        appliedAt: string
-        status: string
-      }
+      const i = item as Record<string, unknown>
       return {
-        id: i.applicationId,
-        auditionId: i.auditionId,
+        id: String(i.applicationId ?? ''),
+        auditionId: String(i.auditionId ?? ''),
         applicantId: '',
         applicantEmail: null,
-        auditionTitle: i.auditionTitle,
-        status: i.status as ApplicationResponse['status'],
-        createdAt: typeof i.appliedAt === 'string' ? i.appliedAt : String(i.appliedAt),
+        auditionTitle: i.auditionTitle != null ? String(i.auditionTitle) : undefined,
+        auditionStatus: i.auditionStatus != null ? String(i.auditionStatus) : null,
+        auditionCancelReason: i.auditionCancelReason != null ? String(i.auditionCancelReason) : null,
+        refundStatus: i.refundStatus != null ? String(i.refundStatus) : null,
+        refundCompletedAt: i.refundCompletedAt != null ? String(i.refundCompletedAt) : null,
+        refundPaidCredits: i.refundPaidCredits != null ? Number(i.refundPaidCredits) : undefined,
+        refundFreeCredits: i.refundFreeCredits != null ? Number(i.refundFreeCredits) : undefined,
+        refundPoints: i.refundPoints != null ? Number(i.refundPoints) : undefined,
+        status: String(i.status ?? 'SUBMITTED') as ApplicationResponse['status'],
+        createdAt: typeof i.appliedAt === 'string' ? i.appliedAt : String(i.appliedAt ?? ''),
       }
     })
   },
@@ -149,6 +157,13 @@ export const applicationApi = {
       processMode?: string
       currentRoundNumber?: number
       roundSummaries?: Array<{ roundId: string; roundNumber: number }>
+      auditionStatus?: string | null
+      auditionCancelReason?: string | null
+      refundStatus?: string | null
+      refundCompletedAt?: string | null
+      refundPaidCredits?: number
+      refundFreeCredits?: number
+      refundPoints?: number
       videos: Array<{ videoId: string; title: string; videoUrl: string; thumbnailUrl?: string | null }>
     }>(data)
     return {
@@ -169,6 +184,13 @@ export const applicationApi = {
       processMode: d.processMode ?? 'SINGLE',
       currentRoundNumber: d.currentRoundNumber ?? 1,
       roundSummaries: Array.isArray(d.roundSummaries) ? d.roundSummaries : [],
+      auditionStatus: d.auditionStatus != null ? String(d.auditionStatus) : null,
+      auditionCancelReason: d.auditionCancelReason != null ? String(d.auditionCancelReason) : null,
+      refundStatus: d.refundStatus != null ? String(d.refundStatus) : null,
+      refundCompletedAt: d.refundCompletedAt != null ? String(d.refundCompletedAt) : null,
+      refundPaidCredits: d.refundPaidCredits != null ? Number(d.refundPaidCredits) : undefined,
+      refundFreeCredits: d.refundFreeCredits != null ? Number(d.refundFreeCredits) : undefined,
+      refundPoints: d.refundPoints != null ? Number(d.refundPoints) : undefined,
       videos: (d.videos ?? []).map((v) => ({
         id: v.videoId,
         title: v.title,

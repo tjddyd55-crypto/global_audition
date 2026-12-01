@@ -491,7 +491,11 @@
     "introTitle": "Танилцуулга · хүсэл",
     "noIntro": "Бичсэн агуулга алга.",
     "backToDetailPage": "Өргөдлийн дэлгэрэнгүй",
-    "browseArrow": "Аудишн үзэх →"
+    "browseArrow": "Аудишн үзэх →",
+    "auditionCancelled": "This audition was cancelled by the agency.",
+    "cancelReason": "Reason: {reason}",
+    "refundSummary": "Refunded on {date} — paid {paid}, free {free} credits, {points} points",
+    "refundStatus": "Refund status: {status}"
   },
   "vote": {
     "candidateNumber": "№ {n}",
@@ -898,7 +902,8 @@
     "postingBranchLoading": "Салбарыг ачаалж байна…",
     "postingBranchSavedName": "Хадгалсан салбар",
     "postingBranchUnusable": "Хадгалсан нийтлэх салбар {name} ({country}) ашиглах боломжгүй болсон. Өөр салбар сонгоно уу.",
-    "postingBranchUnusableUnknown": "Хадгалсан нийтлэх салбарыг ашиглах боломжгүй болсон. Өөр салбар сонгоно уу."
+    "postingBranchUnusableUnknown": "Хадгалсан нийтлэх салбарыг ашиглах боломжгүй болсон. Өөр салбар сонгоно уу.",
+    "statusCancelled": "Cancelled"
   },
   "country": {
     "KR": "Солонгос",
@@ -1043,7 +1048,26 @@
     "noAuditionsHint": "Аудишн алга. Эхлээд аудишн удирдлагаас зар үүсгэнэ үү.",
     "pickAudition": "Аудишн сонгоно уу.",
     "navTalents": "Авъяастан хайх",
-    "navCasting": "Кастингийн санал"
+    "navCasting": "Кастингийн санал",
+    "cancelAuditionTitle": "Cancel audition (full fee refund)",
+    "cancelAuditionHint": "Not the same as closing recruitment (CLOSED). Cancelling blocks new applications and refunds fees actually charged.",
+    "cancelOpenPreview": "Preview cancellation",
+    "cancelPreviewLoading": "Loading preview…",
+    "cancelPreviewFailed": "Could not load preview.",
+    "cancelPreviewTotal": "Total applicants {n}",
+    "cancelPreviewTargets": "Refund targets {n}",
+    "cancelPreviewPaidCredits": "Paid credits {n}",
+    "cancelPreviewFreeCredits": "Free credits {n}",
+    "cancelPreviewPoints": "Points {n}",
+    "cancelPreviewSettlement": "Settlement adjustment (USD) {n}",
+    "cancelReasonLabel": "Cancellation reason",
+    "cancelReasonPlaceholder": "Reason shown to applicants.",
+    "cancelConfirm": "Cancel this audition and refund fees. Continue?",
+    "cancelExecute": "Cancel audition",
+    "cancelClosePreview": "Close",
+    "cancelDone": "Audition cancelled and refunds processed.",
+    "cancelFailed": "Failed to cancel audition.",
+    "cancelAlready": "This audition is already cancelled."
   },
   "errors": {
     "BILIBILI_SHORT_LINK_UNAVAILABLE": "Богино холбоосыг шалгаж чадсангүй. Bilibili бичлэгийн эх холбоосыг оруулна уу.",
@@ -1183,7 +1207,9 @@
     "savedDeadlineToggle": "Хадгалсан аудишны хугацаа (3 хоног, 1 хоногийн өмнө)",
     "newMatchToggle": "Тохирох шинэ зар",
     "resultsToggle": "Аудишны дүн",
-    "offersToggle": "Кастинг санал"
+    "offersToggle": "Кастинг санал",
+    "auditionCancelRefundTitle": "Audition cancelled — fee refund",
+    "auditionCancelRefundBody": "\"{auditionTitle}\" was cancelled. Paid {paidCredits}, free {freeCredits} credits, {points} points refunded. Reason: {cancelReason}"
   },
   "vault": {
     "title": "Бүтээлийн агуулах",

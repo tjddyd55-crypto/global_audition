@@ -491,7 +491,11 @@
     "introTitle": "· 动机",
     "noIntro": "无入文.",
     "backToDetailPage": "应用程序细节",
-    "browseArrow": "浏览试镜__"
+    "browseArrow": "浏览试镜__",
+    "auditionCancelled": "This audition was cancelled by the agency.",
+    "cancelReason": "Reason: {reason}",
+    "refundSummary": "Refunded on {date} — paid {paid}, free {free} credits, {points} points",
+    "refundStatus": "Refund status: {status}"
   },
   "vote": {
     "candidateNumber": "编号 {n}",
@@ -898,7 +902,8 @@
     "postingBranchLoading": "正在装入张贴分行...",
     "postingBranchSavedName": "已保存分支",
     "postingBranchUnusable": "保存的发布分支 {name} ({country}) 不能再使用。选择另一个分支。",
-    "postingBranchUnusableUnknown": "已保存的寄出分行已无法使用。 选择另一个分行 。"
+    "postingBranchUnusableUnknown": "已保存的寄出分行已无法使用。 选择另一个分行 。",
+    "statusCancelled": "已取消"
   },
   "country": {
     "KR": "韩国",
@@ -1043,7 +1048,26 @@
     "noAuditionsHint": "还没有试播集,先在试播集管理部门建立职位",
     "pickAudition": "选择试镜.",
     "navTalents": "人才搜索",
-    "navCasting": "铸造出价"
+    "navCasting": "铸造出价",
+    "cancelAuditionTitle": "Cancel audition (full fee refund)",
+    "cancelAuditionHint": "Not the same as closing recruitment (CLOSED). Cancelling blocks new applications and refunds fees actually charged.",
+    "cancelOpenPreview": "Preview cancellation",
+    "cancelPreviewLoading": "Loading preview…",
+    "cancelPreviewFailed": "Could not load preview.",
+    "cancelPreviewTotal": "Total applicants {n}",
+    "cancelPreviewTargets": "Refund targets {n}",
+    "cancelPreviewPaidCredits": "Paid credits {n}",
+    "cancelPreviewFreeCredits": "Free credits {n}",
+    "cancelPreviewPoints": "Points {n}",
+    "cancelPreviewSettlement": "Settlement adjustment (USD) {n}",
+    "cancelReasonLabel": "Cancellation reason",
+    "cancelReasonPlaceholder": "Reason shown to applicants.",
+    "cancelConfirm": "Cancel this audition and refund fees. Continue?",
+    "cancelExecute": "Cancel audition",
+    "cancelClosePreview": "Close",
+    "cancelDone": "Audition cancelled and refunds processed.",
+    "cancelFailed": "Failed to cancel audition.",
+    "cancelAlready": "This audition is already cancelled."
   },
   "errors": {
     "BILIBILI_SHORT_LINK_UNAVAILABLE": "无法解析短链接，请输入 Bilibili 原视频链接。",
@@ -1183,7 +1207,9 @@
     "offersToggle": "选角邀请",
     "androidPushToggle": "Android 推送通知",
     "androidPushHint": "上面的通知类别也适用于系统推送。",
-    "androidPushUnavailable": "无法更新推送设置，请检查系统通知权限后重试。"
+    "androidPushUnavailable": "无法更新推送设置，请检查系统通知权限后重试。",
+    "auditionCancelRefundTitle": "Audition cancelled — fee refund",
+    "auditionCancelRefundBody": "\"{auditionTitle}\" was cancelled. Paid {paidCredits}, free {freeCredits} credits, {points} points refunded. Reason: {cancelReason}"
   },
   "vault": {
     "title": "创意金库",

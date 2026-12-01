@@ -39,6 +39,8 @@ export const USER_NOTIFICATION_KEYS = new Set([
   'newMatchingAuditionBody',
   'applicationResultTitle',
   'applicationResultBody',
+  'auditionCancelRefundTitle',
+  'auditionCancelRefundBody',
 ])
 
 const SINGLE_STAGE_TITLE_KEYS = new Set([

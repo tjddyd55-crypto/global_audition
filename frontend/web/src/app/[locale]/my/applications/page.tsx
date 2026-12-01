@@ -51,6 +51,21 @@ export default function MyApplicationsPage() {
               <div className="min-w-0">
                 <p className="text-sm font-semibold text-gray-900 [overflow-wrap:anywhere]">{app.auditionTitle ?? app.auditionId}</p>
                 <p className={TEXT_SUB}>{tMy('appliedOn', { date: formatLocaleDate(app.createdAt, locale) })}</p>
+                {app.auditionStatus === 'CANCELLED' ? (
+                  <p className="mt-1 text-sm font-medium text-amber-800">{tMy('auditionCancelled')}</p>
+                ) : null}
+                {app.refundStatus === 'SUCCEEDED' ? (
+                  <p className="mt-1 text-sm text-gray-700">
+                    {tMy('refundSummary', {
+                      paid: app.refundPaidCredits ?? 0,
+                      free: app.refundFreeCredits ?? 0,
+                      points: app.refundPoints ?? 0,
+                      date: app.refundCompletedAt ? formatLocaleDate(app.refundCompletedAt, locale) : '—',
+                    })}
+                  </p>
+                ) : app.refundStatus === 'PENDING' || app.refundStatus === 'FAILED' ? (
+                  <p className="mt-1 text-sm text-gray-600">{tMy('refundStatus', { status: app.refundStatus })}</p>
+                ) : null}
               </div>
               <div className="flex min-w-0 flex-wrap items-center gap-2 sm:shrink-0">
                 <span className={statusBadgeClass(app.status)}>{statusLabel(app.status)}</span>
