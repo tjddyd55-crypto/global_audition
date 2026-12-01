@@ -80,15 +80,15 @@ export default function IapProductsAdminPage() {
             }))
           }
         />
-        <motionRow
+        <MotionRow
           label="Google product ID"
           value={draft?.googleProductId ?? ''}
-          onChange={(googleProductId) => setDraft((p) => ({ ...(p ?? emptyDraft()), googleProductId }))}
+          onChange={(googleProductId: string) => setDraft((p) => ({ ...(p ?? emptyDraft()), googleProductId }))}
         />
-        <motionRow
+        <MotionRow
           label="Apple product ID"
           value={draft?.appleProductId ?? ''}
-          onChange={(appleProductId) => setDraft((p) => ({ ...(p ?? emptyDraft()), appleProductId }))}
+          onChange={(appleProductId: string) => setDraft((p) => ({ ...(p ?? emptyDraft()), appleProductId }))}
         />
         <label className="flex items-center gap-2 text-sm">
           <input
@@ -131,7 +131,7 @@ function emptyDraft(): IapProductAdminRow {
   }
 }
 
-function motionRow({
+function MotionRow({
   label,
   value,
   onChange,

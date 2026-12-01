@@ -2,6 +2,8 @@ package com.audition.platform.domain.iap;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import jakarta.persistence.LockModeType;
 import java.util.Optional;
@@ -14,5 +16,8 @@ public interface IapStoreReceiptRepository extends JpaRepository<IapStoreReceipt
     Optional<IapStoreReceipt> findByPurchaseToken(String purchaseToken);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    Optional<IapStoreReceipt> findByChannelAndStoreTransactionIdForUpdate(String channel, String storeTransactionId);
+    @Query("SELECT r FROM IapStoreReceipt r WHERE r.channel = :channel AND r.storeTransactionId = :storeTransactionId")
+    Optional<IapStoreReceipt> findByChannelAndStoreTransactionIdForUpdate(
+            @Param("channel") String channel,
+            @Param("storeTransactionId") String storeTransactionId);
 }
