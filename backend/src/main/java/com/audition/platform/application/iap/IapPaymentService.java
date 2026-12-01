@@ -1,0 +1,362 @@
+package com.audition.platform.application.iap;
+
+import com.audition.platform.application.credit.CreditService;
+import com.audition.platform.application.payment.PaymentCatalogStore;
+import com.audition.platform.application.payment.PaymentEnvironmentGuard;
+import com.audition.platform.application.payment.SettlementCurrency;
+import com.audition.platform.domain.credit.CreditPackage;
+import com.audition.platform.domain.credit.CreditPackageRepository;
+import com.audition.platform.domain.iap.IapStoreProduct;
+import com.audition.platform.domain.iap.IapStoreProductRepository;
+import com.audition.platform.domain.iap.IapStoreReceipt;
+import com.audition.platform.domain.iap.IapStoreReceiptRepository;
+import com.audition.platform.domain.payment.PaymentOrder;
+import com.audition.platform.domain.payment.PaymentOrderRepository;
+import com.audition.platform.domain.payment.PaymentOrderStatus;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+
+@Service
+public class IapPaymentService {
+
+    private final IapStoreProductRepository productRepository;
+    private final IapStoreReceiptRepository receiptRepository;
+    private final PaymentOrderRepository orderRepository;
+    private final CreditPackageRepository packageRepository;
+    private final CreditService creditService;
+    private final PaymentCatalogStore catalog;
+    private final IapEnvironmentGuard iapEnvironmentGuard;
+    private final PaymentEnvironmentGuard paymentEnvironmentGuard;
+    private final GooglePlayPurchaseVerifier googleVerifier;
+    private final AppleStorePurchaseVerifier appleVerifier;
+    private final IapTestPurchaseVerifier testVerifier;
+    private final IapSettlementRecorder settlementRecorder;
+    private final IapRefundService refundService;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.audition.platform.application.consent.MinorPaymentGuard minorPaymentGuard;
+
+    public IapPaymentService(
+            IapStoreProductRepository productRepository,
+            IapStoreReceiptRepository receiptRepository,
+            PaymentOrderRepository orderRepository,
+            CreditPackageRepository packageRepository,
+            CreditService creditService,
+            PaymentCatalogStore catalog,
+            IapEnvironmentGuard iapEnvironmentGuard,
+            PaymentEnvironmentGuard paymentEnvironmentGuard,
+            GooglePlayPurchaseVerifier googleVerifier,
+            AppleStorePurchaseVerifier appleVerifier,
+            IapTestPurchaseVerifier testVerifier,
+            IapSettlementRecorder settlementRecorder,
+            IapRefundService refundService) {
+        this.productRepository = productRepository;
+        this.receiptRepository = receiptRepository;
+        this.orderRepository = orderRepository;
+        this.packageRepository = packageRepository;
+        this.creditService = creditService;
+        this.catalog = catalog;
+        this.iapEnvironmentGuard = iapEnvironmentGuard;
+        this.paymentEnvironmentGuard = paymentEnvironmentGuard;
+        this.googleVerifier = googleVerifier;
+        this.appleVerifier = appleVerifier;
+        this.testVerifier = testVerifier;
+        this.settlementRecorder = settlementRecorder;
+        this.refundService = refundService;
+    }
+
+    @Transactional(readOnly = true)
+    public Map<String, Object> publicRuntime() {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("testCheckoutAllowed", iapEnvironmentGuard.testCheckoutAllowed());
+        body.put("liveCheckoutAllowed", iapEnvironmentGuard.liveCheckoutAllowed());
+        body.put("googleConfigured", googleVerifier.configured());
+        body.put("appleConfigured", appleVerifier.configured());
+        return body;
+    }
+
+    @Transactional(readOnly = true)
+    public List<Map<String, Object>> catalog(IapChannel channel) {
+        List<IapStoreProduct> rows = switch (channel) {
+            case GOOGLE_PLAY -> productRepository.findByActiveTrueAndGoogleEnabledTrueOrderBySortOrderAsc();
+            case APPLE_IAP -> productRepository.findByActiveTrueAndAppleEnabledTrueOrderBySortOrderAsc();
+        };
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (IapStoreProduct row : rows) {
+            CreditPackage pkg = packageRepository.findById(row.getCreditPackageId()).orElse(null);
+            if (pkg == null || !pkg.isActive()) {
+                continue;
+            }
+            String storeProductId = row.storeProductIdFor(channel);
+            if (storeProductId == null || storeProductId.isBlank()) {
+                continue;
+            }
+            Map<String, Object> item = new LinkedHashMap<>();
+            item.put("packageId", pkg.getId().toString());
+            item.put("packageName", pkg.getName());
+            item.put("credits", pkg.getCredits());
+            item.put("bonusCredits", pkg.getBonusCredits());
+            item.put("usdPrice", pkg.getPrice());
+            item.put("storeProductId", storeProductId);
+            item.put("channel", channel.name());
+            out.add(item);
+        }
+        return out;
+    }
+
+    @Transactional
+    public Map<String, Object> createOrder(UUID userId, UUID packageId, IapChannel channel) {
+        if (minorPaymentGuard != null) {
+            minorPaymentGuard.require(userId);
+        }
+        requireChannelEnabled(channel);
+        String environment = iapEnvironmentGuard.resolveOrderEnvironment(false);
+        if (environment == null) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "IAP_CHECKOUT_DISABLED");
+        }
+        IapStoreProduct mapping = productRepository.findByCreditPackageId(packageId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "IAP 상품 매핑이 없습니다."));
+        if (!mapping.isActive()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "비활성 IAP 상품입니다.");
+        }
+        boolean channelEnabled = channel == IapChannel.GOOGLE_PLAY ? mapping.isGoogleEnabled() : mapping.isAppleEnabled();
+        if (!channelEnabled) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "채널에서 판매 중이 아닙니다.");
+        }
+        String storeProductId = mapping.storeProductIdFor(channel);
+        if (storeProductId == null || storeProductId.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "스토어 상품 ID가 없습니다.");
+        }
+        CreditPackage pkg = packageRepository.findById(packageId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "패키지를 찾을 수 없습니다."));
+        if (!pkg.isActive()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "판매 중이 아닌 패키지입니다.");
+        }
+        Instant now = Instant.now();
+        PaymentOrder order = new PaymentOrder();
+        order.setOrderNo("ORD-" + UUID.randomUUID().toString().replace("-", ""));
+        order.setUserId(userId);
+        order.setPackageId(packageId);
+        order.setProvider(channel.name());
+        order.setAmount(SettlementCurrency.requireWholeUsd(pkg.getPrice()));
+        order.setCurrency(SettlementCurrency.CODE);
+        order.setStatus(PaymentOrderStatus.READY);
+        order.setCredits(pkg.getCredits());
+        order.setBonusCredits(pkg.getBonusCredits());
+        order.setEnvironment(environment);
+        order.setProviderConfigId(channel.name());
+        order.setMethodCode("IN_APP");
+        order.setCreditsIssued(pkg.getCredits() + pkg.getBonusCredits());
+        order.setCreatedAt(now);
+        order.setUpdatedAt(now);
+        orderRepository.save(order);
+        Map<String, Object> body = orderView(order, storeProductId);
+        body.put("appAccountToken", userId.toString());
+        body.put("obfuscatedAccountId", userId.toString());
+        return body;
+    }
+
+    @Transactional
+    public Map<String, Object> verifyPurchase(
+            UUID userId,
+            String orderNo,
+            IapChannel channel,
+            String storeProductId,
+            String purchaseToken,
+            String signedTransaction) {
+        PaymentOrder order = orderRepository.findByOrderNoForUpdate(orderNo.trim())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "주문을 찾을 수 없습니다."));
+        if (!order.getUserId().equals(userId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "주문에 접근할 수 없습니다.");
+        }
+        if (!channel.name().equals(order.getProvider())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "주문 채널이 일치하지 않습니다.");
+        }
+        if (order.getStatus() == PaymentOrderStatus.PAID) {
+            return paidView(order);
+        }
+        if (order.getStatus() != PaymentOrderStatus.READY) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "검증할 수 없는 주문 상태입니다.");
+        }
+        String expectedSku = expectedStoreProductId(order, channel);
+        if (storeProductId == null || !expectedSku.equals(storeProductId.trim())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "STORE_PRODUCT_CLIENT_MISMATCH");
+        }
+        refundService.assertPurchaseNotRefunded(channel, purchaseToken, resolveTransactionHint(purchaseToken, signedTransaction));
+        var command = new StorePurchaseVerifier.VerifyStorePurchaseCommand(
+                userId, order.getOrderNo(), storeProductId, purchaseToken, signedTransaction, order.getEnvironment());
+        StorePurchaseVerification verification = verifyWithStores(channel, command);
+        if (!verification.accepted()) {
+            order.setStatus(PaymentOrderStatus.FAILED);
+            order.setFailReason(verification.failureCode());
+            order.setUpdatedAt(Instant.now());
+            orderRepository.save(order);
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, verification.failureCode());
+        }
+        assertStoreProductMatchesOrder(channel, order, verification.storeProductId());
+        if (verification.storeProductId() != null && !expectedSku.equals(verification.storeProductId().trim())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "STORE_PRODUCT_STORE_MISMATCH");
+        }
+        String txId = verification.storeTransactionId();
+        if (txId == null || txId.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "STORE_TX_MISSING");
+        }
+        IapStoreReceipt existing = receiptRepository.findByChannelAndStoreTransactionId(channel.name(), txId).orElse(null);
+        if (existing != null) {
+            if (existing.getPaymentOrderId() != null && existing.getPaymentOrderId().equals(order.getId())) {
+                finalizePaid(order, existing);
+                return paidView(order);
+            }
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "DUPLICATE_STORE_TRANSACTION");
+        }
+        if (verification.purchaseToken() != null) {
+            IapStoreReceipt byToken = receiptRepository.findByPurchaseToken(verification.purchaseToken()).orElse(null);
+            if (byToken != null) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "DUPLICATE_PURCHASE_TOKEN");
+            }
+        }
+        IapStoreReceipt receipt = new IapStoreReceipt();
+        receipt.setChannel(channel.name());
+        receipt.setStoreTransactionId(txId);
+        receipt.setPurchaseToken(verification.purchaseToken());
+        receipt.setPaymentOrderId(order.getId());
+        receipt.setUserId(userId);
+        receipt.setCreditPackageId(order.getPackageId());
+        receipt.setStoreProductId(storeProductId);
+        receipt.setEnvironment(verification.environment());
+        receipt.setVerificationStatus("VERIFIED");
+        receipt.setConsumeStatus("PENDING");
+        receipt.setVerifiedAt(Instant.now());
+        receipt.setRawPayload(verification.rawPayload());
+        receipt.setCreatedAt(Instant.now());
+        receipt.setUpdatedAt(Instant.now());
+        receiptRepository.save(receipt);
+        finalizePaid(order, receipt);
+        Map<String, Object> body = paidView(order);
+        body.put("consumeRequired", true);
+        body.put("receiptId", receipt.getId().toString());
+        return body;
+    }
+
+    @Transactional
+    public Map<String, Object> acknowledgeConsume(UUID userId, UUID receiptId, boolean success) {
+        IapStoreReceipt receipt = receiptRepository.findById(receiptId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "영수증을 찾을 수 없습니다."));
+        if (!receipt.getUserId().equals(userId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "영수증에 접근할 수 없습니다.");
+        }
+        receipt.setConsumeStatus(success ? "ACKED" : "FAILED");
+        receipt.setConsumeAckAt(Instant.now());
+        receipt.setUpdatedAt(Instant.now());
+        receiptRepository.save(receipt);
+        return Map.of("receiptId", receiptId.toString(), "consumeStatus", receipt.getConsumeStatus());
+    }
+
+  private void finalizePaid(PaymentOrder order, IapStoreReceipt receipt) {
+        if (order.getStatus() == PaymentOrderStatus.PAID) {
+            return;
+        }
+        if (!paymentEnvironmentGuard.paidCreditGrantAllowed(order.getProvider(), order.getEnvironment())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "IAP_CREDIT_GRANT_BLOCKED");
+        }
+        Instant now = Instant.now();
+        order.setStatus(PaymentOrderStatus.PAID);
+        order.setPaidAt(now);
+        order.setProviderTxId(receipt.getStoreTransactionId());
+        order.setPaymentKey(receipt.getPurchaseToken());
+        order.setRawPayload(receipt.getRawPayload());
+        order.setUpdatedAt(now);
+        orderRepository.save(order);
+        creditService.applyChargeFromPaymentOrder(order);
+        settlementRecorder.recordPurchase(order, receipt, IapChannel.parse(order.getProvider()));
+    }
+
+    private StorePurchaseVerification verifyWithStores(
+            IapChannel channel, StorePurchaseVerifier.VerifyStorePurchaseCommand command) {
+        if (command.purchaseToken() != null && command.purchaseToken().startsWith(IapTestPurchaseVerifier.TOKEN_PREFIX)) {
+            if ("LIVE".equalsIgnoreCase(command.environment()) || paymentEnvironmentGuard.production()) {
+                return StorePurchaseVerification.rejected("TEST_TOKEN_BLOCKED_IN_LIVE");
+            }
+            if (testVerifier.permitsToken(command.environment(), command.purchaseToken())) {
+                return testVerifier.tryVerify(channel, command);
+            }
+            return StorePurchaseVerification.rejected("TEST_VERIFIER_DISABLED");
+        }
+        return switch (channel) {
+            case GOOGLE_PLAY -> googleVerifier.verify(command);
+            case APPLE_IAP -> appleVerifier.verify(command);
+        };
+    }
+
+    private String expectedStoreProductId(PaymentOrder order, IapChannel channel) {
+        IapStoreProduct mapping = productRepository.findByCreditPackageId(order.getPackageId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "IAP 상품 매핑이 없습니다."));
+        String sku = mapping.storeProductIdFor(channel);
+        if (sku == null || sku.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "스토어 상품 ID가 없습니다.");
+        }
+        return sku.trim();
+    }
+
+    private void assertStoreProductMatchesOrder(IapChannel channel, PaymentOrder order, String storeReportedSku) {
+        if (storeReportedSku == null || storeReportedSku.isBlank()) {
+            return;
+        }
+        Optional<IapStoreProduct> bySku = switch (channel) {
+            case GOOGLE_PLAY -> productRepository.findByGoogleProductIdAndActiveTrue(storeReportedSku.trim());
+            case APPLE_IAP -> productRepository.findByAppleProductIdAndActiveTrue(storeReportedSku.trim());
+        };
+        bySku.ifPresent(mapping -> {
+            if (!mapping.getCreditPackageId().equals(order.getPackageId())) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "STORE_PRODUCT_PACKAGE_MISMATCH");
+            }
+        });
+    }
+
+    private static String resolveTransactionHint(String purchaseToken, String signedTransaction) {
+        if (signedTransaction != null && !signedTransaction.isBlank()) {
+            return null;
+        }
+        return purchaseToken;
+    }
+
+    private void requireChannelEnabled(IapChannel channel) {
+        PaymentCatalogStore.ProviderRow provider = catalog.provider(channel.name()).orElse(null);
+        boolean enabled = provider != null && provider.enabled();
+        if (!iapEnvironmentGuard.channelEnabled(channel, enabled)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "IAP_CHANNEL_DISABLED");
+        }
+    }
+
+    private static Map<String, Object> orderView(PaymentOrder order, String storeProductId) {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("orderNo", order.getOrderNo());
+        body.put("status", order.getStatus().name());
+        body.put("packageId", order.getPackageId().toString());
+        body.put("provider", order.getProvider());
+        body.put("environment", order.getEnvironment());
+        body.put("credits", order.getCredits());
+        body.put("bonusCredits", order.getBonusCredits());
+        body.put("amount", order.getAmount());
+        body.put("currency", order.getCurrency());
+        body.put("storeProductId", storeProductId);
+        return body;
+    }
+
+    private Map<String, Object> paidView(PaymentOrder order) {
+        Map<String, Object> body = orderView(order, null);
+        body.put("balance", creditService.getBalance(order.getUserId()));
+        return body;
+    }
+}

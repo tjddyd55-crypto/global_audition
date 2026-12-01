@@ -34,3 +34,10 @@ app:
   jwt:
     secret: test-only-jwt-secret-not-for-production-use-32b
     expiration-ms: 86400000
+  iap:
+    test:
+      enabled: true
+    live:
+      enabled: false
+    test-verifier-enabled: true
+    test-signing-secret: it-iap-signing-secret

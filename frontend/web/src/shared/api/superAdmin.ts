@@ -487,6 +487,41 @@ export const superAdminApi = {
     return data
   },
 
+  listIapProducts: async (): Promise<IapProductAdminRow[]> => {
+    const { data } = await apiClient.get<IapProductAdminRow[]>('/admin/iap/products')
+    return data
+  },
+
+  upsertIapProduct: async (body: IapProductAdminUpsert): Promise<IapProductAdminRow> => {
+    const { data } = await apiClient.put<IapProductAdminRow>('/admin/iap/products', body)
+    return data
+  },
+
+  iapStoreConnection: async (): Promise<{ googleConfigured: boolean; appleConfigured: boolean }> => {
+    const { data } = await apiClient.get<{ googleConfigured: boolean; appleConfigured: boolean }>('/admin/iap/connection')
+    return data
+  },
+
+  iapDashboard: async (): Promise<Record<string, unknown>> => {
+    const { data } = await apiClient.get<Record<string, unknown>>('/admin/iap/dashboard')
+    return data
+  },
+
+  iapRefunds: async () => {
+    const { data } = await apiClient.get<IapRefundAdminRow[]>('/admin/iap/refunds')
+    return data
+  },
+
+  iapPendingConsumes: async () => {
+    const { data } = await apiClient.get<IapPendingConsumeRow[]>('/admin/iap/pending-consumes')
+    return data
+  },
+
+  iapReverifyOrder: async (orderNo: string) => {
+    const { data } = await apiClient.post<Record<string, unknown>>(`/admin/iap/orders/${encodeURIComponent(orderNo)}/reverify`)
+    return data
+  },
+
   listPaymentProviders: async (): Promise<PaymentProviderAdmin[]> => {
     const { data } = await apiClient.get<PaymentProviderAdmin[]>('/admin/payment-providers')
     return data
@@ -642,6 +677,51 @@ export const superAdminApi = {
     const { data } = await apiClient.post(`/payments/${encodeURIComponent(orderNo)}/cancel`, { reason })
     return data
   },
+}
+
+export type IapProductAdminRow = {
+  id: string | null
+  creditPackageId: string
+  googleProductId?: string | null
+  appleProductId?: string | null
+  googleEnabled: boolean
+  appleEnabled: boolean
+  sortOrder: number
+  active: boolean
+  notes?: string | null
+  updatedAt?: string
+}
+
+export type IapRefundAdminRow = {
+  id: string
+  channel: string
+  eventType: string
+  paymentOrderId?: string | null
+  creditsRevoked: number
+  creditsUnrecoverable: number
+  refundAmountMinor?: number | null
+  settlementPhase: string
+  createdAt: string
+}
+
+export type IapPendingConsumeRow = {
+  receiptId: string
+  channel: string
+  consumeStatus: string
+  paymentOrderId?: string | null
+  storeTransactionId: string
+  reprocessAttempts: number
+}
+
+export type IapProductAdminUpsert = {
+  creditPackageId: string
+  googleProductId?: string
+  appleProductId?: string
+  googleEnabled: boolean
+  appleEnabled: boolean
+  sortOrder: number
+  active: boolean
+  notes?: string
 }
 
 export type PaymentProviderAdmin = {

@@ -45,6 +45,8 @@ const MENU = [
     items: [
       { name: '결제 설정', path: 'payments/settings' },
       { name: '결제 공급자', path: 'payments/providers' },
+      { name: '인앱 상품 매핑', path: 'payments/iap-products' },
+      { name: '인앱 운영', path: 'payments/iap-ops' },
       { name: '결제 주문', path: 'payment-orders' },
       { name: '결제 거래', path: 'payments/transactions' },
       { name: '환불 관리', path: 'payments/refunds' },
