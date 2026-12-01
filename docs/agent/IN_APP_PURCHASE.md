@@ -67,6 +67,7 @@ Mobile (expo-iap) → POST /api/iap/orders → payment_orders (READY)
 
 - **단위**: `IapTestPurchaseVerifierTest` (서명 검증)
 - **통합**: `IapPaymentFlowIT`, `IapRefundAndWebhookIT`, `IapSecurityIT`, `IapMinorPaymentBlockIT` (Postgres + TEST 검증기)
+- **Apple x5c**: `IapAppleJwsChainValidatorTest`
 - **실기기 Sandbox**: Galaxy S25 / iOS **NOT TESTED** — 스토어 계정·상품 없음
 
 ## Bugbot
@@ -79,7 +80,7 @@ Mobile (expo-iap) → POST /api/iap/orders → payment_orders (READY)
 - `POST /api/payments/webhooks/APPLE_IAP` — Server Notifications V2 (`signedPayload` JWS)
 - Voided Purchases 폴링: `app.iap.voided-poll.enabled=true`
 - 환불 멱등: `iap_refund_events.idempotency_key`
-- 크레딧 회수: `CreditService.refundLinkedCredits` + lot 잔량 기준 partial
+- 크레딧 회수: 토스/PayPal과 동일 — `issued - refundedCredits` 후 `CreditService.refundLinkedCredits` (잔액 부족 시 `CONFLICT` → `credits_unrecoverable` + 정산 기록만)
 - 전량 사용 후 환불: `credits_unrecoverable` 기록 + 정산 EXPECTED (신규 차감/제재 정책 없음)
 
 ## 정산 스냅샷
@@ -96,7 +97,19 @@ Mobile (expo-iap) → POST /api/iap/orders → payment_orders (READY)
 
 - Production / LIVE 주문 / `app.iap.live.enabled` 에서 TEST verifier **항상 거부** (`ProductionIapTestVerifierBlockIT`)
 
+## Apple JWS (프로덕션)
+
+- 공개 신뢰 앵커: `backend/src/main/resources/certs/apple-root-ca-g3.pem` (Apple Root CA - G3)
+- `IapAppleJwsChainValidator`: `x5c` PKIX, OID leaf `1.2.840.113635.100.6.11.1` / intermediate `1.2.840.113635.100.6.2.1`, 만료 검사, ES256 서명
+- SN V2 · `signedTransactionInfo` · App Store API 응답 JWS 모두 `IapAppleJwsVerifier` 경유 (TEST-JWS는 dev/CI 전용)
+- 단위: `IapAppleJwsChainValidatorTest` (자체 CA 정상/위조/만료)
+
+## credit lot 참고
+
+- 충전 시 lot 행은 즉시 생성되지 않음. `JdbcCreditLotStore.rebuild()`가 `payment_orders` PAID·원장을 재생산 (토스/PayPal 동일).
+- IAP 환불 회수량은 lot이 아니라 **주문의 `creditsIssued` / `refundedCredits`** 기준 (PaymentService.refund와 동일).
+
 ## 남은 BLOCKED
 
 1. Play/App Store 콘솔 SKU·유료 계약·실기기 Sandbox E2E
-2. Apple JWS **프로덕션** 루트 인증서 full path (Library 연동) — LIVE 키 배포 시 강화
+2. LIVE IAP 활성화·스토어 유료 계약 (별도 승인)

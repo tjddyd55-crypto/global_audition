@@ -11,7 +11,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
-import java.util.Base64;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
@@ -26,6 +25,8 @@ public class AppleStorePurchaseVerifier implements StorePurchaseVerifier {
     private final IapGuardProperties properties;
     private final AppleStoreAccessTokenProvider accessTokens;
     private final ObjectMapper objectMapper;
+    private final IapAppleJwsVerifier appleJwsVerifier;
+    private final IapAppleJwsPayloadDecoder jwsDecoder;
     private final OkHttpClient http;
     private final boolean configured;
     private final boolean sandbox;
@@ -34,6 +35,8 @@ public class AppleStorePurchaseVerifier implements StorePurchaseVerifier {
             IapGuardProperties properties,
             AppleStoreAccessTokenProvider accessTokens,
             ObjectMapper objectMapper,
+            IapAppleJwsVerifier appleJwsVerifier,
+            IapAppleJwsPayloadDecoder jwsDecoder,
             @Value("${APPLE_IAP_KEY_ID:}") String keyId,
             @Value("${APPLE_IAP_ISSUER_ID:}") String issuerId,
             @Value("${APPLE_IAP_PRIVATE_KEY:}") String privateKey,
@@ -41,6 +44,8 @@ public class AppleStorePurchaseVerifier implements StorePurchaseVerifier {
         this.properties = properties;
         this.accessTokens = accessTokens;
         this.objectMapper = objectMapper;
+        this.appleJwsVerifier = appleJwsVerifier;
+        this.jwsDecoder = jwsDecoder;
         this.sandbox = sandbox;
         this.configured = keyId != null && !keyId.isBlank()
                 && issuerId != null && !issuerId.isBlank()
@@ -91,7 +96,10 @@ public class AppleStorePurchaseVerifier implements StorePurchaseVerifier {
                 if (signed == null) {
                     return StorePurchaseVerification.rejected("APPLE_SIGNED_PAYLOAD_MISSING");
                 }
-                JsonNode payload = decodeJwsPayload(signed);
+                if (!appleJwsVerifier.verify(signed)) {
+                    return StorePurchaseVerification.rejected("APPLE_JWS_INVALID");
+                }
+                JsonNode payload = jwsDecoder.decodePayload(signed);
                 String bundleId = payload.path("bundleId").asText();
                 if (!properties.getAppleBundleId().equals(bundleId)) {
                     return StorePurchaseVerification.rejected("APPLE_BUNDLE_MISMATCH");
@@ -116,7 +124,10 @@ public class AppleStorePurchaseVerifier implements StorePurchaseVerifier {
 
     private String extractTransactionId(VerifyStorePurchaseCommand command) {
         if (command.signedTransaction() != null && !command.signedTransaction().isBlank()) {
-            JsonNode payload = decodeJwsPayload(command.signedTransaction());
+            if (!appleJwsVerifier.verify(command.signedTransaction())) {
+                return null;
+            }
+            JsonNode payload = jwsDecoder.decodePayload(command.signedTransaction());
             String tx = payload.path("transactionId").asText(null);
             if (tx != null) {
                 return tx;
@@ -126,19 +137,6 @@ public class AppleStorePurchaseVerifier implements StorePurchaseVerifier {
             return command.purchaseToken().trim();
         }
         return null;
-    }
-
-  private JsonNode decodeJwsPayload(String jws) {
-        try {
-            String[] parts = jws.split("\\.");
-            if (parts.length < 2) {
-                return objectMapper.createObjectNode();
-            }
-            byte[] decoded = Base64.getUrlDecoder().decode(parts[1]);
-            return objectMapper.readTree(decoded);
-        } catch (Exception ex) {
-            return objectMapper.createObjectNode();
-        }
     }
 
     private static UUID parseAppAccountToken(String token, UUID expected) {

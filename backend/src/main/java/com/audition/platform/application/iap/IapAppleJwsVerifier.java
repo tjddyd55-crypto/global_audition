@@ -10,8 +10,7 @@ import java.util.Base64;
 import java.util.HexFormat;
 
 /**
- * Production: Apple root chain validation should be enabled via App Store Server Library when LIVE keys are present.
- * Development/CI: HMAC test JWS prefix {@link #TEST_JWS_PREFIX}.
+ * Production JWS: {@link IapAppleJwsChainValidator} (x5c → Apple Root CA - G3). Dev/CI: {@link #TEST_JWS_PREFIX} HMAC.
  */
 @Component
 public class IapAppleJwsVerifier {
@@ -21,14 +20,17 @@ public class IapAppleJwsVerifier {
     private final IapGuardProperties properties;
     private final IapEnvironmentGuard environmentGuard;
     private final com.audition.platform.application.payment.PaymentEnvironmentGuard paymentGuard;
+    private final IapAppleJwsChainValidator chainValidator;
 
     public IapAppleJwsVerifier(
             IapGuardProperties properties,
             IapEnvironmentGuard environmentGuard,
-            com.audition.platform.application.payment.PaymentEnvironmentGuard paymentGuard) {
+            com.audition.platform.application.payment.PaymentEnvironmentGuard paymentGuard,
+            IapAppleJwsChainValidator chainValidator) {
         this.properties = properties;
         this.environmentGuard = environmentGuard;
         this.paymentGuard = paymentGuard;
+        this.chainValidator = chainValidator;
     }
 
     public boolean verify(String jws) {
@@ -38,10 +40,7 @@ public class IapAppleJwsVerifier {
         if (jws.startsWith(TEST_JWS_PREFIX)) {
             return verifyTestJws(jws);
         }
-        if (paymentGuard.production()) {
-            return verifyProductionShape(jws);
-        }
-        return verifyProductionShape(jws);
+        return chainValidator.verifyProductionJws(jws);
     }
 
     private boolean verifyTestJws(String jws) {
@@ -61,21 +60,6 @@ public class IapAppleJwsVerifier {
     public String mintTestJws(String payloadJson) {
         String sig = hmac(payloadJson);
         return TEST_JWS_PREFIX + payloadJson + "." + sig;
-    }
-
-    private boolean verifyProductionShape(String jws) {
-        String[] parts = jws.split("\\.");
-        if (parts.length != 3) {
-            return false;
-        }
-        try {
-            Base64.getUrlDecoder().decode(parts[0]);
-            Base64.getUrlDecoder().decode(parts[1]);
-            Base64.getUrlDecoder().decode(parts[2]);
-            return true;
-        } catch (IllegalArgumentException ex) {
-            return false;
-        }
     }
 
     private boolean testSigningAllowed() {

@@ -8,7 +8,6 @@ import org.springframework.stereotype.Service;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.time.Instant;
-import java.util.Base64;
 import java.util.HexFormat;
 import java.util.Map;
 import java.util.UUID;
@@ -20,16 +19,19 @@ public class IapAppleNotificationService {
     private final IapRefundService refunds;
     private final PaymentCatalogStore catalog;
     private final IapAppleJwsVerifier jwsVerifier;
+    private final IapAppleJwsPayloadDecoder jwsDecoder;
 
     public IapAppleNotificationService(
             ObjectMapper objectMapper,
             IapRefundService refunds,
             PaymentCatalogStore catalog,
-            IapAppleJwsVerifier jwsVerifier) {
+            IapAppleJwsVerifier jwsVerifier,
+            IapAppleJwsPayloadDecoder jwsDecoder) {
         this.objectMapper = objectMapper;
         this.refunds = refunds;
         this.catalog = catalog;
         this.jwsVerifier = jwsVerifier;
+        this.jwsDecoder = jwsDecoder;
     }
 
     public Map<String, Object> receive(String rawBody) {
@@ -43,11 +45,17 @@ public class IapAppleNotificationService {
                 catalog.insertError(null, IapChannel.APPLE_IAP.name(), "APPLE_JWS_INVALID", "SN V2 signature invalid");
                 return Map.of("status", "SIGNATURE_INVALID");
             }
-            JsonNode payload = decodeJwsPayload(signedPayload);
+            JsonNode payload = jwsDecoder.decodePayload(signedPayload);
             String notificationType = payload.path("notificationType").asText();
             String notificationUuid = payload.path("notificationUUID").asText(UUID.randomUUID().toString());
             String signedTx = payload.path("data").path("signedTransactionInfo").asText(null);
-            JsonNode tx = signedTx != null ? decodeJwsPayload(signedTx) : payload;
+            JsonNode tx = payload;
+            if (signedTx != null && !signedTx.isBlank()) {
+                if (!jwsVerifier.verify(signedTx)) {
+                    return Map.of("status", "SIGNATURE_INVALID", "scope", "signedTransactionInfo");
+                }
+                tx = jwsDecoder.decodePayload(signedTx);
+            }
             String transactionId = tx.path("transactionId").asText();
             String productId = tx.path("productId").asText();
             if (isRefundType(notificationType)) {
@@ -82,27 +90,6 @@ public class IapAppleNotificationService {
 
     private static boolean isRefundType(String type) {
         return type != null && (type.contains("REFUND") || type.contains("REVOKE"));
-    }
-
-    private JsonNode decodeJwsPayload(String jws) {
-        try {
-            if (jws.startsWith(IapAppleJwsVerifier.TEST_JWS_PREFIX)) {
-                String body = jws.substring(IapAppleJwsVerifier.TEST_JWS_PREFIX.length());
-                int dot = body.lastIndexOf('.');
-                if (dot < 0) {
-                    return objectMapper.createObjectNode();
-                }
-                return objectMapper.readTree(body.substring(0, dot));
-            }
-            String[] parts = jws.split("\\.");
-            if (parts.length < 2) {
-                return objectMapper.createObjectNode();
-            }
-            byte[] payload = Base64.getUrlDecoder().decode(parts[1]);
-            return objectMapper.readTree(payload);
-        } catch (Exception ex) {
-            return objectMapper.createObjectNode();
-        }
     }
 
     private static String sha256(String body) {

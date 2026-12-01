@@ -1,7 +1,6 @@
 package com.audition.platform.application.iap;
 
 import com.audition.platform.application.credit.CreditService;
-import com.audition.platform.application.org.JdbcCreditLotStore;
 import com.audition.platform.application.payment.PaymentCatalogStore;
 import com.audition.platform.domain.iap.IapRefundEvent;
 import com.audition.platform.domain.iap.IapRefundEventRepository;
@@ -27,7 +26,6 @@ public class IapRefundService {
     private final IapStoreReceiptRepository receipts;
     private final PaymentOrderRepository orders;
     private final CreditService credits;
-    private final JdbcCreditLotStore creditLots;
     private final IapSettlementRecorder settlement;
     private final IapAttributionBridge attribution;
     private final PaymentCatalogStore catalog;
@@ -37,7 +35,6 @@ public class IapRefundService {
             IapStoreReceiptRepository receipts,
             PaymentOrderRepository orders,
             CreditService credits,
-            JdbcCreditLotStore creditLots,
             IapSettlementRecorder settlement,
             IapAttributionBridge attribution,
             PaymentCatalogStore catalog) {
@@ -45,7 +42,6 @@ public class IapRefundService {
         this.receipts = receipts;
         this.orders = orders;
         this.credits = credits;
-        this.creditLots = creditLots;
         this.settlement = settlement;
         this.attribution = attribution;
         this.catalog = catalog;
@@ -72,11 +68,9 @@ public class IapRefundService {
             return Map.of("status", "ORDER_NOT_REFUNDABLE", "orderStatus", order.getStatus().name());
         }
         long requested = order.getCredits() + order.getBonusCredits();
-        long remaining = creditLots.paidRemaining(order.getId());
-        if (remaining <= 0 && order.getStatus() == PaymentOrderStatus.PAID) {
-            remaining = Math.min(requested, credits.getBalance(order.getUserId()));
-        }
-        long revocable = Math.min(requested, remaining);
+        long issued = order.getCreditsIssued() == null ? requested : order.getCreditsIssued();
+        long remainingCredits = Math.max(0, issued - order.getRefundedCredits());
+        long revocable = Math.min(requested, remainingCredits);
         long unrecoverable = Math.max(0, requested - revocable);
         String creditRef = "IAP-REFUND-" + idempotencyKey;
         long revoked = 0;
@@ -92,14 +86,21 @@ public class IapRefundService {
                 revoked = 0;
             }
         }
-        if (revoked == requested && order.getStatus() == PaymentOrderStatus.PAID) {
-            order.setStatus(PaymentOrderStatus.CANCELLED);
-            order.setUpdatedAt(Instant.now());
-            orders.save(order);
-        }
         long refundMinor = command.refundAmountMinor() != null
                 ? command.refundAmountMinor()
                 : order.getChargeAmountMinor() != null ? order.getChargeAmountMinor() : order.getAmount().longValue();
+        if (revoked > 0) {
+            order.setRefundedCredits(order.getRefundedCredits() + revoked);
+            order.setRefundedMinor(order.getRefundedMinor() + refundMinor);
+        }
+        if (revoked == requested && order.getStatus() == PaymentOrderStatus.PAID) {
+            order.setStatus(PaymentOrderStatus.CANCELLED);
+            order.setFailReason("IAP_STORE_REFUND");
+        }
+        if (revoked > 0) {
+            order.setUpdatedAt(Instant.now());
+            orders.save(order);
+        }
         try {
             settlement.applyRefundFinancials(order.getId(), refundMinor, command.storeFeeMinor(), command.taxMinor());
         } catch (Exception ex) {
