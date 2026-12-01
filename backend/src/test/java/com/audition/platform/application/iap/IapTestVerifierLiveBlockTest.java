@@ -28,10 +28,12 @@ class IapTestVerifierLiveBlockTest {
                 new IapTestPurchaseVerifier(properties, iapGuard, paymentGuard, new ObjectMapper());
         assertTrue(verifier.permitsTestVerifier());
         UUID user = UUID.randomUUID();
-        String token = IapTestPurchaseVerifier.TOKEN_PREFIX + "GOOGLE_PLAY|ORD|sku|" + user + ".00";
+        String orderNo = "ORD-LIVE-BLOCK";
+        String productId = "sku";
+        String token = verifier.mintToken(IapChannel.GOOGLE_PLAY, orderNo, productId, user);
         assertFalse(verifier.permitsToken("LIVE", token));
         var command = new StorePurchaseVerifier.VerifyStorePurchaseCommand(
-                user, "ORD", "sku", token, null, "LIVE");
+                user, orderNo, productId, token, null, "LIVE");
         var result = verifier.tryVerify(IapChannel.GOOGLE_PLAY, command);
         assertEquals("TEST_VERIFIER_DISABLED", result.failureCode());
     }

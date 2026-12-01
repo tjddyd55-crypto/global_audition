@@ -78,6 +78,9 @@ public class IapTestPurchaseVerifier implements StorePurchaseVerifier {
             return StorePurchaseVerification.rejected("TEST_VERIFIER_DISABLED");
         }
         String token = command.purchaseToken();
+        if (!permitsToken(command.environment(), token)) {
+            return StorePurchaseVerification.rejected("TEST_VERIFIER_DISABLED");
+        }
         if (token == null || !token.startsWith(TOKEN_PREFIX)) {
             return StorePurchaseVerification.rejected("TEST_TOKEN_FORMAT");
         }
