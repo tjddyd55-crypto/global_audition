@@ -25,25 +25,87 @@ Mobile (expo-iap) → POST /api/iap/orders → payment_orders (READY)
 - 상품 매핑: `iap_store_products` (내부 package ↔ 스토어 product ID).
 - 멱등성: `iap_store_receipts (channel, store_transaction_id)` 유니크, purchase token 유니크.
 
-## DB
+## DB (Flyway)
 
-- **V90__in_app_purchase.sql** — 신규 전용. 기존 Flyway 변경 없음.
+| 버전 | 파일 | 비고 |
+|------|------|------|
+| V90 | `V90__in_app_purchase.sql` | IAP 테이블·프로바이더 시드 (develop 최신과 중복 없음) |
+| V91 | `V91__iap_refund_settlement.sql` | 환불·정산·웹훅 로그 |
+| (develop) | V89까지 공통 | PR #212 번역은 Flyway 없음 (V95+는 별도 PR) |
 
-## 환경 변수 (값은 Railway secret 등에만 저장)
+## 서버 환경 변수 (이름만, 값은 Railway secret 등)
 
-| 변수 | 용도 |
-|------|------|
-| `APP_IAP_TEST_ENABLED` | Dev TEST IAP 주문 허용 (기본 true, production 에서는 false 권장) |
-| `APP_IAP_LIVE_ENABLED` | LIVE IAP (기본 **false**, 승인 없이 LIVE 불가) |
-| `APP_IAP_TEST_VERIFIER_ENABLED` | CI/Dev 전용 HMAC 테스트 검증기 |
-| `APP_IAP_TEST_SIGNING_SECRET` | 테스트 토큰 서명 |
-| `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` | Play Developer API (Android Publisher) |
-| `APPLE_IAP_KEY_ID` | App Store Connect API 키 |
-| `APPLE_IAP_ISSUER_ID` | Issuer ID |
-| `APPLE_IAP_PRIVATE_KEY` | .p8 PEM (한 줄 이스케이프) |
-| `APPLE_IAP_SANDBOX` | Sandbox API 사용 여부 (기본 true) |
-| `APP_IAP_ANDROID_PACKAGE` | 기본 `com.globalaudition.app` |
-| `APP_IAP_APPLE_BUNDLE_ID` | 기본 `com.globalaudition.app` |
+Spring `app.iap.*` → 환경 변수는 `APP_IAP_*` (kebab는 `_`).
+
+### IAP 플래그·식별자 (`IapGuardProperties` / `IapEnvironmentGuard`)
+
+| 환경 변수 | Spring 키 | 용도 | Dev | Prod |
+|-----------|-----------|------|-----|------|
+| `APP_IAP_TEST_ENABLED` | `app.iap.test.enabled` | TEST 환경 IAP 주문 허용 | 권장 true (TEST 검증기·Dev) | **false** 권장 |
+| `APP_IAP_LIVE_ENABLED` | `app.iap.live.enabled` | LIVE 스토어 IAP (기본 false) | false | 승인 후에만 true |
+| `APP_IAP_TEST_VERIFIER_ENABLED` | `app.iap.test-verifier-enabled` | HMAC TEST-IAP 검증기 | true (CI/Dev) | **false** (fail-closed) |
+| `APP_IAP_TEST_SIGNING_SECRET` | `app.iap.test-signing-secret` | TEST 토큰 HMAC 시크릿 | CI/Dev secret | 설정 금지 |
+| `APP_IAP_ANDROID_PACKAGE` | `app.iap.android-package-name` | Play 패키지 검증 (`com.globalaudition.app`) | 동일 | 동일 |
+| `APP_IAP_APPLE_BUNDLE_ID` | `app.iap.apple-bundle-id` | StoreKit bundleId 검증 | 동일 | 동일 |
+| `APP_IAP_VOIDED_POLL_ENABLED` | `app.iap.voided-poll.enabled` | Voided Purchases 스케줄 폴링 | 선택 true | 운영 정책 |
+| `APP_IAP_VOIDED_POLL_DELAY_MS` | `app.iap.voided-poll.delay-ms` | 폴링 간격 (기본 300000) | 선택 | 선택 |
+
+### Google Play
+
+| 환경 변수 | 용도 | Dev | Prod |
+|-----------|------|-----|------|
+| `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` | Android Publisher API 서비스 계정 JSON (전체) | Sandbox/내부 테스트용 계정 | 프로덕션 Play 앱 연동 계정 |
+| `GOOGLE_PUBSUB_AUDIENCE` | RTDN Pub/Sub push `Authorization: Bearer` 검증 대상. **비우면** push Bearer 검사 생략 | 비움 또는 Dev audience | **필수** 권장 |
+| `APP_IAP_ANDROID_PACKAGE` | RTDN·구매 검증 packageName (위와 동일) | ○ | ○ |
+
+Play Console 측(서버 env 아님): RTDN → Pub/Sub 토픽 구독, push URL `POST /api/payments/webhooks/GOOGLE_PLAY`.
+
+### Apple App Store
+
+| 환경 변수 | 용도 | Dev | Prod |
+|-----------|------|-----|------|
+| `APPLE_IAP_KEY_ID` | App Store Connect API 키 ID | Sandbox 키 | 프로덕션 키 (분리 권장) |
+| `APPLE_IAP_ISSUER_ID` | Issuer ID | ○ | ○ |
+| `APPLE_IAP_PRIVATE_KEY` | .p8 PEM (개행 `\n` 이스케이프) | ○ | ○ |
+| `APPLE_IAP_SANDBOX` | `true` → StoreKit **Sandbox** API 호스트 | **true** | **false** (LIVE 승인 후) |
+| `APP_IAP_APPLE_BUNDLE_ID` | 거래 JWS `bundleId` 검증 | ○ | ○ |
+
+App Store Connect 측(서버 env 아님): **appAppleId**(앱 숫자 ID), Consumable SKU, Server Notifications V2 URL `POST /api/payments/webhooks/APPLE_IAP`. 현재 백엔드 코드는 **appAppleId를 읽지 않음** — 콘솔·TestFlight 설정용.
+
+### 결제·런타임 (IAP와 함께 쓰는 기존 변수)
+
+| 환경 변수 | IAP 관련 용도 | Dev | Prod |
+|-----------|---------------|-----|------|
+| `RAILWAY_ENVIRONMENT_NAME` | `production` 판정 → TEST-IAP·MOCK 차단 | `development` | `production` |
+| `APP_PAYMENT_MOCK_ALLOWED` | MOCK PG (IAP와 별 채널) | Dev true 가능 | false |
+| `APP_PAYMENT_MINOR_PAID_PURCHASE_ALLOWED` | 미성년 유료 구매 (IAP `createOrder` 동일 가드) | 정책 기본 false | false |
+
+비밀값은 로그·관리자 UI·Git에 넣지 않는다.
+
+## 스토어 상품 ID 매핑안 (가격·지급량 변경 금지)
+
+**원칙**
+
+1. **슈퍼관리자 → 크레딧 패키지** (`credit_packages`)에 이미 있는 `price`(정수 USD), `credits`, `bonus_credits`, `sort_order`를 그대로 사용한다.
+2. 스토어 실제 판매 가격·세금·현지 통화는 **Play/App Store 콘솔**이 권위이며, 서버·관리자 USD는 참고만 한다 (1 USD ≈ 1 유상 CREDIT 정책, V43).
+3. 등록 후 **결제 관리 → 인앱 상품 매핑** (`iap_store_products`)에서 내부 `credit_package_id` ↔ 스토어 product ID를 연결한다.
+4. 아래 스토어 ID는 **제안 명명**이다. 콘솔에 이미 다른 ID가 있으면 그 ID를 매핑 테이블에 넣고, 제안 ID로 가격·수량을 바꾸지 않는다.
+
+**표준 패키지 (관리자에 `price` = `credits` 이고 bonus=0 인 행이 있을 때)**
+
+| 관리자 기준 (예시) | price USD | 지급 CREDIT | bonus | Google Play product ID (제안) | Apple product ID (제안) |
+|--------------------|-----------|-------------|-------|--------------------------------|-------------------------|
+| 1 크레딧 패키지 | 1 | 1 | 0 | `ga_credits_001` | `ga_credits_001` |
+| 3 크레딧 패키지 | 3 | 3 | 0 | `ga_credits_003` | `ga_credits_003` |
+| 5 크레딧 패키지 | 5 | 5 | 0 | `ga_credits_005` | `ga_credits_005` |
+| 10 크레딧 패키지 | 10 | 10 | 0 | `ga_credits_010` | `ga_credits_010` |
+| 20 크레딧 패키지 | 20 | 20 | 0 | `ga_credits_020` | `ga_credits_020` |
+| 50 크레딧 패키지 | 50 | 50 | 0 | `ga_credits_050` | `ga_credits_050` |
+| 100 크레딧 패키지 | 100 | 100 | 0 | `ga_credits_100` | `ga_credits_100` |
+
+**보너스 포함 패키지** (`bonus_credits` > 0): 위 ID에 `_b{bonus}` 접미사를 붙이거나, 관리자 `name`을 반영한 ID를 쓰되 **지급 credits+bonus는 관리자 값과 동일**하게 유지한다.
+
+**확인 절차**: `GET /api/credit-packages` 또는 Dev DB → active 패키지 목록 → 위 표에서 없는 금액은 **새 행 추가 금지**, 기존 행만 매핑.
 
 ## 관리자
 
