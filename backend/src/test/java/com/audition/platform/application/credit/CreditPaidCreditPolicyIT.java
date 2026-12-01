@@ -46,8 +46,9 @@ class CreditPaidCreditPolicyIT {
                 VALUES (?, ?, 'x', 'APPLICANT', ?, ?, ?, 'AC', '1990-01-01')
                 """, userId, "paid-exp-" + userId + "@test", "u-" + userId, "u", "u");
         UUID packageId = UUID.randomUUID();
-        jdbc.update("INSERT INTO credit_packages (id, name, price, credits, bonus_credits) VALUES (?, ?, 5, 5, 0)",
-                packageId, "policy-pkg", 5);
+        jdbc.update(
+                "INSERT INTO credit_packages (id, name, price, credits, bonus_credits) VALUES (?, ?, ?, ?, 0)",
+                packageId, "policy-pkg", 5L, 5L);
         UUID paymentId = UUID.randomUUID();
         jdbc.update("""
                 INSERT INTO payment_orders (

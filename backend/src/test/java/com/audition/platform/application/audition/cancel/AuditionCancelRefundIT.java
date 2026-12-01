@@ -19,7 +19,6 @@ import com.audition.platform.application.points.PointsService;
 import com.audition.platform.domain.payment.PaymentOrderRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -79,6 +78,7 @@ class AuditionCancelRefundIT {
     @Autowired private ContractService contracts;
     @Autowired private AttributionService attributions;
     @Autowired private SettlementService settlements;
+    @Autowired private ApplicationRefundProperties refundProperties;
     @Autowired private JdbcCreditLotStore lots;
 
     private long originalFee;
@@ -536,7 +536,7 @@ class AuditionCancelRefundIT {
         UUID appA = submit.submitApplication(request(audition)).getId();
         jdbc.update("""
                 INSERT INTO application_refunds (
-                    id, application_id, audition_id, initiated_by, status, payment_rail,
+                    id, application_id, audition_id, initiated_by_user_id, status, payment_rail,
                     credit_paid_restored, credit_free_restored, point_amount_restored, completed_at, created_at, updated_at
                 ) VALUES (?, ?, ?, ?, 'SUCCEEDED', 'CREDIT', 0, 1, 0, NOW(), NOW(), NOW())
                 """, UUID.randomUUID(), appA, audition, agency);
@@ -557,11 +557,11 @@ class AuditionCancelRefundIT {
         assertEquals(legacyRestore, kept.toInstant());
     }
 
-    @Nested
-    @TestPropertySource(properties = "app.application-refund.paid-lot-extension-days=365")
-    class PaidLotExtensionDaysOverride {
-        @Test
-        void paidLotRestoreOccurredAtHonorsExtensionDays() {
+    @Test
+    void paidLotRestoreOccurredAtHonorsExtensionDays() {
+        int previous = refundProperties.getPaidLotExtensionDays();
+        refundProperties.setPaidLotExtensionDays(365);
+        try {
             setFee(3);
             UUID agency = user("agency-ext", "AGENCY");
             UUID applicant = user("app-ext", "APPLICANT");
@@ -585,10 +585,16 @@ class AuditionCancelRefundIT {
                     """, Timestamp.class);
             assertNotNull(restoreAt);
             assertFalse(restoreAt.toInstant().isBefore(minAllowed));
+        } finally {
+            refundProperties.setPaidLotExtensionDays(previous);
         }
+    }
 
-        @Test
-        void freeRefundRestoreStaysNearNowWhenPaidExtensionConfigured() {
+    @Test
+    void freeRefundRestoreStaysNearNowWhenPaidExtensionConfigured() {
+        int previous = refundProperties.getPaidLotExtensionDays();
+        refundProperties.setPaidLotExtensionDays(365);
+        try {
             setFee(2);
             UUID agency = user("agency-free-ext", "AGENCY");
             UUID applicant = user("app-free-ext", "APPLICANT");
@@ -606,6 +612,8 @@ class AuditionCancelRefundIT {
             assertNotNull(freeRestore);
             assertFalse(freeRestore.toInstant().isBefore(beforeCancel.minusSeconds(5)));
             assertFalse(freeRestore.toInstant().isAfter(afterCancel.plusSeconds(5)));
+        } finally {
+            refundProperties.setPaidLotExtensionDays(previous);
         }
     }
 
