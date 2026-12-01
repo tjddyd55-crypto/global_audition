@@ -102,6 +102,36 @@ class IapRefundAndWebhookIT {
     }
 
     @Test
+    void appleRefundResolvesByOriginalTransactionId() throws Exception {
+        jdbc.update("UPDATE payment_provider_configs SET enabled = TRUE WHERE id = 'APPLE_IAP'");
+        user = applicant();
+        seedPackageApple();
+        as(user, "APPLICANT");
+        Map<String, Object> order = iap.createOrder(user, pkg, IapChannel.APPLE_IAP);
+        String orderNo = (String) order.get("orderNo");
+        String productId = "credits_3_apple";
+        String token = testVerifier.mintToken(IapChannel.APPLE_IAP, orderNo, productId, user);
+        iap.verifyPurchase(user, orderNo, IapChannel.APPLE_IAP, productId, token, null);
+        String storeTx = jdbc.queryForObject(
+                "SELECT store_transaction_id FROM iap_store_receipts WHERE user_id = ? LIMIT 1",
+                String.class,
+                user);
+        String txPayload = objectMapper.writeValueAsString(java.util.Map.of(
+                "transactionId", "apple-renew-tx",
+                "originalTransactionId", storeTx,
+                "productId", productId));
+        String signedTx = appleJws.mintTestJws(txPayload);
+        String payload = objectMapper.writeValueAsString(java.util.Map.of(
+                "notificationType", "REFUND",
+                "notificationUUID", "notif-orig-tx",
+                "data", java.util.Map.of("signedTransactionInfo", signedTx)));
+        String signedPayload = appleJws.mintTestJws(payload);
+        String body = objectMapper.writeValueAsString(java.util.Map.of("signedPayload", signedPayload));
+        Map<String, Object> res = apple.receive(body);
+        assertEquals("APPLIED", res.get("status"));
+    }
+
+    @Test
     void appleRefundWebhookUsesTestJws() throws Exception {
         jdbc.update("UPDATE payment_provider_configs SET enabled = TRUE WHERE id = 'APPLE_IAP'");
         user = applicant();
