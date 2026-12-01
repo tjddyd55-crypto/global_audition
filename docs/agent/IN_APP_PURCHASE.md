@@ -66,7 +66,7 @@ Mobile (expo-iap) → POST /api/iap/orders → payment_orders (READY)
 ## 테스트
 
 - **단위**: `IapTestPurchaseVerifierTest` (서명 검증)
-- **통합**: `IapPaymentFlowIT` (Postgres + TEST 서명 검증기, 중복 지급 방지)
+- **통합**: `IapPaymentFlowIT`, `IapRefundAndWebhookIT`, `IapSecurityIT`, `IapMinorPaymentBlockIT` (Postgres + TEST 검증기)
 - **실기기 Sandbox**: Galaxy S25 / iOS **NOT TESTED** — 스토어 계정·상품 없음
 
 ## Bugbot
