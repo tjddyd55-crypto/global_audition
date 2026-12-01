@@ -15,7 +15,10 @@ app:
     allowed-origins: "${APP_CORS_ALLOWED_ORIGINS:https://frontend-develop-3d3e.up.railway.app}"
   application-refund:
     voluntary-refund-enabled: false
-    paid-lot-extension-days: ${APP_APPLICATION_REFUND_PAID_LOT_EXTENSION_DAYS:365}
+    # 유상 크레딧 달력 만료(0=비활성, 초기 운영 기본). 신규 구매·취소 반환 lot 동일.
+    paid-credit-expiry-days: ${APP_APPLICATION_REFUND_PAID_CREDIT_EXPIRY_DAYS:0}
+    # 유상 복원 lot replay 순서 조정만(만료 아님). 0=연장 없음(기본).
+    paid-lot-extension-days: ${APP_APPLICATION_REFUND_PAID_LOT_EXTENSION_DAYS:0}
   # 이미지: Cloudflare R2(S3 호환). R2_* 우선, 운영 레거시 AWS_* / AWS_S3_* 변수로 폴백.
   # 필요: endpoint, bucket, 공개 URL, access key, secret key, region(서명용; auto 권장).
   # 업로드는 브라우저→백엔드 API→R2 만 허용 — 브라우저가 R2에 직접 PUT하지 않으므로 R2 버킷 CORS는 불필요(미설정 권장).

@@ -35,7 +35,27 @@ function readPath(tree: unknown, dotted: string): unknown {
   }, tree)
 }
 
+const kmCancelKeys = [
+  'agency.cancelAuditionTitle',
+  'myApplications.refundSummary',
+  'notifications.auditionCancelRefundBody',
+] as const
+
 describe('audition cancel refund i18n', () => {
+  it('km and uz are localized (not English placeholders)', () => {
+  for (const [locale, tree] of [
+      ['km', km],
+      ['uz', uz],
+    ] as const) {
+      for (const key of kmCancelKeys) {
+        const localized = String(readPath(tree, key))
+        const english = String(readPath(en, key))
+        expect(localized).not.toBe(english)
+        expect(localized.length).toBeGreaterThan(0)
+      }
+    }
+  })
+
   it('defines cancel-refund copy in all eight UI catalogs', () => {
     for (const [locale, tree] of catalogs) {
       for (const key of requiredKeys) {
