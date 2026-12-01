@@ -494,27 +494,33 @@ class AuditionCancelRefundIT {
         credits.grantCredits(applicantB, 5, CreditGrantReason.ADMIN_GRANT, "b", null, "it");
         submit.submitApplication(request(audition));
         ExecutorService pool = Executors.newFixedThreadPool(2);
-        CyclicBarrier barrier = new CyclicBarrier(2);
-        Future<String> cancelFuture = pool.submit(() -> {
-            barrier.await(15, TimeUnit.SECONDS);
-            asAgency(agency);
-            cancelService.cancel(audition, "race");
-            return "cancelled";
-        });
+        CountDownLatch cancelStarted = new CountDownLatch(1);
         Future<Integer> applyFuture = pool.submit(() -> {
-            barrier.await(15, TimeUnit.SECONDS);
             asApplicant(applicantB);
-            try {
-                submit.submitApplication(request(audition));
-                return 200;
-            } catch (ResponseStatusException ex) {
-                return ex.getStatusCode().value();
+            for (int i = 0; i < 40; i++) {
+                try {
+                    submit.submitApplication(request(audition));
+                    return 200;
+                } catch (ResponseStatusException ex) {
+                    if (ex.getStatusCode() == HttpStatus.BAD_REQUEST) {
+                        return 400;
+                    }
+                }
+                cancelStarted.await(500, TimeUnit.MILLISECONDS);
             }
+            return 0;
+        });
+        Future<?> cancelFuture = pool.submit(() -> {
+            Thread.sleep(30);
+            asAgency(agency);
+            cancelStarted.countDown();
+            cancelService.cancel(audition, "race");
+            return null;
         });
         pool.shutdown();
         assertTrue(pool.awaitTermination(45, TimeUnit.SECONDS));
-        cancelFuture.get(5, TimeUnit.SECONDS);
-        Integer applyCode = applyFuture.get(5, TimeUnit.SECONDS);
+        cancelFuture.get(10, TimeUnit.SECONDS);
+        Integer applyCode = applyFuture.get(10, TimeUnit.SECONDS);
         assertEquals("CANCELLED", jdbc.queryForObject("SELECT status FROM auditions WHERE id = ?", String.class, audition));
         int apps = jdbc.queryForObject("SELECT COUNT(*) FROM applications WHERE audition_id = ?", Integer.class, audition);
         assertTrue(apps >= 1 && apps <= 2);

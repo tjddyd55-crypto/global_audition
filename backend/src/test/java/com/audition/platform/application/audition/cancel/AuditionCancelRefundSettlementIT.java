@@ -161,6 +161,7 @@ class AuditionCancelRefundSettlementIT {
         settlements.approve(ctx.settlementId());
         asAgency(ctx.owner());
         cancelService.cancel(ctx.audition(), "dashboard");
+        asSuper(ctx.hq());
         SettlementView frozen = settlements.calculate(COUNTRY, ctx.contractId(), "2026-10");
         CountryWorkspaceService.Metrics metrics = workspace.metrics(COUNTRY, "2026-10");
         assertEquals(frozen.targetRevenueUsd(), metrics.feePerformanceUsd());
@@ -196,7 +197,7 @@ class AuditionCancelRefundSettlementIT {
         asSuper(hq);
         attributions.reconcileApplyUses();
         SettlementView stored = settlements.calculate(COUNTRY, contract.id(), "2026-10");
-        return new PaidApplyContext(owner, audition, contract.id(), stored.id());
+        return new PaidApplyContext(hq, owner, audition, contract.id(), stored.id());
     }
 
     private int countRefundAttributions(UUID auditionId) {
@@ -213,7 +214,7 @@ class AuditionCancelRefundSettlementIT {
         return count == null ? 0 : count;
     }
 
-    private record PaidApplyContext(UUID owner, UUID audition, UUID contractId, UUID settlementId) {}
+    private record PaidApplyContext(UUID hq, UUID owner, UUID audition, UUID contractId, UUID settlementId) {}
 
     private void placeAuditionApplyUseInOctober(UUID applicantId) {
         int updated = jdbc.update("""
