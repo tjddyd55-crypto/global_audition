@@ -20,8 +20,10 @@ class IapTestPurchaseVerifierTest {
         MockEnvironment env = new MockEnvironment()
                 .withProperty("app.payment.mock.allowed", "true")
                 .withProperty("RAILWAY_ENVIRONMENT_NAME", "development");
-        IapEnvironmentGuard iapGuard = new IapEnvironmentGuard(new PaymentEnvironmentGuard(env), true, false);
-        IapTestPurchaseVerifier verifier = new IapTestPurchaseVerifier(properties, iapGuard, new ObjectMapper());
+        PaymentEnvironmentGuard paymentGuard = new PaymentEnvironmentGuard(env);
+        IapEnvironmentGuard iapGuard = new IapEnvironmentGuard(paymentGuard, true, false);
+        IapTestPurchaseVerifier verifier =
+                new IapTestPurchaseVerifier(properties, iapGuard, paymentGuard, new ObjectMapper());
         UUID user = UUID.randomUUID();
         String orderNo = "ORD-TEST";
         String productId = "credits_3";

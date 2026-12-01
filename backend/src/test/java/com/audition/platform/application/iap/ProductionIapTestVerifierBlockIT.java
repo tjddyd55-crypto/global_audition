@@ -1,37 +1,39 @@
 package com.audition.platform.application.iap;
 
 import com.audition.platform.application.payment.PaymentEnvironmentGuard;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.TestPropertySource;
+import org.springframework.mock.env.MockEnvironment;
 
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
-@TestPropertySource(properties = {
-        "spring.datasource.url=${TEST_DB_URL:jdbc:postgresql://localhost:5432/audition_engine_test}",
-        "spring.datasource.username=${TEST_DB_USER:postgres}",
-        "spring.datasource.password=${TEST_DB_PASSWORD:postgres}",
-        "audition.voting-db-verify=false",
-        "app.translation.queue.enabled=false",
-        "RAILWAY_ENVIRONMENT_NAME=production",
-        "app.payment.mock.allowed=true",
-        "app.iap.test-verifier.enabled=true",
-        "app.iap.test-signing-secret=must-not-work",
-        "app.iap.live.enabled=true",
-})
+/**
+ * Production must never accept TEST-IAP tokens even if misconfigured properties enable the verifier.
+ */
 class ProductionIapTestVerifierBlockIT {
-
-    @Autowired private IapTestPurchaseVerifier testVerifier;
-    @Autowired private PaymentEnvironmentGuard paymentGuard;
 
     @Test
     void productionBlocksTestVerifierEvenIfConfigured() {
+        MockEnvironment env = new MockEnvironment()
+                .withProperty("app.payment.mock.allowed", "true")
+                .withProperty("RAILWAY_ENVIRONMENT_NAME", "production")
+                .withProperty("app.iap.test.enabled", "true")
+                .withProperty("app.iap.live.enabled", "true");
+        PaymentEnvironmentGuard paymentGuard = new PaymentEnvironmentGuard(env);
         assertTrue(paymentGuard.production());
+
+        IapGuardProperties properties = new IapGuardProperties();
+        properties.setTestVerifierEnabled(true);
+        properties.setTestSigningSecret("must-not-work");
+        properties.setLiveEnabled(true);
+
+        IapEnvironmentGuard iapGuard = new IapEnvironmentGuard(paymentGuard, true, true);
+        IapTestPurchaseVerifier testVerifier =
+                new IapTestPurchaseVerifier(properties, iapGuard, paymentGuard, new ObjectMapper());
+
         assertFalse(testVerifier.permitsTestVerifier());
         assertFalse(testVerifier.active());
         String token = IapTestPurchaseVerifier.TOKEN_PREFIX + "x.y";

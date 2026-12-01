@@ -1,5 +1,6 @@
 package com.audition.platform.application.iap;
 
+import com.audition.platform.application.payment.PaymentEnvironmentGuard;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.springframework.stereotype.Component;
@@ -22,12 +23,17 @@ public class IapTestPurchaseVerifier implements StorePurchaseVerifier {
 
     private final IapGuardProperties properties;
     private final IapEnvironmentGuard environmentGuard;
+    private final PaymentEnvironmentGuard paymentEnvironmentGuard;
     private final ObjectMapper objectMapper;
 
     public IapTestPurchaseVerifier(
-            IapGuardProperties properties, IapEnvironmentGuard environmentGuard, ObjectMapper objectMapper) {
+            IapGuardProperties properties,
+            IapEnvironmentGuard environmentGuard,
+            PaymentEnvironmentGuard paymentEnvironmentGuard,
+            ObjectMapper objectMapper) {
         this.properties = properties;
         this.environmentGuard = environmentGuard;
+        this.paymentEnvironmentGuard = paymentEnvironmentGuard;
         this.objectMapper = objectMapper;
     }
 
@@ -41,14 +47,20 @@ public class IapTestPurchaseVerifier implements StorePurchaseVerifier {
     }
 
     public boolean permitsTestVerifier() {
-        if (properties.isLiveEnabled()) {
+        if (paymentEnvironmentGuard.production()) {
             return false;
         }
-        return properties.isTestVerifierEnabled()
-                && environmentGuard.testCheckoutAllowed()
-                && !environmentGuard.liveCheckoutAllowed()
-                && properties.getTestSigningSecret() != null
-                && !properties.getTestSigningSecret().isBlank();
+        if (!properties.isTestVerifierEnabled()) {
+            return false;
+        }
+        if (!environmentGuard.testCheckoutAllowed()) {
+            return false;
+        }
+        if (environmentGuard.liveCheckoutAllowed()) {
+            return false;
+        }
+        String secret = properties.getTestSigningSecret();
+        return secret != null && !secret.isBlank();
     }
 
     public boolean permitsToken(String environment, String purchaseToken) {

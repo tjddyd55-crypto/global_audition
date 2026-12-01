@@ -9,6 +9,7 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class IapTestVerifierLiveBlockTest {
 
@@ -18,14 +19,14 @@ class IapTestVerifierLiveBlockTest {
         properties.setTestVerifierEnabled(true);
         properties.setTestSigningSecret("secret");
         properties.setLiveEnabled(true);
-        IapEnvironmentGuard iapGuard = new IapEnvironmentGuard(
-                new PaymentEnvironmentGuard(new MockEnvironment()
-                        .withProperty("app.payment.mock.allowed", "true")
-                        .withProperty("RAILWAY_ENVIRONMENT_NAME", "development")),
-                true,
-                true);
-        IapTestPurchaseVerifier verifier = new IapTestPurchaseVerifier(properties, iapGuard, new ObjectMapper());
-        assertFalse(verifier.permitsTestVerifier());
+        MockEnvironment env = new MockEnvironment()
+                .withProperty("app.payment.mock.allowed", "true")
+                .withProperty("RAILWAY_ENVIRONMENT_NAME", "development");
+        PaymentEnvironmentGuard paymentGuard = new PaymentEnvironmentGuard(env);
+        IapEnvironmentGuard iapGuard = new IapEnvironmentGuard(paymentGuard, true, true);
+        IapTestPurchaseVerifier verifier =
+                new IapTestPurchaseVerifier(properties, iapGuard, paymentGuard, new ObjectMapper());
+        assertTrue(verifier.permitsTestVerifier());
         UUID user = UUID.randomUUID();
         String token = IapTestPurchaseVerifier.TOKEN_PREFIX + "GOOGLE_PLAY|ORD|sku|" + user + ".00";
         assertFalse(verifier.permitsToken("LIVE", token));
