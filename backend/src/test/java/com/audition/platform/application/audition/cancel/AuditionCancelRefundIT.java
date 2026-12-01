@@ -542,9 +542,9 @@ class AuditionCancelRefundIT {
                 """, UUID.randomUUID(), appA, audition, agency);
         jdbc.update("""
                 INSERT INTO application_credit_refund_restores (
-                    id, application_id, source_use_transaction_id, bucket, credits, payment_order_id, cash_usd, occurred_at, created_at
+                    id, application_id, usage_credit_transaction_id, bucket, credits, payment_order_id, cash_usd, occurred_at
                 ) VALUES (?, ?, (SELECT id FROM credit_transactions WHERE user_id = ? AND type = 'USE' LIMIT 1),
-                    'FREE', 1, NULL, NULL, ?, NOW())
+                    'FREE', 1, NULL, NULL, ?)
                 """, UUID.randomUUID(), appA, applicantA, Timestamp.from(legacyRestore));
         asApplicant(applicantB);
         credits.grantCredits(applicantB, 1, CreditGrantReason.ADMIN_GRANT, "b", agency, "it");
