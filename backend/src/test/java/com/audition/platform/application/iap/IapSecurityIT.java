@@ -29,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
         "RAILWAY_ENVIRONMENT_NAME=development",
         "app.payment.mock.allowed=true",
         "app.iap.test.enabled=true",
-        "app.iap.test-verifier.enabled=true",
+        "app.iap.test-verifier-enabled=true",
         "app.iap.test-signing-secret=it-iap-signing-secret",
 })
 class IapSecurityIT {

@@ -39,6 +39,5 @@ app:
       enabled: true
     live:
       enabled: false
-    test-verifier:
-      enabled: true
+    test-verifier-enabled: true
     test-signing-secret: it-iap-signing-secret
