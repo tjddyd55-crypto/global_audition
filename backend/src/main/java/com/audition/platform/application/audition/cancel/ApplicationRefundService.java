@@ -30,6 +30,10 @@ import java.util.UUID;
 @Service
 public class ApplicationRefundService {
 
+    /** 취소 미리보기·실행 공통 추정(읽기 전용). */
+    public record RefundEstimate(
+            boolean refundable, long paidCredits, long freeCredits, long points, long settlementAdjustmentUsd) {}
+
     public static final String NOTIFICATION_TYPE = "AUDITION_CANCEL_REFUND";
     private static final Set<String> FROZEN_SETTLEMENT =
             Set.of("UNDER_REVIEW", "APPROVED", "PAID", "ADJUSTMENT_REQUIRED");
@@ -60,6 +64,44 @@ public class ApplicationRefundService {
         this.org = org;
         this.notifications = notifications;
         this.properties = properties;
+    }
+
+    @Transactional(readOnly = true)
+    public RefundEstimate estimateRefund(UUID applicationId, UUID auditionId) {
+        if (paidWithPoints(applicationId)) {
+            Long amount = jdbc.queryForObject("""
+                    SELECT ABS(amount) FROM point_entries
+                    WHERE kind = 'AUDITION_APPLY' AND reference_id = ? LIMIT 1
+                    """, Long.class, applicationId);
+            long pts = amount == null ? 0 : amount;
+            return new RefundEstimate(pts > 0, 0, 0, pts, 0);
+        }
+        UUID applicantId = jdbc.queryForObject(
+                "SELECT applicant_id FROM applications WHERE id = ?", UUID.class, applicationId);
+        Optional<UseRow> use = findCreditUse(applicantId, auditionId);
+        if (use.isEmpty()) {
+            return new RefundEstimate(false, 0, 0, 0, 0);
+        }
+        UseRow row = use.get();
+        if (row.credits() <= 0) {
+            return new RefundEstimate(false, 0, 0, 0, 0);
+        }
+        long paid = 0;
+        long free = 0;
+        List<AllocRow> allocations = loadAllocations(row.id());
+        if (allocations.isEmpty()) {
+            free = row.credits();
+        } else {
+            for (AllocRow alloc : allocations) {
+                if ("PAID".equals(alloc.bucket())) {
+                    paid += alloc.credits();
+                } else {
+                    free += alloc.credits();
+                }
+            }
+        }
+        long settlementAdj = estimateSettlementAdjustmentUsd(row.id(), applicationId, row.appliedFeeUsd());
+        return new RefundEstimate(true, paid, free, 0, settlementAdj);
     }
 
     @Transactional
@@ -148,6 +190,33 @@ public class ApplicationRefundService {
         recordSalesRefundIfNeeded(row.id(), applicationId, auditionId, row.appliedFeeUsd(), initiatedBy);
         lots.rebuild();
         return new RefundOutcome("CREDIT", creditTxId, null, paid, free, 0);
+    }
+
+    private long estimateSettlementAdjustmentUsd(UUID useTxId, UUID applicationId, Long appliedFeeUsd) {
+        if (appliedFeeUsd == null || appliedFeeUsd <= 0) {
+            return 0;
+        }
+        List<RevenueRow> revenues = jdbc.query("""
+                SELECT attributed_country, contract_id, occurred_at
+                FROM revenue_attributions
+                WHERE credit_transaction_id = ? AND line_kind = 'REVENUE' AND recognition = 'SALES'
+                """, (rs, n) -> new RevenueRow(
+                null, null, rs.getString("attributed_country"), rs.getObject("contract_id", UUID.class), null,
+                null, null, rs.getTimestamp("occurred_at").toInstant()), useTxId);
+        if (revenues.isEmpty()) {
+            return 0;
+        }
+        RevenueRow rev = revenues.get(0);
+        if (rev.contractId() == null || rev.country() == null) {
+            return 0;
+        }
+        YearMonth month = YearMonth.from(rev.occurredAt().atZone(ZoneOffset.UTC).toLocalDate());
+        Optional<SettlementRow> settlement =
+                settlements.findSettlement(rev.country(), rev.contractId(), month.toString());
+        if (settlement.isPresent() && FROZEN_SETTLEMENT.contains(settlement.get().status())) {
+            return -appliedFeeUsd;
+        }
+        return 0;
     }
 
     private void recordSalesRefundIfNeeded(

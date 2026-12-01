@@ -1,8 +1,6 @@
 package com.audition.platform.application.audition.cancel;
 
-import com.audition.platform.application.credit.CreditPolicyKey;
 import com.audition.platform.application.credit.CreditService;
-import com.audition.platform.application.points.PointPolicies;
 import com.audition.platform.application.org.JdbcOrgStore;
 import com.audition.platform.application.round.AuditionManageAccess;
 import com.audition.platform.domain.audition.Audition;
@@ -26,8 +24,6 @@ public class AuditionCancelService {
     private final AuditionManageAccess access;
     private final ApplicationRefundService refunds;
     private final JdbcTemplate jdbc;
-    private final CreditService credits;
-    private final PointPolicies pointPolicies;
     private final JdbcOrgStore org;
 
     public AuditionCancelService(
@@ -35,15 +31,11 @@ public class AuditionCancelService {
             AuditionManageAccess access,
             ApplicationRefundService refunds,
             JdbcTemplate jdbc,
-            CreditService credits,
-            PointPolicies pointPolicies,
             JdbcOrgStore org) {
         this.auditions = auditions;
         this.access = access;
         this.refunds = refunds;
         this.jdbc = jdbc;
-        this.credits = credits;
-        this.pointPolicies = pointPolicies;
         this.org = org;
     }
 
@@ -57,14 +49,16 @@ public class AuditionCancelService {
         long creditPaid = 0;
         long creditFree = 0;
         long points = 0;
+        long settlementAdj = 0;
         int refundTargets = 0;
         for (ApplicationRow app : apps) {
-            RefundEstimate est = estimate(app);
+            ApplicationRefundService.RefundEstimate est = refunds.estimateRefund(app.id(), auditionId);
             if (est.refundable()) {
                 refundTargets++;
                 creditPaid += est.paidCredits();
                 creditFree += est.freeCredits();
                 points += est.points();
+                settlementAdj += est.settlementAdjustmentUsd();
             }
         }
         return new AuditionCancelPreview(
@@ -74,7 +68,7 @@ public class AuditionCancelService {
                 creditPaid,
                 creditFree,
                 points,
-                0L,
+                settlementAdj,
                 audition.getTitle());
     }
 
@@ -116,42 +110,6 @@ public class AuditionCancelService {
         return new AuditionCancelResult(auditionId, succeeded, failed, reason.trim());
     }
 
-    private RefundEstimate estimate(ApplicationRow app) {
-        if (paidWithPoints(app.id())) {
-            long pts = pointPolicies.settings().auditionCost();
-            return new RefundEstimate(pts > 0, 0, 0, pts);
-        }
-        long feeCredits = creditsFromPolicy();
-        if (feeCredits <= 0) {
-            return new RefundEstimate(false, 0, 0, 0);
-        }
-        if (!hasCreditUse(app.applicantId(), app.auditionId())) {
-            return new RefundEstimate(false, 0, 0, 0);
-        }
-        return new RefundEstimate(true, feeCredits, 0, 0);
-    }
-
-    private long creditsFromPolicy() {
-        return credits.getPolicyPublicSnapshot(CreditPolicyKey.AUDITION_APPLY).getApplicationFeeCredits();
-    }
-
-    private boolean hasCreditUse(UUID userId, UUID auditionId) {
-        Boolean exists = jdbc.queryForObject("""
-                SELECT EXISTS(
-                    SELECT 1 FROM credit_transactions
-                    WHERE user_id = ? AND reason = ? AND reference_id = ? AND type = 'USE'
-                )
-                """, Boolean.class, userId, CreditPolicyKey.AUDITION_APPLY, auditionId.toString());
-        return Boolean.TRUE.equals(exists);
-    }
-
-    private boolean paidWithPoints(UUID applicationId) {
-        Boolean exists = jdbc.queryForObject("""
-                SELECT EXISTS(SELECT 1 FROM point_entries WHERE kind = 'AUDITION_APPLY' AND reference_id = ?)
-                """, Boolean.class, applicationId);
-        return Boolean.TRUE.equals(exists);
-    }
-
     private List<ApplicationRow> listApplications(UUID auditionId) {
         return jdbc.query("""
                 SELECT id, applicant_id, audition_id FROM applications WHERE audition_id = ?
@@ -174,6 +132,4 @@ public class AuditionCancelService {
     public record AuditionCancelResult(UUID auditionId, int refundsSucceeded, int refundsFailed, String reason) {}
 
     private record ApplicationRow(UUID id, UUID applicantId, UUID auditionId) {}
-
-    private record RefundEstimate(boolean refundable, long paidCredits, long freeCredits, long points) {}
 }
