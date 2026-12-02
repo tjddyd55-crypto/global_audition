@@ -53,6 +53,7 @@ class ProductionPayPalAndTestCreditBlockIT {
 
     @BeforeEach
     void setUp() {
+        jdbc.update("UPDATE platform_payment_settings SET min_credit_purchase = 1 WHERE id = 1");
         applicant = user();
         pkg = UUID.randomUUID();
         jdbc.update("""

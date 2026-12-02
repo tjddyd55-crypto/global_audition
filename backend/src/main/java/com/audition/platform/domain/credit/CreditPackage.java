@@ -38,6 +38,31 @@ public class CreditPackage {
     @Column(name = "sort_order", nullable = false)
     private int sortOrder = 0;
 
+    /** Stable base product id, for example credits_010. Null for legacy rows that are not in the catalog. */
+    @Column(name = "product_code", length = 32)
+    private String productCode;
+
+    @Column(columnDefinition = "TEXT")
+    private String description;
+
+    @Column(nullable = false)
+    private boolean featured;
+
+    @Column(name = "sale_starts_at")
+    private Instant saleStartsAt;
+
+    @Column(name = "sale_ends_at")
+    private Instant saleEndsAt;
+
+    @Column(name = "toss_enabled", nullable = false)
+    private boolean tossEnabled = true;
+
+    @Column(name = "paypal_enabled", nullable = false)
+    private boolean paypalEnabled = true;
+
+    @Column(name = "personal_link_enabled", nullable = false)
+    private boolean personalLinkEnabled = true;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt = Instant.now();
 
@@ -114,5 +139,69 @@ public class CreditPackage {
 
     public void setUpdatedAt(Instant updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public String getProductCode() {
+        return productCode;
+    }
+
+    public void setProductCode(String productCode) {
+        this.productCode = productCode;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public boolean isFeatured() {
+        return featured;
+    }
+
+    public void setFeatured(boolean featured) {
+        this.featured = featured;
+    }
+
+    public Instant getSaleStartsAt() {
+        return saleStartsAt;
+    }
+
+    public void setSaleStartsAt(Instant saleStartsAt) {
+        this.saleStartsAt = saleStartsAt;
+    }
+
+    public Instant getSaleEndsAt() {
+        return saleEndsAt;
+    }
+
+    public void setSaleEndsAt(Instant saleEndsAt) {
+        this.saleEndsAt = saleEndsAt;
+    }
+
+    public boolean isTossEnabled() {
+        return tossEnabled;
+    }
+
+    public void setTossEnabled(boolean tossEnabled) {
+        this.tossEnabled = tossEnabled;
+    }
+
+    public boolean isPaypalEnabled() {
+        return paypalEnabled;
+    }
+
+    public void setPaypalEnabled(boolean paypalEnabled) {
+        this.paypalEnabled = paypalEnabled;
+    }
+
+    public boolean isPersonalLinkEnabled() {
+        return personalLinkEnabled;
+    }
+
+    public void setPersonalLinkEnabled(boolean personalLinkEnabled) {
+        this.personalLinkEnabled = personalLinkEnabled;
     }
 }

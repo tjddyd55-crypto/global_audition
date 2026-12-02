@@ -7,6 +7,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
 import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.List;
 
 public class CreditPackageUpsertRequest {
 
@@ -33,6 +35,18 @@ public class CreditPackageUpsertRequest {
     /** 정렬 (작을수록 먼저). 미입력 시 0 */
     @Min(0)
     private Integer sortOrder;
+
+    private String description;
+    private String productCode;
+    private Boolean featured;
+    private Instant saleStartsAt;
+    private Instant saleEndsAt;
+    private Boolean clearSaleWindow;
+    private Boolean tossEnabled;
+    private Boolean paypalEnabled;
+    private Boolean personalLinkEnabled;
+    /** Null keeps the current allow-list. An empty list clears it. */
+    private List<String> countryCodes;
 
     public String getName() {
         return name;
@@ -84,5 +98,85 @@ public class CreditPackageUpsertRequest {
 
     public int sortOrderOrDefault() {
         return sortOrder == null ? 0 : sortOrder;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public String getProductCode() {
+        return productCode;
+    }
+
+    public void setProductCode(String productCode) {
+        this.productCode = productCode;
+    }
+
+    public Boolean getFeatured() {
+        return featured;
+    }
+
+    public void setFeatured(Boolean featured) {
+        this.featured = featured;
+    }
+
+    public Instant getSaleStartsAt() {
+        return saleStartsAt;
+    }
+
+    public void setSaleStartsAt(Instant saleStartsAt) {
+        this.saleStartsAt = saleStartsAt;
+    }
+
+    public Instant getSaleEndsAt() {
+        return saleEndsAt;
+    }
+
+    public void setSaleEndsAt(Instant saleEndsAt) {
+        this.saleEndsAt = saleEndsAt;
+    }
+
+    public Boolean getClearSaleWindow() {
+        return clearSaleWindow;
+    }
+
+    public void setClearSaleWindow(Boolean clearSaleWindow) {
+        this.clearSaleWindow = clearSaleWindow;
+    }
+
+    public Boolean getTossEnabled() {
+        return tossEnabled;
+    }
+
+    public void setTossEnabled(Boolean tossEnabled) {
+        this.tossEnabled = tossEnabled;
+    }
+
+    public Boolean getPaypalEnabled() {
+        return paypalEnabled;
+    }
+
+    public void setPaypalEnabled(Boolean paypalEnabled) {
+        this.paypalEnabled = paypalEnabled;
+    }
+
+    public Boolean getPersonalLinkEnabled() {
+        return personalLinkEnabled;
+    }
+
+    public void setPersonalLinkEnabled(Boolean personalLinkEnabled) {
+        this.personalLinkEnabled = personalLinkEnabled;
+    }
+
+    public List<String> getCountryCodes() {
+        return countryCodes;
+    }
+
+    public void setCountryCodes(List<String> countryCodes) {
+        this.countryCodes = countryCodes;
     }
 }

@@ -118,6 +118,16 @@ public class PaymentOrder {
     @Column(name = "paypal_capture_id", length = 64)
     private String paypalCaptureId;
 
+    /** Copied from the package when the order is created. */
+    @Column(name = "product_code", length = 32)
+    private String productCode;
+
+    @Column(name = "package_name_snapshot", columnDefinition = "TEXT")
+    private String packageNameSnapshot;
+
+    @Column(name = "sale_channel", length = 32)
+    private String saleChannel;
+
     public UUID getId() {
         return id;
     }
@@ -364,5 +374,29 @@ public class PaymentOrder {
 
     public void setPaypalCaptureId(String paypalCaptureId) {
         this.paypalCaptureId = paypalCaptureId;
+    }
+
+    public String getProductCode() {
+        return productCode;
+    }
+
+    public void setProductCode(String productCode) {
+        this.productCode = productCode;
+    }
+
+    public String getPackageNameSnapshot() {
+        return packageNameSnapshot;
+    }
+
+    public void setPackageNameSnapshot(String packageNameSnapshot) {
+        this.packageNameSnapshot = packageNameSnapshot;
+    }
+
+    public String getSaleChannel() {
+        return saleChannel;
+    }
+
+    public void setSaleChannel(String saleChannel) {
+        this.saleChannel = saleChannel;
     }
 }

@@ -2,6 +2,7 @@ package com.audition.platform.application.iap;
 
 import com.audition.platform.application.credit.CreditService;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -44,6 +45,11 @@ class IapPaymentFlowIT {
     private UUID mappingId;
     private UUID user;
 
+    @BeforeEach
+    void allowSmallCreditPackages() {
+        jdbc.update("UPDATE platform_payment_settings SET min_credit_purchase = 1 WHERE id = 1");
+    }
+
     @AfterEach
     void cleanup() {
         SecurityContextHolder.clearContext();
@@ -76,8 +82,8 @@ class IapPaymentFlowIT {
                 """, pkg);
         jdbc.update("""
                 INSERT INTO iap_store_products (
-                    id, credit_package_id, google_product_id, google_enabled, apple_enabled, active, sort_order, created_at, updated_at)
-                VALUES (?, ?, 'credits_3_test', TRUE, FALSE, TRUE, 0, NOW(), NOW())
+                    id, credit_package_id, google_product_id, google_enabled, apple_enabled, active, sort_order, created_at, updated_at, google_registration_status)
+                VALUES (?, ?, 'credits_3_test', TRUE, FALSE, TRUE, 0, NOW(), NOW(), 'REGISTERED')
                 """, mappingId, pkg);
         as(user, "APPLICANT");
         Map<String, Object> order = iap.createOrder(user, pkg, IapChannel.GOOGLE_PLAY);

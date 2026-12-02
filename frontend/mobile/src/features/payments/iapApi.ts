@@ -9,6 +9,8 @@ export type IapCatalogItem = {
   usdPrice: number
   storeProductId: string
   channel: string
+  featured?: boolean
+  description?: string | null
 }
 
 export type IapRuntime = {

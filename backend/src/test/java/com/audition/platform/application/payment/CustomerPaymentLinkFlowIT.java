@@ -93,6 +93,7 @@ class CustomerPaymentLinkFlowIT {
         targetToken = bearer(targetId, "APPLICANT");
         otherToken = bearer(otherId, "APPLICANT");
 
+        jdbc.update("UPDATE platform_payment_settings SET min_credit_purchase = 1 WHERE id = 1");
         pkg = UUID.randomUUID();
         jdbc.update("""
                 INSERT INTO credit_packages (id, name, price, credits, bonus_credits, active, sort_order, created_at, updated_at)

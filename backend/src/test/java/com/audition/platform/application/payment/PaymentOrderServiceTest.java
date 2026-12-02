@@ -1,6 +1,7 @@
 package com.audition.platform.application.payment;
 
 import com.audition.platform.api.dto.CreditOrderSummaryResponse;
+import com.audition.platform.application.credit.CreditProductPolicy;
 import com.audition.platform.application.credit.CreditService;
 import com.audition.platform.domain.credit.CreditPackage;
 import com.audition.platform.domain.credit.CreditPackageRepository;
@@ -56,7 +57,8 @@ class PaymentOrderServiceTest {
                 tossClient,
                 tossAdapter,
                 List.of(new MockPaymentProvider(), new TossPaymentProvider()),
-                guard);
+                guard,
+                mock(CreditProductPolicy.class));
     }
 
     @Test
