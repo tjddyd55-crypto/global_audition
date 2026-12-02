@@ -35,7 +35,10 @@ public class R2ImageUploadService {
     private String bucket;
 
     @Value("${app.r2.public-url}")
-    private String publicBaseUrl;
+    private String r2PublicBaseUrl;
+
+    @Value("${app.public-base-url:http://localhost:8080}")
+    private String appPublicBaseUrl;
 
     public R2ImageUploadService(S3Client r2Client, UploadProperties uploadProperties) {
         this.r2Client = r2Client;
@@ -45,7 +48,7 @@ public class R2ImageUploadService {
     public boolean isReady() {
         return r2Client != null
                 && StringUtils.hasText(bucket)
-                && StringUtils.hasText(publicBaseUrl);
+                && PublicR2DeliveryUrls.canDeliver(r2PublicBaseUrl, appPublicBaseUrl);
     }
 
     public ImageUploadResult upload(MultipartFile file, ImageUploadDirectory directory) {
@@ -174,14 +177,16 @@ public class R2ImageUploadService {
         if (bucket == null || bucket.isBlank()) {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "R2_BUCKET 또는 AWS_BUCKET 이 필요합니다.");
         }
-        if (publicBaseUrl == null || publicBaseUrl.isBlank()) {
-            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "R2_PUBLIC_URL 또는 AWS_S3_PUBLIC_BASE_URL 이 필요합니다.");
+        if (!PublicR2DeliveryUrls.canDeliver(r2PublicBaseUrl, appPublicBaseUrl)) {
+            throw new ResponseStatusException(
+                    HttpStatus.SERVICE_UNAVAILABLE,
+                    "R2_PUBLIC_URL 또는 APP_PUBLIC_BASE_URL(프록시)이 필요합니다."
+            );
         }
     }
 
     private String publicUrlFor(String key) {
-        String base = publicBaseUrl.trim().replaceAll("/+$", "");
-        return base + "/" + key;
+        return PublicR2DeliveryUrls.publicUrlFor(key, r2PublicBaseUrl, appPublicBaseUrl);
     }
 
     private static String extensionFor(MultipartFile file, String normalizedContentType) {
