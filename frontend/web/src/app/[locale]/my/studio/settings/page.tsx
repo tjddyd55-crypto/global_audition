@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
+import { Link } from '@/i18n.config'
 import { useTranslations } from 'next-intl'
 import { apiClient } from '@/shared/api/client'
 import { meProfileApi } from '@/shared/api/meProfile'
@@ -55,6 +56,11 @@ export default function StudioSettingsPage() {
         </button>
       </form>
       {message ? <p className={TEXT_SUB}>{message}</p> : null}
+      <p className="text-sm text-neutral-600">
+        <Link href="/my/studio/account-deletion" className="text-violet-700 underline">
+          {t('accountDeletion')}
+        </Link>
+      </p>
     </div>
   )
 }

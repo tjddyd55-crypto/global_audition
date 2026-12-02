@@ -1825,7 +1825,8 @@
     "identityHint": "Edit your photo, stage name, nationality and birth date (private) in your profile.",
     "castingOffers": "Casting offers",
     "privacy": "Privacy & visibility",
-    "fieldGender": "Gender"
+    "fieldGender": "Gender",
+    "accountDeletion": "Delete account"
   },
   "languages": {
     "ko": "한국어",
@@ -2030,7 +2031,9 @@
     "birthDateInvalid": "Invalid date of birth. (e.g. 2008-03-15)",
     "afterSignupGuardian": "Guardian confirmation is required for your age. Create a guardian link now and send it to your guardian. Applying and talent search are limited until confirmed.",
     "goGuardian": "Create guardian link",
-    "later": "Later"
+    "later": "Later",
+    "termsLink": "View Terms",
+    "privacyLink": "View Privacy Policy"
   },
   "privacy": {
     "gender_FEMALE": "Female",
@@ -2257,5 +2260,35 @@
     "granted": "Admin grant",
     "deducted": "Admin deduction",
     "revoked": "Reward reversal"
+  },
+  "accountDeletion": {
+    "title": "Delete account",
+    "intro": "Deletion erases or anonymizes personal data and hides public content. Ledgers are kept without personal identifiers.",
+    "password": "Password",
+    "confirmPhrase": "Type {phrase} to confirm",
+    "forfeitCredits": "I agree to forfeit {balance} credits",
+    "submit": "Delete my account",
+    "finalConfirm": "Delete your account permanently?",
+    "failed": "Could not delete the account.",
+    "policyNote": "Other users' applications and auditions are not deleted.",
+    "publicTitle": "Account and data deletion",
+    "publicIntro": "Per Google Play policy you may delete data after login in settings or contact support.",
+    "stepsTitle": "How to delete",
+    "stepLogin": "Sign in on web or app",
+    "stepSettings": "My Studio → Delete account",
+    "stepSupport": "Or email support to request deletion",
+    "supportEmail": "Support"
+  },
+  "footer": {
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "accountDeletion": "Account deletion"
+  },
+  "safety": {
+    "report": "Report",
+    "blockUser": "Block user",
+    "reason": "Reason",
+    "detail": "Details (optional)",
+    "submitted": "Report submitted."
   }
 }

@@ -457,3 +457,10 @@ export const auditionRecommendationsApi = {
 export function isAgencyRole(role: UserRole | string | null | undefined): boolean {
   return role === 'AGENCY' || role === 'ADMIN' || role === 'SUPER_ADMIN'
 }
+
+export const accountDeletionApi = {
+  eligibility: async () =>
+    unwrapData(await apiRequest<unknown>('/me/account-deletion/eligibility')),
+  delete: async (body: { currentPassword: string; agreeCreditForfeit: boolean; confirmPhrase: string }) =>
+    unwrapData(await apiRequest<unknown>('/me/account-deletion', { method: 'POST', body })),
+}

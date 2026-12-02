@@ -27,6 +27,7 @@ const MENU = [
     items: [
       { name: '글로벌 기획사', path: 'agencies' },
       { name: '채널·캐스팅 운영', path: 'casting' },
+      { name: 'UGC 신고 처리', path: 'content-reports' },
     ],
   },
   {

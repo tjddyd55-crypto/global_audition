@@ -56,7 +56,7 @@ function LocalizedStack() {
         initialRouteName="(tabs)"
         screenOptions={{
           headerTintColor: colors.purple,
-          headerTitle: '글로벌 오디션',
+          headerTitle: 'GLOBAL AUDITION',
           headerTitleAlign: 'left',
           headerTitleStyle: { fontWeight: '800', fontSize: 17, color: colors.text },
           headerShadowVisible: false,
@@ -88,6 +88,7 @@ function LocalizedStack() {
         <Stack.Screen name="notifications" />
         <Stack.Screen name="studio/channel" />
         <Stack.Screen name="privacy" />
+        <Stack.Screen name="account-deletion" />
         <Stack.Screen name="web" />
       </Stack>
     </>

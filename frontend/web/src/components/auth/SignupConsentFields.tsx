@@ -1,6 +1,7 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
+import { Link } from '@/i18n.config'
 import {
   EMPTY_SIGNUP_CONSENTS,
   APPLICANT_SIGNUP_GENDERS,
@@ -106,7 +107,19 @@ export function SignupConsentFields({
               checked={value.consents[k]}
               onChange={() => setConsents({ ...value.consents, [k]: !value.consents[k] })}
             />
-            {t(k)}
+            <span>
+              {t(k)}{' '}
+              {k === 'terms' ? (
+                <Link href="/terms" target="_blank" rel="noopener noreferrer" style={{ marginLeft: 6, fontSize: 12 }}>
+                  {t('termsLink')}
+                </Link>
+              ) : null}
+              {k === 'privacyCollection' ? (
+                <Link href="/privacy" target="_blank" rel="noopener noreferrer" style={{ marginLeft: 6, fontSize: 12 }}>
+                  {t('privacyLink')}
+                </Link>
+              ) : null}
+            </span>
           </label>
         ))}
         {applicant ? <p style={{ margin: 0, fontSize: 12, color: '#666', lineHeight: 1.6 }}>{t('guardianNotice')}</p> : null}

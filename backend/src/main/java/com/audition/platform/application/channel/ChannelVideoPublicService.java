@@ -1,6 +1,7 @@
 package com.audition.platform.application.channel;
 
 import com.audition.platform.application.points.PointRewards;
+import com.audition.platform.application.safety.ContentSafetyStore;
 import com.audition.platform.api.dto.channel.ChannelVideoCommentDto;
 import com.audition.platform.api.dto.channel.ChannelVideoReactionResponse;
 import com.audition.platform.api.dto.channel.ChannelVideoViewBumpResult;
@@ -41,6 +42,7 @@ public class ChannelVideoPublicService {
     private final ChannelVideoViewDedupRepository channelVideoViewDedupRepository;
     private final ChannelRepository channelRepository;
     private final UserRepository userRepository;
+    private final ContentSafetyStore contentSafetyStore;
 
     public ChannelVideoPublicService(ChannelVideoRepository channelVideoRepository,
                                      ChannelVideoCommentRepository channelVideoCommentRepository,
@@ -49,7 +51,8 @@ public class ChannelVideoPublicService {
                                      ChannelVideoViewDedupRepository channelVideoViewDedupRepository,
                                      ChannelRepository channelRepository,
                                      UserRepository userRepository,
-            PointRewards pointRewards) {
+            PointRewards pointRewards,
+            ContentSafetyStore contentSafetyStore) {
         this.pointRewards = pointRewards;
         this.channelVideoRepository = channelVideoRepository;
         this.channelVideoCommentRepository = channelVideoCommentRepository;
@@ -58,6 +61,7 @@ public class ChannelVideoPublicService {
         this.channelVideoViewDedupRepository = channelVideoViewDedupRepository;
         this.channelRepository = channelRepository;
         this.userRepository = userRepository;
+        this.contentSafetyStore = contentSafetyStore;
     }
 
     @Transactional(readOnly = true)
@@ -118,6 +122,9 @@ public class ChannelVideoPublicService {
         List<ChannelVideoComment> rows = channelVideoCommentRepository.findByVideoIdOrderByCreatedAtDesc(videoId);
         List<ChannelVideoCommentDto> out = new ArrayList<>();
         for (ChannelVideoComment c : rows) {
+            if (contentSafetyStore.isBlocked(viewerId, c.getUserId())) {
+                continue;
+            }
             out.add(toCommentDto(c));
         }
         return out;
@@ -320,6 +327,9 @@ public class ChannelVideoPublicService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "영상을 찾을 수 없습니다.");
         }
         if (v.isModerationHidden() || owner.isChannelModerationHidden()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "영상을 찾을 수 없습니다.");
+        }
+        if (contentSafetyStore.isBlocked(viewerId, owner.getId())) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "영상을 찾을 수 없습니다.");
         }
         if (!owner.isChannelPublic()) {

@@ -27,6 +27,7 @@ import {
   type ChannelVideoRecommendItem,
 } from '@/shared/api/channelVideoPublic'
 import { intlTagForUiLocale } from '@/shared/i18n/uiLocales'
+import { ReportContentSheet } from '@/components/safety/ReportContentSheet'
 
 const ACCENT = '#7c3aed'
 const DESC_PREVIEW_CHARS = 140
@@ -371,6 +372,9 @@ export function ChannelVideoDetailClient({ videoId, initialDetail }: Props) {
               <span aria-hidden>⭐</span>
               <span>{savedLocal ? tVideo('saved') : tCommon('save')}</span>
             </button>
+            {accessToken ? (
+              <ReportContentSheet targetType="CHANNEL_VIDEO" targetId={videoId} />
+            ) : null}
           </div>
 
           <div className="flex items-center justify-between gap-3 border-b border-neutral-200 px-4 py-3">
@@ -477,6 +481,11 @@ export function ChannelVideoDetailClient({ videoId, initialDetail }: Props) {
                       <span className="text-xs text-neutral-500">{formatRelative(c.createdAt, tRelative)}</span>
                     </div>
                     <p className="mt-1 mb-0 text-sm leading-relaxed whitespace-pre-wrap">{c.content}</p>
+                    {accessToken ? (
+                      <div className="mt-2">
+                        <ReportContentSheet targetType="CHANNEL_VIDEO_COMMENT" targetId={c.id} onDone={loadComments} />
+                      </div>
+                    ) : null}
                   </div>
                 </li>
               ))}

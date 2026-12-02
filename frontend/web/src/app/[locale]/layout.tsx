@@ -21,7 +21,7 @@ const inter = Inter({
 })
 
 export const metadata: Metadata = {
-  title: 'Audition Platform',
+  title: 'GLOBAL AUDITION',
   description: 'Online audition platform connecting agencies and applicants',
 }
 

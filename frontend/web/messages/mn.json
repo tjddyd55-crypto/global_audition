@@ -1825,7 +1825,8 @@
     "identityHint": "Зураг, тайзны нэр, иргэншил, төрсөн огноог (нууц) профайлаас засна.",
     "castingOffers": "Кастингийн санал",
     "privacy": "Нууцлал ба нээлттэй байдал",
-    "fieldGender": "Хүйс"
+    "fieldGender": "Хүйс",
+    "accountDeletion": "Бүртгэл устгах"
   },
   "languages": {
     "ko": "한국어",
@@ -2030,7 +2031,9 @@
     "birthDateInvalid": "Төрсөн огноо буруу байна. (жишээ: 2008-03-15)",
     "afterSignupGuardian": "Таны насанд асран хамгаалагчийн баталгаа шаардлагатай. Одоо холбоос үүсгээд асран хамгаалагчдаа илгээнэ үү. Баталгаажих хүртэл өргөдөл гаргах, хайлтад харагдах хязгаарлагдана.",
     "goGuardian": "Асран хамгаалагчийн холбоос үүсгэх",
-    "later": "Дараа"
+    "later": "Дараа",
+    "termsLink": "Нөхцөл",
+    "privacyLink": "Нууцлал"
   },
   "privacy": {
     "gender_FEMALE": "Эмэгтэй",
@@ -2257,5 +2260,35 @@
     "granted": "Админы олголт",
     "deducted": "Админы суутгал",
     "revoked": "Шагнал буцаах"
+  },
+  "accountDeletion": {
+    "title": "Бүртгэл устгах",
+    "intro": "...",
+    "password": "Нууц үг",
+    "confirmPhrase": "Бич: {phrase}",
+    "forfeitCredits": "{balance} кредитийг буулгах",
+    "submit": "Устгах",
+    "finalConfirm": "Бүр мөсөн устгах уу?",
+    "failed": "Амжилтгүй",
+    "policyNote": "...",
+    "publicTitle": "Данс устгах",
+    "publicIntro": "...",
+    "stepsTitle": "Арга",
+    "stepLogin": "Нэвтрэх",
+    "stepSettings": "Тохиргоо",
+    "stepSupport": "...",
+    "supportEmail": "Дэмжлэг"
+  },
+  "footer": {
+    "privacy": "Нууцлал",
+    "terms": "Нөхцөл",
+    "accountDeletion": "Устгах"
+  },
+  "safety": {
+    "report": "Мэдээлэх",
+    "blockUser": "Блок",
+    "reason": "Шалтгаан",
+    "detail": "Дэлгэрэнгүй",
+    "submitted": "Илгээлээ"
   }
 }

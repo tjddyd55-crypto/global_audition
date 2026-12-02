@@ -20,6 +20,7 @@ const LINKS = [
   { href: '/my/studio/notifications', key: 'notifications' },
   { href: '/my/studio/agency-application', key: 'agencyApplication' },
   { href: '/my/studio/settings', key: 'settings' },
+  { href: '/my/studio/account-deletion', key: 'accountDeletion' },
 ] as const
 
 export function StudioFrame({ children }: { children: ReactNode }) {
