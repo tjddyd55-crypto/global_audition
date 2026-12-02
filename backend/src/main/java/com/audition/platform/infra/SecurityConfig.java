@@ -55,6 +55,8 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/credits/public/runtime").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/public/config").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/payments/public/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/customer-payment-links/c/*/bootstrap").permitAll()
+                .requestMatchers("/api/customer-payment-links/c/**").authenticated()
                 .requestMatchers(HttpMethod.GET, "/api/iap/public/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/payments/webhooks/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/tags").permitAll()

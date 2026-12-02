@@ -54,6 +54,9 @@ public class PlatformPaymentSettings {
     @Column(name = "updated_by")
     private UUID updatedBy;
 
+    @Column(name = "customer_payment_link_enabled", nullable = false)
+    private boolean customerPaymentLinkEnabled;
+
     public Short getId() { return id; }
     public void setId(Short id) { this.id = id; }
     public boolean isEnabled() { return enabled; }
@@ -82,4 +85,8 @@ public class PlatformPaymentSettings {
     public void setUpdatedAt(Instant updatedAt) { this.updatedAt = updatedAt; }
     public UUID getUpdatedBy() { return updatedBy; }
     public void setUpdatedBy(UUID updatedBy) { this.updatedBy = updatedBy; }
+    public boolean isCustomerPaymentLinkEnabled() { return customerPaymentLinkEnabled; }
+    public void setCustomerPaymentLinkEnabled(boolean customerPaymentLinkEnabled) {
+        this.customerPaymentLinkEnabled = customerPaymentLinkEnabled;
+    }
 }

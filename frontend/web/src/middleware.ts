@@ -126,6 +126,14 @@ async function guardAdminPage(req: NextRequest) {
 }
 
 export default async function middleware(req: NextRequest) {
+  if (req.nextUrl.pathname.startsWith('/pay/')) {
+    const device = resolveDevice(req)
+    const requestHeaders = new Headers(req.headers)
+    requestHeaders.set(DEVICE_HEADER, device)
+    const res = NextResponse.next({ request: { headers: requestHeaders } })
+    res.headers.set('Referrer-Policy', 'no-referrer')
+    return res
+  }
   if (isAdminPagePath(req.nextUrl.pathname)) {
     return guardAdminPage(req)
   }

@@ -684,6 +684,72 @@ export const superAdminApi = {
     const { data } = await apiClient.post(`/payments/${encodeURIComponent(orderNo)}/cancel`, { reason })
     return data
   },
+
+  customerPaymentLinkFeature: async (): Promise<{
+    envEnabled: boolean
+    dbEnabled: boolean
+    operational: boolean
+  }> => {
+    const { data } = await apiClient.get('/admin/customer-payment-links/feature')
+    return unwrapAdminData(data)
+  },
+
+  patchCustomerPaymentLinkFeature: async (enabled: boolean): Promise<{
+    envEnabled: boolean
+    dbEnabled: boolean
+    operational: boolean
+  }> => {
+    const { data } = await apiClient.patch('/admin/customer-payment-links/feature', { enabled })
+    return unwrapAdminData(data)
+  },
+
+  lookupCustomerPaymentMember: async (q: string): Promise<Record<string, unknown>> => {
+    const { data } = await apiClient.get('/admin/customer-payment-links/members/lookup', { params: { q } })
+    return unwrapAdminData(data)
+  },
+
+  listCustomerPaymentLinkHistory: async (page = 0, size = 30): Promise<SpringPage<Record<string, unknown>>> => {
+    const { data } = await apiClient.get<SpringPage<Record<string, unknown>>>('/admin/customer-payment-links/history', {
+      params: { page, size },
+    })
+    return data
+  },
+
+  issueCustomerPaymentLink: async (body: {
+    targetUserId: string
+    packageId?: string | null
+    allowUserPackageChoice: boolean
+    issueReason: string
+    supportTicketRef?: string
+    validHours?: number
+    maxSuccessfulPayments?: number
+  }): Promise<Record<string, unknown>> => {
+    const { data } = await apiClient.post('/admin/customer-payment-links', body)
+    return unwrapAdminData(data)
+  },
+
+  revokeCustomerPaymentLink: async (linkId: string): Promise<Record<string, unknown>> => {
+    const { data } = await apiClient.post(`/admin/customer-payment-links/${encodeURIComponent(linkId)}/revoke`)
+    return unwrapAdminData(data)
+  },
+
+  reissueCustomerPaymentLink: async (
+    linkId: string,
+    body?: {
+      packageId?: string | null
+      allowUserPackageChoice?: boolean
+      issueReason?: string
+      supportTicketRef?: string
+      validHours?: number
+      maxSuccessfulPayments?: number
+    }
+  ): Promise<Record<string, unknown>> => {
+    const { data } = await apiClient.post(
+      `/admin/customer-payment-links/${encodeURIComponent(linkId)}/reissue`,
+      body ?? {}
+    )
+    return unwrapAdminData(data)
+  },
 }
 
 export type IapProductAdminRow = {

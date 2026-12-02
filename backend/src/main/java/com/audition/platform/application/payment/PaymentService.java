@@ -64,6 +64,9 @@ public class PaymentService {
     private final EntityManager entityManager;
     private final SecureRandom random = new SecureRandom();
 
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private CustomerPaymentLinkLifecycle customerPaymentLinkLifecycle;
+
     public PaymentService(
             PaymentCatalogStore catalog,
             PaymentProviderRegistry registry,
@@ -136,6 +139,18 @@ public class PaymentService {
     @Transactional
     public Map<String, Object> createOrder(
             UUID userId, UUID packageId, String paymentCountry, String providerId, String methodCode, String idempotencyKey) {
+        return createOrder(userId, packageId, paymentCountry, providerId, methodCode, idempotencyKey, null);
+    }
+
+    @Transactional
+    public Map<String, Object> createOrder(
+            UUID userId,
+            UUID packageId,
+            String paymentCountry,
+            String providerId,
+            String methodCode,
+            String idempotencyKey,
+            UUID customerPaymentLinkId) {
         if (minorPaymentGuard != null) {
             minorPaymentGuard.require(userId);
         }
@@ -173,6 +188,7 @@ public class PaymentService {
         order.setFxRate(fx.rate());
         order.setFxRateId(fx.rateId());
         order.setIdempotencyKey(idempotencyKey == null || idempotencyKey.isBlank() ? null : idempotencyKey.trim());
+        order.setCustomerPaymentLinkId(customerPaymentLinkId);
         order.setCreatedAt(now);
         order.setUpdatedAt(now);
         orders.save(order);
@@ -237,6 +253,7 @@ public class PaymentService {
         order.setFailReason("USER_CANCEL");
         order.setUpdatedAt(Instant.now());
         orders.save(order);
+        notifyCustomerPaymentLink(order);
         return orderView(order);
     }
 
@@ -388,6 +405,11 @@ public class PaymentService {
 
     @Transactional(readOnly = true)
     public Map<String, Object> myOrder(UUID userId, String orderNo) {
+        return orderView(lockRead(userId, orderNo));
+    }
+
+    @Transactional(readOnly = true)
+    public Map<String, Object> orderViewForUser(UUID userId, String orderNo) {
         return orderView(lockRead(userId, orderNo));
     }
 
@@ -688,6 +710,7 @@ public class PaymentService {
             order.setUpdatedAt(now);
             orders.save(order);
             credits.applyChargeFromPaymentOrder(order);
+            notifyCustomerPaymentLink(order);
             return orderView(order);
         }
         if (result.outcome() == Outcome.RETRYABLE || result.outcome() == Outcome.PENDING) {
@@ -705,7 +728,14 @@ public class PaymentService {
         order.setUpdatedAt(now);
         orders.save(order);
         catalog.insertError(order.getOrderNo(), order.getProviderConfigId(), result.reason(), result.reason());
+        notifyCustomerPaymentLink(order);
         return orderView(order);
+    }
+
+    private void notifyCustomerPaymentLink(PaymentOrder order) {
+        if (customerPaymentLinkLifecycle != null && order.getCustomerPaymentLinkId() != null) {
+            customerPaymentLinkLifecycle.afterOrderOutcome(order);
+        }
     }
 
     private void assertExecutable(ProviderRow provider) {
