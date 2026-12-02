@@ -196,6 +196,7 @@ export default function ProfileScreen() {
           variant="secondary"
           onPress={() => router.push({ pathname: '/web', params: { path: '/ko/my/auditions' } })}
         />
+        <Button label={t('accountDeletion.title')} variant="secondary" onPress={() => router.push('/account-deletion')} />
         <Button label={t('common.logout')} variant="danger" onPress={() => void logout()} />
       </View>
     </Screen>

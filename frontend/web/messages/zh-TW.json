@@ -1825,7 +1825,8 @@
     "identityHint": "將相片、藝名、國籍和出生日期(私人)編輯到您的檔案中。",
     "castingOffers": "鑄造出價",
     "privacy": "隱私和能見度",
-    "fieldGender": "性別"
+    "fieldGender": "性別",
+    "accountDeletion": "註銷帳號"
   },
   "languages": {
     "ko": "한국어",
@@ -2030,7 +2031,9 @@
     "birthDateInvalid": "無效的出生日期(例如2008-03-15)",
     "afterSignupGuardian": "年齡需要監護人確認 。現在建立監護人連結併傳送給您的監護人 。 應用和人才搜尋在確認前是有限的 。",
     "goGuardian": "建立守護連結",
-    "later": "回頭見"
+    "later": "回頭見",
+    "termsLink": "查看條款",
+    "privacyLink": "查看隱私權政策"
   },
   "privacy": {
     "gender_FEMALE": "婦女",
@@ -2257,5 +2260,35 @@
     "granted": "管理員發放",
     "deducted": "管理員扣除",
     "revoked": "收回獎勵"
+  },
+  "accountDeletion": {
+    "title": "註銷帳號",
+    "intro": "...",
+    "password": "密碼",
+    "confirmPhrase": "輸入 {phrase}",
+    "forfeitCredits": "同意作廢 {balance} 積分",
+    "submit": "註銷",
+    "finalConfirm": "確定註銷？",
+    "failed": "註銷失敗",
+    "policyNote": "...",
+    "publicTitle": "帳號與資料刪除",
+    "publicIntro": "...",
+    "stepsTitle": "步驟",
+    "stepLogin": "登入",
+    "stepSettings": "我的工作室 → 註銷",
+    "stepSupport": "...",
+    "supportEmail": "客服"
+  },
+  "footer": {
+    "privacy": "隱私權",
+    "terms": "條款",
+    "accountDeletion": "帳號刪除"
+  },
+  "safety": {
+    "report": "舉報",
+    "blockUser": "封鎖使用者",
+    "reason": "原因",
+    "detail": "詳情",
+    "submitted": "已提交舉報"
   }
 }

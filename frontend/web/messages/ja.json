@@ -1825,7 +1825,8 @@
     "identityHint": "プロフィールに写真、ステージ名、国籍、生年月日(個人)を編集します。",
     "castingOffers": "鋳造オファー",
     "privacy": "プライバシーと可視性",
-    "fieldGender": "カレンダー"
+    "fieldGender": "カレンダー",
+    "accountDeletion": "アカウント削除"
   },
   "languages": {
     "ko": "한국어",
@@ -2030,7 +2031,9 @@
     "birthDateInvalid": "生年月日 (例: 2008-03-15)",
     "afterSignupGuardian": "保護者の年齢確認が必要です。 保護者のリンクを今すぐ作成して、保護者に送信してください。 応募と才能の検索は、確認されるまで限られています。",
     "goGuardian": "保護者のリンクを作成する",
-    "later": "あとは"
+    "later": "あとは",
+    "termsLink": "利用規約",
+    "privacyLink": "プライバシーポリシー"
   },
   "privacy": {
     "gender_FEMALE": "女性女性",
@@ -2257,5 +2260,35 @@
     "granted": "付与",
     "deducted": "差し引き",
     "revoked": "取り消し"
+  },
+  "accountDeletion": {
+    "title": "アカウント削除",
+    "intro": "...",
+    "password": "パスワード",
+    "confirmPhrase": "{phrase} と入力",
+    "forfeitCredits": "残り {balance} クレジット消滅に同意",
+    "submit": "削除する",
+    "finalConfirm": "本当に削除しますか？",
+    "failed": "削除できませんでした",
+    "policyNote": "...",
+    "publicTitle": "アカウント削除案内",
+    "publicIntro": "...",
+    "stepsTitle": "手順",
+    "stepLogin": "ログイン",
+    "stepSettings": "スタジオ → 削除",
+    "stepSupport": "...",
+    "supportEmail": "サポート"
+  },
+  "footer": {
+    "privacy": "プライバシー",
+    "terms": "利用規約",
+    "accountDeletion": "アカウント削除"
+  },
+  "safety": {
+    "report": "報告",
+    "blockUser": "ブロック",
+    "reason": "理由",
+    "detail": "詳細",
+    "submitted": "送信しました"
   }
 }

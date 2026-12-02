@@ -87,6 +87,17 @@ app:
       # 0이면 추정 비용은 0. 실사용 단가는 환경 변수로만 넣는다.
       input-micro-usd-per-million: ${APP_TRANSLATION_INPUT_MICRO_PER_MILLION:0}
       output-micro-usd-per-million: ${APP_TRANSLATION_OUTPUT_MICRO_PER_MILLION:0}
+  legal:
+    operator-name-ko: ${LEGAL_OPERATOR_NAME_KO:올인원솔루션}
+    operator-name-en: ${LEGAL_OPERATOR_NAME_EN:allinonesolution}
+    representative-name: ${LEGAL_REPRESENTATIVE_NAME:박성용}
+    business-registration-number: ${LEGAL_BUSINESS_REGISTRATION_NUMBER:232-51-00991}
+    address-ko: ${LEGAL_ADDRESS_KO:}
+    address-en: ${LEGAL_ADDRESS_EN:}
+    contact-email: ${LEGAL_CONTACT_EMAIL:tjddyd55@gmail.com}
+    contact-phone: ${LEGAL_CONTACT_PHONE:}
+    privacy-effective-date: ${LEGAL_PRIVACY_EFFECTIVE_DATE:2026-12-02}
+    terms-effective-date: ${LEGAL_TERMS_EFFECTIVE_DATE:2026-12-02}
   jwt:
     # JWT_SECRET 필수. 비어 있거나 32바이트 미만이거나 퇴역된 코드 기본값이면 기동 실패.
     secret: "${JWT_SECRET:}"
