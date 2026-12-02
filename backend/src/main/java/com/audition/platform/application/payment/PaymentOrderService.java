@@ -8,6 +8,9 @@ import com.audition.platform.domain.credit.CreditPackageRepository;
 import com.audition.platform.domain.payment.PaymentOrder;
 import com.audition.platform.domain.payment.PaymentOrderRepository;
 import com.audition.platform.domain.payment.PaymentOrderStatus;
+import com.audition.platform.application.payment.gateway.GatewayTypes.GatewayConfirm;
+import com.audition.platform.application.payment.gateway.GatewayTypes.Outcome;
+import com.audition.platform.application.payment.gateway.TossPaymentsAdapter;
 import com.audition.platform.domain.payment.PlatformPaymentSettings;
 import com.fasterxml.jackson.databind.JsonNode;
 import org.springframework.http.HttpStatus;
@@ -40,6 +43,7 @@ public class PaymentOrderService {
     private final CreditService creditService;
     private final PaymentSettingsService paymentSettingsService;
     private final TossPaymentsClient tossPaymentsClient;
+    private final TossPaymentsAdapter tossPaymentsAdapter;
     private final PaymentEnvironmentGuard paymentEnvironmentGuard;
     private final Map<String, PaymentProvider> providersByCode;
 
@@ -49,6 +53,7 @@ public class PaymentOrderService {
             CreditService creditService,
             PaymentSettingsService paymentSettingsService,
             TossPaymentsClient tossPaymentsClient,
+            TossPaymentsAdapter tossPaymentsAdapter,
             List<PaymentProvider> providers,
             PaymentEnvironmentGuard paymentEnvironmentGuard) {
         this.paymentOrderRepository = paymentOrderRepository;
@@ -56,6 +61,7 @@ public class PaymentOrderService {
         this.creditService = creditService;
         this.paymentSettingsService = paymentSettingsService;
         this.tossPaymentsClient = tossPaymentsClient;
+        this.tossPaymentsAdapter = tossPaymentsAdapter;
         this.paymentEnvironmentGuard = paymentEnvironmentGuard;
         Map<String, PaymentProvider> map = providers.stream()
                 .collect(Collectors.toMap(p -> p.getCode().toUpperCase(Locale.ROOT), Function.identity(), (a, b) -> a));
@@ -267,9 +273,13 @@ public class PaymentOrderService {
             tossPayload = null;
             try {
                 JsonNode existing = tossPaymentsClient.getPayment(paymentSettingsService.requireActiveSecret(), key);
-                if (existing != null
-                        && existing.hasNonNull("status")
-                        && "DONE".equalsIgnoreCase(existing.get("status").asText())) {
+                GatewayConfirm synced = tossPaymentsAdapter.confirmFromPaymentJson(
+                        existing,
+                        key,
+                        order.getOrderNo(),
+                        serverAmount,
+                        order.getChargeCurrency());
+                if (synced.outcome() == Outcome.PAID) {
                     tossPayload = existing;
                 }
             } catch (TossPaymentsException ignored) {

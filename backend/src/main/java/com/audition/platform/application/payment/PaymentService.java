@@ -360,7 +360,8 @@ public class PaymentService {
             }
             applyOutcome(order, confirmed);
         } else {
-            applyOutcome(order, new GatewayConfirm(webhook.outcome(), "WH-" + webhook.eventId(), null));
+            String providerTxId = resolveWebhookProviderTxId(provider, webhook, rawBody);
+            applyOutcome(order, new GatewayConfirm(webhook.outcome(), providerTxId, null));
         }
         return Map.of("status", order.getStatus().name(), "eventId", webhook.eventId());
     }
@@ -945,6 +946,48 @@ public class PaymentService {
         }
         String value = raw.trim();
         return value.length() <= 4 ? "****" : "****" + value.substring(value.length() - 4);
+    }
+
+    private static String resolveWebhookProviderTxId(ProviderRow provider, GatewayWebhook webhook, String rawBody) {
+        if (PayPalAdapter.CODE.equalsIgnoreCase(provider.adapterCode()) && webhook.outcome() == Outcome.PAID) {
+            String captureId = parsePayPalCaptureId(rawBody);
+            if (captureId != null && !captureId.isBlank()) {
+                return captureId.trim();
+            }
+        }
+        return webhook.eventId() == null ? null : "WH-" + webhook.eventId();
+    }
+
+    private static String parsePayPalCaptureId(String rawBody) {
+        if (rawBody == null || rawBody.isBlank()) {
+            return null;
+        }
+        try {
+            JsonNode root = new com.fasterxml.jackson.databind.ObjectMapper().readTree(rawBody);
+            JsonNode resource = root.path("resource");
+            if (resource.hasNonNull("id") && resource.path("id").asText("").startsWith("CAP")) {
+                return resource.path("id").asText();
+            }
+            if (resource.hasNonNull("supplementary_data")) {
+                JsonNode related = resource.path("supplementary_data").path("related_ids").path("capture_id");
+                if (related.isTextual()) {
+                    return related.asText();
+                }
+            }
+        } catch (Exception ignored) {
+            // fall through to string scan
+        }
+        int idx = rawBody.indexOf("\"capture_id\"");
+        if (idx < 0) {
+            return null;
+        }
+        int colon = rawBody.indexOf(':', idx);
+        int start = rawBody.indexOf('"', colon + 1);
+        int end = rawBody.indexOf('"', start + 1);
+        if (start >= 0 && end > start) {
+            return rawBody.substring(start + 1, end);
+        }
+        return null;
     }
 
     private static String parsePaymentKey(String rawBody) {

@@ -33,6 +33,12 @@ export function GET(request: Request) {
   }
 
   const appId = `${teamId}.${bundleId}`
+  const locales = ['ko', 'en', 'mn', 'km', 'uz', 'zh-cn', 'zh-tw', 'ja']
+  const components = locales.flatMap((locale) => [
+    { '/': `/${locale}/auditions/*`, comment: 'Audition detail' },
+    { '/': `/${locale}/auditions/*/vote`, comment: 'Audition vote' },
+    { '/': `/${locale}/channel/*`, comment: 'Channel profile' },
+  ])
 
   return Response.json(
     {
@@ -41,12 +47,7 @@ export function GET(request: Request) {
         details: [
           {
             appID: appId,
-            components: [
-              {
-                '/': '/',
-                comment: 'Universal links for Global Audition web paths',
-              },
-            ],
+            components,
           },
         ],
       },
