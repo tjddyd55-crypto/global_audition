@@ -57,6 +57,12 @@ public class PlatformPaymentSettings {
     @Column(name = "customer_payment_link_enabled", nullable = false)
     private boolean customerPaymentLinkEnabled;
 
+    @Column(name = "min_credit_purchase", nullable = false)
+    private int minCreditPurchase = 5;
+
+    @Column(name = "customer_payment_link_ttl_hours", nullable = false)
+    private int customerPaymentLinkTtlHours = 72;
+
     public Short getId() { return id; }
     public void setId(Short id) { this.id = id; }
     public boolean isEnabled() { return enabled; }
@@ -88,5 +94,21 @@ public class PlatformPaymentSettings {
     public boolean isCustomerPaymentLinkEnabled() { return customerPaymentLinkEnabled; }
     public void setCustomerPaymentLinkEnabled(boolean customerPaymentLinkEnabled) {
         this.customerPaymentLinkEnabled = customerPaymentLinkEnabled;
+    }
+
+    public int getMinCreditPurchase() {
+        return minCreditPurchase;
+    }
+
+    public void setMinCreditPurchase(int minCreditPurchase) {
+        this.minCreditPurchase = minCreditPurchase;
+    }
+
+    public int getCustomerPaymentLinkTtlHours() {
+        return customerPaymentLinkTtlHours;
+    }
+
+    public void setCustomerPaymentLinkTtlHours(int customerPaymentLinkTtlHours) {
+        this.customerPaymentLinkTtlHours = customerPaymentLinkTtlHours;
     }
 }

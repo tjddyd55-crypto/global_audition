@@ -13,6 +13,9 @@ public final class AdminAuditAction {
     public static final String CREDIT_PACKAGE_CREATE = "CREDIT_PACKAGE_CREATE";
     public static final String CREDIT_PACKAGE_UPDATE = "CREDIT_PACKAGE_UPDATE";
     public static final String CREDIT_PACKAGE_DELETE = "CREDIT_PACKAGE_DELETE";
+    public static final String CREDIT_PURCHASE_POLICY_UPDATE = "CREDIT_PURCHASE_POLICY_UPDATE";
+    public static final String CREDIT_CATALOG_RECONCILE = "CREDIT_CATALOG_RECONCILE";
+    public static final String STORE_FEE_POLICY_UPDATE = "STORE_FEE_POLICY_UPDATE";
     public static final String RECOVERY_REISSUE = "RECOVERY_REISSUE";
     public static final String RECOVERY_REJECT = "RECOVERY_REJECT";
     public static final String PAYMENT_SETTINGS_PATCH = "PAYMENT_SETTINGS_PATCH";

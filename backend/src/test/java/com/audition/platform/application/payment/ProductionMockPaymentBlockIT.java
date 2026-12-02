@@ -64,6 +64,7 @@ class ProductionMockPaymentBlockIT {
 
     @BeforeEach
     void setUp() {
+        jdbc.update("UPDATE platform_payment_settings SET min_credit_purchase = 1 WHERE id = 1");
         mockProvider = jdbc.queryForMap("SELECT environment, enabled, contract_status, connection_status FROM payment_provider_configs WHERE id = 'MOCK'");
         hq = JapanPaymentFixture.hq(jdbc);
         applicant = user();

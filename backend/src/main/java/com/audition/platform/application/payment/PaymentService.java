@@ -2,6 +2,8 @@ package com.audition.platform.application.payment;
 
 import com.audition.platform.application.audit.AdminAuditAction;
 import com.audition.platform.application.audit.AdminAuditLogService;
+import com.audition.platform.application.credit.CreditOrderSnapshot;
+import com.audition.platform.application.credit.CreditProductPolicy;
 import com.audition.platform.application.credit.CreditService;
 import com.audition.platform.application.credit.SuperAdminAuthHelper;
 import com.audition.platform.application.payment.PaymentCatalogStore.FxRow;
@@ -63,6 +65,7 @@ public class PaymentService {
     private final AdminAuditLogService audit;
     private final TossPaymentsClient tossPaymentsClient;
     private final EntityManager entityManager;
+    private final CreditProductPolicy productPolicy;
     private final SecureRandom random = new SecureRandom();
 
     @org.springframework.beans.factory.annotation.Autowired(required = false)
@@ -78,7 +81,8 @@ public class PaymentService {
             PaymentEnvironmentGuard guard,
             AdminAuditLogService audit,
             TossPaymentsClient tossPaymentsClient,
-            EntityManager entityManager) {
+            EntityManager entityManager,
+            CreditProductPolicy productPolicy) {
         this.catalog = catalog;
         this.registry = registry;
         this.orders = orders;
@@ -88,6 +92,7 @@ public class PaymentService {
         this.guard = guard;
         this.audit = audit;
         this.tossPaymentsClient = tossPaymentsClient;
+        this.productPolicy = productPolicy;
         this.entityManager = entityManager;
     }
 
@@ -116,7 +121,7 @@ public class PaymentService {
     public Map<String, Object> quote(UUID packageId, String paymentCountry, String providerId, String methodCode) {
         requireUser();
         MethodRow method = requireAvailableMethod(paymentCountry, providerId, methodCode);
-        CreditPackage pkg = activePackage(packageId);
+        CreditPackage pkg = sellablePackage(packageId, providerId, paymentCountry, false);
         long issued = issuedCredits(pkg);
         FxQuote fx = quoteFx(method.currency(), issued, Instant.now());
         Map<String, Object> body = new LinkedHashMap<>();
@@ -164,7 +169,8 @@ public class PaymentService {
         MethodRow method = requireAvailableMethod(paymentCountry, providerId, methodCode);
         ProviderRow provider = catalog.provider(method.providerId()).orElseThrow();
         assertExecutable(provider);
-        CreditPackage pkg = activePackage(packageId);
+        boolean personalLink = customerPaymentLinkId != null;
+        CreditPackage pkg = sellablePackage(packageId, provider.adapterCode(), method.paymentCountry(), personalLink);
         long issued = issuedCredits(pkg);
         Instant now = Instant.now();
         FxQuote fx = quoteFx(method.currency(), issued, now);
@@ -190,6 +196,7 @@ public class PaymentService {
         order.setFxRateId(fx.rateId());
         order.setIdempotencyKey(idempotencyKey == null || idempotencyKey.isBlank() ? null : idempotencyKey.trim());
         order.setCustomerPaymentLinkId(customerPaymentLinkId);
+        CreditOrderSnapshot.capture(order, pkg, productPolicy.saleChannel(provider.adapterCode(), personalLink));
         order.setCreatedAt(now);
         order.setUpdatedAt(now);
         orders.save(order);
@@ -794,6 +801,12 @@ public class PaymentService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.CONFLICT, "FX_NOT_CONFIGURED"));
         long minor = MoneyMinor.chargeMinor(credits, row.rate(), currency, row.roundingMode());
         return new FxQuote(row.id(), row.rate(), minor);
+    }
+
+    private CreditPackage sellablePackage(UUID packageId, String providerAdapter, String country, boolean personalLink) {
+        CreditPackage pkg = activePackage(packageId);
+        productPolicy.assertPurchasable(pkg, providerAdapter, personalLink, country);
+        return pkg;
     }
 
     private CreditPackage activePackage(UUID packageId) {

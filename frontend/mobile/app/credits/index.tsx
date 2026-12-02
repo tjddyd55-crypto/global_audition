@@ -8,7 +8,11 @@ import { Button } from '../../src/ui/Button'
 import { EmptyState } from '../../src/ui/EmptyState'
 import { Screen } from '../../src/ui/Screen'
 import { useTranslation } from 'react-i18next'
-import { formatCount, formatUsd } from '../../src/i18n/format'
+import { formatCount } from '../../src/i18n/format'
+import { iapApi, iapChannel } from '../../src/features/payments/iapApi'
+import { useNativeIap } from '../../src/features/payments/useNativeIap'
+import { displayPriceForSku, storePurchaseBlocked } from '../../src/features/payments/storePrice'
+import { apiRequest } from '../../src/api/http'
 import { colors, radius } from '../../src/theme/tokens'
 
 function ledgerSign(amount: number, type: string, reason: string): string {
@@ -31,7 +35,14 @@ export default function CreditStoreScreen() {
   const router = useRouter()
   const { returnTo } = useLocalSearchParams<{ returnTo?: string }>()
   const balance = useQuery({ queryKey: queryKeys.creditBalance, queryFn: creditApi.balance })
-  const packages = useQuery({ queryKey: queryKeys.creditPackages, queryFn: creditApi.packages })
+  const points = useQuery({
+    queryKey: ['points', 'dashboard'],
+    queryFn: () => apiRequest<{ quote?: { pointBalance?: number } }>('/me/points'),
+  })
+  const channel = iapChannel()
+  const catalog = useQuery({ queryKey: ['iap', 'catalog', channel], queryFn: () => iapApi.catalog(channel) })
+  const storeIds = (catalog.data ?? []).map((item) => item.storeProductId)
+  const iap = useNativeIap(storeIds)
   const ledger = useQuery({ queryKey: queryKeys.creditLedger, queryFn: creditApi.ledger })
 
   return (
@@ -39,7 +50,7 @@ export default function CreditStoreScreen() {
       <Screen
         loading={balance.isLoading}
         onRefresh={async () => {
-          await Promise.all([balance.refetch(), packages.refetch(), ledger.refetch()])
+          await Promise.all([balance.refetch(), catalog.refetch(), points.refetch(), ledger.refetch()])
         }}
       >
         <Text style={styles.heading}>{t('credits.title')}</Text>
@@ -51,31 +62,51 @@ export default function CreditStoreScreen() {
             {formatCount(balance.data?.paidRemaining ?? 0, i18n.language)}
           </Text>
           <Text style={styles.muted}>{t('studio.policyFreeFirst')}</Text>
+          <Text style={styles.muted}>
+            {t('credits.pointBalance')}: {points.isSuccess ? formatCount(points.data?.quote?.pointBalance ?? 0, i18n.language) : '—'}
+          </Text>
         </View>
 
         <Text style={styles.section}>{t('credits.packages')}</Text>
-        {packages.isError ? (
-          <EmptyState title={t('common.error')} actionLabel={t('common.retry')} onAction={() => void packages.refetch()} />
+        {catalog.isError ? (
+          <EmptyState title={t('common.error')} actionLabel={t('common.retry')} onAction={() => void catalog.refetch()} />
         ) : null}
-        {(packages.data ?? []).map((item) => (
-          <View key={item.id} style={styles.card}>
-            <Text style={styles.pkgName}>{item.name}</Text>
-            <Text style={styles.meta}>
-              {formatUsd(item.price)} · {item.credits}
-              {item.bonusCredits > 0 ? ` +${item.bonusCredits}` : ''} {t('credits.creditUnit')}
-            </Text>
-            <Button
-              label={t('credits.charge')}
-              onPress={() =>
-                router.push({
-                  pathname: '/credits/checkout',
-                  params: returnTo ? { packageId: item.id, returnTo } : { packageId: item.id },
-                })
-              }
-            />
-          </View>
-        ))}
-        {packages.data && packages.data.length === 0 ? <Text style={styles.muted}>{t('credits.emptyPackages')}</Text> : null}
+        {(catalog.data ?? []).map((item) => {
+          const price = displayPriceForSku(iap.products, item.storeProductId)
+          const blocked = storePurchaseBlocked({
+            nativeAvailable: iap.nativeAvailable,
+            ready: iap.ready,
+            lookupError: iap.error,
+            price,
+          })
+          const after = (balance.data?.balance ?? 0) + item.credits + item.bonusCredits
+          return (
+            <View key={item.packageId} style={styles.card}>
+              <Text style={styles.pkgName}>{item.packageName}{item.featured ? ` · ${t('credits.featuredBadge')}` : ''}</Text>
+              <Text style={styles.meta}>
+                {item.credits}{item.bonusCredits > 0 ? ` +${item.bonusCredits}` : ''} {t('credits.creditUnit')}
+              </Text>
+              <Text style={styles.meta}>
+                {price ? `${t('credits.chargedAmount')}: ${price}` : t('credits.storePriceBlocked')}
+              </Text>
+              {balance.isSuccess ? (
+                <Text style={styles.meta}>{t('credits.expectedBalance')}: {formatCount(after, i18n.language)}</Text>
+              ) : null}
+              <Button
+                label={t('credits.charge')}
+                disabled={blocked}
+                onPress={() =>
+                  router.push({
+                    pathname: '/credits/checkout',
+                    params: returnTo ? { packageId: item.packageId, returnTo } : { packageId: item.packageId },
+                  })
+                }
+              />
+            </View>
+          )
+        })}
+        {catalog.data && catalog.data.length === 0 ? <Text style={styles.muted}>{t('credits.emptyPackages')}</Text> : null}
+        <Text style={styles.muted}>{t('credits.supportHint')}</Text>
 
         <Text style={styles.section}>{t('credits.ledger')}</Text>
         {(ledger.data?.content ?? []).map((row) => (

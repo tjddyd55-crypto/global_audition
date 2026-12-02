@@ -17,6 +17,34 @@ export type CreditPackageRow = {
   sortOrder: number
   createdAt?: string
   updatedAt: string
+  productCode?: string | null
+  description?: string | null
+  featured?: boolean
+  saleStartsAt?: string | null
+  saleEndsAt?: string | null
+  tossEnabled?: boolean
+  paypalEnabled?: boolean
+  personalLinkEnabled?: boolean
+  countryCodes?: string[]
+}
+
+export type CreditPackageWrite = {
+  name: string
+  price: number
+  credits: number
+  bonusCredits: number
+  active: boolean
+  sortOrder?: number
+  description?: string | null
+  productCode?: string | null
+  featured?: boolean
+  saleStartsAt?: string | null
+  saleEndsAt?: string | null
+  clearSaleWindow?: boolean
+  tossEnabled?: boolean
+  paypalEnabled?: boolean
+  personalLinkEnabled?: boolean
+  countryCodes?: string[]
 }
 
 export type UserCreditLookup = {
@@ -290,35 +318,73 @@ export const superAdminApi = {
     return data
   },
 
-  createCreditPackage: async (body: {
-    name: string
-    price: number
-    credits: number
-    bonusCredits: number
-    active: boolean
-    sortOrder?: number
-  }): Promise<CreditPackageRow> => {
+  createCreditPackage: async (body: CreditPackageWrite): Promise<CreditPackageRow> => {
     const { data } = await apiClient.post<CreditPackageRow>('/admin/credit-packages', body)
     return data
   },
 
-  updateCreditPackage: async (
-    id: string,
-    body: {
-      name: string
-      price: number
-      credits: number
-      bonusCredits: number
-      active: boolean
-      sortOrder?: number
-    }
-  ): Promise<CreditPackageRow> => {
+  updateCreditPackage: async (id: string, body: CreditPackageWrite): Promise<CreditPackageRow> => {
     const { data } = await apiClient.put<CreditPackageRow>(`/admin/credit-packages/${id}`, body)
     return data
   },
 
   deleteCreditPackage: async (id: string): Promise<void> => {
     await apiClient.delete(`/admin/credit-packages/${id}`)
+  },
+
+  reconcileCreditCatalog: async () => {
+    const { data } = await apiClient.post<{ inserted: number; reconciled: number; deactivated: number }>(
+      '/admin/credit-packages/reconcile-catalog',
+    )
+    return data
+  },
+
+  creditPurchasePolicy: async () => {
+    const { data } = await apiClient.get<{
+      minCreditPurchase: number
+      customerPaymentLinkTtlHours: number
+      updatedAt?: string | null
+      updatedBy?: string | null
+    }>('/admin/credit-packages/purchase-policy')
+    return data
+  },
+
+  updateCreditPurchasePolicy: async (body: { minCreditPurchase: number; customerPaymentLinkTtlHours: number }) => {
+    const { data } = await apiClient.put('/admin/credit-packages/purchase-policy', body)
+    return data
+  },
+
+  storeFeePolicies: async () => {
+    const { data } = await apiClient.get<Array<{
+      platform: string
+      feeRateBps: number | null
+      programStatus: string
+      confirmed: boolean
+      notes?: string | null
+      usedAsSettlementFee: boolean
+      changesStorePrice: boolean
+    }>>('/admin/credit-packages/store-fee-policies')
+    return data
+  },
+
+  updateStoreFeePolicy: async (
+    platform: string,
+    body: { feeRateBps: number | null; programStatus: string; notes?: string },
+  ) => {
+    const { data } = await apiClient.put(`/admin/credit-packages/store-fee-policies/${platform}`, body)
+    return data
+  },
+
+  creditPackageHistory: async (id: string) => {
+    const { data } = await apiClient.get<Array<{ id: string; adminId: string; action: string; at: string; payload: unknown }>>(
+      `/admin/credit-packages/${id}/history`,
+    )
+    return data
+  },
+
+  creditPackageEconomics: async (id: string) => {
+    const { data } = await apiClient.get<Record<string, unknown>>(`/admin/credit-packages/${id}/economics`)
+    return data
   },
 
   lookupUser: async (q: string): Promise<UserCreditLookup> => {
@@ -763,6 +829,20 @@ export type IapProductAdminRow = {
   active: boolean
   notes?: string | null
   updatedAt?: string
+  googleRegistrationStatus?: string | null
+  appleRegistrationStatus?: string | null
+  androidTargetPriceUsd?: number | null
+  iosTargetPriceUsd?: number | null
+  targetPriceBasis?: string | null
+  priceExample15Usd?: number | null
+  priceExample30Usd?: number | null
+  examplePriceLabel?: string | null
+  androidRecordedPriceAmount?: number | null
+  androidRecordedPriceCurrency?: string | null
+  iosRecordedPriceAmount?: number | null
+  iosRecordedPriceCurrency?: string | null
+  recordedPriceLabel?: string | null
+  storePriceSynced?: boolean
 }
 
 export type IapSettlementFactRow = {
@@ -815,6 +895,14 @@ export type IapProductAdminUpsert = {
   sortOrder: number
   active: boolean
   notes?: string
+  googleRegistrationStatus?: string
+  appleRegistrationStatus?: string
+  androidTargetPriceUsd?: number | null
+  iosTargetPriceUsd?: number | null
+  androidRecordedPriceAmount?: number | null
+  androidRecordedPriceCurrency?: string
+  iosRecordedPriceAmount?: number | null
+  iosRecordedPriceCurrency?: string
 }
 
 export type PaymentProviderAdmin = {

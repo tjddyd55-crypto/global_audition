@@ -96,9 +96,14 @@ export type CreditTransactionItem = {
 export type CreditPackageCatalogItem = {
   id: string
   name: string
+  description?: string | null
   price: number
+  currency?: string
   credits: number
   bonusCredits: number
+  featured?: boolean
+  tossEnabled?: boolean
+  paypalEnabled?: boolean
 }
 
 export type CreditsTransactionPage = {
