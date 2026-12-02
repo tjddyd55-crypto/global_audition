@@ -14,6 +14,7 @@ import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 @Service
 public class IapReprocessService {
@@ -21,12 +22,17 @@ public class IapReprocessService {
     private final IapStoreReceiptRepository receipts;
     private final PaymentOrderRepository orders;
     private final IapPaymentService payments;
+    private final IapGoogleServerConsumeService googleServerConsume;
 
     public IapReprocessService(
-            IapStoreReceiptRepository receipts, PaymentOrderRepository orders, IapPaymentService payments) {
+            IapStoreReceiptRepository receipts,
+            PaymentOrderRepository orders,
+            IapPaymentService payments,
+            IapGoogleServerConsumeService googleServerConsume) {
         this.receipts = receipts;
         this.orders = orders;
         this.payments = payments;
+        this.googleServerConsume = googleServerConsume;
     }
 
     @Transactional(readOnly = true)
@@ -34,10 +40,19 @@ public class IapReprocessService {
         SuperAdminAuthHelper.requireSuperAdmin();
         return receipts.findAll().stream()
                 .filter(r -> "VERIFIED".equals(r.getVerificationStatus()))
-                .filter(r -> "PENDING".equals(r.getConsumeStatus()) || "FAILED".equals(r.getConsumeStatus()))
+                .filter(r -> clientConsumePending(r) || serverConsumePending(r))
                 .limit(200)
                 .map(this::receiptView)
                 .toList();
+    }
+
+    private static boolean clientConsumePending(IapStoreReceipt r) {
+        return "PENDING".equals(r.getConsumeStatus()) || "FAILED".equals(r.getConsumeStatus());
+    }
+
+    private static boolean serverConsumePending(IapStoreReceipt r) {
+        return IapChannel.GOOGLE_PLAY.name().equals(r.getChannel())
+                && ("PENDING".equals(r.getServerConsumeStatus()) || "FAILED".equals(r.getServerConsumeStatus()));
     }
 
     @Transactional
@@ -65,7 +80,29 @@ public class IapReprocessService {
                 null);
         Map<String, Object> body = new LinkedHashMap<>(verified);
         body.put("reprocessAttempts", receipt.getReprocessAttempts());
+        if (IapChannel.GOOGLE_PLAY.name().equals(receipt.getChannel())) {
+            boolean serverOk = googleServerConsume.tryConsumeReceipt(receipt.getId());
+            body.put("serverConsumeRetried", true);
+            body.put("serverConsumeSuccess", serverOk);
+            receipts.findById(receipt.getId()).ifPresent(r -> body.put("serverConsumeStatus", r.getServerConsumeStatus()));
+        }
         return body;
+    }
+
+    @Transactional
+    public Map<String, Object> adminRetryServerConsume(UUID receiptId) {
+        SuperAdminAuthHelper.requireSuperAdmin();
+        IapStoreReceipt receipt = receipts.findById(receiptId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "영수증을 찾을 수 없습니다."));
+        if (!IapChannel.GOOGLE_PLAY.name().equals(receipt.getChannel())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "GOOGLE_PLAY_ONLY");
+        }
+        boolean ok = googleServerConsume.tryConsumeReceipt(receiptId);
+        IapStoreReceipt fresh = receipts.findById(receiptId).orElseThrow();
+        return Map.of(
+                "receiptId", receiptId.toString(),
+                "serverConsumeStatus", fresh.getServerConsumeStatus(),
+                "success", ok);
     }
 
     private Map<String, Object> receiptView(IapStoreReceipt receipt) {
@@ -78,6 +115,9 @@ public class IapReprocessService {
         map.put("reprocessAttempts", receipt.getReprocessAttempts());
         map.put("verifiedAt", receipt.getVerifiedAt());
         map.put("lastReprocessAt", receipt.getLastReprocessAt());
+        map.put("serverConsumeStatus", receipt.getServerConsumeStatus());
+        map.put("serverConsumeAttempts", receipt.getServerConsumeAttempts());
+        map.put("serverConsumeLastError", receipt.getServerConsumeLastError());
         return map;
     }
 }

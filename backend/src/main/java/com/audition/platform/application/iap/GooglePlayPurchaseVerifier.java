@@ -80,6 +80,10 @@ public class GooglePlayPurchaseVerifier implements StorePurchaseVerifier {
                     return StorePurchaseVerification.rejected("GOOGLE_VERIFY_HTTP_" + response.code());
                 }
                 JsonNode json = objectMapper.readTree(body);
+                int quantity = json.path("quantity").asInt(1);
+                if (quantity != 1) {
+                    return StorePurchaseVerification.rejected("GOOGLE_QUANTITY_NOT_ONE");
+                }
                 int purchaseState = json.path("purchaseState").asInt(-1);
                 if (purchaseState != 0) {
                     return StorePurchaseVerification.rejected("GOOGLE_PURCHASE_STATE_" + purchaseState);

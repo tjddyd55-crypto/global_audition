@@ -26,6 +26,7 @@ export type IapOrder = {
   appAccountToken: string
   credits: number
   bonusCredits: number
+  environment: 'TEST' | 'LIVE' | string
 }
 
 export function iapChannel(): 'GOOGLE_PLAY' | 'APPLE_IAP' {

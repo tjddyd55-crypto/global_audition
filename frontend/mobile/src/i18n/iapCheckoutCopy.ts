@@ -7,6 +7,11 @@ const COPY: Record<NativeLocaleCode, { payments: Record<string, string> }> = {
   ko: {
     payments: {
       iapTestCheckout: '이 주문은 테스트/샌드박스 결제입니다. 실제 스토어 청구(LIVE)가 아닙니다.',
+      iapLiveCheckout: '서버에서 LIVE 인앱 결제가 허용되어 있습니다. LIVE 주문만 실제 스토어 청구입니다.',
+      iapOrderEnvTest: '이 주문 환경: TEST (샌드박스/테스트). 서버 주문 모드와 일치합니다.',
+      iapOrderEnvLive: '이 주문 환경: LIVE. 실제 스토어 청구가 이루어집니다.',
+      iapRecoveryOffer: '완료되지 않은 스토어 구매가 있습니다. 다시 결제하지 말고 서버 검증을 재시도하세요.',
+      returnToApply: '오디션 지원 화면으로',
       iapWaiting: '스토어 응답을 기다리는 중입니다. 이 화면을 닫지 마세요.',
       iapCatalogWaiting: '인앱 상품 연결을 확인하는 중입니다.',
       iapStoreLookupWaiting: '스토어 상품 가격을 확인하는 중입니다.',
@@ -28,6 +33,11 @@ const COPY: Record<NativeLocaleCode, { payments: Record<string, string> }> = {
   en: {
     payments: {
       iapTestCheckout: 'This order is a test or sandbox purchase. It is not a live store charge.',
+      iapLiveCheckout: 'LIVE in-app checkout is enabled on the server. Only LIVE orders charge the store for real.',
+      iapOrderEnvTest: 'Order environment: TEST (sandbox). Matches the server order mode.',
+      iapOrderEnvLive: 'Order environment: LIVE. The store will charge for real.',
+      iapRecoveryOffer: 'An unfinished store purchase was found. Do not pay again—retry server verification.',
+      returnToApply: 'Back to audition apply',
       iapWaiting: 'Waiting for the store to respond. Stay on this screen.',
       iapCatalogWaiting: 'Checking the in-app product link.',
       iapStoreLookupWaiting: 'Checking the store product price.',
@@ -49,6 +59,11 @@ const COPY: Record<NativeLocaleCode, { payments: Record<string, string> }> = {
   mn: {
     payments: {
       iapTestCheckout: 'Энэ захиалга нь тест/sandbox төлбөр. Бодит дэлгүүрийн LIVE төлбөр биш.',
+      iapLiveCheckout: 'Сервер LIVE апп доторх төлбөрийг зөвшөөрсөн. LIVE захиалга л бодит дэлгүүрт төлнө.',
+      iapOrderEnvTest: 'Захиалгын орчин: TEST. Серверийн горимтой таарна.',
+      iapOrderEnvLive: 'Захиалгын орчин: LIVE. Бодит дэлгүүрт төлнө.',
+      iapRecoveryOffer: 'Дуусаагүй худалдан авалт байна. Дахин бүү төлж, серверийн баталгааг дахин оролдоно уу.',
+      returnToApply: 'Аудиці горим руу буцах',
       iapWaiting: 'Дэлгүүрийн хариуг хүлээж байна. Энэ дэлгэцийг битгий хаагаарай.',
       iapCatalogWaiting: 'Апп доторх бүтээгдэхүүний холбоосыг шалгаж байна.',
       iapStoreLookupWaiting: 'Дэлгүүрийн бүтээгдэхүүний үнийг шалгаж байна.',
@@ -70,6 +85,11 @@ const COPY: Record<NativeLocaleCode, { payments: Record<string, string> }> = {
   km: {
     payments: {
       iapTestCheckout: 'ការបញ្ជាទិញនេះជាការទូទាត់សាកល្បង/sandbox។ វាមិនមែនជាការគិតថ្លៃ LIVE តាមហាងទេ។',
+      iapLiveCheckout: 'ម៉ាស៊ីនមេអនុញ្ញាត LIVE។ តែ LIVE ទើបគិតប្រាក់ពិត។',
+      iapOrderEnvTest: 'បរិយាកាសលំដាប់: TEST។ ត្រូវនឹងម៉ាស៊ីនមេ។',
+      iapOrderEnvLive: 'បរិយាកាសលំដាប់: LIVE។ ហាងគិតប្រាក់ពិត។',
+      iapRecoveryOffer: 'មានការទិញមិនទាន់បញ្ចប់។ កុំទូទាត់ម្តងទៀត សូមសាកល្បងផ្ទៀងផ្ទាត់ម្តងទៀត។',
+      returnToApply: 'ត្រឡប់ទៅដាក់ពាក្យសម្តែង',
       iapWaiting: 'កំពុងរង់ចាំការឆ្លើយតបពីហាង។ សូមកុំបិទអេក្រង់នេះ។',
       iapCatalogWaiting: 'កំពុងពិនិត្យការភ្ជាប់ផលិតផលក្នុងកម្មវិធី។',
       iapStoreLookupWaiting: 'កំពុងពិនិត្យតម្លៃផលិតផលហាង។',
@@ -91,6 +111,11 @@ const COPY: Record<NativeLocaleCode, { payments: Record<string, string> }> = {
   uz: {
     payments: {
       iapTestCheckout: 'Bu buyurtma test/sandbox toʻlovidir. Haqiqiy doʻkon LIVE toʻlovi emas.',
+      iapLiveCheckout: 'Server LIVE xaridga ruxsat beradi. Faqat LIVE buyurtmalar haqiqiy toʻlov.',
+      iapOrderEnvTest: 'Buyurtma muhiti: TEST. Server rejimi bilan mos.',
+      iapOrderEnvLive: 'Buyurtma muhiti: LIVE. Doʻkon haqiqiy toʻlaydi.',
+      iapRecoveryOffer: 'Yakunlanmagan xarid bor. Qayta toʻlamang, tasdiqlashni qayta urinib koʻring.',
+      returnToApply: 'Ariza ekraniga qaytish',
       iapWaiting: 'Doʻkon javobi kutilmoqda. Bu ekranni yopmang.',
       iapCatalogWaiting: 'Ilova ichidagi mahsulot bogʻlanishi tekshirilmoqda.',
       iapStoreLookupWaiting: 'Doʻkon mahsuloti narxi tekshirilmoqda.',
@@ -112,6 +137,11 @@ const COPY: Record<NativeLocaleCode, { payments: Record<string, string> }> = {
   'zh-CN': {
     payments: {
       iapTestCheckout: '此订单是测试/沙盒支付，不是商店的 LIVE 实际扣款。',
+      iapLiveCheckout: '服务器已允许 LIVE 内购，仅 LIVE 订单会真实扣款。',
+      iapOrderEnvTest: '订单环境：TEST（沙盒），与服务器一致。',
+      iapOrderEnvLive: '订单环境：LIVE，将进行真实扣款。',
+      iapRecoveryOffer: '发现未完成的商店购买，请勿重复付款，请重试服务器验证。',
+      returnToApply: '返回报名页面',
       iapWaiting: '正在等待商店响应。请不要离开此画面。',
       iapCatalogWaiting: '正在确认应用内商品对应关系。',
       iapStoreLookupWaiting: '正在确认商店商品价格。',
@@ -133,6 +163,11 @@ const COPY: Record<NativeLocaleCode, { payments: Record<string, string> }> = {
   'zh-TW': {
     payments: {
       iapTestCheckout: '此訂單是測試/沙盒付款，不是商店的 LIVE 實際扣款。',
+      iapLiveCheckout: '伺服器已允許 LIVE 內購，僅 LIVE 訂單會真實扣款。',
+      iapOrderEnvTest: '訂單環境：TEST（沙盒），與伺服器一致。',
+      iapOrderEnvLive: '訂單環境：LIVE，將進行真實扣款。',
+      iapRecoveryOffer: '發現未完成的商店購買，請勿重複付款，請重試伺服器驗證。',
+      returnToApply: '返回報名頁面',
       iapWaiting: '正在等待商店回應。請不要離開此畫面。',
       iapCatalogWaiting: '正在確認應用程式內商品對應。',
       iapStoreLookupWaiting: '正在確認商店商品價格。',
@@ -154,6 +189,11 @@ const COPY: Record<NativeLocaleCode, { payments: Record<string, string> }> = {
   ja: {
     payments: {
       iapTestCheckout: 'この注文はテスト/サンドボックス決済です。ストアの LIVE 課金ではありません。',
+      iapLiveCheckout: 'サーバーで LIVE アプリ内課金が有効です。LIVE 注文のみ実課金されます。',
+      iapOrderEnvTest: '注文環境: TEST（サンドボックス）。サーバーと一致します。',
+      iapOrderEnvLive: '注文環境: LIVE。実際のストア課金が行われます。',
+      iapRecoveryOffer: '未完了のストア購入があります。再購入せずサーバー検証を再試行してください。',
+      returnToApply: '応募画面に戻る',
       iapWaiting: 'ストアの応答を待っています。この画面を閉じないでください。',
       iapCatalogWaiting: 'アプリ内商品の対応を確認しています。',
       iapStoreLookupWaiting: 'ストア商品の価格を確認しています。',
