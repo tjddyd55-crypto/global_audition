@@ -112,6 +112,9 @@ public class PaymentOrder {
     @Column(name = "idempotency_key", length = 80)
     private String idempotencyKey;
 
+    @Column(name = "paypal_capture_id", length = 64)
+    private String paypalCaptureId;
+
     public UUID getId() {
         return id;
     }
@@ -342,5 +345,13 @@ public class PaymentOrder {
 
     public void setIdempotencyKey(String idempotencyKey) {
         this.idempotencyKey = idempotencyKey;
+    }
+
+    public String getPaypalCaptureId() {
+        return paypalCaptureId;
+    }
+
+    public void setPaypalCaptureId(String paypalCaptureId) {
+        this.paypalCaptureId = paypalCaptureId;
     }
 }

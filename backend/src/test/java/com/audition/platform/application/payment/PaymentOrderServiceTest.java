@@ -7,6 +7,7 @@ import com.audition.platform.domain.credit.CreditPackageRepository;
 import com.audition.platform.domain.payment.PaymentOrder;
 import com.audition.platform.domain.payment.PaymentOrderRepository;
 import com.audition.platform.domain.payment.PaymentOrderStatus;
+import com.audition.platform.application.payment.gateway.TossPaymentsAdapter;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -46,12 +47,14 @@ class PaymentOrderServiceTest {
         tossClient = mock(TossPaymentsClient.class);
         PaymentEnvironmentGuard guard = mock(PaymentEnvironmentGuard.class);
         when(guard.mockAllowed()).thenReturn(true);
+        TossPaymentsAdapter tossAdapter = new TossPaymentsAdapter(tossClient, new ObjectMapper());
         service = new PaymentOrderService(
                 orderRepository,
                 packageRepository,
                 creditService,
                 settingsService,
                 tossClient,
+                tossAdapter,
                 List.of(new MockPaymentProvider(), new TossPaymentProvider()),
                 guard);
     }
