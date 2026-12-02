@@ -64,6 +64,11 @@ public class AdminIapProductController {
         return dashboard.summary();
     }
 
+    @GetMapping("/settlement-facts")
+    public List<Map<String, Object>> settlementFacts(@org.springframework.web.bind.annotation.RequestParam(defaultValue = "50") int limit) {
+        return dashboard.recentSettlementFacts(limit);
+    }
+
     @GetMapping("/refunds")
     public List<Map<String, Object>> refunds() {
         return refunds.recentRefunds();

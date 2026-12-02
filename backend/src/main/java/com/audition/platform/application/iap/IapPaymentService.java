@@ -151,6 +151,8 @@ public class IapPaymentService {
         order.setProvider(channel.name());
         order.setAmount(SettlementCurrency.requireWholeUsd(pkg.getPrice()));
         order.setCurrency(SettlementCurrency.CODE);
+        order.setChargeCurrency(SettlementCurrency.CODE);
+        order.setChargeAmountMinor(SettlementCurrency.toTossAmount(pkg.getPrice(), SettlementCurrency.CODE));
         order.setStatus(PaymentOrderStatus.READY);
         order.setCredits(pkg.getCredits());
         order.setBonusCredits(pkg.getBonusCredits());

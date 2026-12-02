@@ -10,7 +10,7 @@ export type PurchaseFailureCopy = {
   hintKey?: string
 }
 
-export type CheckoutRetry = 'runtime' | 'catalog' | 'store-products'
+export type CheckoutRetry = 'runtime' | 'catalog' | 'store-products' | 'resume-verify'
 
 export type CheckoutNotice = {
   id: string
@@ -40,6 +40,8 @@ export type CheckoutNoticeInput = {
   storeLookupFailed: boolean
   purchaseBusy: boolean
   failure: PurchaseFailureCopy | null
+  orderEnvironment?: 'TEST' | 'LIVE' | null
+  recoveryOffer?: boolean
 }
 
 const FAILURE_MESSAGE: Record<PurchaseFailureCode, string> = {
@@ -89,6 +91,9 @@ export function encouragesAnotherPayment(copy: PurchaseFailureCopy): boolean {
 export function buildCheckoutNotices(input: CheckoutNoticeInput): CheckoutNotice[] {
   return [
     testCheckoutNotice(input),
+    liveCheckoutNotice(input),
+    orderEnvironmentNotice(input),
+    recoveryNotice(input),
     runtimeNotice(input),
     channelNotice(input),
     catalogNotice(input),
@@ -104,6 +109,31 @@ export function buildCheckoutNotices(input: CheckoutNoticeInput): CheckoutNotice
 function testCheckoutNotice(input: CheckoutNoticeInput): CheckoutNotice | null {
   if (!input.runtimeLoaded || !input.testCheckoutAllowed) return null
   return { id: 'test-checkout', messageKey: 'payments.iapTestCheckout', tone: 'info' }
+}
+
+function liveCheckoutNotice(input: CheckoutNoticeInput): CheckoutNotice | null {
+  if (!input.runtimeLoaded || !input.liveCheckoutAllowed) return null
+  return { id: 'live-checkout', messageKey: 'payments.iapLiveCheckout', tone: 'warn' }
+}
+
+function orderEnvironmentNotice(input: CheckoutNoticeInput): CheckoutNotice | null {
+  if (input.orderEnvironment === 'TEST') {
+    return { id: 'order-env-test', messageKey: 'payments.iapOrderEnvTest', tone: 'info' }
+  }
+  if (input.orderEnvironment === 'LIVE') {
+    return { id: 'order-env-live', messageKey: 'payments.iapOrderEnvLive', tone: 'warn' }
+  }
+  return null
+}
+
+function recoveryNotice(input: CheckoutNoticeInput): CheckoutNotice | null {
+  if (!input.recoveryOffer || input.purchaseBusy) return null
+  return {
+    id: 'recovery',
+    messageKey: 'payments.iapRecoveryOffer',
+    tone: 'pending',
+    retry: 'resume-verify',
+  }
 }
 
 function runtimeNotice(input: CheckoutNoticeInput): CheckoutNotice | null {

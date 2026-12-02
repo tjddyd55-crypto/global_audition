@@ -82,6 +82,9 @@ class IapPaymentFlowIT {
         as(user, "APPLICANT");
         Map<String, Object> order = iap.createOrder(user, pkg, IapChannel.GOOGLE_PLAY);
         String orderNo = (String) order.get("orderNo");
+        assertEquals("TEST", order.get("environment"));
+        assertEquals(3L, jdbc.queryForObject(
+                "SELECT charge_amount_minor FROM payment_orders WHERE order_no = ?", Long.class, orderNo));
         String productId = "credits_3_test";
         String token = testVerifier.mintToken(IapChannel.GOOGLE_PLAY, orderNo, productId, user);
         Map<String, Object> paid = iap.verifyPurchase(user, orderNo, IapChannel.GOOGLE_PLAY, productId, token, null);

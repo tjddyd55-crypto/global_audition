@@ -43,6 +43,7 @@ const MENU = [
   {
     id: 'payments', name: '결제 관리', icon: 'M2 5h20v14H2zM2 10h20M6 15h4',
     items: [
+      { name: '결제 통합 데스크', path: 'payments/hub' },
       { name: '결제 설정', path: 'payments/settings' },
       { name: '결제 공급자', path: 'payments/providers' },
       { name: '인앱 상품 매핑', path: 'payments/iap-products' },
