@@ -18,6 +18,7 @@ const RUNTIME_CACHE = `audition-runtime-${CACHE_VERSION}`
 const APP_SHELL_URLS = [
   '/',
   '/manifest.webmanifest',
+  '/favicon.ico',
   '/icons/icon.svg',
   '/icons/icon-maskable.svg',
   '/icons/icon-192.png',
