@@ -4,11 +4,10 @@ import com.audition.platform.domain.iap.IapStoreReceipt;
 import com.audition.platform.domain.iap.IapStoreReceiptRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.time.Instant;
@@ -22,15 +21,15 @@ public class IapGoogleServerConsumeService {
 
     private final IapStoreReceiptRepository receipts;
     private final GooglePlayPurchaseConsumer consumer;
-    private final ObjectProvider<IapGoogleServerConsumeService> self;
+    private final ApplicationEventPublisher events;
 
     public IapGoogleServerConsumeService(
             IapStoreReceiptRepository receipts,
             GooglePlayPurchaseConsumer consumer,
-            ObjectProvider<IapGoogleServerConsumeService> self) {
+            ApplicationEventPublisher events) {
         this.receipts = receipts;
         this.consumer = consumer;
-        this.self = self;
+        this.events = events;
     }
 
     public void markGooglePendingAfterGrant(IapStoreReceipt receipt) {
@@ -42,17 +41,7 @@ public class IapGoogleServerConsumeService {
     }
 
     public void scheduleConsumeAfterCommit(UUID receiptId) {
-        Runnable run = () -> self.getObject().tryConsumeReceipt(receiptId);
-        if (!TransactionSynchronizationManager.isSynchronizationActive()) {
-            run.run();
-            return;
-        }
-        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
-            @Override
-            public void afterCommit() {
-                run.run();
-            }
-        });
+        events.publishEvent(new GoogleServerConsumeRequested(receiptId));
     }
 
     @Transactional
