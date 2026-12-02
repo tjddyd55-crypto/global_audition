@@ -59,7 +59,10 @@ export default ({ config }: ConfigContext): ExpoConfig => {
 
   return {
     ...config,
-    name: 'Global Audition',
+    name: 'GLOBAL AUDITION',
+    locales: {
+      ko: './locales/ko.json',
+    },
     slug: 'global-audition',
     scheme: 'globalaudition',
     version: developmentLinks ? '1.2.0' : '1.0.0',
@@ -70,7 +73,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     splash: {
       image: './assets/splash-icon.png',
       resizeMode: 'contain',
-      backgroundColor: '#ffffff',
+      backgroundColor: '#2A1B6E',
     },
     assetBundlePatterns: ['**/*'],
     ios: {
@@ -78,6 +81,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       bundleIdentifier: 'com.globalaudition.app',
       ...(iosAssociatedDomains.length > 0 ? { associatedDomains: iosAssociatedDomains } : {}),
       infoPlist: {
+        CFBundleAllowMixedLocalizations: true,
         NSCameraUsageDescription:
           '오디션 지원 영상을 촬영하기 위해 카메라에 접근합니다.',
         NSMicrophoneUsageDescription:
@@ -92,7 +96,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       ...(googleServicesFile ? { googleServicesFile } : {}),
       adaptiveIcon: {
         foregroundImage: './assets/adaptive-icon.png',
-        backgroundColor: '#ffffff',
+        backgroundColor: '#2A1B6E',
       },
       edgeToEdgeEnabled: true,
       predictiveBackGestureEnabled: false,
