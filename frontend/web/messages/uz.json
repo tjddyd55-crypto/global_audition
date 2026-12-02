@@ -1826,7 +1826,7 @@
     "castingOffers": "Kasting takliflari",
     "privacy": "Maxfiylik va koʻrinish",
     "fieldGender": "Jins",
-    "accountDeletion": "Hisobni o'chirish"
+    "accountDeletion": "Hisobni oʻchirish"
   },
   "languages": {
     "ko": "한국어",
@@ -2262,27 +2262,27 @@
     "revoked": "Mukofotni bekor qilish"
   },
   "accountDeletion": {
-    "title": "Hisobni o'chirish",
+    "title": "Hisobni oʻchirish",
     "intro": "...",
     "password": "Parol",
     "confirmPhrase": "Yozing: {phrase}",
-    "forfeitCredits": "{balance} kreditni yo'qotishga roziman",
-    "submit": "O'chirish",
-    "finalConfirm": "Butunlay o'chirilsinmi?",
+    "forfeitCredits": "{balance} kreditni yoʻqotishga roziman",
+    "submit": "Oʻchirish",
+    "finalConfirm": "Butunlay oʻchirilsinmi?",
     "failed": "Xatolik",
     "policyNote": "...",
-    "publicTitle": "Hisobni o'chirish",
+    "publicTitle": "Hisobni oʻchirish",
     "publicIntro": "...",
     "stepsTitle": "Usul",
     "stepLogin": "Kirish",
     "stepSettings": "Sozlamalar",
     "stepSupport": "...",
-    "supportEmail": "Qo'llab-quvvatlash"
+    "supportEmail": "Qoʻllab-quvvatlash"
   },
   "footer": {
     "privacy": "Maxfiylik",
     "terms": "Shartlar",
-    "accountDeletion": "O'chirish"
+    "accountDeletion": "Oʻchirish"
   },
   "safety": {
     "report": "Shikoyat",
