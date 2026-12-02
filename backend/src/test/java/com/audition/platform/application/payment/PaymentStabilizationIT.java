@@ -81,6 +81,7 @@ class PaymentStabilizationIT {
         JapanPaymentFixture.ensure(jdbc);
         originalFee = jdbc.queryForObject("SELECT amount_usd FROM platform_application_fee WHERE id = 1", Long.class);
         jdbc.update("UPDATE platform_application_fee SET amount_usd = 1 WHERE id = 1");
+        jdbc.update("UPDATE platform_payment_settings SET min_credit_purchase = 1 WHERE id = 1");
         mockTestExisted = secretExists("TEST");
         mockLiveExisted = secretExists("LIVE");
         mockTest = readSecret("TEST");

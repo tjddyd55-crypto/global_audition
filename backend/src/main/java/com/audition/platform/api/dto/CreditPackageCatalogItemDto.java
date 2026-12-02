@@ -9,9 +9,14 @@ public class CreditPackageCatalogItemDto {
 
     private String id;
     private String name;
+    private String description;
     private BigDecimal price;
+    private String currency = "USD";
     private long credits;
     private long bonusCredits;
+    private boolean featured;
+    private boolean tossEnabled;
+    private boolean paypalEnabled;
 
     public String getId() {
         return id;
@@ -52,4 +57,15 @@ public class CreditPackageCatalogItemDto {
     public void setBonusCredits(long bonusCredits) {
         this.bonusCredits = bonusCredits;
     }
+
+    public String getDescription() { return description; }
+    public void setDescription(String description) { this.description = description; }
+    public String getCurrency() { return currency; }
+    public void setCurrency(String currency) { this.currency = currency; }
+    public boolean isFeatured() { return featured; }
+    public void setFeatured(boolean featured) { this.featured = featured; }
+    public boolean isTossEnabled() { return tossEnabled; }
+    public void setTossEnabled(boolean tossEnabled) { this.tossEnabled = tossEnabled; }
+    public boolean isPaypalEnabled() { return paypalEnabled; }
+    public void setPaypalEnabled(boolean paypalEnabled) { this.paypalEnabled = paypalEnabled; }
 }

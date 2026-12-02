@@ -53,6 +53,19 @@ function CheckoutContent() {
     if (code === 'MINOR_PAID_PURCHASE_BLOCKED') return tErrors('MINOR_PAID_PURCHASE_BLOCKED')
     if (code === 'PAID_PURCHASE_ADULT_VERIFICATION_REQUIRED')
       return tErrors('PAID_PURCHASE_ADULT_VERIFICATION_REQUIRED')
+    if (
+      code === 'BELOW_MIN_PURCHASE' ||
+      code === 'CHANNEL_UNAVAILABLE' ||
+      code === 'STORE_PRODUCT_UNREGISTERED' ||
+      code === 'OUTSIDE_SALE_WINDOW' ||
+      code === 'COUNTRY_UNAVAILABLE' ||
+      code === 'PERSONAL_LINK_DISABLED' ||
+      code === 'TOSS_CHANNEL_DISABLED' ||
+      code === 'PAYPAL_CHANNEL_DISABLED' ||
+      code === 'PACKAGE_INACTIVE'
+    ) {
+      return tErrors(code)
+    }
     return null
   }
   const router = useRouter()
@@ -248,7 +261,7 @@ function CheckoutContent() {
                 <span className="font-medium text-gray-800">{t('packageName')}</span> {displayName}
               </li>
               <li>
-                <span className="font-medium text-gray-800">{t('payAmount')}</span> {formatWholeUsd(displayAmount ?? 0)}
+                <span className="font-medium text-gray-800">{t('payAmount')}</span> {formatWholeUsd(displayAmount ?? 0)} USD
               </li>
               <li>
                 <span className="font-medium text-gray-800">{t('grantCredits')}</span> {formatCreditsCount(displayCredits ?? 0)}

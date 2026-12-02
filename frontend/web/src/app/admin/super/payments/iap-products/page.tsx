@@ -34,7 +34,8 @@ export default function IapProductsAdminPage() {
     <div className="mx-auto max-w-5xl p-6 space-y-6">
       <h1 className="text-2xl font-bold">인앱 상품 매핑</h1>
       <p className="text-sm text-slate-600">
-        스토어에 등록된 실제 상품 ID와 내부 credit_packages 를 연결합니다. 관리자 화면의 USD 가격은 스토어 가격을 바꾸지 않습니다.
+        스토어에 등록된 실제 상품 ID와 내부 credit_packages 를 연결합니다. 관리자 화면의 USD·목표 가격·기록 가격은 스토어 가격을 바꾸지 않습니다.
+        판매를 켜려면 등록 상태가 REGISTERED 여야 하며, 15% 수수료는 확정되기 전까지 정산에 쓰지 않습니다.
       </p>
       <div className="rounded border p-4 text-sm">
         Google Play API: {connection.data?.googleConfigured ? '구성됨' : '미구성'} · Apple App Store API:{' '}

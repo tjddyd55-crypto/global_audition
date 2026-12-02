@@ -46,6 +46,7 @@ const MENU = [
       { name: '결제 통합 데스크', path: 'payments/hub' },
       { name: '결제 설정', path: 'payments/settings' },
       { name: '결제 공급자', path: 'payments/providers' },
+      { name: '크레딧 상품·가격', path: 'credit-packages' },
       { name: '인앱 상품 매핑', path: 'payments/iap-products' },
       { name: '인앱 운영', path: 'payments/iap-ops' },
       { name: '결제 주문', path: 'payment-orders' },

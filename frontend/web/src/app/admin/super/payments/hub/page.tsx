@@ -8,6 +8,7 @@ import { count, envLabel, money } from '../desk'
 const LINKS = [
   { href: '/admin/super/payments/settings', label: '결제 설정 (Toss/PayPal)' },
   { href: '/admin/super/payments/providers', label: '결제 공급자 TEST/LIVE' },
+  { href: '/admin/super/credit-packages', label: '크레딧 상품·가격·최소 구매 (기존 패키지)' },
   { href: '/admin/super/payments/iap-products', label: '인앱 상품 매핑 (스토어 SKU ↔ 내부 패키지)' },
   { href: '/admin/super/payments/iap-ops', label: '인앱 운영 (미처리·재검증·환불)' },
   { href: '/admin/super/payment-orders', label: '결제 주문' },

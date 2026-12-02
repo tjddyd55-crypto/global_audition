@@ -2,6 +2,8 @@ package com.audition.platform.application.payment;
 
 import com.audition.platform.api.dto.CreditOrderSummaryResponse;
 import com.audition.platform.api.dto.PreparePaymentResponse;
+import com.audition.platform.application.credit.CreditOrderSnapshot;
+import com.audition.platform.application.credit.CreditProductPolicy;
 import com.audition.platform.application.credit.CreditService;
 import com.audition.platform.domain.credit.CreditPackage;
 import com.audition.platform.domain.credit.CreditPackageRepository;
@@ -45,6 +47,7 @@ public class PaymentOrderService {
     private final TossPaymentsClient tossPaymentsClient;
     private final TossPaymentsAdapter tossPaymentsAdapter;
     private final PaymentEnvironmentGuard paymentEnvironmentGuard;
+    private final CreditProductPolicy productPolicy;
     private final Map<String, PaymentProvider> providersByCode;
 
     public PaymentOrderService(
@@ -55,7 +58,8 @@ public class PaymentOrderService {
             TossPaymentsClient tossPaymentsClient,
             TossPaymentsAdapter tossPaymentsAdapter,
             List<PaymentProvider> providers,
-            PaymentEnvironmentGuard paymentEnvironmentGuard) {
+            PaymentEnvironmentGuard paymentEnvironmentGuard,
+            CreditProductPolicy productPolicy) {
         this.paymentOrderRepository = paymentOrderRepository;
         this.creditPackageRepository = creditPackageRepository;
         this.creditService = creditService;
@@ -63,6 +67,7 @@ public class PaymentOrderService {
         this.tossPaymentsClient = tossPaymentsClient;
         this.tossPaymentsAdapter = tossPaymentsAdapter;
         this.paymentEnvironmentGuard = paymentEnvironmentGuard;
+        this.productPolicy = productPolicy;
         Map<String, PaymentProvider> map = providers.stream()
                 .collect(Collectors.toMap(p -> p.getCode().toUpperCase(Locale.ROOT), Function.identity(), (a, b) -> a));
         PaymentProvider toss = map.get(TossPaymentProvider.CODE);
@@ -106,6 +111,7 @@ public class PaymentOrderService {
         if (!pkg.isActive()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "판매 중이 아닌 패키지입니다.");
         }
+        productPolicy.assertPurchasable(pkg, code, false, null);
 
         String currency = SettlementCurrency.CODE;
         if (isToss(code)) {
@@ -128,6 +134,7 @@ public class PaymentOrderService {
         order.setStatus(PaymentOrderStatus.CREATED);
         order.setCredits(pkg.getCredits());
         order.setBonusCredits(pkg.getBonusCredits());
+        CreditOrderSnapshot.capture(order, pkg, productPolicy.saleChannel(code, false));
         order.setCreatedAt(now);
         order.setUpdatedAt(now);
         paymentOrderRepository.save(order);

@@ -6,6 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -23,8 +24,10 @@ public class CreditPackageCatalogController {
     }
 
     @GetMapping
-    public List<CreditPackageCatalogItemDto> listActive() {
-        return creditCatalogService.listActivePackages();
+    public List<CreditPackageCatalogItemDto> listActive(
+            @RequestParam(name = "channel", defaultValue = "WEB") String channel,
+            @RequestParam(name = "country", required = false) String country) {
+        return creditCatalogService.listForSale(channel, country);
     }
 
     @GetMapping("/{id}")

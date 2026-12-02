@@ -51,7 +51,15 @@ public class AdminIapProductController {
                 body.appleEnabled(),
                 body.sortOrder(),
                 body.active(),
-                body.notes()));
+                body.notes(),
+                body.googleRegistrationStatus(),
+                body.appleRegistrationStatus(),
+                body.androidTargetPriceUsd(),
+                body.iosTargetPriceUsd(),
+                body.androidRecordedPriceAmount(),
+                body.androidRecordedPriceCurrency(),
+                body.iosRecordedPriceAmount(),
+                body.iosRecordedPriceCurrency()));
     }
 
     @GetMapping("/connection")
@@ -97,5 +105,13 @@ public class AdminIapProductController {
             boolean appleEnabled,
             int sortOrder,
             boolean active,
-            String notes) {}
+            String notes,
+            String googleRegistrationStatus,
+            String appleRegistrationStatus,
+            java.math.BigDecimal androidTargetPriceUsd,
+            java.math.BigDecimal iosTargetPriceUsd,
+            java.math.BigDecimal androidRecordedPriceAmount,
+            String androidRecordedPriceCurrency,
+            java.math.BigDecimal iosRecordedPriceAmount,
+            String iosRecordedPriceCurrency) {}
 }

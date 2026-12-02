@@ -10,7 +10,8 @@ import { colors } from '../../src/theme/tokens'
 import { useTranslation } from 'react-i18next'
 import { creditApi } from '../../src/api/endpoints'
 import { queryKeys } from '../../src/api/queryKeys'
-import { formatCount, formatUsd } from '../../src/i18n/format'
+import { formatCount } from '../../src/i18n/format'
+import { displayPriceForSku, storePurchaseBlocked } from '../../src/features/payments/storePrice'
 import { iapApi, iapChannel, type IapOrder } from '../../src/features/payments/iapApi'
 import {
   buildCheckoutNotices,
@@ -55,6 +56,13 @@ export default function CreditCheckoutScreen() {
   )
   const storeIds = useMemo(() => (mapping ? [mapping.storeProductId] : []), [mapping])
   const iap = useNativeIap(storeIds)
+  const storePrice = mapping ? displayPriceForSku(iap.products, mapping.storeProductId) : null
+  const storePriceBlocked = storePurchaseBlocked({
+    nativeAvailable: iap.nativeAvailable,
+    ready: iap.ready,
+    lookupError: iap.error,
+    price: storePrice,
+  })
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
   const [failure, setFailure] = useState<PurchaseFailureCopy | null>(null)
@@ -212,8 +220,8 @@ export default function CreditCheckoutScreen() {
   }
 
   async function onPurchase() {
-    if (!packageId || !mapping || !pkg) {
-      setMessage(t('payments.missingPackage'))
+    if (!packageId || !mapping || !pkg || storePriceBlocked) {
+      setMessage(storePriceBlocked ? t('credits.storePriceBlocked') : t('payments.missingPackage'))
       return
     }
     if (busy || recoveryOffer) {
@@ -255,16 +263,18 @@ export default function CreditCheckoutScreen() {
           <View style={styles.card}>
             <Text style={styles.pkgName}>{pkg.name}</Text>
             <Text style={styles.meta}>
-              {formatUsd(pkg.price)} · {formatCount(pkg.credits + pkg.bonusCredits, 'en')} {t('credits.creditUnit')}
+              {formatCount(pkg.credits + pkg.bonusCredits, 'en')} {t('credits.creditUnit')}
             </Text>
+            {storePrice ? (
+              <Text style={styles.meta}>
+                {t('credits.chargedAmount')}: {storePrice}
+              </Text>
+            ) : (
+              <Text style={styles.meta}>{t('credits.storePriceBlocked')}</Text>
+            )}
             {mapping?.storeProductId ? (
               <Text style={styles.muted}>
                 {t('payments.iapStoreProduct')}: {mapping.storeProductId}
-              </Text>
-            ) : null}
-            {iap.products[0]?.displayPrice ? (
-              <Text style={styles.muted}>
-                {t('payments.iapLocalPrice')}: {iap.products[0].displayPrice}
               </Text>
             ) : null}
           </View>
@@ -276,10 +286,11 @@ export default function CreditCheckoutScreen() {
         ) : null}
         <Button
           label={t('payments.iapBuy')}
-          disabled={busy || recoveryOffer || !checkoutAllowed || !mapping || !iap.nativeAvailable}
+          disabled={busy || recoveryOffer || !checkoutAllowed || !mapping || !iap.nativeAvailable || storePriceBlocked}
           onPress={() => void onPurchase()}
         />
         <Button label={t('payments.backToPackages')} variant="secondary" onPress={() => router.back()} />
+        <Text style={styles.footer}>{t('credits.supportHint')}</Text>
         <Text style={styles.footer}>{Platform.OS} · {channel}</Text>
       </Screen>
     </RequireAuth>

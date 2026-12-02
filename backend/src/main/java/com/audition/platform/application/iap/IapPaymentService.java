@@ -1,5 +1,8 @@
 package com.audition.platform.application.iap;
 
+import com.audition.platform.application.credit.CreditOrderSnapshot;
+import com.audition.platform.application.credit.CreditProductPolicy;
+import com.audition.platform.application.credit.CreditSaleChannel;
 import com.audition.platform.application.credit.CreditService;
 import com.audition.platform.application.payment.PaymentCatalogStore;
 import com.audition.platform.application.payment.PaymentEnvironmentGuard;
@@ -46,6 +49,7 @@ public class IapPaymentService {
     private final IapRefundService refundService;
     private final IapGoogleServerConsumeService googleServerConsume;
     private final IapPaymentService self;
+    private final CreditProductPolicy productPolicy;
 
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     private com.audition.platform.application.consent.MinorPaymentGuard minorPaymentGuard;
@@ -65,7 +69,8 @@ public class IapPaymentService {
             IapSettlementRecorder settlementRecorder,
             IapRefundService refundService,
             IapGoogleServerConsumeService googleServerConsume,
-            @Lazy IapPaymentService self) {
+            @Lazy IapPaymentService self,
+            CreditProductPolicy productPolicy) {
         this.productRepository = productRepository;
         this.receiptRepository = receiptRepository;
         this.orderRepository = orderRepository;
@@ -81,6 +86,7 @@ public class IapPaymentService {
         this.refundService = refundService;
         this.googleServerConsume = googleServerConsume;
         this.self = self;
+        this.productPolicy = productPolicy;
     }
 
     @Transactional(readOnly = true)
@@ -102,7 +108,10 @@ public class IapPaymentService {
         List<Map<String, Object>> out = new ArrayList<>();
         for (IapStoreProduct row : rows) {
             CreditPackage pkg = packageRepository.findById(row.getCreditPackageId()).orElse(null);
-            if (pkg == null || !pkg.isActive()) {
+            if (pkg == null || !pkg.isActive() || !"REGISTERED".equals(row.registrationStatusFor(channel))) {
+                continue;
+            }
+            if (!productPolicy.withinSaleWindow(pkg, Instant.now()) || pkg.getCredits() < productPolicy.minCredits()) {
                 continue;
             }
             String storeProductId = row.storeProductIdFor(channel);
@@ -117,6 +126,9 @@ public class IapPaymentService {
             item.put("usdPrice", pkg.getPrice());
             item.put("storeProductId", storeProductId);
             item.put("channel", channel.name());
+            item.put("featured", pkg.isFeatured());
+            item.put("description", pkg.getDescription());
+            item.put("currency", "STORE");
             out.add(item);
         }
         return out;
@@ -147,9 +159,10 @@ public class IapPaymentService {
         }
         CreditPackage pkg = packageRepository.findById(packageId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "패키지를 찾을 수 없습니다."));
-        if (!pkg.isActive()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "판매 중이 아닌 패키지입니다.");
+        if (!"REGISTERED".equals(mapping.registrationStatusFor(channel))) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "STORE_PRODUCT_UNREGISTERED");
         }
+        productPolicy.assertStorePackage(pkg, null);
         Instant now = Instant.now();
         PaymentOrder order = new PaymentOrder();
         order.setOrderNo("ORD-" + UUID.randomUUID().toString().replace("-", ""));
@@ -167,6 +180,9 @@ public class IapPaymentService {
         order.setProviderConfigId(channel.name());
         order.setMethodCode("IN_APP");
         order.setCreditsIssued(pkg.getCredits() + pkg.getBonusCredits());
+        CreditOrderSnapshot.capture(order, pkg, channel == IapChannel.GOOGLE_PLAY
+                ? CreditSaleChannel.GOOGLE_PLAY
+                : CreditSaleChannel.APPLE_IAP);
         order.setCreatedAt(now);
         order.setUpdatedAt(now);
         orderRepository.save(order);

@@ -2,7 +2,10 @@ package com.audition.platform.application.payment;
 
 import com.audition.platform.application.audit.AdminAuditAction;
 import com.audition.platform.application.audit.AdminAuditLogService;
+import com.audition.platform.application.credit.CreditCatalogService;
+import com.audition.platform.application.credit.CreditProductPolicy;
 import com.audition.platform.application.credit.CreditService;
+import com.audition.platform.api.dto.CreditPackageCatalogItemDto;
 import com.audition.platform.domain.credit.CreditPackage;
 import com.audition.platform.domain.credit.CreditPackageRepository;
 import com.audition.platform.domain.payment.CustomerPaymentLink;
@@ -38,8 +41,6 @@ import java.util.UUID;
 @Service
 public class CustomerPaymentLinkService {
 
-    private static final Duration DEFAULT_TTL = Duration.ofHours(72);
-
     private final CustomerPaymentLinkRepository links;
     private final CustomerPaymentLinkIssuerGrantRepository grants;
     private final CustomerPaymentLinkTokens tokens;
@@ -55,6 +56,8 @@ public class CustomerPaymentLinkService {
     private final PlatformPaymentSettingsRepository paymentSettings;
     private final AdminAuditLogService audit;
     private final String webBaseUrl;
+    private final CreditProductPolicy productPolicy;
+    private final CreditCatalogService catalog;
 
     public CustomerPaymentLinkService(
             CustomerPaymentLinkRepository links,
@@ -71,7 +74,9 @@ public class CustomerPaymentLinkService {
             PaymentOrderRepository orders,
             PlatformPaymentSettingsRepository paymentSettings,
             AdminAuditLogService audit,
-            @Value("${app.customer-payment-link.web-base-url:${app.public-base-url:http://localhost:3000}}") String webBaseUrl) {
+            @Value("${app.customer-payment-link.web-base-url:${app.public-base-url:http://localhost:3000}}") String webBaseUrl,
+            CreditProductPolicy productPolicy,
+            CreditCatalogService catalog) {
         this.links = links;
         this.grants = grants;
         this.tokens = tokens;
@@ -87,6 +92,8 @@ public class CustomerPaymentLinkService {
         this.paymentSettings = paymentSettings;
         this.audit = audit;
         this.webBaseUrl = webBaseUrl.replaceAll("/+$", "");
+        this.productPolicy = productPolicy;
+        this.catalog = catalog;
     }
 
     @Transactional(readOnly = true)
@@ -161,7 +168,7 @@ public class CustomerPaymentLinkService {
         if (cmd.maxSuccessfulPayments() < 1 || cmd.maxSuccessfulPayments() > 10) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "MAX_PAYMENTS_INVALID");
         }
-        Duration ttl = cmd.validHours() <= 0 ? DEFAULT_TTL : Duration.ofHours(cmd.validHours());
+        Duration ttl = Duration.ofHours(cmd.validHours() <= 0 ? productPolicy.linkTtlHours() : cmd.validHours());
         Instant expiresAt = Instant.now().plus(ttl);
 
         String urlToken = tokens.newUrlToken();
@@ -234,7 +241,7 @@ public class CustomerPaymentLinkService {
                 allowChoice,
                 cmd.issueReason() != null && !cmd.issueReason().isBlank() ? cmd.issueReason() : old.getIssueReason(),
                 cmd.supportTicketRef() != null ? cmd.supportTicketRef() : old.getSupportTicketRef(),
-                cmd.validHours() > 0 ? cmd.validHours() : 72,
+                cmd.validHours() > 0 ? cmd.validHours() : 0,
                 cmd.maxSuccessfulPayments() > 0 ? cmd.maxSuccessfulPayments() : old.getMaxSuccessfulPayments());
         Map<String, Object> created = issue(next);
         CustomerPaymentLink fresh = links.findById(UUID.fromString(String.valueOf(created.get("id")))).orElseThrow();
@@ -414,9 +421,7 @@ public class CustomerPaymentLinkService {
     private CreditPackage activePackage(UUID packageId) {
         CreditPackage pkg = packages.findById(packageId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "PACKAGE_NOT_FOUND"));
-        if (!pkg.isActive()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "PACKAGE_INACTIVE");
-        }
+        productPolicy.assertLinkIssuable(pkg);
         return pkg;
     }
 
@@ -457,7 +462,19 @@ public class CustomerPaymentLinkService {
         if (link.getPackageId() != null) {
             return List.of();
         }
-        return packages.findByActiveTrueOrderBySortOrderAscPriceAsc().stream().map(this::packageRow).toList();
+        User target = users.findById(link.getTargetUserId()).orElse(null);
+        String country = target == null ? null : defaultCountry(target);
+        return catalog.listForSale("PERSONAL_LINK", country).stream().map(this::catalogRow).toList();
+    }
+
+    private Map<String, Object> catalogRow(CreditPackageCatalogItemDto pkg) {
+        return Map.of(
+                "id", pkg.getId(),
+                "name", pkg.getName(),
+                "price", pkg.getPrice(),
+                "credits", pkg.getCredits(),
+                "bonusCredits", pkg.getBonusCredits(),
+                "currency", pkg.getCurrency());
     }
 
     private Map<String, Object> packageRow(CreditPackage pkg) {

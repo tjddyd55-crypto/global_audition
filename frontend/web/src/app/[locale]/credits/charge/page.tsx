@@ -3,7 +3,9 @@
 import { useEffect, useState } from 'react'
 import { useRouter, Link } from '../../../../i18n.config'
 import { authApi } from '@/shared/api/auth'
-import { creditsApi, type CreditPackageCatalogItem } from '@/shared/api/credits'
+import { creditsApi, type CreditBalance, type CreditPackageCatalogItem } from '@/shared/api/credits'
+import { pointsApi } from '@/shared/api/points'
+import { expectedCreditBalance, formatCreditsCount } from '@/shared/money/creditsDisplay'
 import {
   BTN_PRIMARY,
   BTN_SECONDARY,
@@ -14,7 +16,6 @@ import {
   TITLE_PAGE,
 } from '@/shared/ui/specClasses'
 import { formatCurrency } from '@/shared/money/currency'
-import { formatCreditsCount } from '@/shared/money/creditsDisplay'
 import { useTranslations } from 'next-intl'
 
 export default function CreditsChargePage() {
@@ -24,6 +25,9 @@ export default function CreditsChargePage() {
   const router = useRouter()
   const [packages, setPackages] = useState<CreditPackageCatalogItem[]>([])
   const [selectedPackage, setSelectedPackage] = useState<CreditPackageCatalogItem | null>(null)
+  const [balance, setBalance] = useState<CreditBalance | null>(null)
+  const [pointBalance, setPointBalance] = useState<number | null>(null)
+  const [pointError, setPointError] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
@@ -38,9 +42,10 @@ export default function CreditsChargePage() {
       setIsLoading(true)
       setError(null)
       try {
-        const list = await creditsApi.listPackages()
+        const [list, wallet] = await Promise.all([creditsApi.listPackages(), creditsApi.getBalance()])
         if (cancelled) return
         setPackages(list)
+        setBalance(wallet)
       } catch {
         if (!cancelled) {
           setError(t('loadFailed'))
@@ -48,6 +53,12 @@ export default function CreditsChargePage() {
         }
       } finally {
         if (!cancelled) setIsLoading(false)
+      }
+      try {
+        const points = await pointsApi.dashboard()
+        if (!cancelled) setPointBalance(points.quote.pointBalance)
+      } catch {
+        if (!cancelled) setPointError(true)
       }
     })()
 
@@ -74,6 +85,15 @@ export default function CreditsChargePage() {
         </div>
 
         <p className={TEXT_SUB}>{t('chargeHint')}</p>
+        <p className={TEXT_SUB}>{t('webAmountNote')}</p>
+        {balance ? (
+          <p className="text-sm font-medium text-gray-900">
+            {t('currentBalance')}: {formatCreditsCount(balance.balance)} {t('creditUnit')}
+            {' · '}
+            {t('pointBalance')}: {pointError || pointBalance == null ? '—' : formatCreditsCount(pointBalance)}
+          </p>
+        ) : null}
+        <p className={TEXT_SUB}>{t('supportHint')}</p>
 
         {error && <p className="text-sm text-red-600">{error}</p>}
 
@@ -92,8 +112,17 @@ export default function CreditsChargePage() {
                     selected ? 'border-[#3B82F6] ring-2 ring-[#3B82F6]' : 'border-[#E5E7EB] hover:border-gray-300'
                   }`}
                 >
-                  <p className="text-base font-semibold text-gray-900">{p.name}</p>
-                  <p className="mt-2 text-2xl font-bold text-[#3B82F6]">{formatCurrency(p.price)}</p>
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-base font-semibold text-gray-900">{p.name}</p>
+                    {p.featured ? (
+                      <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">
+                        {t('featuredBadge')}
+                      </span>
+                    ) : null}
+                  </div>
+                  <p className="mt-2 text-2xl font-bold text-[#3B82F6]">
+                    {t('chargedAmount')} {formatCurrency(p.price)} {p.currency ?? 'USD'}
+                  </p>
                   <p className={`${TEXT_SUB} mt-2`}>
                     {formatCreditsCount(p.credits)} {t('creditUnit')}
                     {p.bonusCredits > 0 && (
@@ -105,6 +134,11 @@ export default function CreditsChargePage() {
                   <p className="mt-1 text-sm font-semibold text-gray-800">
                     {formatCreditsCount(p.credits + p.bonusCredits)} {t('creditUnit')}
                   </p>
+                  {balance ? (
+                    <p className="mt-1 text-sm text-gray-700">
+                      {t('expectedBalance')}: {formatCreditsCount(expectedCreditBalance(balance.balance, p.credits, p.bonusCredits))}
+                    </p>
+                  ) : null}
                 </button>
               )
             })}
