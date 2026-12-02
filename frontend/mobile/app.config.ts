@@ -45,6 +45,11 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     (developmentLinks || productionProfile) ? process.env.GOOGLE_SERVICES_JSON?.trim() : undefined
   const appLinkHost = process.env.EXPO_PUBLIC_APP_LINK_HOST?.trim().toLowerCase()
   const appLinkAutoVerify = process.env.EXPO_PUBLIC_APP_LINK_AUTO_VERIFY === 'true'
+  const iosAssociatedDomains = parseAssociatedDomains(
+    process.env.IOS_ASSOCIATED_DOMAINS,
+    appLinkHost,
+    developmentLinks ? new URL(PROFILE_WEB_URLS.preview).hostname : undefined,
+  )
   const uuidPattern = '........-....-....-....-............'
   const publicPaths = [...locales.publicSelector, 'zh'].flatMap(locale => [
     `/${locale}/auditions/${uuidPattern}`,
@@ -71,6 +76,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     ios: {
       supportsTablet: false,
       bundleIdentifier: 'com.globalaudition.app',
+      ...(iosAssociatedDomains.length > 0 ? { associatedDomains: iosAssociatedDomains } : {}),
       infoPlist: {
         NSCameraUsageDescription:
           '오디션 지원 영상을 촬영하기 위해 카메라에 접근합니다.',
@@ -182,6 +188,24 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       },
     },
   }
+}
+
+function parseAssociatedDomains(
+  raw: string | undefined,
+  productionHost: string | undefined,
+  previewHost: string | undefined,
+): string[] {
+  if (raw?.trim()) {
+    return raw
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .map((entry) => (entry.startsWith('applinks:') ? entry : `applinks:${entry}`))
+  }
+  const hosts: string[] = []
+  if (previewHost) hosts.push(`applinks:${previewHost}`)
+  if (productionHost) hosts.push(`applinks:${productionHost}`)
+  return hosts
 }
 
 function parseHosts(raw: string | undefined, fallbackUrl: string): string[] {

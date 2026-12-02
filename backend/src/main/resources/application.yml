@@ -123,6 +123,17 @@ app:
       # MOCK 결제는 기본 차단. true 이고 실행 환경이 아래 목록에 있을 때만 허용. production 은 항상 차단.
       allowed: ${APP_PAYMENT_MOCK_ALLOWED:false}
       environments: ${APP_PAYMENT_MOCK_ENVIRONMENTS:development,test,local}
+    toss:
+      live:
+        enabled: ${APP_PAYMENT_TOSS_LIVE_ENABLED:false}
+    paypal:
+      live:
+        enabled: ${APP_PAYMENT_PAYPAL_LIVE_ENABLED:false}
+      # sandbox | live — resolves default API host when APP_PAYMENT_PAYPAL_API_BASE is empty
+      mode: ${APP_PAYMENT_PAYPAL_MODE:sandbox}
+      api-base: ${APP_PAYMENT_PAYPAL_API_BASE:}
+      # PayPal webhook id for verify-webhook-signature (admin merchant_id or env override)
+      webhook-id: ${PAYPAL_WEBHOOK_ID:}
 
 spring:
   application:

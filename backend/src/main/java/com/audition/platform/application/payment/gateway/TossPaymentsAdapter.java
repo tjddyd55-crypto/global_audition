@@ -88,14 +88,30 @@ public class TossPaymentsAdapter implements PaymentGateway {
         if (order.getChargeAmountMinor() == null) {
             throw new PaymentGatewayException("CHARGE_AMOUNT_MISSING");
         }
+        String idem = TossPaymentsClient.idempotencyConfirm(order.getOrderNo());
         try {
             JsonNode payload = client.confirm(
                     context.secret(),
                     command.paymentKey().trim(),
                     order.getOrderNo(),
-                    order.getChargeAmountMinor());
+                    order.getChargeAmountMinor(),
+                    idem);
             return confirmFromPaymentJson(payload, command.paymentKey(), order.getOrderNo(), order.getChargeAmountMinor(), order.getChargeCurrency());
         } catch (TossPaymentsException ex) {
+            try {
+                JsonNode payload = client.getPayment(context.secret(), command.paymentKey().trim());
+                GatewayConfirm synced = confirmFromPaymentJson(
+                        payload,
+                        command.paymentKey(),
+                        order.getOrderNo(),
+                        order.getChargeAmountMinor(),
+                        order.getChargeCurrency());
+                if (synced.outcome() == Outcome.PAID) {
+                    return synced;
+                }
+            } catch (RuntimeException ignored) {
+                // keep original failure
+            }
             return new GatewayConfirm(Outcome.FAILED, command.paymentKey(), ex.getTossCode());
         }
     }
@@ -106,8 +122,22 @@ public class TossPaymentsAdapter implements PaymentGateway {
         if (order.getPaymentKey() == null || order.getPaymentKey().isBlank()) {
             throw new PaymentGatewayException("TOSS_PAYMENT_KEY_MISSING");
         }
+        long charge = order.getChargeAmountMinor() == null ? 0L : order.getChargeAmountMinor();
+        long remaining = Math.max(0L, charge - order.getRefundedMinor());
+        long refundMinor = command.refundMinor();
+        if (refundMinor < 1 || refundMinor > remaining) {
+            throw new PaymentGatewayException("REFUND_AMOUNT_INVALID");
+        }
+        boolean partial = refundMinor < remaining;
+        if (partial && !capabilities().contains(ProviderCapability.PARTIAL_REFUND)) {
+            throw new PaymentGatewayException("PARTIAL_REFUND_NOT_SUPPORTED");
+        }
+        String idem = command.idempotencyKey() != null && !command.idempotencyKey().isBlank()
+                ? command.idempotencyKey().trim()
+                : TossPaymentsClient.idempotencyCancel(order.getPaymentKey(), "refund", refundMinor);
         try {
-            client.cancel(context.secret(), order.getPaymentKey(), "refund");
+            Long cancelAmount = partial ? refundMinor : null;
+            client.cancel(context.secret(), order.getPaymentKey(), "refund", cancelAmount, idem);
             return new GatewayRefund(true, order.getPaymentKey());
         } catch (TossPaymentsException ex) {
             throw new PaymentGatewayException(ex.getTossCode());

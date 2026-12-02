@@ -115,6 +115,9 @@ public class PaymentOrder {
     @Column(name = "customer_payment_link_id")
     private UUID customerPaymentLinkId;
 
+    @Column(name = "paypal_capture_id", length = 64)
+    private String paypalCaptureId;
+
     public UUID getId() {
         return id;
     }
@@ -353,5 +356,13 @@ public class PaymentOrder {
 
     public void setCustomerPaymentLinkId(UUID customerPaymentLinkId) {
         this.customerPaymentLinkId = customerPaymentLinkId;
+    }
+
+    public String getPaypalCaptureId() {
+        return paypalCaptureId;
+    }
+
+    public void setPaypalCaptureId(String paypalCaptureId) {
+        this.paypalCaptureId = paypalCaptureId;
     }
 }
