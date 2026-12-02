@@ -11,6 +11,8 @@ import { creditApi } from '../../src/api/endpoints'
 import { queryKeys } from '../../src/api/queryKeys'
 import { formatCount, formatUsd } from '../../src/i18n/format'
 import { iapApi, iapChannel } from '../../src/features/payments/iapApi'
+import { buildCheckoutNotices, purchaseFailureCopy, type CheckoutRetry, type PurchaseFailureCopy } from '../../src/features/payments/iapCheckoutNotice'
+import { IapCheckoutStatus } from '../../src/features/payments/IapCheckoutStatus'
 import { useNativeIap } from '../../src/features/payments/useNativeIap'
 
 /**
@@ -41,8 +43,45 @@ export default function CreditCheckoutScreen() {
   const iap = useNativeIap(storeIds)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
+  const [failure, setFailure] = useState<PurchaseFailureCopy | null>(null)
 
   const checkoutAllowed = Boolean(runtime.data?.testCheckoutAllowed || runtime.data?.liveCheckoutAllowed)
+  const channelConfigured = channel === 'APPLE_IAP'
+    ? Boolean(runtime.data?.appleConfigured)
+    : Boolean(runtime.data?.googleConfigured)
+  const notices = buildCheckoutNotices({
+    channel,
+    runtimeLoaded: runtime.isSuccess,
+    runtimeFailed: runtime.isError,
+    testCheckoutAllowed: Boolean(runtime.data?.testCheckoutAllowed),
+    liveCheckoutAllowed: Boolean(runtime.data?.liveCheckoutAllowed),
+    channelConfigured,
+    catalogLoading: catalog.isLoading,
+    catalogFailed: catalog.isError,
+    catalogLoaded: catalog.isSuccess,
+    packageIdPresent: Boolean(packageId),
+    packagesLoaded: packages.isSuccess,
+    packageFound: Boolean(pkg),
+    mappingFound: Boolean(mapping),
+    nativeAvailable: iap.nativeAvailable,
+    storeLookupPending: iap.nativeAvailable && Boolean(mapping) && !iap.ready && !iap.error,
+    storeLookupFailed: iap.nativeAvailable && Boolean(mapping) && Boolean(iap.error),
+    purchaseBusy: busy,
+    failure,
+  })
+
+  function onRetry(action: CheckoutRetry) {
+    setFailure(null)
+    if (action === 'runtime') {
+      void runtime.refetch()
+      return
+    }
+    if (action === 'catalog') {
+      void catalog.refetch()
+      return
+    }
+    iap.reloadProducts()
+  }
 
   async function onPurchase() {
     if (!packageId || !mapping || !pkg) {
@@ -51,6 +90,7 @@ export default function CreditCheckoutScreen() {
     }
     setBusy(true)
     setMessage(null)
+    setFailure(null)
     try {
       const order = await iapApi.createOrder(packageId, channel)
       let purchaseToken: string | undefined
@@ -81,14 +121,7 @@ export default function CreditCheckoutScreen() {
       setMessage(t('payments.iapSuccess'))
       router.replace('/credits')
     } catch (ex) {
-      const code = ex instanceof Error ? ex.message : 'IAP_FAILED'
-      if (code === 'IAP_USER_CANCELLED') {
-        setMessage(t('payments.iapCancelled'))
-      } else if (code === 'IAP_NATIVE_UNAVAILABLE') {
-        setMessage(t('payments.iapNativeRequired'))
-      } else {
-        setMessage(t('payments.iapVerifyFailed'))
-      }
+      setFailure(purchaseFailureCopy(ex))
     } finally {
       setBusy(false)
     }
@@ -99,7 +132,7 @@ export default function CreditCheckoutScreen() {
       <Screen loading={packages.isLoading || runtime.isLoading}>
         <Text style={styles.title}>{t('payments.checkout')}</Text>
         <Text style={styles.body}>{t('payments.iapNotice')}</Text>
-        {!packageId ? <Text style={styles.muted}>{t('payments.missingPackage')}</Text> : null}
+        <IapCheckoutStatus notices={notices} onRetry={onRetry} />
         {pkg ? (
           <View style={styles.card}>
             <Text style={styles.pkgName}>{pkg.name}</Text>
@@ -118,8 +151,6 @@ export default function CreditCheckoutScreen() {
             ) : null}
           </View>
         ) : null}
-        {!checkoutAllowed ? <Text style={styles.warn}>{t('payments.iapDisabled')}</Text> : null}
-        {!iap.nativeAvailable ? <Text style={styles.muted}>{t('payments.iapNativeRequired')}</Text> : null}
         {busy ? <ActivityIndicator color={colors.purple} style={{ marginVertical: 12 }} /> : null}
         {message ? <Text style={styles.message}>{message}</Text> : null}
         <Button
@@ -149,7 +180,6 @@ const styles = StyleSheet.create({
   pkgName: { fontWeight: '700', color: colors.text },
   meta: { color: colors.muted },
   muted: { color: colors.muted, marginBottom: 8 },
-  warn: { color: colors.dangerText, marginBottom: 8 },
   message: { color: colors.text, marginBottom: 8 },
   footer: { color: colors.muted, marginTop: 16, fontSize: 12 },
 })

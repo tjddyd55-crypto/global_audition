@@ -3,6 +3,9 @@ import en from '../../../web/messages/en.json'
 import mn from '../../../web/messages/mn.json'
 import km from '../../../web/messages/km.json'
 import uz from '../../../web/messages/uz.json'
+import zhCN from '../../../web/messages/zh-CN.json'
+import zhTW from '../../../web/messages/zh-TW.json'
+import ja from '../../../web/messages/ja.json'
 import locales from '../../../web/messages/locales.json'
 import { DEFAULT_LOCALE, PRIMARY_LOCALES, detectDeviceLocale, normalizeLocale, resolveInitialLocale } from './runtime'
 
@@ -18,12 +21,41 @@ function keys(tree: Tree, prefix = ''): string[] {
   }).sort()
 }
 
+const PRIMARY_CATALOGS = [ko, en, mn, km, uz, zhCN, zhTW, ja]
+
+function readPath(tree: Tree, key: string): unknown {
+  return key.split('.').reduce<unknown>((current, part) => {
+    if (!current || typeof current !== 'object') return undefined
+    return (current as Tree)[part]
+  }, tree)
+}
+
 describe('native i18n catalogs', () => {
   it('shares the same ko/en/mn/km/uz keys as web', () => {
     expect(keys(en as Tree)).toEqual(keys(ko as Tree))
     expect(keys(mn as Tree)).toEqual(keys(ko as Tree))
     expect(keys(km as Tree)).toEqual(keys(ko as Tree))
     expect(keys(uz as Tree)).toEqual(keys(ko as Tree))
+  })
+
+  it('shares the same keys across the 8 primary locales', () => {
+    const expected = keys(ko as Tree)
+    for (const catalog of PRIMARY_CATALOGS) {
+      expect(keys(catalog as Tree)).toEqual(expected)
+    }
+  })
+
+  it('does not expose raw payment keys or blank payment copy', () => {
+    const paymentKeys = keys(ko as Tree).filter((key) => key.startsWith('payments.iap') || key === 'payments.missingPackage' || key === 'payments.packageNotFound')
+    expect(paymentKeys.length).toBeGreaterThan(8)
+    for (const catalog of PRIMARY_CATALOGS) {
+      for (const key of paymentKeys) {
+        const value = readPath(catalog as Tree, key)
+        expect(typeof value).toBe('string')
+        expect(String(value).trim().length).toBeGreaterThan(0)
+        expect(value).not.toBe(key)
+      }
+    }
   })
 
   it('includes native shell copy on the shared catalog', () => {
