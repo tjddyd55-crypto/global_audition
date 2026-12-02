@@ -177,7 +177,7 @@ export default function CreditCheckoutScreen() {
   }
 
   async function resumePendingVerification() {
-    if (!packageId || !mapping) return
+    if (!packageId || !mapping || !pkg) return
     setBusy(true)
     setMessage(null)
     setFailure(null)
