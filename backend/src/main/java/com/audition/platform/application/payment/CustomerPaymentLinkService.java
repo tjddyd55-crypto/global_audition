@@ -106,11 +106,18 @@ public class CustomerPaymentLinkService {
             created.setId((short) 1);
             return created;
         });
+        boolean before = row.isCustomerPaymentLinkEnabled();
         row.setCustomerPaymentLinkEnabled(dbEnabled);
         row.setUpdatedAt(Instant.now());
         row.setUpdatedBy(SecurityUtils.getCurrentUserId());
         paymentSettings.save(row);
-        audit(SecurityUtils.getCurrentUserId(), AdminAuditAction.PAYMENT_SETTINGS_PATCH, "feature", "dbEnabled", dbEnabled);
+        auditLog(
+                SecurityUtils.getCurrentUserId(),
+                AdminAuditAction.PAYMENT_SETTINGS_PATCH,
+                "platform_payment_settings",
+                "customer_payment_link",
+                Map.of("customerPaymentLinkEnabled", before),
+                Map.of("customerPaymentLinkEnabled", dbEnabled));
         return Map.of(
                 "envEnabled", feature.envEnabled(),
                 "dbEnabled", feature.dbEnabled(),
@@ -234,7 +241,12 @@ public class CustomerPaymentLinkService {
         old.setSupersededById(fresh.getId());
         old.setUpdatedAt(Instant.now());
         links.save(old);
-        audit(requireAdmin(), AdminAuditAction.CUSTOMER_PAYMENT_LINK_REISSUE, linkId.toString(), old.getId().toString(), fresh.getId().toString());
+        audit(
+                requireAdmin(),
+                AdminAuditAction.CUSTOMER_PAYMENT_LINK_REISSUE,
+                linkId.toString(),
+                Map.of("oldLinkId", old.getId().toString(), "status", old.getLinkStatus().name()),
+                Map.of("newLinkId", fresh.getId().toString(), "supersededBy", fresh.getId().toString()));
         return created;
     }
 
@@ -566,7 +578,11 @@ public class CustomerPaymentLinkService {
     }
 
     private void audit(UUID adminId, String action, String targetId, Object before, Object after) {
-        audit.log(adminId, action, "customer_payment_link", targetId, before, after);
+        auditLog(adminId, action, "customer_payment_link", targetId, before, after);
+    }
+
+    private void auditLog(UUID adminId, String action, String targetType, String targetId, Object before, Object after) {
+        audit.log(adminId, action, targetType, targetId, before, after);
     }
 
     public record IssueCommand(

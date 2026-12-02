@@ -34,7 +34,7 @@ public class PublicR2AssetController {
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.parseMediaType(payload.contentType()));
-        headers.add(HttpHeaders.CACHE_CONTROL, payload.cacheControl());
+        headers.set(HttpHeaders.CACHE_CONTROL, payload.cacheControl());
         if (payload.etag() != null && !payload.etag().isBlank()) {
             headers.setETag(payload.etag());
         }
