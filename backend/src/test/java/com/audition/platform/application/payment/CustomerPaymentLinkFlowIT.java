@@ -88,7 +88,7 @@ class CustomerPaymentLinkFlowIT {
         assertTrue((Boolean) session.get("memberMatches"));
         long before = credits.getBalance(target);
 
-        Map<String, Object> order = links.startPayment(urlToken, target, pkg, "KR", "MOCK", "MOCK_CARD", "cpl-1");
+        Map<String, Object> order = links.startPayment(urlToken, target, pkg, "US", "MOCK", "MOCK_CARD", "cpl-1");
         String orderNo = String.valueOf(order.get("orderNo"));
         long minor = ((Number) order.get("chargeAmountMinor")).longValue();
         links.confirmPayment(urlToken, target, orderNo, "SUCCESS", minor, null);
