@@ -1,49 +1,77 @@
 package com.audition.platform.application.payment;
 
-import com.audition.platform.application.credit.CreditService;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 
-import java.util.List;
-import java.util.Map;
+import java.security.SecureRandom;
+import java.util.Base64;
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.*;
+import com.audition.platform.infra.JwtService;
+import com.audition.platform.infra.TestDatabase;
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
+import static org.junit.jupiter.api.Assertions.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+/**
+ * 고객지원 개인 결제 링크: 관리자 API로 기능 ON → 발급·재발급·폐기·결제·USED 까지 HTTP 경로 검증.
+ */
+@SpringBootTest
+@AutoConfigureMockMvc
 @TestPropertySource(properties = {
-        "spring.datasource.url=${TEST_DB_URL:jdbc:postgresql://localhost:5432/audition_engine_test}",
-        "spring.datasource.username=${TEST_DB_USER:postgres}",
-        "spring.datasource.password=${TEST_DB_PASSWORD:postgres}",
         "audition.voting-db-verify=false",
         "app.translation.queue.enabled=false",
         "RAILWAY_ENVIRONMENT_NAME=development",
         "app.payment.mock.allowed=true",
         "app.payment.customer-payment-link.enabled=true",
+        "app.super-admin.bootstrap-enabled=false",
 })
 class CustomerPaymentLinkFlowIT {
 
-    private static final String DOMAIN = "@cpl.flow.it";
+    private static final String DOMAIN = "@cpl.api.flow.it";
 
+    @DynamicPropertySource
+    static void props(DynamicPropertyRegistry r) {
+        TestDatabase.register(r);
+        byte[] key = new byte[64];
+        new SecureRandom().nextBytes(key);
+        r.add("app.jwt.secret", () -> Base64.getUrlEncoder().withoutPadding().encodeToString(key));
+    }
+
+    @BeforeAll
+    static void guard() {
+        TestDatabase.assertLocal();
+    }
+
+    @Autowired private MockMvc mvc;
     @Autowired private JdbcTemplate jdbc;
-    @Autowired private CustomerPaymentLinkService links;
-    @Autowired private CustomerPaymentLinkFeature feature;
-    @Autowired private CreditService credits;
-    @Autowired private PaymentService payments;
+    @Autowired private JwtService jwt;
+    @Autowired private ObjectMapper json;
 
     private UUID pkg;
-    private String urlToken;
+    private String adminToken;
+    private String targetToken;
+    private String otherToken;
 
     @AfterEach
     void cleanup() {
-        SecurityContextHolder.clearContext();
         jdbc.update("UPDATE platform_payment_settings SET customer_payment_link_enabled = FALSE WHERE id = 1");
         String users = "SELECT id FROM users WHERE email LIKE '%" + DOMAIN + "'";
         jdbc.update("DELETE FROM payment_orders WHERE user_id IN (" + users + ")");
@@ -57,61 +85,131 @@ class CustomerPaymentLinkFlowIT {
     }
 
     @Test
-    void issuePayAndBlockWrongMember() {
-        jdbc.update("UPDATE platform_payment_settings SET customer_payment_link_enabled = TRUE WHERE id = 1");
-        assertTrue(feature.operational());
+    void adminApiFeatureIssueReissueRevokePayAndUsed() throws Exception {
+        UUID adminId = user("admin" + DOMAIN, "SUPER_ADMIN");
+        UUID targetId = user("target" + DOMAIN, "APPLICANT");
+        UUID otherId = user("other" + DOMAIN, "APPLICANT");
+        adminToken = bearer(adminId, "SUPER_ADMIN");
+        targetToken = bearer(targetId, "APPLICANT");
+        otherToken = bearer(otherId, "APPLICANT");
 
-        UUID admin = user("admin" + DOMAIN, "SUPER_ADMIN");
-        UUID target = user("target" + DOMAIN, "APPLICANT");
-        UUID other = user("other" + DOMAIN, "APPLICANT");
         pkg = UUID.randomUUID();
         jdbc.update("""
                 INSERT INTO credit_packages (id, name, price, credits, bonus_credits, active, sort_order, created_at, updated_at)
                 VALUES (?, 'cpl-pkg', 3, 3, 0, TRUE, 0, NOW(), NOW())
                 """, pkg);
 
-        as(admin);
-        Map<String, Object> issued = links.issue(new CustomerPaymentLinkService.IssueCommand(
-                target, pkg, false, "support", "T-1", 72, 1));
-        urlToken = String.valueOf(issued.get("urlToken"));
-        assertNotNull(urlToken);
+        mvc.perform(patch("/api/admin/customer-payment-links/feature")
+                        .header("Authorization", adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"enabled\":true}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.dbEnabled").value(true))
+                .andExpect(jsonPath("$.operational").value(true));
 
-        Map<String, Object> bootstrap = links.publicBootstrap(urlToken, "127.0.0.1");
-        assertFalse((Boolean) bootstrap.get("loggedIn"));
+        String issueBody = """
+                {"targetUserId":"%s","packageId":"%s","allowUserPackageChoice":false,"issueReason":"support","supportTicketRef":"T-1","validHours":72,"maxSuccessfulPayments":1}
+                """.formatted(targetId, pkg);
+        MvcResult issued = mvc.perform(post("/api/admin/customer-payment-links")
+                        .header("Authorization", adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(issueBody))
+                .andExpect(status().isOk())
+                .andReturn();
+        JsonNode issueJson = json.readTree(issued.getResponse().getContentAsString());
+        String linkId = issueJson.path("id").asText();
+        String urlToken = issueJson.path("urlToken").asText();
+        assertFalse(urlToken.isBlank());
 
-        as(other);
-        Map<String, Object> wrong = links.sessionContext(urlToken, other, "127.0.0.1");
-        assertFalse((Boolean) wrong.get("memberMatches"));
+        mvc.perform(get("/api/customer-payment-links/c/" + urlToken + "/bootstrap"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.linkStatus").value("ISSUED"))
+                .andExpect(jsonPath("$.loggedIn").value(false));
 
-        as(target);
-        Map<String, Object> session = links.sessionContext(urlToken, target, "127.0.0.1");
-        assertTrue((Boolean) session.get("memberMatches"));
-        long before = credits.getBalance(target);
+        mvc.perform(get("/api/customer-payment-links/c/" + urlToken + "/bootstrap"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.linkStatus").value("ISSUED"));
 
-        Map<String, Object> order = links.startPayment(urlToken, target, pkg, "US", "MOCK", "MOCK_CARD", "cpl-1");
-        String orderNo = String.valueOf(order.get("orderNo"));
-        long minor = ((Number) order.get("chargeAmountMinor")).longValue();
-        links.confirmPayment(urlToken, target, orderNo, "SUCCESS", minor, null);
-        assertTrue(credits.getBalance(target) > before);
+        MvcResult reissued = mvc.perform(post("/api/admin/customer-payment-links/" + linkId + "/reissue")
+                        .header("Authorization", adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isOk())
+                .andReturn();
+        String reissueToken = json.readTree(reissued.getResponse().getContentAsString()).path("urlToken").asText();
+        String newLinkId = json.readTree(reissued.getResponse().getContentAsString()).path("id").asText();
 
-        Map<String, Object> after = links.sessionContext(urlToken, target, "127.0.0.1");
-        assertEquals("USED", after.get("linkStatus"));
+        mvc.perform(get("/api/customer-payment-links/c/" + urlToken + "/bootstrap"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.linkStatus").value("REVOKED"));
+
+        mvc.perform(get("/api/customer-payment-links/c/" + reissueToken + "/session").header("Authorization", otherToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.memberMatches").value(false))
+                .andExpect(jsonPath("$.blocked").value(true));
+
+        mvc.perform(get("/api/customer-payment-links/c/" + reissueToken + "/session").header("Authorization", targetToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.memberMatches").value(true));
+
+        MvcResult orderCreated = mvc.perform(post("/api/customer-payment-links/c/" + reissueToken + "/orders")
+                        .header("Authorization", targetToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"packageId":"%s","paymentCountry":"US","providerId":"MOCK","methodCode":"MOCK_CARD","idempotencyKey":"cpl-api-1"}
+                                """.formatted(pkg)))
+                .andExpect(status().isOk())
+                .andReturn();
+        JsonNode orderJson = json.readTree(orderCreated.getResponse().getContentAsString());
+        String orderNo = orderJson.path("orderNo").asText();
+        long minor = orderJson.path("chargeAmountMinor").asLong();
+
+        mvc.perform(post("/api/customer-payment-links/c/" + reissueToken + "/orders/" + orderNo + "/confirm")
+                        .header("Authorization", targetToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"scenario":"SUCCESS","chargeAmountMinor":%d}
+                                """.formatted(minor)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("PAID"))
+                .andExpect(jsonPath("$.linkStatus").value("USED"));
+
+        mvc.perform(post("/api/customer-payment-links/c/" + reissueToken + "/orders")
+                        .header("Authorization", targetToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"packageId":"%s","paymentCountry":"US","providerId":"MOCK","methodCode":"MOCK_CARD","idempotencyKey":"cpl-api-2"}
+                                """.formatted(pkg)))
+                .andExpect(status().isGone());
+
+        MvcResult disposable = mvc.perform(post("/api/admin/customer-payment-links")
+                        .header("Authorization", adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(issueBody.replace("T-1", "T-2")))
+                .andExpect(status().isOk())
+                .andReturn();
+        String disposableId = json.readTree(disposable.getResponse().getContentAsString()).path("id").asText();
+
+        mvc.perform(post("/api/admin/customer-payment-links/" + disposableId + "/revoke")
+                        .header("Authorization", adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.linkStatus").value("REVOKED"));
+
+        assertNotNull(newLinkId);
     }
 
-  private UUID user(String email, String role) {
+    private UUID user(String email, String role) {
         UUID id = UUID.randomUUID();
         jdbc.update("""
                 INSERT INTO users (id, email, password_hash, role, signup_intent, nickname, username, display_name, account_status, country_code, birth_date, created_at, updated_at)
-                VALUES (?, ?, 'hash', ?, 'APPLICANT', ?, ?, ?, 'ACTIVE', 'KR', '1995-01-01', NOW(), NOW())
+                VALUES (?, ?, 'hash', ?, 'APPLICANT', ?, ?, ?, 'ACTIVE', 'US', '1995-01-01', NOW(), NOW())
                 """, id, email, role, email, email, email);
         jdbc.update("INSERT INTO user_credits (user_id, balance, updated_at) VALUES (?, 0, NOW())", id);
         return id;
     }
 
-    private void as(UUID userId) {
-        String role = jdbc.queryForObject("SELECT role FROM users WHERE id = ?", String.class, userId);
-        SecurityContextHolder.getContext().setAuthentication(
-                new UsernamePasswordAuthenticationToken(
-                        userId, null, List.of(new SimpleGrantedAuthority("ROLE_" + role))));
+    private String bearer(UUID userId, String role) {
+        String email = jdbc.queryForObject("SELECT email FROM users WHERE id = ?", String.class, userId);
+        return "Bearer " + jwt.createToken(userId, email, role);
     }
 }
