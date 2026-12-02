@@ -13,6 +13,7 @@ import com.audition.platform.domain.iap.IapStoreReceiptRepository;
 import com.audition.platform.domain.payment.PaymentOrder;
 import com.audition.platform.domain.payment.PaymentOrderRepository;
 import com.audition.platform.domain.payment.PaymentOrderStatus;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -44,6 +45,7 @@ public class IapPaymentService {
     private final IapSettlementRecorder settlementRecorder;
     private final IapRefundService refundService;
     private final IapGoogleServerConsumeService googleServerConsume;
+    private final IapPaymentService self;
 
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     private com.audition.platform.application.consent.MinorPaymentGuard minorPaymentGuard;
@@ -62,7 +64,8 @@ public class IapPaymentService {
             IapTestPurchaseVerifier testVerifier,
             IapSettlementRecorder settlementRecorder,
             IapRefundService refundService,
-            IapGoogleServerConsumeService googleServerConsume) {
+            IapGoogleServerConsumeService googleServerConsume,
+            @Lazy IapPaymentService self) {
         this.productRepository = productRepository;
         this.receiptRepository = receiptRepository;
         this.orderRepository = orderRepository;
@@ -77,6 +80,7 @@ public class IapPaymentService {
         this.settlementRecorder = settlementRecorder;
         this.refundService = refundService;
         this.googleServerConsume = googleServerConsume;
+        this.self = self;
     }
 
     @Transactional(readOnly = true)
@@ -172,8 +176,24 @@ public class IapPaymentService {
         return body;
     }
 
-    @Transactional
     public Map<String, Object> verifyPurchase(
+            UUID userId,
+            String orderNo,
+            IapChannel channel,
+            String storeProductId,
+            String purchaseToken,
+            String signedTransaction) {
+        VerifyPurchaseResult result = self.verifyPurchaseInTransaction(
+                userId, orderNo, channel, storeProductId, purchaseToken, signedTransaction);
+        UUID receiptId = result.googleReceiptIdForServerConsume();
+        if (receiptId != null) {
+            googleServerConsume.tryConsumeReceipt(receiptId);
+        }
+        return result.response();
+    }
+
+    @Transactional
+    public VerifyPurchaseResult verifyPurchaseInTransaction(
             UUID userId,
             String orderNo,
             IapChannel channel,
@@ -189,7 +209,7 @@ public class IapPaymentService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "주문 채널이 일치하지 않습니다.");
         }
         if (order.getStatus() == PaymentOrderStatus.PAID) {
-            return paidView(order);
+            return VerifyPurchaseResult.of(paidView(order), null);
         }
         if (order.getStatus() != PaymentOrderStatus.READY) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "검증할 수 없는 주문 상태입니다.");
@@ -221,7 +241,8 @@ public class IapPaymentService {
         if (existing != null) {
             if (existing.getPaymentOrderId() != null && existing.getPaymentOrderId().equals(order.getId())) {
                 finalizePaid(order, existing);
-                return paidView(order);
+                UUID consumeId = googleServerConsumeReceiptIfNeeded(channel, existing);
+                return VerifyPurchaseResult.of(paidView(order), consumeId);
             }
             throw new ResponseStatusException(HttpStatus.CONFLICT, "DUPLICATE_STORE_TRANSACTION");
         }
@@ -249,12 +270,23 @@ public class IapPaymentService {
         receipt.setUpdatedAt(Instant.now());
         receiptRepository.save(receipt);
         finalizePaid(order, receipt);
-        googleServerConsume.scheduleConsumeAfterCommit(receipt.getId());
         Map<String, Object> body = paidView(order);
         body.put("consumeRequired", true);
         body.put("receiptId", receipt.getId().toString());
         body.put("serverConsumeScheduled", IapChannel.GOOGLE_PLAY == channel);
-        return body;
+        UUID consumeId = googleServerConsumeReceiptIfNeeded(channel, receipt);
+        return VerifyPurchaseResult.of(body, consumeId);
+    }
+
+    private static UUID googleServerConsumeReceiptIfNeeded(IapChannel channel, IapStoreReceipt receipt) {
+        if (IapChannel.GOOGLE_PLAY != channel) {
+            return null;
+        }
+        String status = receipt.getServerConsumeStatus();
+        if ("SUCCESS".equals(status) || "NOT_APPLICABLE".equals(status)) {
+            return null;
+        }
+        return receipt.getId();
     }
 
     @Transactional

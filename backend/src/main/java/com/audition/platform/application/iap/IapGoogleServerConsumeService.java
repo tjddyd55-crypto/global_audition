@@ -41,6 +41,10 @@ public class IapGoogleServerConsumeService {
     }
 
     public void scheduleConsumeAfterCommit(UUID receiptId) {
+        if (!TransactionSynchronizationManager.isActualTransactionActive()) {
+            tryConsumeReceipt(receiptId);
+            return;
+        }
         events.publishEvent(new GoogleServerConsumeRequested(receiptId));
     }
 
