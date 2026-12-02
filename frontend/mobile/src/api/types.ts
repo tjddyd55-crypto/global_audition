@@ -33,6 +33,20 @@ export type AuthMe = {
   name?: string | null
   displayName?: string | null
   profileImageUrl?: string | null
+  /** 가입 의도(AGENCY 등). 승인 전 기획사 신청자는 role 이 USER/APPLICANT 이다. */
+  signupIntent?: string | null
+  agencyApplicationState?: string | null
+  agencyCountryCode?: string | null
+}
+
+export type MyAgencyApplication = {
+  id: string
+  countryCode: string
+  displayName: string
+  approvalState: string
+  supplementReason: string | null
+  licenseDocumentSubmitted: boolean
+  documentUploadAllowed: boolean
 }
 
 export type AuditionImages = {

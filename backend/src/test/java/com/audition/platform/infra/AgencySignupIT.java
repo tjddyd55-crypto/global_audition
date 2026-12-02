@@ -201,8 +201,16 @@ class AgencySignupIT {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.role").value("APPLICANT"))
                 .andExpect(jsonPath("$.signupIntent").value("AGENCY"))
+                .andExpect(jsonPath("$.agencyApplicationState").value("PENDING"))
                 .andReturn().getResponse().getContentAsString();
         UUID id = UUID.fromString(json.readTree(body).get("userId").asText());
+        // 대기 중 신청자는 /api/auth/me 에서 접근 역할(USER)과 신청 상태·국가를 함께 받는다.
+        mvc.perform(get("/api/auth/me").header("Authorization", "Bearer " + jwt.createToken(id, nick + "@local.test", "APPLICANT")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.role").value("USER"))
+                .andExpect(jsonPath("$.data.signupIntent").value("AGENCY"))
+                .andExpect(jsonPath("$.data.agencyApplicationState").value("PENDING"))
+                .andExpect(jsonPath("$.data.agencyCountryCode").value("ZR"));
         var row = jdbc.queryForMap("""
                 SELECT display_name, legal_name, business_registration, contact_name, contact_phone,
                        city, tax_id, business_address, established_year, website, notes

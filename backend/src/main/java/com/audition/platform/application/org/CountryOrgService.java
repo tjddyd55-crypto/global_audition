@@ -58,8 +58,17 @@ public class CountryOrgService {
 
     @Transactional
     public void appointRepresentative(String rawCode, UUID userId, String reason) {
+        appointRepresentative(rawCode, userId, null, reason);
+    }
+
+    /** 본사가 국가 대표를 임명한다. 사용자 ID 대신 가입 이메일로도 찾는다(활성 계정만). */
+    @Transactional
+    public void appointRepresentative(String rawCode, UUID requestedUserId, String email, String reason) {
         OrgAccess.Actor actor = access.requireHq();
         String code = requireCountry(rawCode);
+        UUID userId = requestedUserId != null ? requestedUserId
+                : store.activeUserByEmail(email)
+                        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "USER_NOT_FOUND"));
         if (store.roleOf(userId) == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "USER_NOT_FOUND");
         }

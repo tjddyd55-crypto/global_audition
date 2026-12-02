@@ -1,10 +1,12 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { AppState } from 'react-native'
 import { authApi } from '../api/endpoints'
 import type { AuthMe, UserRole } from '../api/types'
 import { ApiError } from '../api/http'
 import { clearSession, readSession, writeSession } from './secureSession'
 import { disableAndroidPush } from '../features/notifications/androidPush'
+import { isOpenAgencyApplication, needsRoleRefresh } from '../features/agency/applicationStatus'
 
 type SignupInput = {
   inviteCode?: string
@@ -33,9 +35,11 @@ type AuthContextValue = {
   ready: boolean
   session: AuthMe | null
   isAuthenticated: boolean
-  login: (email: string, password: string) => Promise<void>
+  login: (email: string, password: string) => Promise<AuthMe>
   signup: (input: SignupInput) => Promise<{ recoveryCode: string | null; guardianRequired: boolean }>
   logout: () => Promise<void>
+  /** 서버 DB 역할로 토큰을 다시 받고 /auth/me 를 갱신한다(기획사 승인·정지 반영). */
+  refreshSession: () => Promise<AuthMe | null>
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null)
@@ -87,6 +91,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       })
       const me = await authApi.me()
       setSession(me)
+      return me
     },
     [],
   )
@@ -94,7 +99,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = useCallback(
     async (email: string, password: string) => {
       const response = await authApi.login(email, password)
-      await persist(response)
+      return persist(response)
     },
     [persist],
   )
@@ -107,6 +112,38 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
     [persist],
   )
+
+  const refreshSession = useCallback(async (): Promise<AuthMe | null> => {
+    const stored = await readSession()
+    if (!stored) return null
+    try {
+      const response = await authApi.session()
+      return await persist(response)
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401) {
+        await clearSession()
+        setSession(null)
+      }
+      return null
+    }
+  }, [persist])
+
+  // 기획사 신청 중이면 앱이 앞으로 올 때 상태를 다시 읽어, 승인되면 역할을 바로 반영한다.
+  const sessionRef = useRef(session)
+  sessionRef.current = session
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (state) => {
+      const current = sessionRef.current
+      if (state !== 'active' || !current) return
+      const state0 = current.agencyApplicationState
+      if (!isOpenAgencyApplication(state0) && !needsRoleRefresh(current)) return
+      void authApi
+        .me()
+        .then((me) => (needsRoleRefresh(me) ? refreshSession() : (setSession(me), me)))
+        .catch(() => undefined)
+    })
+    return () => sub.remove()
+  }, [refreshSession])
 
   const logout = useCallback(async () => {
     await disableAndroidPush().catch(() => undefined)
@@ -128,8 +165,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       login,
       signup,
       logout,
+      refreshSession,
     }),
-    [ready, session, login, signup, logout],
+    [ready, session, login, signup, logout, refreshSession],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

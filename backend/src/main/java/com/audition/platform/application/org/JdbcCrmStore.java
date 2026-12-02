@@ -187,6 +187,42 @@ public class JdbcCrmStore {
                 """, assignmentId, agencyId);
     }
 
+    /** 본사 전체 목록. states 가 비어 있으면 모든 상태. 국가 코드 순, 오래된 신청 먼저. */
+    public List<AgencyRow> listAll(java.util.Collection<String> states) {
+        if (states == null || states.isEmpty()) {
+            return jdbc.query("SELECT * FROM crm_agencies ORDER BY created_at LIMIT 1000", (rs, n) -> map(rs));
+        }
+        String marks = String.join(",", java.util.Collections.nCopies(states.size(), "?"));
+        return jdbc.query("SELECT * FROM crm_agencies WHERE approval_state IN (" + marks + ") ORDER BY created_at LIMIT 1000",
+                (rs, n) -> map(rs), states.toArray());
+    }
+
+    /** 승인 이력(누가 어떤 역할로 결정했는지). 연락처는 넣지 않는다. */
+    public List<ApprovalEventRow> approvalEvents(UUID agencyId) {
+        return jdbc.query("""
+                SELECT e.id, e.from_state, e.to_state, e.action, e.actor_id, e.reason, e.created_at,
+                       COALESCE(NULLIF(u.nickname, ''), u.email) AS actor_name, u.role AS actor_role
+                FROM crm_approval_events e
+                LEFT JOIN users u ON u.id = e.actor_id
+                WHERE e.crm_agency_id = ?
+                ORDER BY e.created_at, e.id
+                """, (rs, n) -> new ApprovalEventRow(
+                rs.getObject("id", UUID.class),
+                rs.getString("from_state"),
+                rs.getString("to_state"),
+                rs.getString("action"),
+                rs.getObject("actor_id", UUID.class),
+                rs.getString("actor_name"),
+                rs.getString("actor_role"),
+                rs.getString("reason"),
+                rs.getTimestamp("created_at").toInstant()), agencyId);
+    }
+
+    public void updateLicenseDocument(UUID id, String reference) {
+        jdbc.update("UPDATE crm_agencies SET business_license_document_url = ?, updated_at = NOW() WHERE id = ?",
+                reference, id);
+    }
+
     public List<AgencyRow> findByLinkedUser(UUID userId) {
         return jdbc.query("SELECT * FROM crm_agencies WHERE linked_user_id = ? ORDER BY created_at",
                 (rs, n) -> map(rs), userId);
@@ -245,6 +281,18 @@ public class JdbcCrmStore {
                 rs.getString("business_address"),
                 rs.getObject("established_year", Integer.class),
                 rs.getString("business_license_document_url"));
+    }
+
+    public record ApprovalEventRow(
+            UUID id,
+            String fromState,
+            String toState,
+            String action,
+            UUID actorId,
+            String actorName,
+            String actorRole,
+            String reason,
+            Instant createdAt) {
     }
 
     public record ActivityCount(UUID actorId, String kind, long total) {

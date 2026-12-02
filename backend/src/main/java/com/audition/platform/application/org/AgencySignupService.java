@@ -19,10 +19,28 @@ public class AgencySignupService {
 
     private final JdbcTemplate jdbc;
     private final JdbcCrmStore crm;
+    private final AgencyApplicationNotifier notifier;
 
-    public AgencySignupService(JdbcTemplate jdbc, JdbcCrmStore crm) {
+    public AgencySignupService(JdbcTemplate jdbc, JdbcCrmStore crm, AgencyApplicationNotifier notifier) {
         this.jdbc = jdbc;
         this.crm = crm;
+        this.notifier = notifier;
+    }
+
+    /** 로그인 사용자의 최근 기획사 신청 상태(없으면 비어 있음). /api/auth/me·로그인 응답이 같은 값을 쓴다. */
+    public java.util.Optional<ApplicationState> applicationState(UUID userId) {
+        if (userId == null) {
+            return java.util.Optional.empty();
+        }
+        var rows = crm.findByLinkedUser(userId);
+        if (rows.isEmpty()) {
+            return java.util.Optional.empty();
+        }
+        var row = rows.get(rows.size() - 1);
+        return java.util.Optional.of(new ApplicationState(row.approvalState(), row.countryCode()));
+    }
+
+    public record ApplicationState(String approvalState, String countryCode) {
     }
 
     public void requireAgencyCountry(String requestedRole, String countryCode) {
@@ -55,5 +73,6 @@ public class AgencySignupService {
                 safe.establishedYear(), safe.businessLicenseDocumentUrl()));
         crm.stageEvent(UUID.randomUUID(), id, null, "LEAD", user.getId(), "SIGNUP");
         crm.approvalEvent(UUID.randomUUID(), id, null, AgencyApproval.PENDING, "REGISTER", user.getId(), null);
+        notifier.newApplication(id, country, display);
     }
 }

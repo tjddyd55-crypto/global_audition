@@ -7,6 +7,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { adminKo } from '@/app/admin/org/copy'
 import { orgAdminApi, orgErrorMessage } from '@/shared/api/orgAdmin'
+import { approvalErrorKo } from '@/shared/org/agencyApproval'
 
 export default function CountriesPage() {
   const qc = useQueryClient()
@@ -14,7 +15,7 @@ export default function CountriesPage() {
   const [code, setCode] = useState('')
   const [name, setName] = useState('')
   const [currency, setCurrency] = useState('')
-  const [userId, setUserId] = useState('')
+  const [repEmail, setRepEmail] = useState('')
   const [staffId, setStaffId] = useState('')
   const [error, setError] = useState<string | null>(null)
 
@@ -27,12 +28,13 @@ export default function CountriesPage() {
     onError: (err) => setError(orgErrorMessage(err)),
   })
   const appoint = useMutation({
-    mutationFn: () => orgAdminApi.appoint(code, userId, 'APPOINTED'),
+    mutationFn: () => orgAdminApi.appointByEmail(code.trim().toUpperCase(), repEmail, 'APPOINTED'),
     onSuccess: async () => {
       setError(null)
+      setRepEmail('')
       await qc.invalidateQueries({ queryKey: ['org', 'countries'] })
     },
-    onError: (err) => setError(orgErrorMessage(err)),
+    onError: (err) => setError(approvalErrorKo(orgErrorMessage(err)) ?? orgErrorMessage(err)),
   })
   const staff = useMutation({
     mutationFn: () => orgAdminApi.addStaff(code, staffId, ['CRM_READ', 'CRM_WRITE', 'CONSULT_LOG', 'AGENCY_REVIEW']),
@@ -53,8 +55,9 @@ export default function CountriesPage() {
         <button type="button" className="w-fit rounded bg-black px-4 py-2 text-white" onClick={() => { setError(null); create.mutate() }}>
           국가 등록
         </button>
-        <input className="rounded border px-3 py-2" placeholder="국가 관리자 사용자 ID" aria-label="국가 관리자" value={userId} onChange={(e) => setUserId(e.target.value)} />
-        <button type="button" className="w-fit rounded bg-black px-4 py-2 text-white" onClick={() => appoint.mutate()}>
+        <input className="rounded border px-3 py-2" type="email" placeholder="국가 관리자 가입 이메일" aria-label="국가 관리자 이메일" value={repEmail} onChange={(e) => setRepEmail(e.target.value)} />
+        <p className="text-xs text-gray-500">위 ISO 코드 국가의 대표로 임명합니다. 먼저 일반 회원으로 가입한 계정이어야 하고, 기존 대표는 자동으로 교체됩니다.</p>
+        <button type="button" className="w-fit rounded bg-black px-4 py-2 text-white" disabled={!repEmail.trim() || code.trim().length !== 2} onClick={() => { setError(null); appoint.mutate() }}>
           대표 임명
         </button>
         <input className="rounded border px-3 py-2" placeholder="직원 사용자 ID" aria-label="국가 직원" value={staffId} onChange={(e) => setStaffId(e.target.value)} />
@@ -81,7 +84,7 @@ export default function CountriesPage() {
               <td>{row.name} <Link href={countryWorkspaceHref('/admin/country', row.code)} className="whitespace-nowrap text-violet-700 underline">관리자 접속</Link></td>
               <td>{row.status}</td>
               <td>{row.currency}</td>
-              <td>{row.representativeUserId ?? '없음'}</td>
+              <td>{row.representativeEmail ?? row.representativeUserId ?? '없음'}</td>
             </tr>
           ))}
         </tbody>

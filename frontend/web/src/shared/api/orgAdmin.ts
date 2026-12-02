@@ -15,6 +15,19 @@ export type CountryRow = {
   status: string
   currency: string
   representativeUserId: string | null
+  representativeEmail?: string | null
+}
+
+export type ApprovalEventRow = {
+  id: string
+  fromState: string | null
+  toState: string
+  action: string
+  actorId: string | null
+  actorName: string | null
+  actorRole: string | null
+  reason: string | null
+  createdAt: string
 }
 
 export type AgencyRow = {
@@ -32,6 +45,8 @@ export type AgencyRow = {
   approvalState: string
   assignedStaffUserId: string | null
   notes?: string | null
+  linkedUserId?: string | null
+  businessLicenseDocumentUrl?: string | null
 }
 
 export type ContractDocumentMeta = {
@@ -137,6 +152,26 @@ export const orgAdminApi = {
   },
   async appoint(code: string, userId: string, reason: string) {
     await apiClient.post(`/admin/org/countries/${code}/representative`, { userId, reason })
+  },
+  /** 가입 이메일로 국가 관리자 임명(본사 전용). */
+  async appointByEmail(code: string, email: string, reason: string) {
+    await apiClient.post(`/admin/org/countries/${code}/representative`, { email: email.trim(), reason })
+  },
+  /** 본사 전체 검토 목록. state 생략 시 결정 전 신청 전부, 'ALL' 이면 전체. */
+  async reviewQueue(states?: string[]) {
+    const { data } = await apiClient.get<AgencyRow[]>('/admin/org/crm/agencies/review-queue', {
+      params: states && states.length > 0 ? { state: states.join(',') } : undefined,
+    })
+    return data
+  },
+  async approvalHistory(id: string) {
+    const { data } = await apiClient.get<ApprovalEventRow[]>(`/admin/org/crm/agencies/${id}/approval-history`)
+    return data
+  },
+  /** 사업자 서류 5분 열람 링크. */
+  async licenseDocument(id: string) {
+    const { data } = await apiClient.get<{ url: string; expiresAt: string | null }>(`/admin/org/crm/agencies/${id}/license-document`)
+    return data
   },
   async addStaff(code: string, userId: string, permissions: string[]) {
     await apiClient.post(`/admin/org/countries/${code}/staff`, { userId, permissions })

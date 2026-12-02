@@ -77,17 +77,19 @@ public class JdbcOrgStore implements OrgDirectory {
 
     public List<CountryRow> listCountries() {
         return jdbc.query("""
-                SELECT c.code, c.name, c.status, c.default_currency, a.user_id
+                SELECT c.code, c.name, c.status, c.default_currency, a.user_id, u.email AS rep_email
                 FROM countries c
                 LEFT JOIN country_admin_appointments a
                   ON a.country_code = c.code AND a.status = 'ACTIVE'
+                LEFT JOIN users u ON u.id = a.user_id
                 ORDER BY c.code
                 """, (rs, n) -> new CountryRow(
                 rs.getString("code"),
                 rs.getString("name"),
                 rs.getString("status"),
                 rs.getString("default_currency"),
-                rs.getObject("user_id", UUID.class)));
+                rs.getObject("user_id", UUID.class),
+                rs.getString("rep_email")));
     }
 
     public Optional<UUID> activeAppointmentId(String countryCode) {
@@ -96,6 +98,55 @@ public class JdbcOrgStore implements OrgDirectory {
                 WHERE country_code = ? AND status = 'ACTIVE'
                 """, (rs, n) -> rs.getObject("id", UUID.class), countryCode);
         return rows.stream().findFirst();
+    }
+
+    /** 국가의 현재 대표(국가 관리자) 사용자. 없으면 비어 있다. */
+    public Optional<UUID> activeRepUser(String countryCode) {
+        List<UUID> rows = jdbc.query("""
+                SELECT ap.user_id FROM country_admin_appointments ap
+                JOIN users u ON u.id = ap.user_id AND u.account_status = 'ACTIVE'
+                WHERE btrim(ap.country_code) = ? AND ap.status = 'ACTIVE'
+                """, (rs, n) -> rs.getObject("user_id", UUID.class), countryCode);
+        return rows.stream().findFirst();
+    }
+
+    /** 활성 본사 최고 관리자. 국가 관리자가 없을 때 새 신청 알림 대상. */
+    public List<UUID> activeHqUsers() {
+        return jdbc.query("""
+                SELECT id FROM users
+                WHERE role IN ('SUPER_ADMIN', 'GLOBAL_SUPER_ADMIN') AND account_status = 'ACTIVE'
+                ORDER BY created_at
+                LIMIT 20
+                """, (rs, n) -> rs.getObject("id", UUID.class));
+    }
+
+    /** 이메일(대소문자 무시)로 활성 사용자 찾기. 본사 대표 임명에서만 쓴다. */
+    public Optional<UUID> activeUserByEmail(String email) {
+        if (email == null || email.isBlank()) {
+            return Optional.empty();
+        }
+        List<UUID> rows = jdbc.query("""
+                SELECT id FROM users WHERE lower(email) = lower(?) AND account_status = 'ACTIVE'
+                """, (rs, n) -> rs.getObject("id", UUID.class), email.trim());
+        return rows.stream().findFirst();
+    }
+
+    /**
+     * 승인 취소(정지·반려) 뒤 기획사 운영 역할을 거둔다.
+     * 다른 APPROVED 기획사에 연결돼 있으면 그대로 두고, 본사·국가 역할은 건드리지 않는다.
+     */
+    public void revokeAgencyRoleIfNoApprovedAgency(UUID userId) {
+        if (userId == null) {
+            return;
+        }
+        jdbc.update("""
+                UPDATE users SET role = 'APPLICANT', updated_at = NOW()
+                WHERE id = ? AND role IN ('AGENCY', 'AGENCY_ADMIN')
+                  AND NOT EXISTS (
+                    SELECT 1 FROM crm_agencies g
+                    WHERE g.linked_user_id = users.id AND g.approval_state = 'APPROVED'
+                  )
+                """, userId);
     }
 
     public void endAppointment(UUID id, Instant endedAt, String reason, UUID successorId) {
@@ -235,7 +286,8 @@ public class JdbcOrgStore implements OrgDirectory {
         return rows.isEmpty() ? null : rows.get(0).trim();
     }
 
-    public record CountryRow(String code, String name, String status, String currency, UUID representativeUserId) {
+    public record CountryRow(String code, String name, String status, String currency, UUID representativeUserId,
+                             String representativeEmail) {
     }
 
     public record StaffRow(

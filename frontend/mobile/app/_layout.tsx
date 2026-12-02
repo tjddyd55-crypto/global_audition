@@ -71,6 +71,7 @@ function LocalizedStack() {
         <Stack.Screen name="auditions/[id]/vote" />
         <Stack.Screen name="auditions/[id]/ranking" />
         <Stack.Screen name="applications/[id]" />
+        <Stack.Screen name="agency/application" />
         <Stack.Screen
           name="agency/applicants"
           options={{ headerRight: () => null }}
