@@ -59,6 +59,7 @@ public class IapAppleNotificationService {
             String transactionId = tx.path("transactionId").asText();
             String originalTransactionId = tx.path("originalTransactionId").asText(null);
             String productId = tx.path("productId").asText();
+            String webhookEnvironment = resolveAppleEnvironment(tx);
             if (isRefundType(notificationType)) {
                 return refunds.processStoreRefund(new IapRefundService.StoreRefundCommand(
                         IapChannel.APPLE_IAP,
@@ -76,7 +77,7 @@ public class IapAppleNotificationService {
             catalog.insertWebhook(
                     UUID.randomUUID(),
                     IapChannel.APPLE_IAP.name(),
-                    "TEST",
+                    webhookEnvironment,
                     notificationUuid,
                     null,
                     true,
@@ -92,6 +93,14 @@ public class IapAppleNotificationService {
 
     private static boolean isRefundType(String type) {
         return type != null && (type.contains("REFUND") || type.contains("REVOKE"));
+    }
+
+    private static String resolveAppleEnvironment(JsonNode tx) {
+        String raw = tx.path("environment").asText("");
+        if ("Production".equalsIgnoreCase(raw)) {
+            return "LIVE";
+        }
+        return "TEST";
     }
 
     private static String sha256(String body) {

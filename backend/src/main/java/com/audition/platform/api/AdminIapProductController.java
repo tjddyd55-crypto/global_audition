@@ -64,6 +64,11 @@ public class AdminIapProductController {
         return dashboard.summary();
     }
 
+    @GetMapping("/settlement-facts")
+    public List<Map<String, Object>> settlementFacts(@org.springframework.web.bind.annotation.RequestParam(defaultValue = "50") int limit) {
+        return dashboard.recentSettlementFacts(limit);
+    }
+
     @GetMapping("/refunds")
     public List<Map<String, Object>> refunds() {
         return refunds.recentRefunds();
@@ -77,6 +82,11 @@ public class AdminIapProductController {
     @PostMapping("/orders/{orderNo}/reverify")
     public Map<String, Object> reverify(@PathVariable String orderNo) {
         return reprocess.adminReverify(orderNo);
+    }
+
+    @PostMapping("/receipts/{receiptId}/server-consume-retry")
+    public Map<String, Object> retryServerConsume(@PathVariable UUID receiptId) {
+        return reprocess.adminRetryServerConsume(receiptId);
     }
 
     public record UpsertBody(

@@ -191,7 +191,15 @@ export default function ApplyScreen() {
             <Text style={styles.warnText}>
               {t('apply.insufficientDetail', { usd, required: credits, current: balance, shortfall: credits - balance })}
             </Text>
-            <Button label={t('apply.charge')} onPress={() => router.push('/credits')} />
+            <Button
+              label={t('apply.charge')}
+              onPress={() =>
+                router.push({
+                  pathname: '/credits',
+                  params: { returnTo: encodeURIComponent(`/auditions/${id}/apply`) },
+                })
+              }
+            />
           </View>
         ) : null}
         <TextField label={t('apply.name')} value={name} onChangeText={setName} autoCapitalize="words" />

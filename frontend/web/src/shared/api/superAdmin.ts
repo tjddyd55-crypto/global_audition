@@ -507,6 +507,13 @@ export const superAdminApi = {
     return data
   },
 
+  iapSettlementFacts: async (limit = 50) => {
+    const { data } = await apiClient.get<IapSettlementFactRow[]>('/admin/iap/settlement-facts', {
+      params: { limit },
+    })
+    return data
+  },
+
   iapRefunds: async () => {
     const { data } = await apiClient.get<IapRefundAdminRow[]>('/admin/iap/refunds')
     return data
@@ -690,6 +697,26 @@ export type IapProductAdminRow = {
   active: boolean
   notes?: string | null
   updatedAt?: string
+}
+
+export type IapSettlementFactRow = {
+  id: string
+  channel: string
+  phase: string
+  charge_currency?: string | null
+  charge_amount_minor?: number | null
+  credits_issued?: number | null
+  credits_used?: number | null
+  store_fee_minor?: number | null
+  tax_minor?: number | null
+  refund_minor?: number | null
+  net_proceeds_minor?: number | null
+  hq_share_minor?: number | null
+  country_share_minor?: number | null
+  fee_source?: string | null
+  settlement_country?: string | null
+  order_no?: string | null
+  updated_at?: string | null
 }
 
 export type IapRefundAdminRow = {

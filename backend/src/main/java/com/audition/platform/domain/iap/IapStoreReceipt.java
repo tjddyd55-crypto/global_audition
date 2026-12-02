@@ -76,6 +76,18 @@ public class IapStoreReceipt {
     @Column(name = "last_reprocess_at")
     private Instant lastReprocessAt;
 
+    @Column(name = "server_consume_status", nullable = false, length = 32)
+    private String serverConsumeStatus = "NOT_APPLICABLE";
+
+    @Column(name = "server_consume_at")
+    private Instant serverConsumeAt;
+
+    @Column(name = "server_consume_attempts", nullable = false)
+    private int serverConsumeAttempts;
+
+    @Column(name = "server_consume_last_error", columnDefinition = "TEXT")
+    private String serverConsumeLastError;
+
     public UUID getId() {
         return id;
     }
@@ -226,5 +238,37 @@ public class IapStoreReceipt {
 
     public void setLastReprocessAt(Instant lastReprocessAt) {
         this.lastReprocessAt = lastReprocessAt;
+    }
+
+    public String getServerConsumeStatus() {
+        return serverConsumeStatus;
+    }
+
+    public void setServerConsumeStatus(String serverConsumeStatus) {
+        this.serverConsumeStatus = serverConsumeStatus;
+    }
+
+    public Instant getServerConsumeAt() {
+        return serverConsumeAt;
+    }
+
+    public void setServerConsumeAt(Instant serverConsumeAt) {
+        this.serverConsumeAt = serverConsumeAt;
+    }
+
+    public int getServerConsumeAttempts() {
+        return serverConsumeAttempts;
+    }
+
+    public void setServerConsumeAttempts(int serverConsumeAttempts) {
+        this.serverConsumeAttempts = serverConsumeAttempts;
+    }
+
+    public String getServerConsumeLastError() {
+        return serverConsumeLastError;
+    }
+
+    public void setServerConsumeLastError(String serverConsumeLastError) {
+        this.serverConsumeLastError = serverConsumeLastError;
     }
 }

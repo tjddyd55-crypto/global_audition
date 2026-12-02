@@ -20,7 +20,8 @@ describe('native credit checkout policy', () => {
     expect(finishAt).toBeGreaterThan(verifyAt)
     expect(balanceAt).toBeGreaterThan(finishAt)
     expect(successAt).toBeGreaterThan(balanceAt)
-    expect(source).toContain('disabled={busy || !checkoutAllowed || !mapping || !iap.nativeAvailable}')
+    expect(source).toContain('disabled={busy || recoveryOffer || !checkoutAllowed || !mapping || !iap.nativeAvailable}')
+    expect(source).toContain('parseCreditReturnPath')
     expect(source).toContain('purchaseFailureCopy')
   })
 

@@ -39,6 +39,19 @@ describe('checkout status copy', () => {
   it('does not call a live-only checkout a sandbox purchase', () => {
     const notices = buildCheckoutNotices(readyCheckout())
     expect(notices.map((notice) => notice.messageKey)).not.toContain('payments.iapTestCheckout')
+    expect(notices.map((notice) => notice.messageKey)).toContain('payments.iapLiveCheckout')
+  })
+
+  it('shows server order environment after createOrder', () => {
+    const live = buildCheckoutNotices(readyCheckout({ orderEnvironment: 'LIVE' }))
+    const test = buildCheckoutNotices(readyCheckout({ testCheckoutAllowed: true, orderEnvironment: 'TEST' }))
+    expect(live.some((notice) => notice.messageKey === 'payments.iapOrderEnvLive')).toBe(true)
+    expect(test.some((notice) => notice.messageKey === 'payments.iapOrderEnvTest')).toBe(true)
+  })
+
+  it('offers resume-verify when unfinished purchase recovery is available', () => {
+    const notices = buildCheckoutNotices(readyCheckout({ recoveryOffer: true }))
+    expect(notices.find((notice) => notice.id === 'recovery')?.retry).toBe('resume-verify')
   })
 
   it('offers a runtime retry instead of a disabled-channel message when the check failed', () => {

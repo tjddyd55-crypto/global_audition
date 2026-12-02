@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { useRouter } from 'expo-router'
+import { useLocalSearchParams, useRouter } from 'expo-router'
 import { StyleSheet, Text, View } from 'react-native'
 import { creditApi } from '../../src/api/endpoints'
 import { queryKeys } from '../../src/api/queryKeys'
@@ -29,6 +29,7 @@ function ledgerLabel(t: (key: string) => string, type: string, reason: string): 
 export default function CreditStoreScreen() {
   const { t, i18n } = useTranslation()
   const router = useRouter()
+  const { returnTo } = useLocalSearchParams<{ returnTo?: string }>()
   const balance = useQuery({ queryKey: queryKeys.creditBalance, queryFn: creditApi.balance })
   const packages = useQuery({ queryKey: queryKeys.creditPackages, queryFn: creditApi.packages })
   const ledger = useQuery({ queryKey: queryKeys.creditLedger, queryFn: creditApi.ledger })
@@ -63,7 +64,15 @@ export default function CreditStoreScreen() {
               {formatUsd(item.price)} · {item.credits}
               {item.bonusCredits > 0 ? ` +${item.bonusCredits}` : ''} {t('credits.creditUnit')}
             </Text>
-            <Button label={t('credits.charge')} onPress={() => router.push({ pathname: '/credits/checkout', params: { packageId: item.id } })} />
+            <Button
+              label={t('credits.charge')}
+              onPress={() =>
+                router.push({
+                  pathname: '/credits/checkout',
+                  params: returnTo ? { packageId: item.id, returnTo } : { packageId: item.id },
+                })
+              }
+            />
           </View>
         ))}
         {packages.data && packages.data.length === 0 ? <Text style={styles.muted}>{t('credits.emptyPackages')}</Text> : null}
