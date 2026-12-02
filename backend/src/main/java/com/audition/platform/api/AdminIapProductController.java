@@ -84,6 +84,11 @@ public class AdminIapProductController {
         return reprocess.adminReverify(orderNo);
     }
 
+    @PostMapping("/receipts/{receiptId}/server-consume-retry")
+    public Map<String, Object> retryServerConsume(@PathVariable UUID receiptId) {
+        return reprocess.adminRetryServerConsume(receiptId);
+    }
+
     public record UpsertBody(
             UUID creditPackageId,
             String googleProductId,

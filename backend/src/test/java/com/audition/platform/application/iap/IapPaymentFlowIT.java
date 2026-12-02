@@ -99,6 +99,9 @@ class IapPaymentFlowIT {
         assertTrue(jdbc.queryForObject(
                 "SELECT COUNT(*) FROM iap_store_receipts WHERE user_id = ?",
                 Integer.class, user) >= 1);
+        assertEquals("SUCCESS", jdbc.queryForObject(
+                "SELECT server_consume_status FROM iap_store_receipts WHERE user_id = ? ORDER BY created_at DESC LIMIT 1",
+                String.class, user));
     }
 
     private UUID applicant() {

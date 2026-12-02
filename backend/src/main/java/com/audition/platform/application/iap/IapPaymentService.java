@@ -43,6 +43,7 @@ public class IapPaymentService {
     private final IapTestPurchaseVerifier testVerifier;
     private final IapSettlementRecorder settlementRecorder;
     private final IapRefundService refundService;
+    private final IapGoogleServerConsumeService googleServerConsume;
 
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     private com.audition.platform.application.consent.MinorPaymentGuard minorPaymentGuard;
@@ -60,7 +61,8 @@ public class IapPaymentService {
             AppleStorePurchaseVerifier appleVerifier,
             IapTestPurchaseVerifier testVerifier,
             IapSettlementRecorder settlementRecorder,
-            IapRefundService refundService) {
+            IapRefundService refundService,
+            IapGoogleServerConsumeService googleServerConsume) {
         this.productRepository = productRepository;
         this.receiptRepository = receiptRepository;
         this.orderRepository = orderRepository;
@@ -74,6 +76,7 @@ public class IapPaymentService {
         this.testVerifier = testVerifier;
         this.settlementRecorder = settlementRecorder;
         this.refundService = refundService;
+        this.googleServerConsume = googleServerConsume;
     }
 
     @Transactional(readOnly = true)
@@ -239,15 +242,18 @@ public class IapPaymentService {
         receipt.setEnvironment(verification.environment());
         receipt.setVerificationStatus("VERIFIED");
         receipt.setConsumeStatus("PENDING");
+        googleServerConsume.markGooglePendingAfterGrant(receipt);
         receipt.setVerifiedAt(Instant.now());
         receipt.setRawPayload(verification.rawPayload());
         receipt.setCreatedAt(Instant.now());
         receipt.setUpdatedAt(Instant.now());
         receiptRepository.save(receipt);
         finalizePaid(order, receipt);
+        googleServerConsume.scheduleConsumeAfterCommit(receipt.getId());
         Map<String, Object> body = paidView(order);
         body.put("consumeRequired", true);
         body.put("receiptId", receipt.getId().toString());
+        body.put("serverConsumeScheduled", IapChannel.GOOGLE_PLAY == channel);
         return body;
     }
 

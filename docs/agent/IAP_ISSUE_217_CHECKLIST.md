@@ -16,7 +16,7 @@ PR 브랜치 `cursor/iap-issue-217-8d05` 갭 분석·미완료분 구현용. **�
 | purchaseState 검증 | PASS | `GooglePlayPurchaseVerifier.java` / `IapPaymentFlowIT` |
 | quantity = 1 | PASS | `GooglePlayPurchaseVerifier` `GOOGLE_QUANTITY_NOT_ONE` |
 | packageName | PASS | `IapGuardProperties`, RTDN/Voided |
-| acknowledge+consume | PARTIAL | 클라이언트 `finishTransaction` + 서버 `consume-ack`; Play API server-ack 없음 |
+| acknowledge+consume | **PASS** | 서버 `GooglePlayPurchaseConsumer` (`:consume`) 크레딧 지급 커밋 후 멱등 호출, `ALREADY_CONSUMED` 안전 처리, 스케줄/관리자 재시도; 클라이언트 `finishTransaction` 
 | pending 거래 | PASS | state≠0 거부; 모바일 pending 복구 `iapCheckoutRecovery` |
 | Voided Purchases | PASS | `GooglePlayVoidedPurchasesService`, `IapGoogleRtdnService` / `IapRefundAndWebhookIT` |
 | Sandbox/Production | PASS | 주문 `environment` + verifier `command.environment()` |
