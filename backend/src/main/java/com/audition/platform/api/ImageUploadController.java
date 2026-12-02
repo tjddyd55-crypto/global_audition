@@ -54,11 +54,14 @@ public class ImageUploadController {
     public Map<String, String> uploadHealth() {
         String bucket = environment.getProperty("app.r2.bucket", "");
         String publicUrl = environment.getProperty("app.r2.public-url", "");
+        String appPublicBase = environment.getProperty("app.public-base-url", "");
         R2ImageUploadService service = uploadService.getIfAvailable();
         boolean ready = service != null && service.isReady();
+        String delivery = publicUrl.isBlank() && !appPublicBase.isBlank() ? "proxy" : "cdn";
         Map<String, String> body = new LinkedHashMap<>();
         body.put("bucket", bucket);
         body.put("publicUrl", publicUrl);
+        body.put("delivery", delivery);
         body.put("storage", "r2");
         body.put("status", ready ? "OK" : "UNAVAILABLE");
         return body;

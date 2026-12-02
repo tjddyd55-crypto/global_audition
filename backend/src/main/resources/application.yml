@@ -34,6 +34,7 @@ app:
     private-secret-key: ${R2_PRIVATE_SECRET_KEY:}
     # 비공개 endpoint 분리(선택). 비우면 endpoint 와 동일.
     private-endpoint: ${R2_PRIVATE_ENDPOINT:}
+    # 비우면 업로드 URL은 app.public-base-url + /api/public/r2/{key} (공개 프록시)
     public-url: ${R2_PUBLIC_URL:${AWS_S3_PUBLIC_BASE_URL:}}
     region: ${AWS_REGION:auto}
   # 향후 영상·대용량 파일 전용 AWS S3. 이미지와 클라이언트 빈을 공유하지 않는다.
