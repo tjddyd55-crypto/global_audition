@@ -1,13 +1,13 @@
 {
-  "name": "Global Audition",
-  "short_name": "Audition",
+  "name": "GLOBAL AUDITION",
+  "short_name": "GLOBAL AUDITION",
   "description": "글로벌 오디션 플랫폼 - 지원, 관리, 투표를 하나의 앱에서",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#000000",
-  "theme_color": "#000000",
+  "background_color": "#2A1B6E",
+  "theme_color": "#2A1B6E",
   "lang": "ko",
   "categories": [
     "entertainment",
@@ -16,7 +16,25 @@
   ],
   "icons": [
     {
-      "src": "/apple-icon",
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icons/apple-touch-icon.png",
       "sizes": "180x180",
       "type": "image/png",
       "purpose": "any"

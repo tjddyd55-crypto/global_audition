@@ -13,25 +13,28 @@ import { getLocale } from 'next-intl/server'
  * 루트 레이아웃에서 정적으로 내보내면 모든 하위 라우트가 상속받는다.
  */
 export const metadata: Metadata = {
-  applicationName: 'Global Audition',
-  title: { default: 'Global Audition', template: '%s · Global Audition' },
+  applicationName: 'GLOBAL AUDITION',
+  title: { default: 'GLOBAL AUDITION', template: '%s · GLOBAL AUDITION' },
   manifest: '/manifest.webmanifest',
   appleWebApp: {
     capable: true,
     statusBarStyle: 'black-translucent',
-    title: 'Audition',
+    title: 'GLOBAL AUDITION',
   },
   // Chrome/Android 권장: apple-mobile-web-app-capable(Next.js가 자동 주입)과 함께
   // 표준화된 mobile-web-app-capable도 선언해 DevTools의 deprecation 경고를 없앤다.
   other: {
     'mobile-web-app-capable': 'yes',
   },
-  // 아이콘은 `src/app/icon.tsx`·`src/app/apple-icon.tsx`(Edge 런타임)에서 PNG로 생성된다.
-  // 별도 선언이 있으면 Next의 자동 주입과 이중으로 태그가 생기므로 여기선 명시하지 않는다.
+  // 아이콘은 `src/app/icon.png`·`src/app/apple-icon.png`(브랜드 자산)으로 Next가 자동 주입한다.
+  icons: {
+    icon: [{ url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }],
+    apple: [{ url: '/icons/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
+  },
 }
 
 export const viewport: Viewport = {
-  themeColor: '#000000',
+  themeColor: '#2A1B6E',
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
