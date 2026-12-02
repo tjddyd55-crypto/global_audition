@@ -19,3 +19,16 @@ describe('app.config profile web url', () => {
     expect(PROFILE_WEB_URLS.preview).toBe(eas.build.preview.env?.EXPO_PUBLIC_WEB_URL)
   })
 })
+
+describe('eas.json build env', () => {
+  // EAS CLI rejects eas.json when any build env value is an empty string
+  // ("... is not allowed to be empty"), which blocks every build and submit.
+  it('has no empty env values in any build profile', () => {
+    const eas = require('../../eas.json') as { build: Record<string, { env?: Record<string, string> }> }
+    for (const [profile, cfg] of Object.entries(eas.build)) {
+      for (const [key, value] of Object.entries(cfg.env ?? {})) {
+        expect(`${profile}.${key}=${String(value).trim() === '' ? '<empty>' : 'ok'}`).toBe(`${profile}.${key}=ok`)
+      }
+    }
+  })
+})
