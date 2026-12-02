@@ -181,7 +181,7 @@ public class AccountDeletionService {
         user.setRecoveryCodeLookup(null);
         user.setRecoveryCodeIssuedAt(null);
         user.setAccountStatus("DELETED");
-        user.setBootstrapCredentialVersion(UUID.randomUUID());
+        user.setBootstrapCredentialVersion(null);
         user.setUpdatedAt(Instant.now());
         userRepository.save(user);
         jdbc.update("DELETE FROM user_sns_links WHERE user_id = ?", user.getId());

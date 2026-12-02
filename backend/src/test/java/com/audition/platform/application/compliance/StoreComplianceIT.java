@@ -44,7 +44,7 @@ class StoreComplianceIT {
     @AfterEach
     void cleanup() {
         SecurityContextHolder.clearContext();
-        String u = "(SELECT id FROM users WHERE email LIKE '%" + DOMAIN + "')";
+        String u = complianceTestUserIds();
         jdbc.update("DELETE FROM content_reports WHERE reporter_user_id IN " + u);
         jdbc.update("DELETE FROM user_blocks WHERE blocker_user_id IN " + u);
         jdbc.update("DELETE FROM account_deletion_audit WHERE user_id IN " + u);
@@ -53,7 +53,16 @@ class StoreComplianceIT {
         jdbc.update("DELETE FROM channel_video_comments WHERE user_id IN " + u);
         jdbc.update("DELETE FROM channel_videos WHERE owner_id IN " + u);
         jdbc.update("DELETE FROM channels WHERE owner_id IN " + u);
-        jdbc.update("DELETE FROM users WHERE email LIKE '%" + DOMAIN + "'");
+        jdbc.update("DELETE FROM users WHERE id IN " + u);
+    }
+
+    /** Active @store.compliance.test signups and rows anonymized by account-deletion tests. */
+    private static String complianceTestUserIds() {
+        return """
+                (SELECT id FROM users WHERE email LIKE '%@store.compliance.test'
+                UNION SELECT user_id FROM account_deletion_audit
+                  WHERE detail_json::text LIKE '%@store.compliance.test%')
+                """;
     }
 
     @Test
