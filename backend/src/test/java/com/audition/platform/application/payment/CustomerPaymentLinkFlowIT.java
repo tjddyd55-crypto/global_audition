@@ -103,7 +103,7 @@ class CustomerPaymentLinkFlowIT {
         jdbc.update("""
                 INSERT INTO users (id, email, password_hash, role, signup_intent, nickname, username, display_name, account_status, created_at, updated_at)
                 VALUES (?, ?, 'hash', ?, 'APPLICANT', ?, ?, ?, 'ACTIVE', NOW(), NOW())
-                """, id, email, role, email, email, email, email);
+                """, id, email, role, email, email, email);
         jdbc.update("INSERT INTO user_credits (user_id, balance, created_at, updated_at) VALUES (?, 0, NOW(), NOW())", id);
         return id;
     }
