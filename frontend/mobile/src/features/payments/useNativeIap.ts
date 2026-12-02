@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Platform } from 'react-native'
 import Constants from 'expo-constants'
 import {
-  ErrorCode,
   fetchProducts,
   initConnection,
   purchaseErrorListener,
@@ -14,6 +13,7 @@ import {
   type Purchase,
 } from 'expo-iap'
 import { toIapPurchaseResult, type IapPurchaseResult } from './iapPurchaseParse'
+import { mapStorePurchaseError } from './iapStoreError'
 
 export type { IapPurchaseResult } from './iapPurchaseParse'
 
@@ -25,6 +25,7 @@ export function useNativeIap(storeProductIds: string[]) {
   const [ready, setReady] = useState(false)
   const [products, setProducts] = useState<Product[]>([])
   const [error, setError] = useState<string | null>(null)
+  const [loadGeneration, setLoadGeneration] = useState(0)
   const nativeAvailable = Platform.OS !== 'web' && !isExpoGo()
   const skus = useMemo(() => storeProductIds.filter(Boolean), [storeProductIds])
 
@@ -33,8 +34,8 @@ export function useNativeIap(storeProductIds: string[]) {
       return
     }
     let purchaseSub: { remove: () => void } | undefined
-    let errorSub: { remove: () => void } | undefined
     let cancelled = false
+    setError(null)
     void (async () => {
       try {
         await initConnection()
@@ -53,17 +54,11 @@ export function useNativeIap(storeProductIds: string[]) {
     purchaseSub = purchaseUpdatedListener(() => {
       /* handled per purchase call */
     })
-    errorSub = purchaseErrorListener((err) => {
-      if (err.code !== ErrorCode.UserCancelled) {
-        setError(err.message ?? err.code)
-      }
-    })
     return () => {
       cancelled = true
       purchaseSub?.remove()
-      errorSub?.remove()
     }
-  }, [nativeAvailable, skus.join('|')])
+  }, [nativeAvailable, skus.join('|'), loadGeneration])
 
   const purchaseProduct = useCallback(
     (storeProductId: string, appAccountToken: string): Promise<IapPurchaseResult> => {
@@ -85,11 +80,7 @@ export function useNativeIap(storeProductIds: string[]) {
         })
         const errSub = purchaseErrorListener((err) => {
           errSub.remove()
-          if (err.code === ErrorCode.UserCancelled) {
-            reject(new Error('IAP_USER_CANCELLED'))
-            return
-          }
-          reject(new Error(err.message ?? err.code))
+          reject(new Error(mapStorePurchaseError(err.code)))
         })
         void requestPurchase({
           type: 'in-app',
@@ -110,6 +101,12 @@ export function useNativeIap(storeProductIds: string[]) {
     await finishTransaction({ purchase, isConsumable: true })
   }, [])
 
+  const reloadProducts = useCallback(() => {
+    setError(null)
+    setReady(false)
+    setLoadGeneration((current) => current + 1)
+  }, [])
+
   const listUnfinishedPurchases = useCallback(async (): Promise<IapPurchaseResult[]> => {
     if (!nativeAvailable) {
       return []
@@ -126,5 +123,6 @@ export function useNativeIap(storeProductIds: string[]) {
     purchaseProduct,
     completePurchaseOnDevice,
     listUnfinishedPurchases,
+    reloadProducts,
   }
 }

@@ -9,9 +9,10 @@ import simplifiedChinese from '../../../web/messages/zh-CN.json'
 import traditionalChinese from '../../../web/messages/zh-TW.json'
 import ja from '../../../web/messages/ja.json'
 import { nativeTranslationResources } from './catalogs'
+import { applyIapCheckoutCopy } from './iapCheckoutCopy'
 import { DEFAULT_LOCALE, DEVICE_FALLBACK, PRIMARY_LOCALES } from './runtime'
 
-const resources = nativeTranslationResources(
+const resources = applyIapCheckoutCopy(nativeTranslationResources(
   en as Record<string, unknown>,
   ko as Record<string, unknown>,
   mn as Record<string, unknown>,
@@ -20,7 +21,7 @@ const resources = nativeTranslationResources(
   simplifiedChinese,
   traditionalChinese,
   ja,
-)
+))
 
 void registerI18nPlugin.call(i18n, initReactI18next).init({
   resources,

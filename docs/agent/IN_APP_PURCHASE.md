@@ -175,3 +175,5 @@ App Store Connect 측(서버 env 아님): **appAppleId**(앱 숫자 ID), Consuma
 
 1. Play/App Store 콘솔 SKU·유료 계약·실기기 Sandbox E2E
 2. LIVE IAP 활성화·스토어 유료 계약 (별도 승인)
+
+Android/iOS 실기기 테스트와 스토어 제출 체크리스트, 읽기 전용 네이티브 준비 상태와 고위험 후속 항목은 `docs/agent/IAP_MOBILE_STORE_RELEASE_CHECKLIST.md` 에 있다. 이 문서는 서명·EAS 프로필·스토어 계정을 바꾸지 않는다.
