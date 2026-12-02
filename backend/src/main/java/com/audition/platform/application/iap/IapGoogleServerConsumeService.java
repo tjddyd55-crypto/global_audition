@@ -4,6 +4,7 @@ import com.audition.platform.domain.iap.IapStoreReceipt;
 import com.audition.platform.domain.iap.IapStoreReceiptRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,10 +22,15 @@ public class IapGoogleServerConsumeService {
 
     private final IapStoreReceiptRepository receipts;
     private final GooglePlayPurchaseConsumer consumer;
+    private final ObjectProvider<IapGoogleServerConsumeService> self;
 
-    public IapGoogleServerConsumeService(IapStoreReceiptRepository receipts, GooglePlayPurchaseConsumer consumer) {
+    public IapGoogleServerConsumeService(
+            IapStoreReceiptRepository receipts,
+            GooglePlayPurchaseConsumer consumer,
+            ObjectProvider<IapGoogleServerConsumeService> self) {
         this.receipts = receipts;
         this.consumer = consumer;
+        this.self = self;
     }
 
     public void markGooglePendingAfterGrant(IapStoreReceipt receipt) {
@@ -36,14 +42,15 @@ public class IapGoogleServerConsumeService {
     }
 
     public void scheduleConsumeAfterCommit(UUID receiptId) {
+        Runnable run = () -> self.getObject().tryConsumeReceipt(receiptId);
         if (!TransactionSynchronizationManager.isSynchronizationActive()) {
-            tryConsumeReceipt(receiptId);
+            run.run();
             return;
         }
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
             @Override
             public void afterCommit() {
-                tryConsumeReceipt(receiptId);
+                run.run();
             }
         });
     }
