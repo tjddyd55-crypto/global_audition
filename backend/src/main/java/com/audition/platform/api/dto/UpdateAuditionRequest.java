@@ -53,11 +53,17 @@ public class UpdateAuditionRequest {
     private List<String> benefits;
 
     private String countryCode;
+    private String hostCountry;
+
+    private String defaultLocale;
 
     private String deadlineAt;
 
     @Pattern(regexp = "SINGLE|MULTI_ROUND")
     private String processMode;
+
+    /** 게시 지점. 생략하면 저장된 값을 유지한다. */
+    private String postingBranchId;
 
     public String getTitle() { return title; }
     public void setTitle(String title) { this.title = title; }
@@ -97,8 +103,24 @@ public class UpdateAuditionRequest {
     public void setBenefits(List<String> benefits) { this.benefits = benefits; }
     public String getCountryCode() { return countryCode; }
     public void setCountryCode(String countryCode) { this.countryCode = countryCode; }
+    public String getHostCountry() { return hostCountry; }
+    public void setHostCountry(String hostCountry) { this.hostCountry = hostCountry; }
+    public String getDefaultLocale() { return defaultLocale; }
+    public void setDefaultLocale(String defaultLocale) { this.defaultLocale = defaultLocale; }
     public String getDeadlineAt() { return deadlineAt; }
     public void setDeadlineAt(String deadlineAt) { this.deadlineAt = deadlineAt; }
+    /** 총 회차 수(1~10). votingRounds 와 함께 보낸다. */
+    private Integer votingRoundCount;
+    /** 투표 회차 목록. 생략(null) = 생성 시 기존 동작(모든 회차), 수정 시 변경 없음. [] = 투표 없음. */
+    private java.util.List<Integer> votingRounds;
+
+    public Integer getVotingRoundCount() { return votingRoundCount; }
+    public void setVotingRoundCount(Integer votingRoundCount) { this.votingRoundCount = votingRoundCount; }
+    public java.util.List<Integer> getVotingRounds() { return votingRounds; }
+    public void setVotingRounds(java.util.List<Integer> votingRounds) { this.votingRounds = votingRounds; }
+
     public String getProcessMode() { return processMode; }
     public void setProcessMode(String processMode) { this.processMode = processMode; }
+    public String getPostingBranchId() { return postingBranchId; }
+    public void setPostingBranchId(String postingBranchId) { this.postingBranchId = postingBranchId; }
 }

@@ -11,6 +11,7 @@ public class ApplicationPublicVideoDto {
 
     private String applicationId;
     private String auditionId;
+    private String videoId;
     private String title;
     private String videoUrl;
     private String thumbnailUrl;
@@ -26,6 +27,8 @@ public class ApplicationPublicVideoDto {
     private String channelProfileImageUrl;
     private long subscriberCount;
     private Instant publishedAt;
+    /** 인앱 재생 가능 여부(Bilibili 비활성 시 false, URL은 링크용으로 유지). */
+    private boolean playable = true;
 
     public String getApplicationId() {
         return applicationId;
@@ -41,6 +44,14 @@ public class ApplicationPublicVideoDto {
 
     public void setAuditionId(String auditionId) {
         this.auditionId = auditionId;
+    }
+
+    public String getVideoId() {
+        return videoId;
+    }
+
+    public void setVideoId(String videoId) {
+        this.videoId = videoId;
     }
 
     public String getTitle() {
@@ -145,5 +156,13 @@ public class ApplicationPublicVideoDto {
 
     public void setPublishedAt(Instant publishedAt) {
         this.publishedAt = publishedAt;
+    }
+
+    public boolean isPlayable() {
+        return playable;
+    }
+
+    public void setPlayable(boolean playable) {
+        this.playable = playable;
     }
 }

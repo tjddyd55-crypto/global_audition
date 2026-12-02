@@ -1,5 +1,20 @@
+# 로컬에 API 프로세스가 여러 개일 때 통합 테스트가 기본 풀 10개로 연결을 소진하지 않게 한다.
+spring:
+  datasource:
+    hikari:
+      maximum-pool-size: 2
+      minimum-idle: 0
+
 # 단위 테스트: R2 플레이스홀더(실 연결 없음). r2S3Client는 엔드포인트 등 비어 있으면 미등록.
 app:
+  # 테스트 컨텍스트는 명시적인 test 환경이며 MOCK 결제를 허용한다(운영 차단 테스트는 별도 속성으로 재현).
+  runtime-environment: test
+  payment:
+    mock:
+      allowed: true
+  youtube:
+    oembed-check:
+      enabled: false
   r2:
     endpoint: https://00000000000000000000000000000000.r2.cloudflarestorage.com
     access-key: test-r2-access
@@ -11,3 +26,18 @@ app:
     client-enabled: false
     bucket: test-placeholder-bucket
     region: ap-northeast-2
+  translation:
+    allowed-hosts: api.openai.com,translate.googleapis.com,oauth2.googleapis.com
+    queue:
+      # Test contexts share PostgreSQL. Only explicit test calls should drain jobs.
+      enabled: false
+  jwt:
+    secret: test-only-jwt-secret-not-for-production-use-32b
+    expiration-ms: 86400000
+  iap:
+    test:
+      enabled: true
+    live:
+      enabled: false
+    test-verifier-enabled: true
+    test-signing-secret: it-iap-signing-secret

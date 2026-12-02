@@ -5,7 +5,7 @@
  */
 import { stripImageUrlResizeParams } from '@/shared/utils/imageDisplayUrl'
 
-export type AuditionStatus = 'DRAFT' | 'OPEN' | 'CLOSED'
+export type AuditionStatus = 'DRAFT' | 'OPEN' | 'CLOSED' | 'CANCELLED'
 
 /** API·DB 대표 이미지 — R2 업로드 `urls` 키와 동일 */
 export type AuditionImages = {
@@ -55,6 +55,18 @@ export const EMPTY_AUDITION_FORM_IMAGES: AuditionFormImages = {
   thumb: '',
 }
 
+/** 원문 또는 번역 한 벌. description 이 본문이다. */
+export type AuditionTextContent = {
+  title: string
+  description: string
+  location: string
+  agencyName: string
+  recruitFields: string[]
+  qualifications: string[]
+  schedules: string[]
+  benefits: string[]
+}
+
 export type AuditionDto = {
   id: string
   ownerId: string
@@ -63,6 +75,10 @@ export type AuditionDto = {
   status: AuditionStatus | string
   updatedAt?: string
   countryCode?: string | null
+  /** 게시 지점. 없으면 비어 있다. */
+  postingBranchId?: string | null
+  /** 게시 지점 국가. 모집 대상 국가와 별개다. */
+  operatingCountry?: string | null
   deadlineAt?: string | null
   /** 검색·필터용 표시 태그 (catalog + 직입력 병합) */
   tags: string[]
@@ -98,6 +114,18 @@ export type AuditionDto = {
   groupId?: string
   /** 시리즈 차수(1차·2차 독립 공고). MULTI_ROUND 의 myCurrentRoundNumber 와 별개 */
   round?: number
+  /** 공고 투표 설정: 총 회차 수(null = 미설정) */
+  votingRoundCount?: number | null
+  /** 투표 회차(null = 기존 동작: 모든 회차, [] = 투표 없음) */
+  votingRounds?: number[] | null
+  /** 지금 표를 받을 수 있는지(서버 계산, 없으면 true) */
+  votingEnabled?: boolean
+  /** 투표 기준 현재 회차 번호 */
+  votingRoundNumber?: number
+  voteStatus?: 'NOT_STARTED' | 'SCHEDULED' | 'OPEN' | 'CLOSED'
+  voteStartAt?: string | null
+  voteEndAt?: string | null
+  voteRoundNumber?: number | null
   /** 표시용 제목 "기본 (2차)" */
   displayTitle?: string
   /** 예: "2차 모집 중" */
@@ -106,10 +134,21 @@ export type AuditionDto = {
   canApply?: boolean
   /** canApply=false 인데 2차 이상일 때 */
   applyBlockedMessage?: string
+  applyBlockedCode?: string
+  defaultLocale?: string
+  contentLocale?: string
+  contentLocaleFallback?: boolean
+  preview?: boolean
+  showingOriginal?: boolean
+  translationStatus?: string | null
+  translationStale?: boolean
+  translationErrorCode?: string | null
+  translationOrigin?: string | null
+  /** 저장된 원문. 편집은 이 값을 쓴다. */
+  originalContent?: AuditionTextContent
+  /** 선택 로케일 번역. 원문 표시 중이면 없다. */
+  translationContent?: AuditionTextContent | null
 }
-
-/** 시리즈(1·2차 공고) 지원 제한 안내 — API·기획과 동일 문구 */
-export const PREV_ROUND_APPLY_BLOCKED_MSG = '이전 라운드 합격자만 지원 가능합니다'
 
 export function auditionHeadlineTitle(a: Pick<AuditionDto, 'displayTitle' | 'title'>): string {
   const d = a.displayTitle?.trim()
@@ -141,7 +180,14 @@ export type CreateAuditionPayload = {
   endDate: string
   benefits: string[]
   countryCode?: string
+  postingBranchId?: string
+  defaultLocale?: string
   deadlineAt?: string
+  /** 공고 투표 설정. 생략하면 서버 기존 값 유지(생성 시 모든 회차) */
+  votingRoundCount?: number
+  votingRounds?: number[]
+  /** 진행 방식. 수정 시 바꿀 때만 보낸다. */
+  processMode?: 'SINGLE' | 'MULTI_ROUND'
 }
 
 /** 폼 state → API `images` (빈 값이면 세 필드 모두 빈 문자열로 보내 대표 이미지 제거) */

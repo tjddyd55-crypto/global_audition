@@ -41,8 +41,13 @@ public class Audition {
     @Column(name = "updated_at")
     private Instant updatedAt = Instant.now();
 
+    /** 모집 대상 국가/권역. 개최 국가와 매출 귀속 국가가 아니다. */
     @Column(name = "country_code", columnDefinition = "TEXT")
     private String countryCode;
+
+    /** 개최 국가 ISO2. 비어 있으면 공개 필터는 모집 대상만 본다. */
+    @Column(name = "host_country", columnDefinition = "TEXT")
+    private String hostCountry;
 
     @Column(name = "deadline_at")
     private Instant deadlineAt;
@@ -114,6 +119,27 @@ public class Audition {
     @Column(name = "current_round_number")
     private Integer currentRoundNumber;
 
+    /** 공고 등록 시 계획한 총 회차 수(투표 설정 표시용). NULL = 미설정. */
+    @Column(name = "voting_round_count")
+    private Integer votingRoundCount;
+
+    /** 투표·랭킹을 쓰는 회차. NULL = 기존 동작(모든 회차), 빈 배열 = 투표 없음. {@link com.audition.platform.application.vote.VotingRoundPlan} */
+    @JdbcTypeCode(SqlTypes.ARRAY)
+    @Column(name = "voting_rounds", columnDefinition = "int[]")
+    private Integer[] votingRounds;
+
+    @Column(name = "vote_start_at")
+    private java.time.Instant voteStartAt;
+
+    @Column(name = "vote_end_at")
+    private java.time.Instant voteEndAt;
+
+    @Column(name = "vote_started_at")
+    private java.time.Instant voteStartedAt;
+
+    @Column(name = "vote_round_number")
+    private Integer voteRoundNumber;
+
     @Column(name = "max_round_number")
     private Integer maxRoundNumber;
 
@@ -127,6 +153,23 @@ public class Audition {
     /** 시리즈 내 차수(1차=1, 2차=2). audition_rounds의 round_number 와 무관. */
     @Column(name = "series_round", nullable = false)
     private int seriesRound = 1;
+
+    /** 원문 로케일. 번역 테이블 fallback 기준. */
+    @Column(name = "default_locale", nullable = false, length = 16)
+    private String defaultLocale = "ko";
+
+    @Column(name = "content_revision", nullable = false)
+    private long contentRevision = 1;
+
+    @Column(name = "content_source_hash", length = 64)
+    private String contentSourceHash;
+
+    /**
+     * 공고를 게시한 CRM 지점. 국가 관리자 범위는 이 지점의 국가를 본다.
+     * 비어 있으면 추정하지 않는다. 기존 행을 채우는 마이그레이션은 없다.
+     */
+    @Column(name = "posting_branch_id")
+    private UUID postingBranchId;
 
     public UUID getId() { return id; }
     public void setId(UUID id) { this.id = id; }
@@ -144,6 +187,8 @@ public class Audition {
     public void setUpdatedAt(Instant updatedAt) { this.updatedAt = updatedAt; }
     public String getCountryCode() { return countryCode; }
     public void setCountryCode(String countryCode) { this.countryCode = countryCode; }
+    public String getHostCountry() { return hostCountry; }
+    public void setHostCountry(String hostCountry) { this.hostCountry = hostCountry; }
     public Instant getDeadlineAt() { return deadlineAt; }
     public void setDeadlineAt(Instant deadlineAt) { this.deadlineAt = deadlineAt; }
     public Instant getCreatedAt() { return createdAt; }
@@ -193,6 +238,26 @@ public class Audition {
     public void setSelectionStatus(String selectionStatus) { this.selectionStatus = selectionStatus; }
     public UUID getGroupId() { return groupId; }
     public void setGroupId(UUID groupId) { this.groupId = groupId; }
+    public Integer getVotingRoundCount() { return votingRoundCount; }
+    public void setVotingRoundCount(Integer votingRoundCount) { this.votingRoundCount = votingRoundCount; }
+    public Integer[] getVotingRounds() { return votingRounds; }
+    public void setVotingRounds(Integer[] votingRounds) { this.votingRounds = votingRounds; }
+    public java.time.Instant getVoteStartAt() { return voteStartAt; }
+    public void setVoteStartAt(java.time.Instant voteStartAt) { this.voteStartAt = voteStartAt; }
+    public java.time.Instant getVoteEndAt() { return voteEndAt; }
+    public void setVoteEndAt(java.time.Instant voteEndAt) { this.voteEndAt = voteEndAt; }
+    public java.time.Instant getVoteStartedAt() { return voteStartedAt; }
+    public void setVoteStartedAt(java.time.Instant voteStartedAt) { this.voteStartedAt = voteStartedAt; }
+    public Integer getVoteRoundNumber() { return voteRoundNumber; }
+    public void setVoteRoundNumber(Integer voteRoundNumber) { this.voteRoundNumber = voteRoundNumber; }
     public int getSeriesRound() { return seriesRound; }
     public void setSeriesRound(int seriesRound) { this.seriesRound = seriesRound; }
+    public String getDefaultLocale() { return defaultLocale; }
+    public void setDefaultLocale(String defaultLocale) { this.defaultLocale = defaultLocale; }
+    public long getContentRevision() { return contentRevision; }
+    public void setContentRevision(long contentRevision) { this.contentRevision = contentRevision; }
+    public String getContentSourceHash() { return contentSourceHash; }
+    public void setContentSourceHash(String contentSourceHash) { this.contentSourceHash = contentSourceHash; }
+    public UUID getPostingBranchId() { return postingBranchId; }
+    public void setPostingBranchId(UUID postingBranchId) { this.postingBranchId = postingBranchId; }
 }

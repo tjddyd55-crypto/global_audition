@@ -2,6 +2,8 @@ package com.audition.platform.api;
 
 import com.audition.platform.api.dto.ApiFailResponse;
 import com.audition.platform.api.dto.ErrorResponse;
+import com.audition.platform.api.dto.InsufficientCreditsResponse;
+import com.audition.platform.application.credit.InsufficientCreditsException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -13,22 +15,51 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
 import org.springframework.validation.ObjectError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.NoHandlerFoundException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
+    @ExceptionHandler(com.audition.platform.application.i18n.content.ContentTranslationLimitException.class)
+    public ResponseEntity<?> handleContentTranslationLimit(
+            com.audition.platform.application.i18n.content.ContentTranslationLimitException ex, HttpServletRequest request) {
+        HttpStatus status = ex.getStatus();
+        if (useSsotEnvelope(request)) {
+            return ResponseEntity.status(status).body(new ApiFailResponse(ex.getCode()));
+        }
+        return ResponseEntity.status(status).body(
+                new ErrorResponse(String.valueOf(status.value()), ex.getCode(), request.getRequestURI(), Instant.now()));
+    }
+
+    @ExceptionHandler(InsufficientCreditsException.class)
+    public ResponseEntity<InsufficientCreditsResponse> handleInsufficientCredits(InsufficientCreditsException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new InsufficientCreditsResponse(
+                ex.getMessage(),
+                ex.getRequiredCredits(),
+                ex.getCurrentCredits(),
+                ex.getShortfallCredits()));
+    }
+
     @ExceptionHandler(ResponseStatusException.class)
     public ResponseEntity<?> handleResponseStatus(ResponseStatusException ex, HttpServletRequest request) {
-        log.warn("ResponseStatusException on {} {}: {}", request.getMethod(), request.getRequestURI(), ex.getReason(), ex);
+        if (ex.getStatusCode().value() == HttpStatus.FORBIDDEN.value()) {
+            log.warn("AccessDenied on {} {}: {}", request.getMethod(), request.getRequestURI(), ex.getReason());
+        } else {
+            log.warn("ResponseStatusException on {} {}: {}", request.getMethod(), request.getRequestURI(), ex.getReason(), ex);
+        }
         HttpStatusCode status = ex.getStatusCode();
         String reasonPhrase = (status instanceof HttpStatus)
                 ? ((HttpStatus) status).getReasonPhrase()
@@ -40,6 +71,20 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(status).body(
                 new ErrorResponse(String.valueOf(status.value()), message, request.getRequestURI(), Instant.now())
         );
+    }
+
+    /** 경로 UUID 형식 오류는 500 이 아니다. 미인증 401 은 보안 필터가 이 핸들러보다 먼저 응답한다. */
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<?> handleTypeMismatch(MethodArgumentTypeMismatchException ex, HttpServletRequest request) {
+        Class<?> required = ex.getRequiredType();
+        boolean uuid = required != null && UUID.class.isAssignableFrom(required);
+        String message = uuid ? "Invalid UUID" : "Invalid value";
+        log.warn("Type mismatch on {} {}: {}", request.getMethod(), request.getRequestURI(), message);
+        if (useSsotEnvelope(request)) {
+            return ResponseEntity.badRequest().body(new ApiFailResponse(message));
+        }
+        return ResponseEntity.badRequest().body(
+                new ErrorResponse("400", message, request.getRequestURI(), Instant.now()));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -96,6 +141,23 @@ public class GlobalExceptionHandler {
         }
         return ResponseEntity.badRequest().body(
                 new ErrorResponse("400", message, request.getRequestURI(), Instant.now())
+        );
+    }
+
+    /**
+     * 매핑되지 않은 경로만 404. (Spring 6.1+ 는 정적 리소스 핸들러가 NoResourceFoundException 을 던진다.)
+     * 인증·인가는 보안 필터가 먼저 처리하므로 미인증 401 / 권한 부족 403 은 그대로 유지된다.
+     * 컨트롤러 내부의 다른 예외는 아래 Exception 핸들러가 계속 500 으로 처리한다.
+     */
+    @ExceptionHandler({NoResourceFoundException.class, NoHandlerFoundException.class})
+    public ResponseEntity<?> handleNotFound(Exception ex, HttpServletRequest request) {
+        log.debug("No mapping for {} {}", request.getMethod(), request.getRequestURI());
+        String message = "Not found";
+        if (useSsotEnvelope(request)) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiFailResponse(message));
+        }
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(
+                new ErrorResponse("404", message, request.getRequestURI(), Instant.now())
         );
     }
 
@@ -157,6 +219,10 @@ public class GlobalExceptionHandler {
     private String formatFieldError(FieldError fieldError) {
         String field = fieldError.getField();
         String defaultMessage = fieldError.getDefaultMessage() == null ? "유효하지 않습니다." : fieldError.getDefaultMessage();
+        String fieldName = field.toLowerCase(Locale.ROOT);
+        if (fieldName.endsWith("password") || fieldName.endsWith("recoverycode")) {
+            return field + ": " + defaultMessage;
+        }
         Object rej = fieldError.getRejectedValue();
         if (rej != null && !(rej instanceof String s && s.isBlank())) {
             String snippet = String.valueOf(rej);

@@ -23,14 +23,17 @@ public class S3StartupDiagnostics {
 
         String r2Bucket = env.getProperty("app.r2.bucket", "");
         String r2Public = env.getProperty("app.r2.public-url", "");
+        String appPublicBase = env.getProperty("app.public-base-url", "");
         String r2Endpoint = env.getProperty("app.r2.endpoint", "");
         R2ImageUploadService uploadService = event.getApplicationContext().getBeanProvider(R2ImageUploadService.class).getIfAvailable();
         boolean r2ServiceUp = uploadService != null && uploadService.isReady();
 
+        boolean proxyDelivery = !StringUtils.hasText(r2Public) && StringUtils.hasText(appPublicBase);
         log.info(
-                "R2 CONFIG → bucket={}, publicUrlConfigured={}, endpointConfigured={}, imageUploadReady={}",
+                "R2 CONFIG → bucket={}, publicUrlConfigured={}, proxyDelivery={}, endpointConfigured={}, imageUploadReady={}",
                 r2Bucket.isBlank() ? "(empty)" : r2Bucket,
                 StringUtils.hasText(r2Public),
+                proxyDelivery,
                 StringUtils.hasText(r2Endpoint),
                 r2ServiceUp
         );
@@ -39,8 +42,8 @@ public class S3StartupDiagnostics {
         log.info("AWS_SECRET_ACCESS_KEY: {}", System.getenv("AWS_SECRET_ACCESS_KEY") != null);
         if (!r2ServiceUp) {
             log.warn(
-                    "R2 image upload disabled: set endpoint/bucket/public URL and credentials "
-                            + "(R2_ENDPOINT/R2_BUCKET/R2_PUBLIC_URL or AWS_S3_ENDPOINT/AWS_BUCKET/AWS_S3_PUBLIC_BASE_URL; "
+                    "R2 image upload disabled: set endpoint/bucket and credentials "
+                            + "(R2_ENDPOINT/R2_BUCKET; R2_PUBLIC_URL or APP_PUBLIC_BASE_URL for delivery; "
                             + "R2_ACCESS_KEY/R2_SECRET_KEY or AWS_ACCESS_KEY_ID/AWS_SECRET_ACCESS_KEY; AWS_REGION for signing, e.g. auto)."
             );
         }

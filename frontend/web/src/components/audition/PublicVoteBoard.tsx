@@ -1,39 +1,56 @@
 ﻿'use client'
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { useLocale, useTranslations } from 'next-intl'
 import { toast } from 'sonner'
 import { auditionApi, type PublicVoteItem } from '@/shared/api/auditions'
-import { VideoEmbedOverlay } from '@/components/video/VideoEmbedOverlay'
-import { resolveVideoThumbnailUrl } from '@/shared/audition/videoThumbnail'
-import { getVideoEmbedSrc } from '@/shared/utils/videoEmbed'
 import { useAuthStore } from '@/shared/auth/authStore'
 import { Link, useRouter } from '@/i18n.config'
-import { HERO } from '@/shared/design-tokens'
-import { CARD_BASE, PAGE_CONTAINER, TEXT_SUB } from '@/shared/ui/specClasses'
-
-function formatCount(n: number) {
-  return new Intl.NumberFormat('ko-KR').format(n)
-}
+import { PAGE_CONTAINER, TEXT_SUB } from '@/shared/ui/specClasses'
+import { recruitFieldLabel } from '@/shared/audition/recruitFields'
+import { formatCount } from '@/shared/money/currency'
+import { VoteShareSheet } from '@/components/vote/VoteShareSheet'
+import { SharedCandidateLanding } from '@/components/vote/SharedCandidateLanding'
+import { VoteInlineVideo } from '@/components/vote/VoteInlineVideo'
+import { voteSharePath } from '@/shared/vote/voteShare'
+import { canShowPublicVoteCount, remainingMessage, voteRefreshInterval, voteRemaining } from '@/shared/vote/voteRemaining'
+import { formatVoteDate } from '@/shared/vote/voteDate'
+import { voteLabelKey } from '@/shared/vote/voteLabels'
 
 type Props = {
   auditionId: string
   auditionTitleFallback: string
+  /** 공유 링크에 고정된 회차 */
+  shareRound?: number | null
+  /** 공유 링크의 후보(지원 ID). 유효하면 해당 후보만 보여 준다. */
+  shareCandidate?: string | null
 }
 
-export function PublicVoteBoard({ auditionId, auditionTitleFallback }: Props) {
+export function PublicVoteBoard({ auditionId, auditionTitleFallback, shareRound, shareCandidate }: Props) {
+  const t = useTranslations('vote')
+  const ts = useTranslations('voteShare')
+  const tField = useTranslations('recruitField')
+  const locale = useLocale()
   const queryClient = useQueryClient()
   const router = useRouter()
   const accessToken = useAuthStore((s) => s.accessToken)
-  const [category, setCategory] = useState<string | null>(null)
-  const [playItem, setPlayItem] = useState<PublicVoteItem | null>(null)
+  const [playingId, setPlayingId] = useState<string | null>(null)
+  const [shareItem, setShareItem] = useState<PublicVoteItem | null>(null)
+  const [now, setNow] = useState(() => new Date())
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(new Date()), 30_000)
+    return () => window.clearInterval(id)
+  }, [])
 
-  const qk = ['audition-votes', auditionId, category ?? '전체'] as const
+
+  const qk = ['audition-votes', auditionId, shareRound ?? null, shareCandidate ?? null, locale] as const
 
   const votesQuery = useQuery({
     queryKey: qk,
-    queryFn: () => auditionApi.listVotes(auditionId, category),
+    queryFn: () => auditionApi.listVotes(auditionId, undefined, { round: shareRound, candidate: shareCandidate, locale }),
     enabled: !!auditionId,
+    refetchInterval: (query) => voteRefreshInterval(query.state.data),
   })
 
   const invalidate = useCallback(() => {
@@ -44,7 +61,7 @@ export function PublicVoteBoard({ auditionId, auditionTitleFallback }: Props) {
 
   const openVideoWithViewBump = useCallback(
     (item: PublicVoteItem) => {
-      setPlayItem(item)
+      setPlayingId(item.applicationId)
       if (typeof window === 'undefined') return
       const k = `audition-view-${auditionId}-${item.applicationId}`
       if (sessionStorage.getItem(k)) return
@@ -61,173 +78,244 @@ export function PublicVoteBoard({ auditionId, auditionTitleFallback }: Props) {
     [auditionId, invalidate]
   )
 
+  // 연타·중복 클릭으로 요청이 겹치지 않게 한다(isPending 은 다음 렌더에서야 바뀐다).
+  const castInFlight = useRef(false)
   const castMutation = useMutation({
-    mutationFn: ({ applicationId }: { applicationId: string }) =>
-      auditionApi.vote(auditionId, applicationId),
-    onSuccess: (res) => {
-      invalidate()
-      toast.success(res.replaced ? '투표가 변경되었습니다.' : '투표했습니다.')
+    mutationFn: async ({ applicationId }: { applicationId: string; name?: string }) => {
+      if (castInFlight.current) throw new Error('VOTE_IN_FLIGHT')
+      castInFlight.current = true
+      try {
+        return await auditionApi.vote(auditionId, applicationId)
+      } finally {
+        castInFlight.current = false
+      }
     },
-    onError: () => toast.error('투표에 실패했습니다.'),
+    onSuccess: (res, vars) => {
+      invalidate()
+      toast.success(
+        res.replaced ? t('changed') : vars.name ? ts('votedFor', { name: vars.name }) : t('castSuccess')
+      )
+    },
+    onError: (e) => {
+      if ((e as Error)?.message === 'VOTE_IN_FLIGHT') return
+      toast.error(t('failed'))
+    },
   })
 
   const removeMutation = useMutation({
     mutationFn: (applicationId: string) => auditionApi.cancelVote(applicationId),
     onSuccess: () => {
       invalidate()
-      toast.success('투표를 취소했습니다.')
+      toast.success(t('cancelSuccess'))
     },
-    onError: () => toast.error('취소에 실패했습니다.'),
+    onError: () => toast.error(t('cancelFailed')),
   })
 
   const requireAuth = useCallback(() => {
     if (!accessToken) {
-      router.push(`/login?next=${encodeURIComponent(`/auditions/${auditionId}/vote`)}`)
+      // 로그인·가입 후 같은 후보 화면으로 돌아온다. 돌아와도 자동 투표는 하지 않는다.
+      const back = shareCandidate && shareRound
+        ? voteSharePath(auditionId, shareRound, shareCandidate)
+        : `/auditions/${auditionId}/vote`
+      router.push(`/login?next=${encodeURIComponent(back)}`)
       return false
     }
     return true
-  }, [accessToken, router, auditionId])
+  }, [accessToken, router, auditionId, shareCandidate, shareRound])
 
   const voteMutationBusy = castMutation.isPending || removeMutation.isPending
 
   if (votesQuery.isLoading) {
     return (
-      <div className="flex min-h-[40vh] items-center justify-center text-sm text-gray-600">불러오는 중…</div>
+      <div className="flex min-h-[50vh] flex-col items-center justify-center gap-2 text-sm text-gray-600" data-testid="vote-loading">
+        {t('loading')}
+      </div>
     )
   }
 
   if (votesQuery.isError) {
-    return <div className="py-12 text-center text-sm text-red-600">투표 정보를 불러오지 못했습니다.</div>
+    return (
+      <div className="flex min-h-[40vh] flex-col items-center justify-center gap-3 py-12 text-center" data-testid="vote-load-error">
+        <p className="text-sm text-red-600">{t('loadBoardFailed')}</p>
+        <button type="button" onClick={() => void votesQuery.refetch()} className="min-h-12 min-w-0 whitespace-nowrap leading-6 rounded-xl border border-[#E5E7EB] bg-white px-4 py-2 text-sm font-semibold text-gray-900">
+          {ts('retry')}
+        </button>
+      </div>
+    )
   }
 
   const p = votesQuery.data
-  const audition = p?.audition
+  const formatWhen = (iso?: string | null) => formatVoteDate(iso, locale)
+  const planOff = p && p.votingPlanEnabled === false
+  const phase = p?.voteStatus
+  const showClosedResults = Boolean(p && phase === 'CLOSED' && (p.items?.length ?? 0) > 0)
+  const shared = p?.sharedCandidate ?? null
+  if (p && !p.votingEnabled && !showClosedResults && !shared) {
+    const message = planOff
+      ? t('disabledRound')
+      : phase === 'SCHEDULED'
+        ? t('scheduled', { start: formatWhen(p.voteStartAt) })
+        : phase === 'CLOSED'
+          ? t('closedResults')
+          : t('notStarted')
+    return (
+      <div className={`${PAGE_CONTAINER} py-12 text-center`} data-testid="vote-disabled">
+        <p className="text-sm text-neutral-600">{message}</p>
+        {phase === 'CLOSED' || phase === 'OPEN' ? (
+          <Link href={`/auditions/${auditionId}/ranking`} className="mt-4 mr-3 inline-block text-sm font-medium text-violet-700 no-underline">
+            {t('viewResults')}
+          </Link>
+        ) : null}
+        <Link href={`/auditions/${auditionId}`} className="mt-4 inline-block text-sm font-medium text-violet-700 no-underline">
+          ← {t('backToAudition')}
+        </Link>
+      </div>
+    )
+  }
   const summary = p?.summary
   const items = p?.items ?? []
-  const title = audition?.title || auditionTitleFallback
-  const subCopy = '마음에 드는 지원자에게 투표하고 응원해주세요!'
+  const title = p?.audition?.title || auditionTitleFallback
+  const canCast = Boolean(p?.votingEnabled)
+  const linkRound = p?.roundNumber ?? 1
+  const shareUrlFor = (item: PublicVoteItem) =>
+    typeof window === 'undefined'
+      ? ''
+      : `${window.location.origin}/${locale}${voteSharePath(auditionId, linkRound, item.applicationId)}`
+  const remain = remainingMessage(voteRemaining(p?.voteEndAt, now), (key, values) => ts(key as 'remainingDays', values))
+  const statusLine =
+    phase === 'OPEN' && remain
+      ? ts('openWithRemaining', { remaining: remain })
+      : phase === 'OPEN'
+        ? t('statusOpen')
+        : phase === 'SCHEDULED'
+          ? t('statusScheduled')
+          : phase === 'CLOSED'
+            ? t('statusClosed')
+            : t('notStarted')
+  const ownVotesText = (n: number) =>
+    ts(voteLabelKey(n, locale, 'ownVotes', 'ownVotesOne') as 'ownVotes', { n: formatCount(n, locale) })
+  const windowNotice = canCast
+    ? null
+    : phase === 'SCHEDULED'
+      ? t('scheduled', { start: formatWhen(p?.voteStartAt) })
+      : phase === 'CLOSED'
+        ? t('closedResults')
+        : planOff
+          ? t('disabledRound')
+          : t('notStarted')
+  const sharedName = shared ? shared.userName || t('nameUnset') : ''
+  const sharedVoted = Boolean(shared && canCast && p?.myVoteApplicationId === shared.applicationId)
+
+  // 유효한 공유 링크면 해당 후보만 보여 준다. 잘못된 후보 파라미터는 shared 가 없어 전체 화면으로 넘어간다.
+  if (shared && p) {
+    return (
+      <>
+        <SharedCandidateLanding
+          auditionId={auditionId}
+          page={p}
+          shared={shared}
+          canCast={canCast}
+          voted={sharedVoted}
+          isGuest={!accessToken}
+          voteBusy={voteMutationBusy}
+          windowNotice={windowNotice}
+          otherRound={Boolean(p.voteRoundNumber && p.roundNumber !== p.voteRoundNumber)}
+          onVote={() => {
+            if (!requireAuth()) return
+            castMutation.mutate({ applicationId: shared.applicationId, name: sharedName })
+          }}
+          onShare={() => setShareItem(shared)}
+        />
+        {shareItem ? (
+          <VoteShareSheet
+            open
+            onClose={() => setShareItem(null)}
+            url={shareUrlFor(shareItem)}
+            title={ts(shareItem.candidateNumber ? 'numberedShareTitle' : 'shareTitle', { name: shareItem.userName || t('nameUnset'), number: shareItem.candidateNumber ?? 0 })}
+            defaultText={ts(shareItem.candidateNumber ? 'numberedCandidateText' : 'candidateText', { name: shareItem.userName || t('nameUnset'), number: shareItem.candidateNumber ?? 0, round: linkRound })}
+          />
+        ) : null}
+      </>
+    )
+  }
 
   return (
     <div className="min-h-screen bg-gray-50 pb-8">
-      {/* Hero */}
-      <div
-        className="border-b border-violet-100"
-        style={{
-          background: `linear-gradient(135deg, ${HERO.primaryGradientStart}22, ${HERO.primaryGradientEnd}18, #fff)`,
-          paddingTop: 28,
-          paddingBottom: 32,
-        }}
-      >
-        <div className={PAGE_CONTAINER}>
-          <Link href={`/auditions/${auditionId}`} className="text-sm font-medium text-violet-700 no-underline hover:underline">
-            ← 오디션 상세
-          </Link>
-          <h1 className="mt-4 text-2xl font-bold text-gray-900 md:text-3xl">{title}</h1>
-          <p className={`${TEXT_SUB} mt-2 max-w-2xl text-base text-gray-700`}>{subCopy}</p>
-          <div className="mt-4 flex flex-wrap gap-4 text-sm text-gray-600">
-            <span>지원자 {formatCount(audition?.applicantCount ?? summary?.applicantCount ?? 0)}명</span>
-            <span>총 투표 {formatCount(audition?.totalVotes ?? summary?.totalVotes ?? 0)}</span>
-          </div>
+      <div className={`${PAGE_CONTAINER} py-4`}>
+        <Link href={`/auditions/${auditionId}`} className="text-sm font-medium text-violet-700 no-underline hover:underline">
+          ← {t('backToAudition')}
+        </Link>
+        <div className="mt-3 space-y-2 rounded-xl bg-violet-50 p-4">
+          <p className="text-[13px] font-semibold leading-relaxed text-violet-700">{ts('roundLabel', { round: linkRound })}</p>
+          <h1 className="break-words text-[22px] font-extrabold leading-snug text-gray-900">{title}</h1>
+          <p className="text-sm font-medium text-gray-800" data-testid="vote-status-line">{statusLine}</p>
+          {p?.voteEndAt ? <p className="text-sm text-gray-600">{ts('endsAt', { end: formatWhen(p.voteEndAt) })}</p> : null}
+          <p className="text-sm leading-relaxed text-gray-600">{t('summary', {
+            applicants: formatCount(summary?.applicantCount ?? 0, locale),
+            votes: formatCount(summary?.totalVotes ?? 0, locale),
+            mine: formatCount(summary?.myVoteCount ?? 0, locale),
+          })}</p>
         </div>
       </div>
 
-      <div className={`${PAGE_CONTAINER} mt-6 flex flex-col gap-6`}>
-        {/* 카테고리 탭 */}
-        {audition?.categories && audition.categories.length > 0 && (
-          <div className="flex flex-wrap gap-2">
-            {audition.categories.map((c) => (
-              <button
-                key={c.name}
-                type="button"
-                disabled={voteMutationBusy}
-                onClick={() => setCategory(c.name === '전체' ? null : c.name)}
-                className={
-                  (c.name === '전체' && category === null) || c.name === category
-                    ? 'rounded-full bg-violet-600 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-60'
-                    : 'rounded-full border border-[#E5E7EB] bg-white px-3 py-1.5 text-sm font-medium text-gray-800 hover:bg-gray-50 disabled:opacity-50'
-                }
-              >
-                {c.name}
-                {c.name !== '전체' ? ` ${c.count}` : ''}
-              </button>
-            ))}
-          </div>
-        )}
-
-        {/* 요약 카드 4개 */}
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-          <SummaryCard label="지원자" value={summary?.applicantCount ?? 0} />
-          <SummaryCard label="총 투표" value={summary?.totalVotes ?? 0} />
-          <SummaryCard label="총 조회수" value={summary?.totalViewCount ?? 0} />
-          <SummaryCard label="내 투표" value={summary?.myVoteCount ?? 0} />
-        </div>
-
+      <div className={`${PAGE_CONTAINER} flex flex-col gap-4`}>
+        {p?.voteRoundNumber && p.roundNumber !== p.voteRoundNumber ? (
+          <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800" data-testid="vote-other-round">
+            {ts('otherRound', { round: p.roundNumber })}
+          </p>
+        ) : null}
         {/* 그리드 */}
+        {windowNotice && items.length > 0 ? (
+          <p className="rounded-lg bg-gray-100 px-3 py-2 text-sm text-gray-700">{windowNotice}</p>
+        ) : null}
         {items.length === 0 ? (
-          <p className={`${TEXT_SUB} text-center`}>표시할 지원자가 없습니다.</p>
+          <p className={`${TEXT_SUB} text-center`}>{t('emptyApplicants')}</p>
         ) : (
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {items.map((item) => {
-              const cardThumb = resolveVideoThumbnailUrl(item.videoUrl, item.thumbnailUrl)
-              const canEmbed = Boolean(getVideoEmbedSrc(item.videoUrl))
-              const canOpenVideo = canEmbed && !voteMutationBusy
+              const name = item.userName || t('nameUnset')
               return (
-              <article key={item.applicationId} className="overflow-hidden rounded-xl border border-[#E5E7EB] bg-white shadow-sm">
-                <div
-                  className={`relative aspect-[16/10] bg-gray-900${canOpenVideo ? ' cursor-pointer' : ''}`}
-                  role={canOpenVideo ? 'button' : undefined}
-                  tabIndex={canOpenVideo ? 0 : undefined}
-                  aria-label={canOpenVideo ? '영상 재생' : undefined}
-                  onKeyDown={(e) => {
-                    if (!canOpenVideo) return
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault()
-                      openVideoWithViewBump(item)
-                    }
-                  }}
-                  onClick={() => {
-                    if (!canOpenVideo) return
-                    openVideoWithViewBump(item)
-                  }}
-                >
-                  {cardThumb ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={cardThumb} alt="" className="h-full w-full object-cover" />
-                  ) : (
-                    <div className="h-full w-full bg-gray-800" />
-                  )}
-                  <span className="pointer-events-none absolute left-2 top-2 rounded-full bg-black/60 px-2 py-0.5 text-xs font-medium text-white">
-                    👁 {formatCount(item.viewCount)}
-                  </span>
-                  <div
-                    className={`pointer-events-none absolute left-1/2 top-1/2 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-2xl text-white ${
-                      canOpenVideo ? 'bg-black/50' : 'bg-black/35 opacity-40'
-                    }`}
-                    aria-hidden
-                  >
-                    ▶
+              <article
+                key={item.applicationId}
+                className={`overflow-hidden rounded-xl border border-[#E5E7EB] bg-white shadow-sm${item.isVoted ? ' ring-2 ring-violet-400' : ''}`}
+                data-application-id={item.applicationId}
+              >
+                <div className="px-4 py-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0 flex-1">
+                      <h2 className="break-words text-lg font-extrabold text-gray-900">
+                        {item.candidateNumber ? (
+                          <>
+                            <span className="text-violet-700" data-testid="vote-candidate-number">
+                              {t('candidateNumber', { n: item.candidateNumber })}
+                            </span>
+                            <span className="mx-2 text-gray-400" aria-hidden="true">|</span>
+                          </>
+                        ) : null}
+                        {name}
+                      </h2>
+                      {item.category ? (
+                        <p className="mt-0.5 truncate text-xs font-medium text-gray-600">{recruitFieldLabel(item.category, tField)}</p>
+                      ) : null}
+                    </div>
+                    {canShowPublicVoteCount(phase) ? (
+                      <p className="shrink-0 text-lg font-extrabold text-violet-700" data-testid="vote-own-count">
+                        {ownVotesText(item.voteCount)}
+                      </p>
+                    ) : null}
                   </div>
-                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/80 to-transparent" />
-                  {item.category ? (
-                    <span className="absolute bottom-3 left-2 rounded-md bg-violet-600/90 px-2 py-0.5 text-xs font-semibold text-white">
-                      {item.category}
-                    </span>
-                  ) : null}
                 </div>
-                <div className="p-4">
-                  <p className="text-base font-bold text-gray-900">{item.userName || '이름 없음'}</p>
-                  <p className={`${TEXT_SUB} mt-1 line-clamp-2 text-sm`}>
-                    {item.description?.trim() ? item.description : item.userEmail}
-                  </p>
-                  <div
-                    className={`mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#E5E7EB] pt-4 ${
-                      item.isVoted ? 'ring-2 ring-violet-400 ring-offset-2 rounded-lg -mx-2 px-2 pb-2' : ''
-                    }`}
-                  >
-                    <span className="text-sm font-medium text-gray-800">
-                      ♥ {formatCount(item.voteCount)} <span className="text-gray-500">투표</span>
-                    </span>
-                    {item.isVoted ? (
+                <VoteInlineVideo
+                  videoUrl={item.videoUrl}
+                  thumbnailUrl={item.thumbnailUrl}
+                  title={t('applicantVideo', { name })}
+                  playing={playingId === item.applicationId}
+                  onPlay={() => openVideoWithViewBump(item)}
+                  compact
+                />
+                <div className="px-4 py-3">
+                  <div className={`grid gap-2 ${canCast ? 'grid-cols-2' : 'grid-cols-1'}`}>
+                    {canCast && item.isVoted ? (
                       <button
                         type="button"
                         disabled={voteMutationBusy}
@@ -235,23 +323,31 @@ export function PublicVoteBoard({ auditionId, auditionTitleFallback }: Props) {
                           if (!requireAuth()) return
                           removeMutation.mutate(item.applicationId)
                         }}
-                        className="rounded-lg border border-[#E5E7EB] bg-white px-4 py-2 text-sm font-semibold text-gray-900 hover:bg-gray-50 disabled:opacity-50"
+                        className="min-h-12 min-w-0 whitespace-nowrap leading-6 rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-sm font-semibold text-gray-900 hover:bg-gray-50 disabled:opacity-50"
                       >
-                        투표 취소
+                        {t('cancelVote')}
                       </button>
-                    ) : (
+                    ) : canCast ? (
                       <button
                         type="button"
                         disabled={voteMutationBusy}
                         onClick={() => {
                           if (!requireAuth()) return
-                          castMutation.mutate({ applicationId: item.applicationId })
+                          castMutation.mutate({ applicationId: item.applicationId, name: item.userName || undefined })
                         }}
-                        className="rounded-lg bg-gradient-to-r from-violet-600 to-pink-500 px-4 py-2 text-sm font-semibold text-white hover:opacity-95 disabled:opacity-50"
+                        className="min-h-12 min-w-0 whitespace-nowrap leading-6 rounded-xl bg-gradient-to-r from-violet-600 to-pink-500 px-3 py-2 text-sm font-semibold text-white hover:opacity-95 disabled:opacity-50"
                       >
-                        투표하기
+                        {t('voteAction')}
                       </button>
-                    )}
+                    ) : null}
+                    <button
+                      type="button"
+                      onClick={() => setShareItem(item)}
+                      className="min-h-12 min-w-0 whitespace-nowrap leading-6 rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-sm font-semibold text-gray-800 hover:bg-gray-50"
+                      data-testid="vote-card-share"
+                    >
+                      {ts('share')}
+                    </button>
                   </div>
                 </div>
               </article>
@@ -261,27 +357,15 @@ export function PublicVoteBoard({ auditionId, auditionTitleFallback }: Props) {
         )}
       </div>
 
-      <VideoEmbedOverlay
-        play={
-          playItem
-            ? {
-                url: playItem.videoUrl,
-                title: `${playItem.userName} 지원 영상`,
-                thumbnail: playItem.thumbnailUrl ?? undefined,
-              }
-            : undefined
-        }
-        onClose={() => setPlayItem(null)}
-      />
-    </div>
-  )
-}
-
-function SummaryCard({ label, value }: { label: string; value: number }) {
-  return (
-    <div className={CARD_BASE + ' text-center'}>
-      <div className="text-xl font-bold text-violet-600">{formatCount(value)}</div>
-      <div className={TEXT_SUB}>{label}</div>
+      {shareItem ? (
+        <VoteShareSheet
+          open
+          onClose={() => setShareItem(null)}
+          url={shareUrlFor(shareItem)}
+          title={ts(shareItem.candidateNumber ? 'numberedShareTitle' : 'shareTitle', { name: shareItem.userName || t('nameUnset'), number: shareItem.candidateNumber ?? 0 })}
+          defaultText={ts(shareItem.candidateNumber ? 'numberedCandidateText' : 'candidateText', { name: shareItem.userName || t('nameUnset'), number: shareItem.candidateNumber ?? 0, round: linkRound })}
+        />
+      ) : null}
     </div>
   )
 }

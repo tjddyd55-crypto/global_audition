@@ -2,7 +2,7 @@ package com.audition.platform.api.dto.me;
 
 import java.time.Instant;
 
-public class MyApplicationListItemDto {
+public class MyApplicationListItemDto extends ApplicationRefundViewFields {
 
     private String applicationId;
     private String auditionId;

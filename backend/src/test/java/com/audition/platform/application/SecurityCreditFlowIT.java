@@ -67,9 +67,22 @@ class SecurityCreditFlowIT {
                 WHERE version IS NOT NULL AND version <> '0'
                 ORDER BY installed_rank DESC LIMIT 1
                 """, String.class);
-        assertEquals(37, versions);
-        assertEquals(37, scripts);
-        assertEquals("37", maxVersion);
+        // 기대값은 classpath 의 V*.sql 에서 계산한다 (새 마이그레이션 추가 시 하드코딩 갱신 불필요).
+        org.springframework.core.io.Resource[] migrationFiles;
+        try {
+            migrationFiles = new org.springframework.core.io.support.PathMatchingResourcePatternResolver()
+                    .getResources("classpath:db/migration/V*__*.sql");
+        } catch (java.io.IOException e) {
+            throw new IllegalStateException(e);
+        }
+        int expectedCount = migrationFiles.length;
+        int expectedMax = java.util.Arrays.stream(migrationFiles)
+                .map(org.springframework.core.io.Resource::getFilename)
+                .mapToInt(n -> Integer.parseInt(n.substring(1, n.indexOf("__"))))
+                .max().orElse(0);
+        assertEquals(expectedCount, versions);
+        assertEquals(expectedCount, scripts);
+        assertEquals(String.valueOf(expectedMax), maxVersion);
 
         String applicantEmail = "fan-" + UUID.randomUUID() + "@local.test";
         String otherEmail = "other-" + UUID.randomUUID() + "@local.test";
@@ -184,7 +197,7 @@ class SecurityCreditFlowIT {
     private String signupAndLogin(String email, String role, String nickname) throws Exception {
         mvc.perform(post("/api/auth/signup")
                         .contentType(APPLICATION_JSON)
-                        .content("{\"email\":\"" + email + "\",\"password\":\"Localtest1!\",\"role\":\"" + role
+                        .content("{\"email\":\"" + email + "\",\"password\":\"Localtest1!\",\"agreeTerms\":true,\"agreePrivacyCollection\":true,\"agreePrivacyDisclosure\":true,\"gender\":\"MALE\",\"birthDate\":\"1995-05-05\",\"countryCode\":\"KR\",\"role\":\"" + role
                                 + "\",\"nickname\":\"" + nickname + "\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.token").exists())

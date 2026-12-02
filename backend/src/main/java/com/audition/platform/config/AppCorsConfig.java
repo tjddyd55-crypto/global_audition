@@ -13,8 +13,9 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * Spring Security 필터 체인용 CORS (allowCredentials + Origin 패턴/명시 목록).
- * WebMvc 중복 매핑은 피해 이 Bean 만 사용한다.
+ * Spring Security 필터 체인용 CORS (allowCredentials + 명시 Origin 목록만).
+ * Railway 와일드카드는 사용하지 않는다 — {@code APP_CORS_ALLOWED_ORIGINS} 로 환경별 정확한 Origin을 넣는다.
+ * 로컬 개발은 localhost/127.0.0.1 패턴만 추가로 허용한다.
  */
 @Configuration
 public class AppCorsConfig {
@@ -26,22 +27,21 @@ public class AppCorsConfig {
         configuration.setAllowCredentials(true);
         configuration.addAllowedOriginPattern("http://localhost:*");
         configuration.addAllowedOriginPattern("http://127.0.0.1:*");
-        configuration.addAllowedOriginPattern("https://*.up.railway.app");
-        configuration.addAllowedOriginPattern("https://*.railway.app");
-        for (String o : parseCommaOrigins(allowedOriginsProp)) {
-            configuration.addAllowedOrigin(o);
+        for (String origin : parseCommaOrigins(allowedOriginsProp)) {
+            configuration.addAllowedOrigin(origin);
         }
         configuration.setAllowedMethods(
                 Arrays.asList("GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("*"));
-        configuration.setExposedHeaders(Arrays.asList(HttpHeaders.AUTHORIZATION, HttpHeaders.SET_COOKIE));
+        configuration.setExposedHeaders(Arrays.asList(
+                HttpHeaders.AUTHORIZATION, HttpHeaders.SET_COOKIE, "X-Total-Count", "X-Page", "X-Page-Size"));
         configuration.setMaxAge(3600L);
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/api/**", configuration);
         return source;
     }
 
-    private static List<String> parseCommaOrigins(String raw) {
+    static List<String> parseCommaOrigins(String raw) {
         if (raw == null || raw.isBlank()) {
             return List.of();
         }

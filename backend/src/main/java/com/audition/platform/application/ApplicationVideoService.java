@@ -2,6 +2,8 @@ package com.audition.platform.application;
 
 import com.audition.platform.api.dto.ApplicationVideoResponse;
 import com.audition.platform.api.dto.CreateApplicationVideoRequest;
+import com.audition.platform.application.media.VideoLinkValidation;
+import com.audition.platform.application.round.AuditionManageAccess;
 import com.audition.platform.domain.audition.Application;
 import com.audition.platform.domain.audition.ApplicationRepository;
 import com.audition.platform.domain.audition.ApplicationVideo;
@@ -23,13 +25,19 @@ public class ApplicationVideoService {
     private final ApplicationVideoRepository applicationVideoRepository;
     private final ApplicationRepository applicationRepository;
     private final AuditionRepository auditionRepository;
+    private final AuditionManageAccess auditionManageAccess;
+    private final VideoLinkValidation videoLinks;
 
     public ApplicationVideoService(ApplicationVideoRepository applicationVideoRepository,
                                    ApplicationRepository applicationRepository,
-                                   AuditionRepository auditionRepository) {
+                                   AuditionRepository auditionRepository,
+                                   AuditionManageAccess auditionManageAccess,
+                                   VideoLinkValidation videoLinks) {
         this.applicationVideoRepository = applicationVideoRepository;
         this.applicationRepository = applicationRepository;
         this.auditionRepository = auditionRepository;
+        this.auditionManageAccess = auditionManageAccess;
+        this.videoLinks = videoLinks;
     }
 
     private static ApplicationVideoResponse toResponse(ApplicationVideo video) {
@@ -69,7 +77,7 @@ public class ApplicationVideoService {
 
         ApplicationVideo video = new ApplicationVideo();
         video.setApplicationId(applicationId);
-        video.setVideoUrl(request.getVideoUrl().trim());
+        video.setVideoUrl(videoLinks.audition(request.getVideoUrl()));
         String t = request.getTitle();
         video.setTitle(t != null && !t.isBlank() ? t.trim() : "Audition Video");
         return toResponse(applicationVideoRepository.save(video));
@@ -82,11 +90,8 @@ public class ApplicationVideoService {
         }
         Application application = getApplication(applicationId);
         Audition audition = getAudition(application.getAuditionId());
-        boolean isApplicant = application.getApplicantId().equals(userId);
-        boolean isOwner = audition.getOwnerId().equals(userId);
-        boolean isAdmin = SecurityUtils.hasRole("ADMIN");
-        if (!isApplicant && !isOwner && !isAdmin) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Not allowed to access videos");
+        if (!application.getApplicantId().equals(userId)) {
+            auditionManageAccess.assertCanRead(audition);
         }
 
         return applicationVideoRepository.findByApplicationIdOrderByCreatedAtDesc(applicationId).stream()

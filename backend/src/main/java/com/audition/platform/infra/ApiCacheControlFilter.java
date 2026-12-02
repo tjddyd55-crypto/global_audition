@@ -27,7 +27,11 @@ public class ApiCacheControlFilter extends OncePerRequestFilter implements Order
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-        return !normalizedPath(request).startsWith("/api/");
+        String path = normalizedPath(request);
+        if (path.startsWith("/api/public/r2/")) {
+            return true;
+        }
+        return !path.startsWith("/api/");
     }
 
     @Override

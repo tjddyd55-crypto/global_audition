@@ -6,6 +6,8 @@ public class ManageAuditionHeaderDto {
     private String title;
     /** 부제·한 줄 설명 */
     private String description = "";
+    /** DRAFT | OPEN | CLOSED | CANCELLED */
+    private String status = "OPEN";
     /** SINGLE | MULTI_ROUND */
     private String processMode = "SINGLE";
     /** 오디션 설정 상 최대 차수(있을 때만) */
@@ -33,6 +35,14 @@ public class ManageAuditionHeaderDto {
 
     public void setDescription(String description) {
         this.description = description != null ? description : "";
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status != null ? status : "OPEN";
     }
 
     public String getProcessMode() {

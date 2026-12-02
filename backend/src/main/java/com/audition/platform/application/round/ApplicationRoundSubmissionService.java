@@ -9,13 +9,14 @@ import com.audition.platform.domain.audition.Audition;
 import com.audition.platform.domain.audition.AuditionRepository;
 import com.audition.platform.domain.audition.AuditionRound;
 import com.audition.platform.domain.audition.AuditionRoundRepository;
-import com.audition.platform.domain.util.YoutubeUrls;
+import com.audition.platform.application.media.VideoLinkValidation;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -30,18 +31,21 @@ public class ApplicationRoundSubmissionService {
     private final ApplicationRepository applicationRepository;
     private final AuditionRepository auditionRepository;
     private final RoundEligibilityService roundEligibilityService;
+    private final VideoLinkValidation videoLinks;
 
     public ApplicationRoundSubmissionService(
             ApplicationRoundSubmissionRepository submissionRepository,
             AuditionRoundRepository roundRepository,
             ApplicationRepository applicationRepository,
             AuditionRepository auditionRepository,
-            RoundEligibilityService roundEligibilityService) {
+            RoundEligibilityService roundEligibilityService,
+            VideoLinkValidation videoLinks) {
         this.submissionRepository = submissionRepository;
         this.roundRepository = roundRepository;
         this.applicationRepository = applicationRepository;
         this.auditionRepository = auditionRepository;
         this.roundEligibilityService = roundEligibilityService;
+        this.videoLinks = videoLinks;
     }
 
     @Transactional
@@ -147,9 +151,9 @@ public class ApplicationRoundSubmissionService {
         }
     }
 
-    private static void applyRequestToSubmission(ApplicationRoundSubmission sub, MeRoundSubmitRequest req) {
+    private void applyRequestToSubmission(ApplicationRoundSubmission sub, MeRoundSubmitRequest req) {
         if (req.getVideoUrl() != null) {
-            sub.setVideoUrl(blankToNull(req.getVideoUrl().trim()));
+            sub.setVideoUrl(req.getVideoUrl().isBlank() ? null : videoLinks.embeddable(req.getVideoUrl()));
         }
         if (req.getFileUrl() != null) {
             sub.setFileUrl(blankToNull(req.getFileUrl().trim()));
@@ -172,9 +176,6 @@ public class ApplicationRoundSubmissionService {
             if (v.isEmpty()) {
                 throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "영상 링크(videoUrl)가 필요합니다.");
             }
-            if (!YoutubeUrls.isBlankOrValidYoutube(v)) {
-                throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "영상 링크는 YouTube URL만 입력할 수 있습니다.");
-            }
             return;
         }
         if ("FILE".equals(type)) {
@@ -194,11 +195,89 @@ public class ApplicationRoundSubmissionService {
                 throw new ResponseStatusException(
                         HttpStatus.UNPROCESSABLE_ENTITY, "제출물 중 최소 한 항목(videoUrl, fileUrl, textAnswer)이 필요합니다.");
             }
-            if (!v.isEmpty() && !YoutubeUrls.isBlankOrValidYoutube(v)) {
-                throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "영상 링크는 YouTube URL만 입력할 수 있습니다.");
-            }
             return;
         }
         throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "알 수 없는 제출 유형입니다: " + type);
     }
+
+    /**
+     * SINGLE 공고를 MULTI_ROUND 로 전환한 뒤, 이미 접수된 지원에 1차 제출 행이 없으면 보완한다.
+     * 기존 지원의 currentRoundNumber 가 1 미만이면 1로 둔다. 이미 행이 있는 지원은 건드리지 않는다.
+     */
+    @Transactional
+    public int backfillFirstRoundSubmissions(UUID auditionId) {
+        Audition audition = auditionRepository.findById(auditionId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "오디션을 찾을 수 없습니다."));
+        if (!AuditionProcessModes.isMultiRound(audition.getProcessMode())) {
+            return 0;
+        }
+        AuditionRound round1 = roundRepository
+                .findByAuditionIdAndRoundNumber(auditionId, 1)
+                .orElse(null);
+        if (round1 == null) {
+            return 0;
+        }
+        int created = 0;
+        for (Application app : applicationRepository.findByAuditionIdOrderByCreatedAtDesc(auditionId)) {
+            if (submissionRepository.findByApplicationIdAndRoundId(app.getId(), round1.getId()).isPresent()) {
+                continue;
+            }
+            ApplicationRoundSubmission s = ensureSubmissionForRound(app, round1);
+            if (app.getCurrentRoundNumber() < 1) {
+                app.setCurrentRoundNumber(1);
+            }
+            if (app.getLatestRoundSubmissionId() == null) {
+                app.setLatestRoundSubmissionId(s.getId());
+            }
+            applicationRepository.save(app);
+            created++;
+        }
+        return created;
+    }
+
+    /**
+     * 총 회차가 남아 있는데 1차만 있는 상태에서 합격해 FINAL_PASSED 가 된 지원을 다시 진행 중으로 되돌린다.
+     * 이미 마지막 계획 회차를 합격한 지원은 건드리지 않는다.
+     */
+    @Transactional
+    public int reopenPrematurelyFinalizedApplications(UUID auditionId) {
+        Audition audition = auditionRepository.findById(auditionId).orElse(null);
+        if (audition == null || !AuditionProcessModes.isMultiRound(audition.getProcessMode())) {
+            return 0;
+        }
+        int planned = AuditionRoundService.plannedLastRoundNumber(audition);
+        if (planned <= 1) {
+            return 0;
+        }
+        int repaired = 0;
+        for (Application app : applicationRepository.findByAuditionIdOrderByCreatedAtDesc(auditionId)) {
+            if (!"FINAL_PASSED".equals(app.getFinalStatus())) {
+                continue;
+            }
+            int passedMax = submissionRepository.findByApplicationIdOrderByRoundNumberAsc(app.getId()).stream()
+                    .filter(s -> "PASSED".equals(s.getSubmissionStatus()))
+                    .mapToInt(ApplicationRoundSubmission::getRoundNumber)
+                    .max()
+                    .orElse(0);
+            if (passedMax <= 0 || passedMax >= planned) {
+                continue;
+            }
+            int nextNum = passedMax + 1;
+            AuditionRound next = roundRepository
+                    .findByAuditionIdAndRoundNumber(auditionId, nextNum)
+                    .orElse(null);
+            if (next == null) {
+                continue;
+            }
+            app.setFinalStatus("IN_PROGRESS");
+            app.setStatus("SUBMITTED");
+            app.setCurrentRoundNumber(nextNum);
+            ApplicationRoundSubmission s = ensureSubmissionForRound(app, next);
+            app.setLatestRoundSubmissionId(s.getId());
+            applicationRepository.save(app);
+            repaired++;
+        }
+        return repaired;
+    }
+
 }

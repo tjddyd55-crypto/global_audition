@@ -8,8 +8,11 @@ import com.audition.platform.api.dto.ApplicationStatusPatchDataDto;
 import com.audition.platform.api.dto.ApplicationVideoItem;
 import com.audition.platform.api.dto.ManageApplicationsPageDataDto;
 import com.audition.platform.api.dto.CreateApplicationRequest;
+import com.audition.platform.application.audition.cancel.ApplicationRefundViewService;
 import com.audition.platform.application.me.MeApiMapping;
 import com.audition.platform.application.ranking.ApplicationRankingService;
+import com.audition.platform.application.round.AuditionManageAccess;
+import com.audition.platform.application.round.RoundNotificationService;
 import com.audition.platform.domain.audition.Application;
 import com.audition.platform.domain.audition.ApplicationRepository;
 import com.audition.platform.domain.audition.ApplicationStatusHistory;
@@ -47,6 +50,9 @@ public class ApplicationService {
     private final ApplicationVideoRepository applicationVideoRepository;
     private final ApplicationSnsLinkRepository applicationSnsLinkRepository;
     private final ApplicationStatusHistoryRepository applicationStatusHistoryRepository;
+    private final RoundNotificationService roundNotificationService;
+    private final AuditionManageAccess auditionManageAccess;
+    private final ApplicationRefundViewService refundViews;
 
     public ApplicationService(
             ApplicationRepository applicationRepository,
@@ -55,7 +61,10 @@ public class ApplicationService {
             ApplicationRankingService applicationRankingService,
             ApplicationVideoRepository applicationVideoRepository,
             ApplicationSnsLinkRepository applicationSnsLinkRepository,
-            ApplicationStatusHistoryRepository applicationStatusHistoryRepository) {
+            ApplicationStatusHistoryRepository applicationStatusHistoryRepository,
+            RoundNotificationService roundNotificationService,
+            AuditionManageAccess auditionManageAccess,
+            ApplicationRefundViewService refundViews) {
         this.applicationRepository = applicationRepository;
         this.auditionRepository = auditionRepository;
         this.userRepository = userRepository;
@@ -63,6 +72,9 @@ public class ApplicationService {
         this.applicationVideoRepository = applicationVideoRepository;
         this.applicationSnsLinkRepository = applicationSnsLinkRepository;
         this.applicationStatusHistoryRepository = applicationStatusHistoryRepository;
+        this.roundNotificationService = roundNotificationService;
+        this.auditionManageAccess = auditionManageAccess;
+        this.refundViews = refundViews;
     }
 
     private void recordApplicationStatusChange(
@@ -155,7 +167,7 @@ public class ApplicationService {
     /**
      * 기획사 지원자 관리 화면 (통계·카테고리·추천 점수 포함).
      * 보드 필터: minAge, maxAge, nationality, hasSns, boardStatus(PENDING|REVIEWING|APPROVED|REJECTED)
-     * @param roundFilter {@code null} 또는 1 미만이면 전체, 그렇지 않으면 {@code applications.current_round_number} 일치만
+     * @param roundFilter {@code null} 또는 1 미만이면 전체, 그렇지 않으면 해당 차수 심사 대상(진출 후에도 번호와 이력 보존)
      */
     @Deprecated
     public ManageApplicationsPageDataDto listManageApplications(
@@ -205,6 +217,7 @@ public class ApplicationService {
         app = applicationRepository.save(app);
         recordApplicationStatusChange(applicationId, previousDb, dbTarget, currentUserId);
         applicationRankingService.recalculateScores(app.getAuditionId());
+        roundNotificationService.logSingleStageDecision(app, audition, dbTarget);
         return new ApplicationStatusPatchDataDto(
                 app.getId().toString(),
                 MeApiMapping.agencyBoardStatusToApi(app.getStatus())
@@ -251,6 +264,7 @@ public class ApplicationService {
                     if (a != null) {
                         r.setAuditionTitle(a.getTitle());
                     }
+                    refundViews.enrich(app.getId(), app.getAuditionId(), r);
                     return r;
                 })
                 .collect(Collectors.toList());
@@ -307,6 +321,7 @@ public class ApplicationService {
         app = applicationRepository.save(app);
         recordApplicationStatusChange(applicationId, previousDb, newStatus, currentUserId);
         applicationRankingService.recalculateScores(app.getAuditionId());
+        roundNotificationService.logSingleStageDecision(app, audition, newStatus);
         User applicant = userRepository.findById(app.getApplicantId()).orElse(null);
         return toResponse(app, applicant);
     }
@@ -321,11 +336,8 @@ public class ApplicationService {
         Audition audition = auditionRepository.findById(app.getAuditionId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Audition not found"));
 
-        boolean isApplicant = app.getApplicantId().equals(currentUserId);
-        boolean isOwner = audition.getOwnerId().equals(currentUserId);
-        boolean isAdmin = SecurityUtils.hasRole("ADMIN");
-        if (!isApplicant && !isOwner && !isAdmin) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Not allowed to access this application");
+        if (!app.getApplicantId().equals(currentUserId)) {
+            auditionManageAccess.assertCanRead(audition);
         }
 
         User applicant = userRepository.findById(app.getApplicantId()).orElse(null);

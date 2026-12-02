@@ -25,11 +25,17 @@ public class PatchMeProfileRequest {
     @Size(max = 8000)
     private String bio;
 
+    @Size(max = 4000)
+    private String careerText;
+
+    @Size(max = 8)
+    private List<@Size(max = 40) String> activityFields;
+
     /** ISO-8601 날짜(yyyy-MM-dd). 빈 문자열이면 삭제. */
     @Size(max = 32)
     private String birthDate;
 
-    /** KR | MN | JP | OTHER. 빈 문자열이면 삭제. */
+    /** KR | MN | JP | KH | UZ | OTHER. 빈 문자열이면 삭제. */
     @Size(max = 16)
     private String nationality;
 
@@ -56,6 +62,14 @@ public class PatchMeProfileRequest {
      */
     @Valid
     private List<MeUserSnsLinkDto> snsLinks;
+
+    /** 거주 국가 ISO alpha-2. nationality 와 별개. 빈 문자열이면 삭제. */
+    @Size(max = 8)
+    private String countryCode;
+
+    /** IANA 시간대. 빈 문자열이면 삭제. */
+    @Size(max = 64)
+    private String timezone;
 
     public String getNickname() {
         return nickname;
@@ -95,6 +109,22 @@ public class PatchMeProfileRequest {
 
     public void setBio(String bio) {
         this.bio = bio;
+    }
+
+    public String getCareerText() {
+        return careerText;
+    }
+
+    public void setCareerText(String careerText) {
+        this.careerText = careerText;
+    }
+
+    public List<String> getActivityFields() {
+        return activityFields;
+    }
+
+    public void setActivityFields(List<String> activityFields) {
+        this.activityFields = activityFields;
     }
 
     public String getBirthDate() {
@@ -159,5 +189,21 @@ public class PatchMeProfileRequest {
 
     public void setFeaturedVideoId(String featuredVideoId) {
         this.featuredVideoId = featuredVideoId;
+    }
+
+    public String getCountryCode() {
+        return countryCode;
+    }
+
+    public void setCountryCode(String countryCode) {
+        this.countryCode = countryCode;
+    }
+
+    public String getTimezone() {
+        return timezone;
+    }
+
+    public void setTimezone(String timezone) {
+        this.timezone = timezone;
     }
 }

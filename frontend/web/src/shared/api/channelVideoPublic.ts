@@ -52,6 +52,7 @@ export type ChannelVideoBrowseItem = {
   videoUrl: string
   thumbnailUrl: string | null
   category: string
+  channelOwnerId: string
   channelDisplayName: string
   channelProfileImageUrl: string | null
   viewCount: number
@@ -96,6 +97,9 @@ export function parseMyChannelVideoRow(raw: Record<string, unknown>): MyChannelV
     thumbnailUrl: raw.thumbnailUrl != null ? String(raw.thumbnailUrl) : null,
     visibility: String(raw.visibility ?? 'PUBLIC'),
     viewCount: Number(raw.viewCount ?? 0) || 0,
+    youtubeVideoId: raw.youtubeVideoId != null ? String(raw.youtubeVideoId) : null,
+    embedStatus: raw.embedStatus != null ? String(raw.embedStatus) : null,
+    shorts: raw.shorts === true,
     likeCount: Number(raw.likeCount ?? 0) || 0,
     createdAt,
   }
@@ -168,6 +172,7 @@ function parseBrowseItem(raw: Record<string, unknown>): ChannelVideoBrowseItem {
     videoUrl: String(raw.videoUrl ?? ''),
     thumbnailUrl: raw.thumbnailUrl != null ? String(raw.thumbnailUrl) : null,
     category: String(raw.category ?? ''),
+    channelOwnerId: String(raw.channelOwnerId ?? ''),
     channelDisplayName: String(raw.channelDisplayName ?? ''),
     channelProfileImageUrl: raw.channelProfileImageUrl != null ? String(raw.channelProfileImageUrl) : null,
     viewCount: Number(raw.viewCount ?? 0) || 0,

@@ -1,7 +1,9 @@
+import type { NumberHistoryItem } from '@/shared/audition/entryNumbers'
 /** GET /auditions/:id/votes */
 export type VotePageCategory = { name: string; count: number }
 
 export type PublicVoteItem = {
+  candidateNumber?: number
   applicationId: string
   userName: string
   userEmail: string
@@ -20,6 +22,14 @@ export type PublicVoteItem = {
 }
 
 export type PublicVotesPagePayload = {
+  /** 현재 회차 투표 사용 여부(없으면 true). false 면 목록·투표 버튼을 숨긴다 */
+  votingEnabled: boolean
+  votingPlanEnabled?: boolean
+  roundNumber: number
+  voteStatus?: 'NOT_STARTED' | 'SCHEDULED' | 'OPEN' | 'CLOSED'
+  voteStartAt?: string | null
+  voteEndAt?: string | null
+  voteRoundNumber?: number | null
   audition: {
     id: string
     title: string
@@ -35,6 +45,8 @@ export type PublicVotesPagePayload = {
     myVoteCount: number
   }
   myVoteApplicationId: string | null
+  /** 공유 링크의 후보(그 회차 확정 명단에 있을 때만). 없거나 변조된 ID 면 null */
+  sharedCandidate?: PublicVoteItem | null
   items: PublicVoteItem[]
 }
 
@@ -50,6 +62,9 @@ export type ManageApplicationStats = {
 export type AgencyBoardStatus = 'PENDING' | 'REVIEWING' | 'APPROVED' | 'REJECTED'
 
 export type ManageApplicantItem = {
+  shortlisted?: boolean
+  numberScopeRound?: number
+  applicantNumber?: number
   applicationId: string
   userName: string
   name: string
@@ -75,6 +90,12 @@ export type ManageApplicantItem = {
 }
 
 export type ManageListFilters = {
+  savedOnly?: boolean
+  name?: string
+  sort?: 'NEWEST' | 'NUMBER' | 'NAME' | 'SCORE'
+  page?: number
+  size?: number
+  applicantNumber?: number | null
   category?: string | null
   minAge?: number | null
   maxAge?: number | null
@@ -86,6 +107,8 @@ export type ManageListFilters = {
 }
 
 export type ApplicationAgencyDetail = {
+  reviewRoundId?: string
+  numberHistory?: NumberHistoryItem[]
   id: string
   auditionId: string
   name: string
@@ -107,11 +130,17 @@ export type ManageAuditionHeader = {
   id: string
   title: string
   description: string
+  status?: string
   processMode: string
   maxRoundNumber: number | null
 }
 
 export type ManageApplicationsPayload = {
+  shortlistCount?: number
+  totalElements?: number
+  totalPages?: number
+  page?: number
+  size?: number
   audition: ManageAuditionHeader
   stats: ManageApplicationStats
   categories: VotePageCategory[]
@@ -124,6 +153,8 @@ export type ManageApplicationsPayload = {
 export type RankingItem = {
   applicationId: string
   userName: string
+  /** 공개 프로필 이미지(없으면 null) */
+  avatarUrl: string | null
   category: string
   voteCount: number
   viewCount: number

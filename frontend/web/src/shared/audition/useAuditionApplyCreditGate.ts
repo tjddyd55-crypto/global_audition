@@ -1,7 +1,8 @@
-﻿'use client'
+'use client'
 
+import { usePointQuote } from '@/shared/audition/usePointQuote'
 import { useQuery } from '@tanstack/react-query'
-import { CREDIT_POLICY_AUDITION_APPLY, creditsApi } from '@/shared/api/credits'
+import { CREDIT_POLICY_AUDITION_APPLY, creditsApi, resolveApplicationFeeCredits } from '@/shared/api/credits'
 
 type UseAuditionApplyCreditGateParams = {
   auditionId: string
@@ -30,23 +31,20 @@ export function useAuditionApplyCreditGate({
     staleTime: 30_000,
   })
 
+  const points = usePointQuote(!!auditionId && showApplySubmitCta)
   const creditBalanceAmount = creditBalance?.balance ?? 0
-  const needCreditsForApply =
-    !!applyPolicySnapshot && applyPolicySnapshot.active && applyPolicySnapshot.cost > 0
+  const applicationPaymentMode =
+    applyPolicySnapshot?.applicationPaymentMode ??
+    (!applyPolicySnapshot || !applyPolicySnapshot.active || applyPolicySnapshot.cost <= 0 ? 'FREE' : 'CREDIT')
+  const applicationFeeCredits = resolveApplicationFeeCredits(applyPolicySnapshot)
+  const needCreditsForApply = applicationPaymentMode === 'CREDIT' && applicationFeeCredits > 0
   const creditGateReady = !needCreditsForApply || !balanceLoading
-  const hasEnoughCredits =
-    !applyPolicySnapshot || !applyPolicySnapshot.active || applyPolicySnapshot.cost <= 0
-      ? true
-      : creditBalanceAmount >= applyPolicySnapshot.cost
+  const hasEnoughCredits = !needCreditsForApply || creditBalanceAmount >= applicationFeeCredits
   const applyNavDisabledForCredits = Boolean(
     showApplySubmitCta &&
       !alreadyApplied &&
-      (applyPolicyLoading ||
-        applyPolicyError ||
-        !applyPolicySnapshot ||
-        !applyPolicySnapshot.active ||
-        !creditGateReady ||
-        !hasEnoughCredits)
+      !points.data?.pointAllowed &&
+      (applyPolicyLoading || applyPolicyError || !applyPolicySnapshot || !creditGateReady || !hasEnoughCredits)
   )
 
   return {

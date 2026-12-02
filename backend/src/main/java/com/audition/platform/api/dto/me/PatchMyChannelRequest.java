@@ -38,7 +38,7 @@ public class PatchMyChannelRequest {
     @Size(max = 4000, message = "채널 소개는 4000자 이하여야 합니다.")
     private String introText;
 
-    /** KR | MN | JP | OTHER */
+    /** KR | MN | JP | KH | UZ | OTHER */
     @Size(max = 16)
     private String nationality;
 
@@ -57,9 +57,19 @@ public class PatchMyChannelRequest {
     @Size(max = 2048)
     private String featuredVideoId;
 
-    /** null 이면 SNS 미변경, 빈 배열이면 전체 삭제 */
+    /** null 이면 SNS 미변경, 빈 배열이면 전체 삭제. 채널 저장은 이 값을 프로필에 쓰지 않는다. */
     @Valid
     private List<MeUserSnsLinkDto> snsLinks;
+
+    /** 전송 시 공개 프로필 키를 이 목록으로 바꾼다. 빈 배열은 프로필 항목 비공개. */
+    @Size(max = 16) // ChannelShownFields.KEYS(13개) 전부 공개할 수 있어야 한다.
+    private List<@Size(max = 32) String> shownFields;
+
+    private String residenceCountry;
+    private java.util.List<String> languages;
+    private String talents;
+    private Boolean talentSearchVisible;
+    private Boolean castingOffersEnabled;
 
     public String getChannelName() {
         return channelName;
@@ -188,11 +198,59 @@ public class PatchMyChannelRequest {
         this.snsLinks = snsLinks;
     }
 
+    public List<String> getShownFields() {
+        return shownFields;
+    }
+
+    public void setShownFields(List<String> shownFields) {
+        this.shownFields = shownFields;
+    }
+
     /** {@code is_channel_public} 우선, 없으면 레거시 {@code isPublic} */
     public Boolean resolveChannelPublic() {
         if (isChannelPublic != null) {
             return isChannelPublic;
         }
         return isPublic;
+    }
+
+    public String getResidenceCountry() {
+        return residenceCountry;
+    }
+
+    public void setResidenceCountry(String residenceCountry) {
+        this.residenceCountry = residenceCountry;
+    }
+
+    public java.util.List<String> getLanguages() {
+        return languages;
+    }
+
+    public void setLanguages(java.util.List<String> languages) {
+        this.languages = languages;
+    }
+
+    public String getTalents() {
+        return talents;
+    }
+
+    public void setTalents(String talents) {
+        this.talents = talents;
+    }
+
+    public Boolean getTalentSearchVisible() {
+        return talentSearchVisible;
+    }
+
+    public void setTalentSearchVisible(Boolean talentSearchVisible) {
+        this.talentSearchVisible = talentSearchVisible;
+    }
+
+    public Boolean getCastingOffersEnabled() {
+        return castingOffersEnabled;
+    }
+
+    public void setCastingOffersEnabled(Boolean castingOffersEnabled) {
+        this.castingOffersEnabled = castingOffersEnabled;
     }
 }

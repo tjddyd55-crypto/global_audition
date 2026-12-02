@@ -1,31 +1,68 @@
 import type { ExpoConfig, ConfigContext } from 'expo/config'
+import locales from '../web/messages/locales.json'
 
 /**
  * 이 앱의 역할
- * - 기존 Next.js PWA(web)를 react-native-webview로 감싼 얇은 네이티브 셸이다.
- * - 웹 UI는 그대로 두고 네이티브에서 가치 있는 동작(안드로이드 뒤로가기, 외부 링크, 오프라인
- *   감지, 네이티브 풀-투-리프레시)만 얹어 스토어 심사 통과 수준의 최소 네이티브성을 갖춘다.
+ * - applicant-first 네이티브 클라이언트 (Expo Router).
+ * - 기존 Spring API/DTO/상태머신을 SSOT로 호출한다. 도메인을 다시 만들지 않는다.
+ * - 복잡한 오디션 생성은 웹 폴백(WebView)으로 연다. PC/웹은 삭제하지 않는다.
  *
  * 환경변수
- * - EXPO_PUBLIC_WEB_URL: 앱이 로드할 웹 URL. 필수.
- * - EXPO_PUBLIC_ALLOWED_HOSTS: 콤마로 구분한 내부 호스트 목록(미지정시 EXPO_PUBLIC_WEB_URL의 host만).
- * - EAS_BUILD_PROFILE: EAS 빌드 프로필 이름(로그/상수용).
- *
- * 이 파일을 TypeScript로 둔 이유는 빌드 시점에 환경변수를 읽어
- * runtime(extra)으로 주입하기 위함이다. 값 자체는 app 코드에서 Constants.expoConfig?.extra를 통해 읽는다.
+ * - EXPO_PUBLIC_WEB_URL: 웹 폴백 URL + API 프록시 기본 origin.
+ * - EXPO_PUBLIC_API_URL: 직접 백엔드 `/api` origin. 비우면 `${WEB_URL}/api`.
+ * - EXPO_PUBLIC_ALLOWED_HOSTS: WebView 내부 호스트 목록.
+ * - EAS_BUILD_PROFILE: EAS 빌드 프로필 이름.
  */
-const DEFAULT_WEB_URL = 'https://frontend-production-8613a.up.railway.app'
+/** Railway 임시 호스트. 운영 도메인 확정 후 EAS production `EXPO_PUBLIC_WEB_URL`로 덮어쓴다. */
+const FALLBACK_WEB_URL = 'https://frontend-production-8613a.up.railway.app'
+
+/**
+ * EAS 프로필별 기본 웹 origin (eas.json build.*.env 와 같은 값).
+ * `eas update`는 eas.json 의 build profile env 를 읽지 않는다. 그래서 EXPO_PUBLIC_* 없이
+ * `EAS_BUILD_PROFILE=preview eas update` 로 발행하면 Production 주소가 OTA manifest 에 박혀
+ * preview(Development) 앱의 모든 API 호출이 실패했다. 프로필 이름만으로도 올바른 Dev 주소를 쓰게 한다.
+ */
+export const PROFILE_WEB_URLS: Readonly<Record<string, string>> = {
+  preview: 'https://frontend-develop-3d3e.up.railway.app',
+  production: FALLBACK_WEB_URL,
+}
+
+export function resolveWebUrl(env: Record<string, string | undefined>): string {
+  const explicit = env.EXPO_PUBLIC_WEB_URL?.trim()
+  if (explicit) return explicit
+  const profile = env.EAS_BUILD_PROFILE?.trim()
+  return (profile && PROFILE_WEB_URLS[profile]) || FALLBACK_WEB_URL
+}
 
 export default ({ config }: ConfigContext): ExpoConfig => {
-  const webUrl = process.env.EXPO_PUBLIC_WEB_URL?.trim() || DEFAULT_WEB_URL
+  const webUrl = resolveWebUrl(process.env)
+  const apiUrl = process.env.EXPO_PUBLIC_API_URL?.trim() || `${webUrl.replace(/\/+$/, '')}/api`
   const allowedHosts = parseHosts(process.env.EXPO_PUBLIC_ALLOWED_HOSTS, webUrl)
+  const profile = process.env.EAS_BUILD_PROFILE?.trim() ?? 'local'
+  const developmentLinks = profile === 'preview' && webUrl === PROFILE_WEB_URLS.preview
+  const productionProfile = profile === 'production' || profile === 'production-apk'
+  const googleServicesFile =
+    (developmentLinks || productionProfile) ? process.env.GOOGLE_SERVICES_JSON?.trim() : undefined
+  const appLinkHost = process.env.EXPO_PUBLIC_APP_LINK_HOST?.trim().toLowerCase()
+  const appLinkAutoVerify = process.env.EXPO_PUBLIC_APP_LINK_AUTO_VERIFY === 'true'
+  const iosAssociatedDomains = parseAssociatedDomains(
+    process.env.IOS_ASSOCIATED_DOMAINS,
+    appLinkHost,
+    developmentLinks ? new URL(PROFILE_WEB_URLS.preview).hostname : undefined,
+  )
+  const uuidPattern = '........-....-....-....-............'
+  const publicPaths = [...locales.publicSelector, 'zh'].flatMap(locale => [
+    `/${locale}/auditions/${uuidPattern}`,
+    `/${locale}/auditions/${uuidPattern}/vote`,
+    `/${locale}/channel/${uuidPattern}`,
+  ])
 
   return {
     ...config,
     name: 'Global Audition',
     slug: 'global-audition',
     scheme: 'globalaudition',
-    version: '1.0.0',
+    version: developmentLinks ? '1.2.0' : '1.0.0',
     orientation: 'portrait',
     icon: './assets/icon.png',
     userInterfaceStyle: 'light',
@@ -39,6 +76,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     ios: {
       supportsTablet: false,
       bundleIdentifier: 'com.globalaudition.app',
+      ...(iosAssociatedDomains.length > 0 ? { associatedDomains: iosAssociatedDomains } : {}),
       infoPlist: {
         NSCameraUsageDescription:
           '오디션 지원 영상을 촬영하기 위해 카메라에 접근합니다.',
@@ -51,6 +89,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     },
     android: {
       package: 'com.globalaudition.app',
+      ...(googleServicesFile ? { googleServicesFile } : {}),
       adaptiveIcon: {
         foregroundImage: './assets/adaptive-icon.png',
         backgroundColor: '#ffffff',
@@ -64,6 +103,36 @@ export default ({ config }: ConfigContext): ExpoConfig => {
         'android.permission.RECORD_AUDIO',
         'android.permission.READ_MEDIA_IMAGES',
         'android.permission.READ_MEDIA_VIDEO',
+      ],
+      intentFilters: [
+        ...(developmentLinks ? [{
+          action: 'VIEW',
+          autoVerify: true,
+          data: publicPaths.map(pathPattern => ({
+            scheme: 'https', host: new URL(PROFILE_WEB_URLS.preview).hostname, pathPattern,
+          })),
+          category: ['BROWSABLE', 'DEFAULT'],
+        }] : []),
+        ...(productionProfile && appLinkHost ? [{
+          action: 'VIEW',
+          autoVerify: appLinkAutoVerify,
+          data: publicPaths.map(pathPattern => ({
+            scheme: 'https', host: appLinkHost, pathPattern,
+          })),
+          category: ['BROWSABLE', 'DEFAULT'],
+        }] : []),
+        {
+          action: 'VIEW',
+          autoVerify: false,
+          data: [{ scheme: 'globalaudition', host: 'payments', pathPrefix: '/success' }],
+          category: ['BROWSABLE', 'DEFAULT'],
+        },
+        {
+          action: 'VIEW',
+          autoVerify: false,
+          data: [{ scheme: 'globalaudition', host: 'payments', pathPrefix: '/fail' }],
+          category: ['BROWSABLE', 'DEFAULT'],
+        },
       ],
     },
     web: {
@@ -87,11 +156,30 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     runtimeVersion: {
       policy: 'appVersion',
     },
-    plugins: ['expo-secure-store'],
+    plugins: [
+      'expo-router',
+      'expo-secure-store',
+      'expo-localization',
+      'expo-iap',
+      ...(developmentLinks ? ['./plugins/withAndroidPendingIntent'] : []),
+      ...(developmentLinks ? [['expo-notifications', { defaultChannel: 'activity' }] as [string, Record<string, string>]] : []),
+      [
+        'expo-image-picker',
+        {
+          photosPermission: '오디션 지원 참고 영상·프로필 이미지를 선택하기 위해 사진 라이브러리에 접근합니다.',
+          cameraPermission: '오디션 지원 참고 영상을 촬영하기 위해 카메라에 접근합니다.',
+          microphonePermission: '오디션 지원 영상의 오디오를 녹음하기 위해 마이크에 접근합니다.',
+        },
+      ],
+    ],
     extra: {
       webUrl,
+      apiUrl,
       allowedHosts,
-      buildProfile: process.env.EAS_BUILD_PROFILE ?? 'local',
+      androidPushConfigured: Boolean(googleServicesFile),
+      buildProfile: profile,
+      appLinkHost: appLinkHost ?? null,
+      appLinkAutoVerify,
       // EAS 프로젝트 연결 식별자. `eas init` 결과를 동적 config(app.config.ts)에
       // 자동 주입할 수 없어 수동으로 박아둔다. 프로젝트를 다시 생성하거나
       // 전환할 때만 교체하면 된다(그 외 상황에서는 건드리지 말 것).
@@ -100,6 +188,24 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       },
     },
   }
+}
+
+function parseAssociatedDomains(
+  raw: string | undefined,
+  productionHost: string | undefined,
+  previewHost: string | undefined,
+): string[] {
+  if (raw?.trim()) {
+    return raw
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .map((entry) => (entry.startsWith('applinks:') ? entry : `applinks:${entry}`))
+  }
+  const hosts: string[] = []
+  if (previewHost) hosts.push(`applinks:${previewHost}`)
+  if (productionHost) hosts.push(`applinks:${productionHost}`)
+  return hosts
 }
 
 function parseHosts(raw: string | undefined, fallbackUrl: string): string[] {

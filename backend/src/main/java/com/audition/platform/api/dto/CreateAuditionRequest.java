@@ -66,11 +66,18 @@ public class CreateAuditionRequest {
     private List<String> benefits;
 
     private String countryCode;
+    /** 개최 국가 ISO2. 모집 대상 countryCode 와 별개. 비우면 저장하지 않는다. */
+    private String hostCountry;
+    /** 원문 언어. ko/en/mn 등 ContentLocales. */
+    private String defaultLocale;
     private String deadlineAt;
 
     /** SINGLE(기본) | MULTI_ROUND — 다단계 오디션 시 라운드 1 자동 생성 */
     @Pattern(regexp = "SINGLE|MULTI_ROUND")
     private String processMode = "SINGLE";
+
+    /** 게시 지점(crm_agencies.id). 비우면 승인된 활성 지점이 하나일 때만 서버가 붙인다. */
+    private String postingBranchId;
 
     public String getTitle() { return title; }
     public void setTitle(String title) { this.title = title; }
@@ -110,8 +117,24 @@ public class CreateAuditionRequest {
     public void setBenefits(List<String> benefits) { this.benefits = benefits; }
     public String getCountryCode() { return countryCode; }
     public void setCountryCode(String countryCode) { this.countryCode = countryCode; }
+    public String getHostCountry() { return hostCountry; }
+    public void setHostCountry(String hostCountry) { this.hostCountry = hostCountry; }
+    public String getDefaultLocale() { return defaultLocale; }
+    public void setDefaultLocale(String defaultLocale) { this.defaultLocale = defaultLocale; }
     public String getDeadlineAt() { return deadlineAt; }
     public void setDeadlineAt(String deadlineAt) { this.deadlineAt = deadlineAt; }
+    /** 총 회차 수(1~10). votingRounds 와 함께 보낸다. */
+    private Integer votingRoundCount;
+    /** 투표 회차 목록. 생략(null) = 생성 시 기존 동작(모든 회차), 수정 시 변경 없음. [] = 투표 없음. */
+    private java.util.List<Integer> votingRounds;
+
+    public Integer getVotingRoundCount() { return votingRoundCount; }
+    public void setVotingRoundCount(Integer votingRoundCount) { this.votingRoundCount = votingRoundCount; }
+    public java.util.List<Integer> getVotingRounds() { return votingRounds; }
+    public void setVotingRounds(java.util.List<Integer> votingRounds) { this.votingRounds = votingRounds; }
+
     public String getProcessMode() { return processMode; }
     public void setProcessMode(String processMode) { this.processMode = processMode; }
+    public String getPostingBranchId() { return postingBranchId; }
+    public void setPostingBranchId(String postingBranchId) { this.postingBranchId = postingBranchId; }
 }

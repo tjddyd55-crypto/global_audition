@@ -1,6 +1,9 @@
-﻿'use client'
+'use client'
 
+import { EmbeddedVideoFrame } from '@/components/video/EmbeddedVideoFrame'
+import { BilibiliOriginalLink } from '@/components/video/BilibiliOriginalLink'
 import Image from 'next/image'
+import { useTranslations } from 'next-intl'
 
 type ApplicantDetailVideoSectionProps = {
   videoUrl?: string | null
@@ -13,13 +16,17 @@ export default function ApplicantDetailVideoSection({
   embedUrl,
   thumbnailUrl,
 }: ApplicantDetailVideoSectionProps) {
+  const tAgency = useTranslations('agency')
+  const tDetail = useTranslations('auditionDetail')
+
   return (
     <section>
-      <h3 className="mb-2 text-sm font-semibold text-gray-900">지원 영상</h3>
+      <h3 className="mb-2 text-sm font-semibold text-gray-900">{tAgency('applyVideo')}</h3>
       <div className="overflow-hidden rounded-xl bg-black">
         {embedUrl ? (
           <div className="relative aspect-video w-full">
-            <iframe
+            <EmbeddedVideoFrame
+            referrerPolicy="strict-origin-when-cross-origin"
               title="application-video"
               src={embedUrl}
               className="absolute inset-0 h-full w-full border-0"
@@ -28,34 +35,23 @@ export default function ApplicantDetailVideoSection({
             />
           </div>
         ) : thumbnailUrl && videoUrl ? (
-          <a
-            href={videoUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="relative block aspect-video w-full"
-          >
+          <div className="relative block aspect-video w-full">
             <Image src={thumbnailUrl} alt="" fill className="object-cover" unoptimized />
             <span className="absolute inset-0 flex items-center justify-center bg-black/35 text-4xl text-white">
               ▶
             </span>
-          </a>
+          </div>
         ) : (
           <div className="py-12 text-center">
             {videoUrl ? (
-              <a
-                href={videoUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="text-sm font-medium text-violet-200 underline"
-              >
-                새 창에서 영상 열기
-              </a>
+              <span className="break-all text-sm font-medium text-violet-200">{videoUrl}</span>
             ) : (
-              <span className="text-sm font-medium text-violet-200">영상 링크가 없습니다.</span>
+              <span className="text-sm font-medium text-violet-200">{tAgency('noVideoLink')}</span>
             )}
           </div>
         )}
       </div>
+      <BilibiliOriginalLink url={videoUrl} />
     </section>
   )
 }

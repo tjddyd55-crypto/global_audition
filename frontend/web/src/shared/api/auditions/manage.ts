@@ -1,3 +1,4 @@
+import { parseEntryNumber, parseNumberHistory } from '@/shared/audition/entryNumbers'
 import { apiClient } from '../client'
 import { unwrapData } from '../unwrap'
 import type { AuditionDto, CreateAuditionPayload } from '@/shared/types/audition'
@@ -9,6 +10,7 @@ import type {
   ManageApplicationsPayload,
   ManageListFilters,
 } from './types'
+import { isAllCategoryName } from '@/shared/audition/allCategorySentinel'
 
 export const createAudition = async (body: CreateAuditionPayload): Promise<AuditionDto> => {
   const { data } = await apiClient.post<Record<string, unknown>>('/auditions', body)
@@ -45,7 +47,8 @@ export const listManageApplications = async (
       ? { category: typeof filters === 'string' ? filters : null }
       : filters
   const params: Record<string, string | number | boolean> = {}
-  if (f.category && f.category !== '전체') params.category = f.category
+  if (f.applicantNumber != null) params.applicantNumber = f.applicantNumber
+  if (f.category && !isAllCategoryName(f.category)) params.category = f.category
   if (f.minAge != null) params.minAge = Number(f.minAge)
   if (f.maxAge != null) params.maxAge = Number(f.maxAge)
   if (f.nationality && f.nationality !== '') params.nationality = f.nationality
@@ -56,6 +59,9 @@ export const listManageApplications = async (
   }
   if (f.round != null && f.round >= 1) {
     params.round = f.round
+  }
+  for (const key of ['savedOnly', 'name', 'sort', 'page', 'size'] as const) {
+    if (f[key] != null) params[key] = f[key]
   }
   const { data } = await apiClient.get<unknown>(`/auditions/${auditionId}/applications/manage`, {
     params,
@@ -71,6 +77,7 @@ export const listManageApplications = async (
       id: String(audition.id ?? ''),
       title: String(audition.title ?? ''),
       description: audition.description != null ? String(audition.description) : '',
+      status: audition.status != null ? String(audition.status) : 'OPEN',
       processMode: audition.processMode != null ? String(audition.processMode) : 'SINGLE',
       maxRoundNumber: (() => {
         const v = audition.maxRoundNumber
@@ -90,6 +97,11 @@ export const listManageApplications = async (
       const x = c as Record<string, unknown>
       return { name: String(x.name ?? ''), count: Number(x.count ?? 0) || 0 }
     }),
+    shortlistCount: Number(body.shortlistCount ?? 0),
+    totalElements: Number(body.totalElements ?? items.length),
+    totalPages: Number(body.totalPages ?? 1),
+    page: Number(body.page ?? 0),
+    size: Number(body.size ?? 50),
     applicantTotalCount: Number(body.applicantTotalCount ?? 0) || 0,
     maxRound: Math.max(1, Number(body.maxRound ?? 1) || 1),
     roundCounts: roundCountsRaw.map((x) => {
@@ -104,6 +116,9 @@ export const listManageApplications = async (
       const name = String(r.name ?? r.userName ?? '')
       const st = String(r.status ?? 'PENDING')
       return {
+        shortlisted: r.shortlisted === true,
+        numberScopeRound: parseEntryNumber(r.numberScopeRound) ?? 0,
+        applicantNumber: parseEntryNumber(r.applicantNumber),
         applicationId: String(r.applicationId ?? ''),
         userName: String(r.userName ?? ''),
         name,
@@ -130,11 +145,13 @@ export const listManageApplications = async (
   }
 }
 
-export const getApplicationAgencyDetail = async (applicationId: string): Promise<ApplicationAgencyDetail> => {
-  const { data } = await apiClient.get<unknown>(`/applications/${applicationId}/agency-detail`)
+export const getApplicationAgencyDetail = async (applicationId: string, reviewRound?: number): Promise<ApplicationAgencyDetail> => {
+  const { data } = await apiClient.get<unknown>(`/applications/${applicationId}/agency-detail`, { params: { reviewRound } })
   const d = unwrapData<Record<string, unknown>>(data)
   const sns = Array.isArray(d.snsLinks) ? d.snsLinks : []
   return {
+    numberHistory: parseNumberHistory(d.numberHistory),
+    reviewRoundId: typeof d.reviewRoundId === 'string' ? d.reviewRoundId : undefined,
     id: String(d.id ?? ''),
     auditionId: String(d.auditionId ?? ''),
     name: String(d.name ?? ''),
@@ -162,6 +179,50 @@ export const updateApplicationStatus = async (
   return unwrapData<{ applicationId: string; status: string }>(data)
 }
 
+export type AuditionCancelPreview = {
+  auditionId: string
+  totalApplications: number
+  refundTargets: number
+  paidCredits: number
+  freeCredits: number
+  points: number
+  settlementAdjustmentUsd: number
+  auditionTitle: string
+}
+
+export type AuditionCancelResult = {
+  auditionId: string
+  refundsSucceeded: number
+  refundsFailed: number
+  reason: string
+}
+
+export const previewAuditionCancel = async (auditionId: string): Promise<AuditionCancelPreview> => {
+  const { data } = await apiClient.get<Record<string, unknown>>(`/auditions/${auditionId}/cancel/preview`)
+  const body = unwrapData<Record<string, unknown>>(data)
+  return {
+    auditionId: String(body.auditionId ?? auditionId),
+    totalApplications: Number(body.totalApplications ?? 0),
+    refundTargets: Number(body.refundTargets ?? 0),
+    paidCredits: Number(body.paidCredits ?? 0),
+    freeCredits: Number(body.freeCredits ?? 0),
+    points: Number(body.points ?? 0),
+    settlementAdjustmentUsd: Number(body.settlementAdjustmentUsd ?? 0),
+    auditionTitle: String(body.auditionTitle ?? ''),
+  }
+}
+
+export const cancelAudition = async (auditionId: string, reason: string): Promise<AuditionCancelResult> => {
+  const { data } = await apiClient.post<Record<string, unknown>>(`/auditions/${auditionId}/cancel`, { reason })
+  const body = unwrapData<Record<string, unknown>>(data)
+  return {
+    auditionId: String(body.auditionId ?? auditionId),
+    refundsSucceeded: Number(body.refundsSucceeded ?? 0),
+    refundsFailed: Number(body.refundsFailed ?? 0),
+    reason: String(body.reason ?? reason),
+  }
+}
+
 export const manageAuditionApi = {
   createAudition,
   updateAudition,
@@ -170,4 +231,6 @@ export const manageAuditionApi = {
   listManageApplications,
   getApplicationAgencyDetail,
   updateApplicationStatus,
+  previewAuditionCancel,
+  cancelAudition,
 }

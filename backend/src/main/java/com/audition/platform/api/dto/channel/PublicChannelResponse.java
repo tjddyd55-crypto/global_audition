@@ -17,7 +17,7 @@ public class PublicChannelResponse {
     private String nickname;
     /** /me 프로필 자기소개 */
     private String introText;
-    /** KR | MN | JP | OTHER */
+    /** KR | MN | JP | KH | UZ | OTHER */
     private String nationality;
     /** 채널 헤더 한줄 소개 */
     private String shortBio;
@@ -41,6 +41,23 @@ public class PublicChannelResponse {
     private long viewCount;
     private List<MyChannelVideoDto> videos = new ArrayList<>();
     private List<MeUserSnsLinkDto> snsLinks = new ArrayList<>();
+    private String careerText;
+    private List<String> activityFields = new ArrayList<>();
+    /** 이 응답에 적용된 프로필 공개 키. */
+    private List<String> shownFields = new ArrayList<>();
+    private boolean selectionCustomized;
+
+    private String residenceCountry;
+    private String ageBand;
+    /** 성별 공개(GENDER)를 켠 회원만 채운다. */
+    private String gender;
+    private java.util.List<String> languages;
+    private String talents;
+    private String mainField;
+    private java.util.List<com.audition.platform.application.channel.ChannelCareerService.CareerView> careers;
+    private boolean acceptsCastingOffers;
+    private boolean canSendCastingOffer;
+    private java.time.Instant lastActiveAt;
 
     public String getUserId() {
         return userId;
@@ -222,4 +239,111 @@ public class PublicChannelResponse {
     public void setSnsLinks(List<MeUserSnsLinkDto> snsLinks) {
         this.snsLinks = snsLinks != null ? snsLinks : new ArrayList<>();
     }
+
+    public String getCareerText() {
+        return careerText;
+    }
+
+    public void setCareerText(String careerText) {
+        this.careerText = careerText;
+    }
+
+    public List<String> getActivityFields() {
+        return activityFields;
+    }
+
+    public void setActivityFields(List<String> activityFields) {
+        this.activityFields = activityFields != null ? activityFields : new ArrayList<>();
+    }
+
+    public List<String> getShownFields() {
+        return shownFields;
+    }
+
+    public void setShownFields(List<String> shownFields) {
+        this.shownFields = shownFields != null ? shownFields : new ArrayList<>();
+    }
+
+    public boolean isSelectionCustomized() {
+        return selectionCustomized;
+    }
+
+    public void setSelectionCustomized(boolean selectionCustomized) {
+        this.selectionCustomized = selectionCustomized;
+    }
+
+    public String getResidenceCountry() {
+        return residenceCountry;
+    }
+
+    public void setResidenceCountry(String residenceCountry) {
+        this.residenceCountry = residenceCountry;
+    }
+
+    public String getAgeBand() {
+        return ageBand;
+    }
+
+    public void setAgeBand(String ageBand) {
+        this.ageBand = ageBand;
+    }
+
+    public java.util.List<String> getLanguages() {
+        return languages;
+    }
+
+    public void setLanguages(java.util.List<String> languages) {
+        this.languages = languages;
+    }
+
+    public String getTalents() {
+        return talents;
+    }
+
+    public void setTalents(String talents) {
+        this.talents = talents;
+    }
+
+    public String getMainField() {
+        return mainField;
+    }
+
+    public void setMainField(String mainField) {
+        this.mainField = mainField;
+    }
+
+    public java.util.List<com.audition.platform.application.channel.ChannelCareerService.CareerView> getCareers() {
+        return careers;
+    }
+
+    public void setCareers(java.util.List<com.audition.platform.application.channel.ChannelCareerService.CareerView> careers) {
+        this.careers = careers;
+    }
+
+    public boolean isAcceptsCastingOffers() {
+        return acceptsCastingOffers;
+    }
+
+    public void setAcceptsCastingOffers(boolean acceptsCastingOffers) {
+        this.acceptsCastingOffers = acceptsCastingOffers;
+    }
+
+    public boolean isCanSendCastingOffer() {
+        return canSendCastingOffer;
+    }
+
+    public void setCanSendCastingOffer(boolean canSendCastingOffer) {
+        this.canSendCastingOffer = canSendCastingOffer;
+    }
+
+    public java.time.Instant getLastActiveAt() {
+        return lastActiveAt;
+    }
+
+    public void setLastActiveAt(java.time.Instant lastActiveAt) {
+        this.lastActiveAt = lastActiveAt;
+    }
+
+    public String getGender() { return gender; }
+    public void setGender(String gender) { this.gender = gender; }
 }

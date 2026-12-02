@@ -119,11 +119,44 @@ class JwtAuthorizationIT {
                 .andExpect(status().isOk());
     }
 
+    @Test
+    void unknownApiPathIs401WhenAnonymousAnd404WhenAuthenticated() throws Exception {
+        // 미인증: 존재 여부와 무관하게 보안 필터가 먼저 401 (경로 탐색·우회 불가)
+        mvc.perform(get("/api/no-such-endpoint-zz")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/admin/no-such-endpoint-zz")).andExpect(status().isUnauthorized());
+        UUID applicant = signup("APPLICANT");
+        String token = jwt.createToken(applicant, "x@local.test", "APPLICANT");
+        // 인증됨 + 매핑 없음: 500 이 아니라 404
+        mvc.perform(get("/api/no-such-endpoint-zz").header("Authorization", "Bearer " + token))
+                .andExpect(status().isNotFound());
+        // 기존 보호 API 는 여전히 403
+        mvc.perform(get(SUPER_ADMIN_API).header("Authorization", "Bearer " + token))
+                .andExpect(status().isForbidden());
+        mvc.perform(get(SUPER_ADMIN_API)).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void notificationReadKeepsTheAuthFilterAheadOfUuidParsing() throws Exception {
+        String missing = java.util.UUID.randomUUID().toString();
+        mvc.perform(post("/api/me/notifications/not-a-uuid/read")).andExpect(status().isUnauthorized());
+        mvc.perform(post("/api/me/notifications/" + missing + "/read")).andExpect(status().isUnauthorized());
+
+        UUID applicant = signup("APPLICANT");
+        String token = jwt.createToken(applicant, "x@local.test", "APPLICANT");
+        mvc.perform(post("/api/me/notifications/not-a-uuid/read").header("Authorization", "Bearer " + token))
+                .andExpect(status().isBadRequest());
+        mvc.perform(post("/api/me/notifications/" + missing + "/read").header("Authorization", "Bearer " + token))
+                .andExpect(status().isNotFound());
+        mvc.perform(get(SUPER_ADMIN_API)).andExpect(status().isUnauthorized());
+        mvc.perform(get(SUPER_ADMIN_API).header("Authorization", "Bearer " + token))
+                .andExpect(status().isForbidden());
+    }
+
     private UUID signup(String role) throws Exception {
         String nick = "az" + UUID.randomUUID().toString().replace("-", "").substring(0, 8);
         String email = nick + "@local.test";
         String body = mvc.perform(post("/api/auth/signup").contentType(APPLICATION_JSON)
-                        .content("{\"email\":\"" + email + "\",\"password\":\"Localtest1!\",\"role\":\"" + role
+                        .content("{\"email\":\"" + email + "\",\"password\":\"Localtest1!\",\"agreeTerms\":true,\"agreePrivacyCollection\":true,\"agreePrivacyDisclosure\":true,\"gender\":\"MALE\",\"birthDate\":\"1995-05-05\",\"role\":\"" + role
                                 + "\",\"nickname\":\"" + nick + "\"}"))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();

@@ -5,6 +5,11 @@ const config: Config = {
     './src/pages/**/*.{js,ts,jsx,tsx,mdx}',
     './src/components/**/*.{js,ts,jsx,tsx,mdx}',
     './src/app/**/*.{js,ts,jsx,tsx,mdx}',
+    // 홈 페이지(PC/모바일 분리) — 기존 app/[locale]/page.tsx 에서 이동된 파일 포함
+    './src/pc/pages/home/**/*.{js,ts,jsx,tsx,mdx}',
+    './src/pc/pages/channels/**/*.{js,ts,jsx,tsx,mdx}',
+    './src/pc/pages/auth/LoginPage.tsx',
+    './src/mobile/**/*.{js,ts,jsx,tsx,mdx}',
   ],
   theme: {
     extend: {

@@ -1,38 +1,38 @@
 'use client'
 
-import { useState } from 'react'
-import { useRouter } from '@/i18n.config'
+import { useMemo, useState } from 'react'
+import { useTranslations } from 'next-intl'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { authApi } from '@/shared/api/auth'
-import { Link } from '@/i18n.config'
-import RoleSelectCard, { AGENCY_SIGNUP_PREPARING_MESSAGE } from '@/components/auth/RoleSelectCard'
+import { buildAgencySignupPayload } from '@/shared/auth/buildAgencySignupPayload'
+import { parseInviteCode } from '@/shared/audition/points'
+import { buildApplicantSignupPayload } from '@/shared/auth/buildApplicantSignupPayload'
+import { useRouter } from '@/i18n.config'
+import { useSearchParams } from 'next/navigation'
+import { safeNextPath } from '@/shared/auth/safeNext'
+import RoleSelectCard from '@/components/auth/RoleSelectCard'
+import { SignupCountrySelect } from '@/components/auth/SignupCountrySelect'
 import AuthCardLayout from '@/components/auth/AuthCardLayout'
+import { RecoveryCodeNotice } from '@/components/auth/RecoveryCodeNotice'
+import { EMPTY_SIGNUP_EXTRAS, SignupConsentFields, signupExtrasErrorKey, type SignupExtras } from '@/components/auth/SignupConsentFields'
 import { SIGNUP } from '@/shared/design-tokens'
-import { nicknameZodField } from '@/shared/user/nicknameZod'
+import { createNicknameZodField } from '@/shared/user/nicknameZod'
 
-const registerSchema = z.object({
-  email: z
-    .string({ required_error: '필수값을 입력하세요' })
-    .min(1, '필수값을 입력하세요')
-    .email('유효한 이메일을 입력해주세요'),
-  nickname: nicknameZodField,
-  legalName: z.string().max(120, '실명은 120자 이하').optional().or(z.literal('')),
-  password: z
-    .string({ required_error: '필수값을 입력하세요' })
-    .min(1, '필수값을 입력하세요')
-    .min(6, '비밀번호는 최소 6자 이상이어야 합니다'),
-  confirmPassword: z
-    .string({ required_error: '필수값을 입력하세요' })
-    .min(1, '필수값을 입력하세요')
-    .min(6, '비밀번호는 최소 6자 이상이어야 합니다'),
-}).refine((data) => data.password === data.confirmPassword, {
-  message: '비밀번호가 일치하지 않습니다',
-  path: ['confirmPassword'],
-})
-
-type RegisterFormData = z.infer<typeof registerSchema>
+type RegisterFormData = {
+  email: string
+  nickname: string
+  legalName?: string
+  password: string
+  confirmPassword: string
+  companyName?: string
+  businessRegistrationNumber?: string
+  representativeName?: string
+  contactPhone?: string
+  businessCity?: string
+  applicantCountry?: string
+}
 type RegisterRole = 'APPLICANT' | 'AGENCY'
 
 const inputStyle: React.CSSProperties = {
@@ -45,46 +45,172 @@ const inputStyle: React.CSSProperties = {
   boxSizing: 'border-box',
 }
 
+function createRegisterSchema(tAuth: (key: string) => string, tReg: (key: string) => string) {
+  return z
+    .object({
+      email: z.string({ required_error: tAuth('requiredValues') }).min(1, tAuth('requiredValues')).email(tReg('emailInvalid')),
+      nickname: createNicknameZodField({
+        required: tAuth('nameRequired'),
+        length: tAuth('nicknameLen'),
+        charset: tAuth('nicknameCharset'),
+      }),
+      legalName: z.string().max(200).optional().or(z.literal('')),
+      companyName: z.string().max(200).optional().or(z.literal('')),
+      businessRegistrationNumber: z.string().max(80).optional().or(z.literal('')),
+      representativeName: z.string().max(120).optional().or(z.literal('')),
+      contactPhone: z.string().max(40).optional().or(z.literal('')),
+      businessCity: z.string().max(120).optional().or(z.literal('')),
+      applicantCountry: z.string().max(2).optional().or(z.literal('')),
+      password: z
+        .string({ required_error: tAuth('requiredValues') })
+        .min(1, tAuth('requiredValues'))
+        .min(6, tReg('passwordMin6')),
+      confirmPassword: z
+        .string({ required_error: tAuth('requiredValues') })
+        .min(1, tAuth('requiredValues'))
+        .min(6, tReg('passwordMin6')),
+    })
+    .refine((data) => data.password === data.confirmPassword, {
+      message: tAuth('passwordMismatch'),
+      path: ['confirmPassword'],
+    })
+}
+
 export default function PcRegisterPage() {
   const router = useRouter()
+  const tAuth = useTranslations('auth')
+  const tReg = useTranslations('register')
+  const tVal = useTranslations('validation')
   const [error, setError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const [role, setRole] = useState<RegisterRole>('APPLICANT')
+  const [countryCode, setCountryCode] = useState('')
+  const [issuedCode, setIssuedCode] = useState<string | null>(null)
+  const [issuedIntent, setIssuedIntent] = useState<string | null>(null)
+  const [extras, setExtras] = useState<SignupExtras>(EMPTY_SIGNUP_EXTRAS)
+  const [guardianNext, setGuardianNext] = useState(false)
+  const searchParams = useSearchParams()
+  const nextPath = safeNextPath(searchParams?.get('next'))
+  const tConsent = useTranslations('consent')
+  const goHome = (intent: string | null | undefined, needsGuardian: boolean) => {
+    if (intent === 'AGENCY') router.push('/my/studio/agency-application')
+    else if (needsGuardian) router.push('/my/studio/privacy?guardian=1')
+    else if (nextPath) router.push(nextPath)
+    else router.push('/auditions')
+  }
+  const registerSchema = useMemo(() => createRegisterSchema(tAuth, tReg), [tAuth, tReg])
 
-  const { register, handleSubmit, formState: { errors } } = useForm<RegisterFormData>({
+  const { register, handleSubmit, watch, setValue, formState: { errors } } = useForm<RegisterFormData>({
     resolver: zodResolver(registerSchema),
   })
 
   const onSubmit = async (data: RegisterFormData) => {
-    if (role !== 'APPLICANT') {
-      setError(AGENCY_SIGNUP_PREPARING_MESSAGE)
-      return
-    }
     setIsLoading(true)
     setError(null)
+    const agencyCountry = countryCode.trim().toUpperCase()
+    if (role === 'AGENCY') {
+      if (!/^[A-Z]{2}$/.test(agencyCountry)) {
+        setError(tAuth('agencyCountry'))
+        setIsLoading(false)
+        return
+      }
+      if (!data.companyName?.trim()) {
+        setError(tVal('companyNameRequired'))
+        setIsLoading(false)
+        return
+      }
+      if (!data.legalName?.trim()) {
+        setError(tVal('legalNameRequired'))
+        setIsLoading(false)
+        return
+      }
+      if (!data.representativeName?.trim()) {
+        setError(tVal('representativeNameRequired'))
+        setIsLoading(false)
+        return
+      }
+      if (!data.businessRegistrationNumber?.trim()) {
+        setError(tVal('businessRegistrationNumberRequired'))
+        setIsLoading(false)
+        return
+      }
+      if (!data.businessCity?.trim()) {
+        setError(tVal('cityRequired'))
+        setIsLoading(false)
+        return
+      }
+    }
+    const applicantCountry = (data.applicantCountry ?? '').trim().toUpperCase()
+    if (role === 'APPLICANT' && !/^[A-Z]{2}$/.test(applicantCountry)) {
+      setError(tVal('countryRequired'))
+      setIsLoading(false)
+      return
+    }
+    const extrasError = signupExtrasErrorKey(extras, role === 'APPLICANT')
+    if (extrasError) {
+      setError(tConsent(extrasError))
+      setIsLoading(false)
+      return
+    }
     try {
-      await authApi.signup({
-        email: data.email,
-        password: data.password,
-        role: 'APPLICANT',
-        nickname: data.nickname.trim(),
-        name: data.legalName?.trim() ? data.legalName.trim() : undefined,
-      })
-      router.push('/auditions')
-    } catch (err: any) {
-      if (!err.response) setError('서버 연결 실패')
-      else if (err.response.status === 400) setError('필수값을 입력하세요')
-      else if (String(err.response?.data?.message ?? '').startsWith('AGENCY_SIGNUP_NOT_AVAILABLE'))
-        setError(AGENCY_SIGNUP_PREPARING_MESSAGE)
-      else if (err.response.status === 409) setError('이미 가입된 이메일입니다.')
-      else setError(err.response?.data?.message || '회원가입에 실패했습니다.')
+      const res = await authApi.signup(
+        role === 'AGENCY'
+          ? buildAgencySignupPayload({
+              email: data.email,
+              password: data.password,
+              nickname: data.nickname,
+              countryCode: agencyCountry,
+              companyName: data.companyName!.trim(),
+              legalName: data.legalName!.trim(),
+              businessRegistrationNumber: data.businessRegistrationNumber!.trim(),
+              representativeName: data.representativeName!.trim(),
+              contactPhone: data.contactPhone,
+              businessCity: data.businessCity!.trim(),
+              consents: { ...extras.consents, privacyDisclosure: false },
+            })
+          : buildApplicantSignupPayload({
+              inviteCode: parseInviteCode(searchParams?.get('invite')),
+              email: data.email,
+              password: data.password,
+              nickname: data.nickname.trim(),
+              name: data.legalName?.trim() ? data.legalName.trim() : undefined,
+              countryCode: applicantCountry,
+              birthDate: extras.birthDate,
+              gender: extras.gender,
+              consents: extras.consents,
+            }),
+      )
+      setGuardianNext(res.guardianRequired === true)
+      if (res.recoveryCode) {
+        setIssuedIntent(res.signupIntent ?? role)
+        setIssuedCode(res.recoveryCode)
+        return
+      }
+      goHome(res.signupIntent, res.guardianRequired === true)
+    } catch (err: unknown) {
+      const ax = err as { response?: { status?: number; data?: { message?: string } } }
+      if (!ax.response) setError(tAuth('serverUnreachable'))
+      else if (ax.response.status === 400) setError(tAuth('requiredValues'))
+      else if (ax.response.status === 409) setError(tAuth('emailTaken'))
+      else setError(ax.response?.data?.message || tAuth('registerError'))
     } finally {
       setIsLoading(false)
     }
   }
 
+  if (issuedCode) {
+    return (
+      <AuthCardLayout title={tAuth('recoveryCode')}>
+        <RecoveryCodeNotice
+          recoveryCode={issuedCode}
+          onAcknowledged={() => goHome(issuedIntent, guardianNext)}
+        />
+      </AuthCardLayout>
+    )
+  }
+
   return (
-    <AuthCardLayout title="회원가입">
+    <AuthCardLayout title={tAuth('registerTitle')}>
       {error && (
         <div style={{ marginBottom: 16, padding: '8px 12px', borderRadius: 8, border: '1px solid #fecaca', background: '#fef2f2', fontSize: 14, color: '#b91c1c' }}>
           {error}
@@ -93,52 +219,60 @@ export default function PcRegisterPage() {
 
       <form onSubmit={handleSubmit(onSubmit)}>
         <RoleSelectCard value={role} onChange={setRole} />
-
-        <div style={{ marginBottom: 16 }}>
-          <label htmlFor="email" style={{ display: 'block', fontSize: 14, fontWeight: 500, marginBottom: 4 }}>
-            이메일
-          </label>
+        {role === 'AGENCY' ? (
+          <>
+            <Field id="agency-country" label={tAuth('agencyCountry')}>
+              <SignupCountrySelect id="agency-country" label={tAuth('agencyCountry')} value={countryCode} onChange={setCountryCode} />
+            </Field>
+            <Field id="companyName" label={`${tReg('companyName')} *`} error={errors.companyName?.message}>
+              <input id="companyName" type="text" {...register('companyName')} placeholder={tReg('companyName')} style={inputStyle} />
+            </Field>
+            <Field id="legalName" label={`${tReg('legalName')} *`} error={errors.legalName?.message}>
+              <input id="legalName" type="text" {...register('legalName')} placeholder={tReg('legalNameOfficial')} style={inputStyle} />
+            </Field>
+            <Field id="representativeName" label={`${tReg('representativeName')} *`} error={errors.representativeName?.message}>
+              <input id="representativeName" type="text" {...register('representativeName')} placeholder={tReg('representativeName')} style={inputStyle} />
+            </Field>
+            <Field id="businessRegistrationNumber" label={`${tReg('businessRegistrationNumber')} *`} error={errors.businessRegistrationNumber?.message}>
+              <input id="businessRegistrationNumber" type="text" {...register('businessRegistrationNumber')} placeholder={tReg('businessRegistrationNumber')} style={inputStyle} />
+            </Field>
+            <Field id="businessCity" label={`${tReg('enterCity')} *`} error={errors.businessCity?.message}>
+              <input id="businessCity" type="text" {...register('businessCity')} placeholder={tReg('enterCity')} style={inputStyle} />
+            </Field>
+            <Field id="contactPhone" label={tReg('contactPhone')} error={errors.contactPhone?.message}>
+              <input id="contactPhone" type="tel" {...register('contactPhone')} placeholder={tReg('phoneOptional')} style={inputStyle} />
+            </Field>
+          </>
+        ) : (
+          <>
+            <Field id="legalName" label={tAuth('legalNameOptional')} error={errors.legalName?.message}>
+              <input id="legalName" type="text" {...register('legalName')} placeholder={tAuth('legalNamePlaceholder')} style={inputStyle} />
+            </Field>
+            <Field id="applicant-country" label={`${tReg('country')} *`}>
+              <SignupCountrySelect id="applicant-country" name="applicantCountry" label={tReg('country')} value={watch('applicantCountry') || ''} onChange={(code) => setValue('applicantCountry', code, { shouldValidate: true, shouldDirty: true })} />
+            </Field>
+          </>
+        )}
+        <Field id="email" label={tAuth('email')} error={errors.email?.message}>
           <input id="email" type="email" autoComplete="email" {...register('email')} placeholder="your@email.com" style={inputStyle} />
-          {errors.email && <p style={{ marginTop: 4, fontSize: 12, color: '#b91c1c' }}>{errors.email.message}</p>}
-        </div>
+        </Field>
+        <Field id="nickname" label={`${tAuth('nickname')} *`} error={errors.nickname?.message}>
+          <input id="nickname" type="text" {...register('nickname')} placeholder={tAuth('displayNamePlaceholder')} style={inputStyle} />
+        </Field>
+        <Field id="password" label={tAuth('password')} error={errors.password?.message}>
+          <input id="password" type="password" autoComplete="new-password" {...register('password')} placeholder={tReg('passwordMin6')} style={inputStyle} />
+        </Field>
+        <Field id="confirmPassword" label={tAuth('confirmPassword')} error={errors.confirmPassword?.message}>
+          <input id="confirmPassword" type="password" autoComplete="new-password" {...register('confirmPassword')} placeholder={tAuth('confirmPasswordPlaceholder')} style={inputStyle} />
+        </Field>
 
-        <div style={{ marginBottom: 16 }}>
-          <label htmlFor="nickname" style={{ display: 'block', fontSize: 14, fontWeight: 500, marginBottom: 4 }}>
-            닉네임 (필수)
-          </label>
-          <input id="nickname" type="text" {...register('nickname')} placeholder="화면에 표시될 이름" style={inputStyle} />
-          {errors.nickname && <p style={{ marginTop: 4, fontSize: 12, color: '#b91c1c' }}>{errors.nickname.message}</p>}
-        </div>
-
-        <div style={{ marginBottom: 16 }}>
-          <label htmlFor="legalName" style={{ display: 'block', fontSize: 14, fontWeight: 500, marginBottom: 4 }}>
-            실명 (선택)
-          </label>
-          <input id="legalName" type="text" {...register('legalName')} placeholder="관리·결제용" style={inputStyle} />
-          {errors.legalName && <p style={{ marginTop: 4, fontSize: 12, color: '#b91c1c' }}>{errors.legalName.message}</p>}
-        </div>
-
-        <div style={{ marginBottom: 16 }}>
-          <label htmlFor="password" style={{ display: 'block', fontSize: 14, fontWeight: 500, marginBottom: 4 }}>
-            비밀번호
-          </label>
-          <input id="password" type="password" autoComplete="new-password" {...register('password')} placeholder="6자 이상" style={inputStyle} />
-          {errors.password && <p style={{ marginTop: 4, fontSize: 12, color: '#b91c1c' }}>{errors.password.message}</p>}
-        </div>
-
-        <div style={{ marginBottom: 20 }}>
-          <label htmlFor="confirmPassword" style={{ display: 'block', fontSize: 14, fontWeight: 500, marginBottom: 4 }}>
-            비밀번호 확인
-          </label>
-          <input id="confirmPassword" type="password" autoComplete="new-password" {...register('confirmPassword')} placeholder="비밀번호 확인" style={inputStyle} />
-          {errors.confirmPassword && <p style={{ marginTop: 4, fontSize: 12, color: '#b91c1c' }}>{errors.confirmPassword.message}</p>}
-        </div>
+        <SignupConsentFields value={extras} onChange={setExtras} applicant={role === 'APPLICANT'} />
 
         <button
           type="submit"
           disabled={isLoading}
+          className="min-h-11 w-full whitespace-normal break-words"
           style={{
-            width: '100%',
             height: 44,
             borderRadius: 8,
             background: 'linear-gradient(90deg, #7c3aed, #ec4899)',
@@ -150,16 +284,32 @@ export default function PcRegisterPage() {
             opacity: isLoading ? 0.7 : 1,
           }}
         >
-          {isLoading ? '처리 중...' : '회원가입'}
+          {isLoading ? tAuth('processing') : tReg('submit')}
         </button>
       </form>
 
-      <p style={{ marginTop: 24, textAlign: 'center', fontSize: 14, color: '#666' }}>
-        이미 계정이 있으신가요?{' '}
-        <Link href="/login" style={{ color: '#7c3aed', fontWeight: 600, textDecoration: 'none' }}>
-          로그인
-        </Link>
-      </p>
     </AuthCardLayout>
+  )
+}
+
+function Field({
+  id,
+  label,
+  error,
+  children,
+}: {
+  id: string
+  label: string
+  error?: string
+  children: React.ReactNode
+}) {
+  return (
+    <div style={{ marginBottom: 16 }}>
+      <label htmlFor={id} style={{ display: 'block', fontSize: 14, fontWeight: 500, marginBottom: 4 }}>
+        {label}
+      </label>
+      {children}
+      {error ? <p style={{ marginTop: 4, fontSize: 12, color: '#b91c1c' }}>{error}</p> : null}
+    </div>
   )
 }

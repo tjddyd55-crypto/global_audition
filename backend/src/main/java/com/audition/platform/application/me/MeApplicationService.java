@@ -2,6 +2,10 @@ package com.audition.platform.application.me;
 
 import com.audition.platform.api.dto.AuditionRoundSummaryDto;
 import com.audition.platform.api.dto.me.*;
+import com.audition.platform.application.audition.cancel.ApplicationRefundViewService;
+import com.audition.platform.application.i18n.AuditionLocalizationService;
+import com.audition.platform.application.media.VideoLinkValidation;
+import com.audition.platform.application.i18n.ContentLocaleResolver;
 import com.audition.platform.application.round.AuditionProcessModes;
 import com.audition.platform.application.round.AuditionRoundService;
 import com.audition.platform.domain.audition.Application;
@@ -30,18 +34,30 @@ public class MeApplicationService {
     private final ApplicationSnsLinkRepository applicationSnsLinkRepository;
     private final AuditionRepository auditionRepository;
     private final AuditionRoundService auditionRoundService;
+    private final AuditionLocalizationService auditionLocalizationService;
+    private final ContentLocaleResolver contentLocaleResolver;
+    private final VideoLinkValidation videoLinks;
+    private final ApplicationRefundViewService refundViews;
 
     public MeApplicationService(
             ApplicationRepository applicationRepository,
             ApplicationVideoRepository applicationVideoRepository,
             ApplicationSnsLinkRepository applicationSnsLinkRepository,
             AuditionRepository auditionRepository,
-            AuditionRoundService auditionRoundService) {
+            AuditionRoundService auditionRoundService,
+            AuditionLocalizationService auditionLocalizationService,
+            ContentLocaleResolver contentLocaleResolver,
+            VideoLinkValidation videoLinks,
+            ApplicationRefundViewService refundViews) {
         this.applicationRepository = applicationRepository;
         this.applicationVideoRepository = applicationVideoRepository;
         this.applicationSnsLinkRepository = applicationSnsLinkRepository;
         this.auditionRepository = auditionRepository;
         this.auditionRoundService = auditionRoundService;
+        this.auditionLocalizationService = auditionLocalizationService;
+        this.contentLocaleResolver = contentLocaleResolver;
+        this.videoLinks = videoLinks;
+        this.refundViews = refundViews;
     }
 
     private UUID requireApplicant() {
@@ -53,6 +69,14 @@ public class MeApplicationService {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "지원자만 이용할 수 있습니다.");
         }
         return userId;
+    }
+
+    private String auditionTitle(UUID auditionId, String requestedLocale) {
+        Audition audition = auditionRepository.findById(auditionId).orElse(null);
+        if (audition == null) {
+            return "";
+        }
+        return auditionLocalizationService.titleForViewer(audition, requestedLocale);
     }
 
     private Application requireOwnedApplication(UUID applicationId, UUID applicantId) {
@@ -73,14 +97,16 @@ public class MeApplicationService {
 
     public MyApplicationsPageDto listApplications() {
         UUID userId = requireApplicant();
+        String requestedLocale = contentLocaleResolver.resolve();
         List<Application> all = applicationRepository.findByApplicantIdOrderByCreatedAtDesc(userId);
         List<MyApplicationListItemDto> items = all.stream().map(app -> {
             MyApplicationListItemDto dto = new MyApplicationListItemDto();
             dto.setApplicationId(app.getId().toString());
             dto.setAuditionId(app.getAuditionId().toString());
-            dto.setAuditionTitle(auditionRepository.findById(app.getAuditionId()).map(Audition::getTitle).orElse(""));
+            dto.setAuditionTitle(auditionTitle(app.getAuditionId(), requestedLocale));
             dto.setAppliedAt(app.getCreatedAt());
             dto.setStatus(MeApiMapping.applicationStatusToApi(app.getStatus()));
+            refundViews.enrichMe(app.getId(), app.getAuditionId(), dto);
             return dto;
         }).collect(Collectors.toList());
         MyApplicationsPageDto page = new MyApplicationsPageDto();
@@ -135,6 +161,7 @@ public class MeApplicationService {
             row.setUrl(link.getUrl());
             return row;
         }).collect(Collectors.toList()));
+        refundViews.enrichMe(app.getId(), app.getAuditionId(), dto);
         return dto;
     }
 
@@ -154,7 +181,7 @@ public class MeApplicationService {
         assertCanEditVideos(app);
         ApplicationVideo video = new ApplicationVideo();
         video.setApplicationId(applicationId);
-        video.setVideoUrl(req.getVideoUrl().trim());
+        video.setVideoUrl(videoLinks.audition(req.getVideoUrl()));
         String title = req.getTitle();
         video.setTitle(title != null && !title.isBlank() ? title.trim() : "Audition Video");
         video = applicationVideoRepository.save(video);

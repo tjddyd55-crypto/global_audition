@@ -1,9 +1,11 @@
 package com.audition.platform.application.me;
 
+import com.audition.platform.application.points.PointRewards;
 import com.audition.platform.api.dto.me.MeProfileResponse;
 import com.audition.platform.api.dto.me.MeUserSnsLinkDto;
 import com.audition.platform.api.dto.me.PatchMePasswordRequest;
 import com.audition.platform.api.dto.me.PatchMeProfileRequest;
+import com.audition.platform.application.user.ApplicantSignupProfileService;
 import com.audition.platform.application.user.UserNicknameService;
 import com.audition.platform.application.user.UserSnsLinkReplacementService;
 import com.audition.platform.domain.channel.Channel;
@@ -30,6 +32,7 @@ import java.util.stream.Collectors;
 
 @Service
 public class MeProfileService {
+    private final PointRewards pointRewards;
 
     private final UserRepository userRepository;
     private final UserNicknameService userNicknameService;
@@ -38,6 +41,10 @@ public class MeProfileService {
     private final PasswordEncoder passwordEncoder;
     private final ChannelVideoRepository channelVideoRepository;
     private final ChannelRepository channelRepository;
+    private final ApplicantSignupProfileService applicantSignupProfileService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.audition.platform.application.consent.GuardianService guardianService;
 
     public MeProfileService(
             UserRepository userRepository,
@@ -46,7 +53,10 @@ public class MeProfileService {
             UserSnsLinkReplacementService userSnsLinkReplacementService,
             PasswordEncoder passwordEncoder,
             ChannelVideoRepository channelVideoRepository,
-            ChannelRepository channelRepository) {
+            ChannelRepository channelRepository,
+            ApplicantSignupProfileService applicantSignupProfileService,
+            PointRewards pointRewards) {
+        this.pointRewards = pointRewards;
         this.userRepository = userRepository;
         this.userNicknameService = userNicknameService;
         this.userSnsLinkRepository = userSnsLinkRepository;
@@ -54,6 +64,7 @@ public class MeProfileService {
         this.passwordEncoder = passwordEncoder;
         this.channelVideoRepository = channelVideoRepository;
         this.channelRepository = channelRepository;
+        this.applicantSignupProfileService = applicantSignupProfileService;
     }
 
     private UUID requireUserId() {
@@ -104,20 +115,29 @@ public class MeProfileService {
             UserChannelProfilePatchSupport.applyChannelLongBio(user, req.getBio());
         }
         if (req.getBirthDate() != null) {
+            // 생년월일은 한 번 저장하면 회원이 바꿀 수 없다(관리자 정정만). 기존 회원 중 생년월일이 없는 경우만 처음 입력 허용.
             String raw = req.getBirthDate().trim();
-            if (raw.isEmpty()) {
-                user.setBirthDate(null);
-            } else {
-                try {
-                    user.setBirthDate(LocalDate.parse(raw));
-                } catch (DateTimeParseException e) {
+            LocalDate next;
+            try {
+                next = raw.isEmpty() ? null : LocalDate.parse(raw);
+            } catch (DateTimeParseException e) {
+                throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "생년월일 형식이 올바르지 않습니다.");
+            }
+            if (user.getBirthDate() != null) {
+                if (!user.getBirthDate().equals(next)) {
+                    throw new ResponseStatusException(HttpStatus.CONFLICT, "BIRTH_DATE_LOCKED");
+                }
+            } else if (next != null) {
+                if (next.isAfter(LocalDate.now()) || next.isBefore(LocalDate.now().minusYears(120))) {
                     throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "생년월일 형식이 올바르지 않습니다.");
                 }
+                user.setBirthDate(next);
             }
         }
         if (req.resolveNationalityInput() != null) {
             UserChannelProfilePatchSupport.applyNationality(user, req.resolveNationalityInput());
         }
+        applicantSignupProfileService.updateResidence(user, req.getCountryCode(), req.getTimezone());
         if (req.getIntroText() != null) {
             user.setIntroText(req.getIntroText().trim().isEmpty() ? null : req.getIntroText().trim());
         }
@@ -128,9 +148,30 @@ public class MeProfileService {
         if (req.getSnsLinks() != null) {
             userSnsLinkReplacementService.replaceAll(userId, req.getSnsLinks());
         }
+        if (req.getCareerText() != null) {
+            String career = req.getCareerText().trim();
+            if (career.length() > 4000) {
+                throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "경력은 4000자 이하여야 합니다.");
+            }
+            user.setCareerText(career.isEmpty() ? null : career);
+        }
+        if (req.getActivityFields() != null) {
+            try {
+                user.setActivityFields(ProfileActivityFields.normalize(req.getActivityFields()));
+            } catch (IllegalArgumentException ex) {
+                throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "활동 분야는 8개, 각 40자까지입니다.");
+            }
+        }
 
         user.setUpdatedAt(Instant.now());
-        return toResponse(userRepository.save(user));
+        // The points wallet snapshots the committed-to-this-transaction country through JDBC.
+        User saved = userRepository.saveAndFlush(user);
+        pointRewards.recordProfile(saved);
+        if (guardianService != null) {
+            // 국적·거주국(적용 국가)이나 생년월일이 바뀌면 연령 정책을 다시 판정한다.
+            guardianService.reconcile(userId);
+        }
+        return toResponse(saved);
     }
 
     @Transactional
@@ -167,6 +208,9 @@ public class MeProfileService {
         String[] cats = user.getChannelCategories();
         r.setCategories(cats != null && cats.length > 0 ? Arrays.asList(cats) : List.of());
         r.setFeaturedVideoId(user.getFeaturedVideoId() != null ? user.getFeaturedVideoId().toString() : null);
+        r.setCareerText(trimToNull(user.getCareerText()));
+        String[] activity = user.getActivityFields();
+        r.setActivityFields(activity != null && activity.length > 0 ? Arrays.asList(activity) : List.of());
         List<UserSnsLink> links = userSnsLinkRepository.findByUserIdOrderByCreatedAtAsc(user.getId());
         r.setSnsLinks(links.stream().map(l -> {
             MeUserSnsLinkDto d = new MeUserSnsLinkDto();
@@ -174,6 +218,15 @@ public class MeProfileService {
             d.setUrl(l.getUrl());
             return d;
         }).collect(Collectors.toList()));
+        r.setCountryCode(user.getCountryCode());
+        r.setTimezone(user.getTimezone());
         return r;
+    }
+
+    private static String trimToNull(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        return value.trim();
     }
 }

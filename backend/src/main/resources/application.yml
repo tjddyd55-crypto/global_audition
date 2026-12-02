@@ -3,16 +3,22 @@ audition:
   voting-db-verify: true
 
 app:
+  android-push:
+    enabled: ${APP_ANDROID_PUSH_ENABLED:false}
+    access-token: ${APP_ANDROID_PUSH_ACCESS_TOKEN:}
   version: 1.0.0-SNAPSHOT
   buildId: ""
   public-base-url: "http://localhost:8080"
-  # Railway 등: BOOTSTRAP_SUPER_ADMIN=true 로 한 번 기동해 계정 생성 후 반드시 false 로 복구
-  super-admin:
-    bootstrap-enabled: ${BOOTSTRAP_SUPER_ADMIN:false}
-  # 쉼표 구분(선택). 커스텀 도메인만 나열. 기본은 localhost 패턴만(프론트는 Next 동일 Origin 프록시).
-  # 예: APP_CORS_ALLOWED_ORIGINS=https://my-domain.com
+  # 쉼표 구분. Railway Dev 기본값은 아래(운영은 정확한 Prod 웹 Origin만). localhost는 패턴으로 별도 허용.
+  # 예: APP_CORS_ALLOWED_ORIGINS=https://my-domain.com,https://frontend-develop-3d3e.up.railway.app
   cors:
-    allowed-origins: "${APP_CORS_ALLOWED_ORIGINS:}"
+    allowed-origins: "${APP_CORS_ALLOWED_ORIGINS:https://frontend-develop-3d3e.up.railway.app}"
+  application-refund:
+    voluntary-refund-enabled: false
+    # 유상 크레딧 달력 만료(0=비활성, 초기 운영 기본). 신규 구매·취소 반환 lot 동일.
+    paid-credit-expiry-days: ${APP_APPLICATION_REFUND_PAID_CREDIT_EXPIRY_DAYS:0}
+    # 유상 복원 lot replay 순서 조정만(만료 아님). 0=연장 없음(기본).
+    paid-lot-extension-days: ${APP_APPLICATION_REFUND_PAID_LOT_EXTENSION_DAYS:0}
   # 이미지: Cloudflare R2(S3 호환). R2_* 우선, 운영 레거시 AWS_* / AWS_S3_* 변수로 폴백.
   # 필요: endpoint, bucket, 공개 URL, access key, secret key, region(서명용; auto 권장).
   # 업로드는 브라우저→백엔드 API→R2 만 허용 — 브라우저가 R2에 직접 PUT하지 않으므로 R2 버킷 CORS는 불필요(미설정 권장).
@@ -21,6 +27,14 @@ app:
     access-key: ${R2_ACCESS_KEY:${AWS_ACCESS_KEY_ID:}}
     secret-key: ${R2_SECRET_KEY:${AWS_SECRET_ACCESS_KEY:}}
     bucket: ${R2_BUCKET:${AWS_BUCKET:}}
+    # 계약·개인 문서 전용 비공개 버킷. 미설정 시 bucket(공개 이미지) 폴백 — Dev 호환.
+    private-bucket: ${R2_PRIVATE_BUCKET:}
+    # 비공개 버킷 전용 자격 증명. 운영 필수. Dev: 미설정 시 공개 키 폴백.
+    private-access-key: ${R2_PRIVATE_ACCESS_KEY:}
+    private-secret-key: ${R2_PRIVATE_SECRET_KEY:}
+    # 비공개 endpoint 분리(선택). 비우면 endpoint 와 동일.
+    private-endpoint: ${R2_PRIVATE_ENDPOINT:}
+    # 비우면 업로드 URL은 app.public-base-url + /api/public/r2/{key} (공개 프록시)
     public-url: ${R2_PUBLIC_URL:${AWS_S3_PUBLIC_BASE_URL:}}
     region: ${AWS_REGION:auto}
   # 향후 영상·대용량 파일 전용 AWS S3. 이미지와 클라이언트 빈을 공유하지 않는다.
@@ -32,6 +46,47 @@ app:
     public-read-acl: false
     public-base-url: ${AWS_S3_PUBLIC_BASE_URL:}
     endpoint: ${AWS_S3_ENDPOINT:}
+  # 번역 공급자 허용 호스트. 쉼표로 구분. 루프백과 메타데이터 주소는 거부한다.
+  translation:
+    allowed-hosts: ${APP_TRANSLATION_ALLOWED_HOSTS:api.openai.com,translate.googleapis.com,oauth2.googleapis.com}
+    google:
+      # 추정 단가. 청구서가 아니다. 공식 NMT 문자 단가(2026-10-22 조회):
+      # https://cloud.google.com/translate/pricing
+      # 월 500,000자는 Google 청구 크레딧이며 이 단가에서 빼지 않는다.
+      micro-usd-per-million-characters: ${APP_TRANSLATION_GOOGLE_MICRO_PER_MILLION_CHARS:20000000}
+    queue:
+      enabled: ${APP_TRANSLATION_QUEUE_ENABLED:true}
+      poll-ms: ${APP_TRANSLATION_QUEUE_POLL_MS:5000}
+      lease-seconds: 120
+      max-attempts: 3
+      drain-batch: 4
+      user-jobs-per-hour: 30
+      agency-jobs-per-hour: 200
+      global-jobs-per-hour: 2000
+      # 동기 오디션 번역 force=true 시간당(사용자·오디션). 0=무제한. env: APP_TRANSLATION_QUEUE_AUDITIONFORCEJOBSPERHOUR
+      audition-force-jobs-per-hour: ${APP_TRANSLATION_QUEUE_AUDITIONFORCEJOBSPERHOUR:20}
+      user-jobs-per-minute: 10
+      anonymous-jobs-per-minute: 20
+      abuse-jobs-per-hour: 80
+      user-daily-cost-micro-usd: 5000000
+      agency-daily-cost-micro-usd: 20000000
+      global-daily-cost-micro-usd: 100000000
+      user-monthly-cost-micro-usd: 50000000
+      agency-monthly-cost-micro-usd: 200000000
+      global-monthly-cost-micro-usd: 1000000000
+      global-monthly-billed-characters: ${APP_TRANSLATION_QUEUE_GLOBALMONTHLYBILLEDCHARACTERS:2000000}
+      # 0=무제한(Dev). Prod env 상한: 80000 (월 $50 목표와 정합).
+      global-daily-billed-characters: ${APP_TRANSLATION_QUEUE_GLOBAL_DAILY_BILLED_CHARACTERS:0}
+      user-daily-billed-characters: ${APP_TRANSLATION_QUEUE_USER_DAILY_BILLED_CHARACTERS:0}
+      user-monthly-billed-characters: ${APP_TRANSLATION_QUEUE_USER_MONTHLY_BILLED_CHARACTERS:0}
+      agency-daily-billed-characters: ${APP_TRANSLATION_QUEUE_AGENCY_DAILY_BILLED_CHARACTERS:0}
+      agency-monthly-billed-characters: ${APP_TRANSLATION_QUEUE_AGENCY_MONTHLY_BILLED_CHARACTERS:0}
+      audition-force-cooldown-seconds: ${APP_TRANSLATION_QUEUE_AUDITION_FORCE_COOLDOWN_SECONDS:0}
+      audition-force-max-per-day: ${APP_TRANSLATION_QUEUE_AUDITION_FORCE_MAX_PER_DAY:0}
+      agency-force-max-per-day: ${APP_TRANSLATION_QUEUE_AGENCY_FORCE_MAX_PER_DAY:0}
+      # 0이면 추정 비용은 0. 실사용 단가는 환경 변수로만 넣는다.
+      input-micro-usd-per-million: ${APP_TRANSLATION_INPUT_MICRO_PER_MILLION:0}
+      output-micro-usd-per-million: ${APP_TRANSLATION_OUTPUT_MICRO_PER_MILLION:0}
   jwt:
     # JWT_SECRET 필수. 비어 있거나 32바이트 미만이거나 퇴역된 코드 기본값이면 기동 실패.
     secret: "${JWT_SECRET:}"
@@ -40,8 +95,8 @@ app:
   auth:
     cookie:
       enabled: ${APP_AUTH_COOKIE_ENABLED:true}
-      # 크로스 사이트 xhr + credentials: None + Secure. 로컬 HTTP 는 필터에서 Lax 로 폴백.
-      same-site: ${APP_AUTH_COOKIE_SAMESITE:None}
+      # same-site 프록시(Next /api): Lax 권장. 크로스 오리진 API 직호출만 None+Secure.
+      same-site: ${APP_AUTH_COOKIE_SAMESITE:Lax}
   # 이미지 업로드: 프론트 선검증·multipart·R2 업로드 모두 동일 상한 권장 (기본 10MB)
   upload:
     max-image-bytes: 10485760
@@ -53,6 +108,33 @@ app:
   # 기본 false. true 일 때만 결제 주문 없이 POST /api/credits/charge 가 지갑을 늘린다.
   credits:
     allow-legacy-self-charge: ${APP_ALLOW_LEGACY_CREDIT_CHARGE:false}
+  # Railway 밖(로컬 등)에서 실행 환경 이름. Railway 에서는 RAILWAY_ENVIRONMENT_NAME 이 우선한다.
+  runtime-environment: ${APP_RUNTIME_ENVIRONMENT:}
+  video:
+    bilibili:
+      enabled: ${APP_VIDEO_BILIBILI_ENABLED:}
+  payment:
+    customer-payment-link:
+      enabled: ${APP_CUSTOMER_PAYMENT_LINK_ENABLED:false}
+    # false: 미성년 판정 사용자의 유료 크레딧 구매 차단(법무 검토 전). 무료 지원·무료 크레딧 불변.
+    minor-paid-purchase-allowed: ${APP_PAYMENT_MINOR_PAID_PURCHASE_ALLOWED:false}
+  customer-payment-link:
+    web-base-url: ${APP_CUSTOMER_PAYMENT_LINK_WEB_BASE_URL:${APP_PUBLIC_BASE_URL:http://localhost:3000}}
+    mock:
+      # MOCK 결제는 기본 차단. true 이고 실행 환경이 아래 목록에 있을 때만 허용. production 은 항상 차단.
+      allowed: ${APP_PAYMENT_MOCK_ALLOWED:false}
+      environments: ${APP_PAYMENT_MOCK_ENVIRONMENTS:development,test,local}
+    toss:
+      live:
+        enabled: ${APP_PAYMENT_TOSS_LIVE_ENABLED:false}
+    paypal:
+      live:
+        enabled: ${APP_PAYMENT_PAYPAL_LIVE_ENABLED:false}
+      # sandbox | live — resolves default API host when APP_PAYMENT_PAYPAL_API_BASE is empty
+      mode: ${APP_PAYMENT_PAYPAL_MODE:sandbox}
+      api-base: ${APP_PAYMENT_PAYPAL_API_BASE:}
+      # PayPal webhook id for verify-webhook-signature (admin merchant_id or env override)
+      webhook-id: ${PAYPAL_WEBHOOK_ID:}
 
 spring:
   application:
@@ -97,7 +179,8 @@ spring:
     default-schema: public
     create-schemas: true
     init-sqls: SET search_path TO public
-    repair-on-migrate: true
+    # Production 권장: SPRING_FLYWAY_REPAIR_ON_MIGRATE=false (실패 이력 자동 repair 비활성)
+    repair-on-migrate: ${SPRING_FLYWAY_REPAIR_ON_MIGRATE:true}
 
 server:
   port: 8080

@@ -1,11 +1,14 @@
-import type { AuditionDto, AuditionImages } from '@/shared/types/audition'
+import { parseEntryNumber } from '@/shared/audition/entryNumbers'
+import type { AuditionDto, AuditionImages, AuditionTextContent } from '@/shared/types/audition'
 import { safeStringArr } from '@/shared/utils/safe'
+import { parseAuditionVotingFields } from '@/shared/audition/votingRounds'
 import type { PublicVoteItem } from './types'
 
 export function parsePublicVoteItem(raw: Record<string, unknown>): PublicVoteItem {
   const recScore = raw.recommendedScore
   const recRank = raw.recommendedRank
   return {
+    candidateNumber: parseEntryNumber(raw.candidateNumber),
     applicationId: String(raw.applicationId ?? ''),
     userName: String(raw.userName ?? ''),
     userEmail: String(raw.userEmail ?? ''),
@@ -71,6 +74,8 @@ export function parseAuditionDto(raw: Record<string, unknown>): AuditionDto {
     status: String(raw.status ?? 'DRAFT'),
     updatedAt: raw.updatedAt != null ? String(raw.updatedAt) : undefined,
     countryCode: raw.countryCode != null ? String(raw.countryCode) : null,
+    postingBranchId: raw.postingBranchId != null && String(raw.postingBranchId).length > 0 ? String(raw.postingBranchId) : null,
+    operatingCountry: raw.operatingCountry != null && String(raw.operatingCountry).length > 0 ? String(raw.operatingCountry) : null,
     deadlineAt: raw.deadlineAt != null ? String(raw.deadlineAt) : null,
     tags: safeStringArr(raw.tags),
     tagRefs: tagRefs && tagRefs.length > 0 ? tagRefs : undefined,
@@ -112,11 +117,39 @@ export function parseAuditionDto(raw: Record<string, unknown>): AuditionDto {
         : raw.seriesRound != null && Number.isFinite(Number(raw.seriesRound))
           ? Number(raw.seriesRound)
           : 1,
+    ...parseAuditionVotingFields(raw),
     displayTitle: raw.displayTitle != null ? String(raw.displayTitle).trim() || undefined : undefined,
     recruitmentRoundLabel:
       raw.recruitmentRoundLabel != null ? String(raw.recruitmentRoundLabel).trim() || undefined : undefined,
     canApply: raw.canApply === true ? true : raw.canApply === false ? false : undefined,
     applyBlockedMessage:
       raw.applyBlockedMessage != null ? String(raw.applyBlockedMessage) : undefined,
+    applyBlockedCode: raw.applyBlockedCode != null ? String(raw.applyBlockedCode) : undefined,
+    defaultLocale: raw.defaultLocale != null ? String(raw.defaultLocale) : undefined,
+    contentLocale: raw.contentLocale != null ? String(raw.contentLocale) : undefined,
+    contentLocaleFallback: raw.contentLocaleFallback === true,
+    preview: raw.preview === true,
+    showingOriginal: raw.showingOriginal === true,
+    translationStatus: raw.translationStatus != null ? String(raw.translationStatus) : null,
+    translationStale: raw.translationStale === true,
+    translationErrorCode: raw.translationErrorCode != null ? String(raw.translationErrorCode) : null,
+    translationOrigin: raw.translationOrigin != null ? String(raw.translationOrigin) : null,
+    originalContent: parseTextContent(raw.originalContent),
+    translationContent: parseTextContent(raw.translationContent) ?? null,
+  }
+}
+
+function parseTextContent(value: unknown): AuditionTextContent | undefined {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined
+  const row = value as Record<string, unknown>
+  return {
+    title: String(row.title ?? ''),
+    description: String(row.description ?? ''),
+    location: String(row.location ?? ''),
+    agencyName: String(row.agencyName ?? ''),
+    recruitFields: safeStringArr(row.recruitFields),
+    qualifications: safeStringArr(row.qualifications),
+    schedules: safeStringArr(row.schedules),
+    benefits: safeStringArr(row.benefits),
   }
 }

@@ -1,6 +1,6 @@
 ﻿'use client'
 
-import { useEffect, useState, Suspense } from 'react'
+import { useEffect, useRef, useState, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import axios from 'axios'
 import { useRouter, Link } from '../../../../i18n.config'
@@ -21,10 +21,40 @@ import {
   TEXT_SUB,
   TITLE_PAGE,
 } from '@/shared/ui/specClasses'
-import { formatCurrency } from '@/shared/money/currency'
+import { formatWholeUsd } from '@/shared/money/currency'
 import { formatCreditsCount } from '@/shared/money/creditsDisplay'
+import { useTranslations } from 'next-intl'
+import {
+  TOSS_CHECKOUT_METHODS,
+  defaultOverseasCountry,
+  overseasCountryOptions,
+  type TossCheckoutMethod,
+} from '@/shared/payments/tossCheckoutMethod'
+
+const METHOD_LABEL_KEYS: Record<TossCheckoutMethod, { label: string; hint: string }> = {
+  DOMESTIC: { label: 'methodDomestic', hint: 'methodDomesticHint' },
+  OVERSEAS_CARD: { label: 'methodOverseasCard', hint: 'methodOverseasCardHint' },
+  OVERSEAS_EASY_PAY: { label: 'methodOverseasEasyPay', hint: 'methodOverseasEasyPayHint' },
+}
+
+function apiErrorCode(e: unknown): string | null {
+  if (!axios.isAxiosError(e)) return null
+  const data = e.response?.data as { message?: string; code?: string } | undefined
+  return (typeof data?.message === 'string' && data.message) || (typeof data?.code === 'string' && data.code) || null
+}
 
 function CheckoutContent() {
+  const t = useTranslations('payments')
+  const tCommon = useTranslations('common')
+  const tErrors = useTranslations('errors')
+  const minorPaymentMessage = (e: unknown) => {
+    const code = apiErrorCode(e)
+    if (code === 'MINOR_PAYMENT_GUARDIAN_REQUIRED') return tErrors('MINOR_PAYMENT_GUARDIAN_REQUIRED')
+    if (code === 'MINOR_PAID_PURCHASE_BLOCKED') return tErrors('MINOR_PAID_PURCHASE_BLOCKED')
+    if (code === 'PAID_PURCHASE_ADULT_VERIFICATION_REQUIRED')
+      return tErrors('PAID_PURCHASE_ADULT_VERIFICATION_REQUIRED')
+    return null
+  }
   const router = useRouter()
   const searchParams = useSearchParams()
   const packageId = searchParams.get('packageId')?.trim() ?? ''
@@ -38,6 +68,37 @@ function CheckoutContent() {
   const [loadError, setLoadError] = useState<string | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
   const [isPreparing, setIsPreparing] = useState(false)
+  const [tossEnabled, setTossEnabled] = useState(false)
+  const [method, setMethod] = useState<TossCheckoutMethod>('OVERSEAS_CARD')
+  const [accountCountry, setAccountCountry] = useState<string | null>(null)
+  const [country, setCountry] = useState('US')
+  // 계정 국가로 정하는 기본값은 사용자가 직접 고르기 전까지만 적용한다(늦게 온 응답이 선택을 덮어쓰지 않게).
+  const methodTouched = useRef(false)
+  const countryTouched = useRef(false)
+
+  useEffect(() => {
+    let cancelled = false
+    ;(async () => {
+      try {
+        const hints = await creditsApi.getCheckoutHints()
+        if (!cancelled) setTossEnabled(Boolean(hints.enabled))
+      } catch {
+        if (!cancelled) setTossEnabled(false)
+      }
+      try {
+        const me = await authApi.me()
+        if (cancelled) return
+        setAccountCountry(me.countryCode ?? null)
+        if (!countryTouched.current) setCountry(defaultOverseasCountry(me.countryCode))
+        if (!methodTouched.current && (me.countryCode ?? '').toUpperCase() === 'KR') setMethod('DOMESTIC')
+      } catch {
+        // 국가를 몰라도 선택 UI로 진행한다.
+      }
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   useEffect(() => {
     if (!authApi.getToken()) {
@@ -71,7 +132,7 @@ function CheckoutContent() {
       } catch {
         if (!cancelled) {
           setSelectedPackage(null)
-          setLoadError('패키지를 찾을 수 없거나 판매 중이 아닙니다.')
+          setLoadError(t('packageNotFound'))
         }
       } finally {
         if (!cancelled) setIsLoading(false)
@@ -81,23 +142,51 @@ function CheckoutContent() {
     return () => {
       cancelled = true
     }
-  }, [router, packageId, orderNoParam])
+  }, [router, packageId, orderNoParam, t])
 
   const onCreateOrder = async () => {
     if (!packageId) return
     setIsPreparing(true)
     setActionError(null)
     try {
-      const res = await creditsApi.preparePayment(packageId, 'MOCK')
+      let provider = 'MOCK'
+      try {
+        const hints = await creditsApi.getCheckoutHints()
+        if (hints.enabled) provider = 'TOSS_PAYMENTS'
+      } catch {
+        provider = 'MOCK'
+      }
+      if (provider === 'TOSS_PAYMENTS' && method === 'DOMESTIC') {
+        // 국내(KRW)는 관리자 환율이 있는 글로벌 주문으로만 만든다. 클라이언트는 원화를 계산하지 않는다.
+        try {
+          const created = await creditsApi.createPaymentOrder({
+            packageId,
+            paymentCountry: 'KR',
+            providerId: 'TOSS_DOMESTIC',
+            methodCode: 'CARD',
+            idempotencyKey: crypto.randomUUID(),
+          })
+          if (created.redirectPath) {
+            router.replace(`${created.redirectPath}&method=DOMESTIC`)
+            return
+          }
+          setActionError(t('domesticUnavailable', { code: created.status }))
+        } catch (e: unknown) {
+          setActionError(minorPaymentMessage(e) ?? t('domesticUnavailable', { code: apiErrorCode(e) ?? 'UNKNOWN' }))
+        }
+        return
+      }
+      const res = await creditsApi.preparePayment(packageId, provider)
       setPrepareResult(res)
+      if (res.provider === 'TOSS_PAYMENTS') {
+        const q = new URLSearchParams({ packageId, orderNo: res.orderNo, method })
+        if (method === 'OVERSEAS_EASY_PAY') q.set('country', country)
+        router.replace(`/credits/toss-checkout?${q.toString()}`)
+        return
+      }
       router.replace(`/credits/checkout?packageId=${encodeURIComponent(packageId)}&orderNo=${encodeURIComponent(res.orderNo)}`)
     } catch (e: unknown) {
-      let msg = '주문 생성에 실패했습니다.'
-      if (axios.isAxiosError(e)) {
-        const data = e.response?.data as { message?: string } | undefined
-        if (data?.message && typeof data.message === 'string') msg = data.message
-      }
-      setActionError(msg)
+      setActionError(minorPaymentMessage(e) ?? apiErrorCode(e) ?? t('createOrderFailed'))
     } finally {
       setIsPreparing(false)
     }
@@ -123,22 +212,22 @@ function CheckoutContent() {
     <div className="min-h-screen bg-gray-50">
       <div className={`${PAGE_CONTAINER} py-6 ${SECTION_GAP}`}>
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <h1 className={TITLE_PAGE}>결제 확인</h1>
+          <h1 className={TITLE_PAGE}>{t('confirmTitle')}</h1>
           <Link href="/credits/charge" className={`${BTN_SECONDARY} text-center text-sm`}>
-            상품 다시 선택
+            {t('reselectPackage')}
           </Link>
         </div>
 
         {!packageId && (
           <div className={CARD_BASE}>
-            <p className="text-sm text-red-600">packageId가 없습니다. 충전 페이지에서 상품을 선택해 주세요.</p>
+            <p className="text-sm text-red-600">{t('missingPackage')}</p>
             <Link href="/credits/charge" className={`${BTN_PRIMARY} mt-4 inline-block`}>
-              충전 상품 선택
+              {t('selectPackageCta')}
             </Link>
           </div>
         )}
 
-        {packageId && isLoading && <p className={TEXT_SUB}>불러오는 중…</p>}
+        {packageId && isLoading && <p className={TEXT_SUB}>{tCommon('loading')}</p>}
 
         {packageId && !isLoading && !selectedPackage && loadError && (
           <div className={CARD_BASE}>
@@ -148,38 +237,88 @@ function CheckoutContent() {
 
         {selectedPackage && (
           <div className={CARD_BASE}>
-            <h2 className={`${TITLE_PAGE} mb-4`}>주문 요약</h2>
+            <h2 className={`${TITLE_PAGE} mb-4`}>{t('orderSummary')}</h2>
             <ul className={`flex flex-col gap-2 ${TEXT_SUB}`}>
               {displayOrderNo && (
                 <li>
-                  <span className="font-medium text-gray-800">주문번호</span> {displayOrderNo}
+                  <span className="font-medium text-gray-800">{t('orderNo')}</span> {displayOrderNo}
                 </li>
               )}
               <li>
-                <span className="font-medium text-gray-800">패키지</span> {displayName}
+                <span className="font-medium text-gray-800">{t('packageName')}</span> {displayName}
               </li>
               <li>
-                <span className="font-medium text-gray-800">결제 금액</span> {formatCurrency(displayAmount ?? 0)}
+                <span className="font-medium text-gray-800">{t('payAmount')}</span> {formatWholeUsd(displayAmount ?? 0)}
               </li>
               <li>
-                <span className="font-medium text-gray-800">지급 크레딧</span> {formatCreditsCount(displayCredits ?? 0)}
+                <span className="font-medium text-gray-800">{t('grantCredits')}</span> {formatCreditsCount(displayCredits ?? 0)}
               </li>
               {(displayBonus ?? 0) > 0 && (
-                <li className="font-medium text-green-600">보너스 +{formatCreditsCount(displayBonus ?? 0)}</li>
+                <li className="font-medium text-green-600">{t('bonus', { n: formatCreditsCount(displayBonus ?? 0) })}</li>
               )}
               <li>
-                <span className="font-medium text-gray-800">총 지급 예정</span>{' '}
-                {(displayCredits ?? 0) + (displayBonus ?? 0)} 크레딧
+                <span className="font-medium text-gray-800">{t('totalGrant', { n: (displayCredits ?? 0) + (displayBonus ?? 0) })}</span>
               </li>
               <li>
-                <span className="font-medium text-gray-800">Provider</span> {displayProvider}
+                <span className="font-medium text-gray-800">{t('provider')}</span> {displayProvider}
               </li>
               {orderSummary && (
                 <li>
-                  <span className="font-medium text-gray-800">상태</span> {orderSummary.status}
+                  <span className="font-medium text-gray-800">{t('status')}</span> {orderSummary.status}
                 </li>
               )}
             </ul>
+
+            {!orderNoParam && !orderSummary && tossEnabled && (
+              <fieldset className="mt-6 flex flex-col gap-2" data-testid="toss-method-picker">
+                <legend className="mb-2 text-sm font-semibold text-gray-800">{t('methodTitle')}</legend>
+                {TOSS_CHECKOUT_METHODS.map((m) => (
+                  <label
+                    key={m}
+                    className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3 ${
+                      method === m ? 'border-[#3B82F6] bg-blue-50' : 'border-[#E5E7EB]'
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="toss-method"
+                      value={m}
+                      checked={method === m}
+                      onChange={() => {
+                        methodTouched.current = true
+                        setMethod(m)
+                      }}
+                      className="mt-1"
+                      data-testid={`toss-method-${m}`}
+                    />
+                    <span className="flex flex-col">
+                      <span className="text-sm font-medium text-gray-900">{t(METHOD_LABEL_KEYS[m].label)}</span>
+                      <span className={TEXT_SUB}>{t(METHOD_LABEL_KEYS[m].hint)}</span>
+                    </span>
+                  </label>
+                ))}
+                {method === 'OVERSEAS_EASY_PAY' && (
+                  <label className="mt-2 flex flex-col gap-1 text-sm">
+                    {t('payCountry')}
+                    <select
+                      className="rounded border px-3 py-2"
+                      value={country}
+                      onChange={(event) => {
+                        countryTouched.current = true
+                        setCountry(event.target.value)
+                      }}
+                      data-testid="toss-country"
+                    >
+                      {overseasCountryOptions(accountCountry).map((code) => (
+                        <option key={code} value={code}>
+                          {code}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+              </fieldset>
+            )}
 
             {!orderNoParam && !orderSummary && (
               <button
@@ -188,26 +327,26 @@ function CheckoutContent() {
                 onClick={onCreateOrder}
                 className={`${BTN_PRIMARY} mt-6`}
               >
-                {isPreparing ? '주문 생성 중…' : '주문 생성하기'}
+                {isPreparing ? t('creatingOrder') : t('createOrder')}
               </button>
             )}
 
             {(orderNoParam || orderSummary) && isMockPaymentUiEnabled() && (
               <button type="button" onClick={goToPayment} className={`${BTN_PRIMARY} mt-4 block`}>
-                결제 진행 (목)
+                {t('mockPay')}
               </button>
             )}
 
             {(orderNoParam || orderSummary) && !isMockPaymentUiEnabled() && (
               <p className={`${TEXT_SUB} mt-4`}>
-                실제 PG 연동 시 이 단계에서 결제사 화면으로 이동합니다. (목 결제 비활성화됨)
+                {t('pgHint')}
               </p>
             )}
 
             {actionError && <p className="mt-3 text-sm text-red-600">{actionError}</p>}
 
             {prepareResult && !orderNoParam && (
-              <p className={`${TEXT_SUB} mt-4`}>주문이 생성되었습니다. URL이 갱신되면 결제 진행을 눌러 주세요.</p>
+              <p className={`${TEXT_SUB} mt-4`}>{t('orderCreated')}</p>
             )}
           </div>
         )}
@@ -220,7 +359,7 @@ export default function CreditsCheckoutPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-gray-50 text-gray-500">불러오는 중…</div>
+        <div className="flex min-h-screen items-center justify-center bg-gray-50 text-gray-500">…</div>
       }
     >
       <CheckoutContent />

@@ -1,0 +1,12 @@
+---
+description: Bugbot 실행 기준 — 결제·DB·권한 등 중요 PR만 개발 완료 후 1회 Default
+alwaysApply: true
+---
+
+# Bugbot
+
+- 기본 수동. UI/문서/스타일만이면 Skip.
+- DB·보안·인증·권한·결제·정산·개인정보 변경: 완료 후 Bugbot **1회**, **Default**(High/Autofix 금지).
+- PR 본문에 Ran/Skipped + 사유 기록. 테스트·lint·CI는 항상 유지.
+
+자세한 문구: `docs/agent/BUGBOT_POLICY.md`

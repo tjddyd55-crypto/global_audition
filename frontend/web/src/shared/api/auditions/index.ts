@@ -1,12 +1,16 @@
 export * from './types'
 export { parseAuditionDto, parsePublicVoteItem } from './parsers'
-export { listOpenAuditions, getAuditionById } from './public'
+export { listOpenAuditions, listOpenVotes, getAuditionById, getAuditionPreview } from './public'
 export {
   listAuditionVotes,
   voteAudition,
   cancelAuditionVote,
   bumpAuditionApplicationView,
+  getVoteSchedule,
+  startAuditionVote,
+  getMyVoteShare,
 } from './votes'
+export type { MyVoteSharePayload } from './votes'
 export { getAuditionRanking } from './ranking'
 export { createNextSeriesRoundAudition } from './series'
 export {
@@ -19,3 +23,12 @@ export {
   updateApplicationStatus,
   manageAuditionApi,
 } from './manage'
+export {
+  listAuditionTranslations,
+  upsertAuditionTranslation,
+  getTranslationProviderStatus,
+  runTranslationJob,
+  type AuditionTranslationView,
+  type AuditionTranslationUpsert,
+  type TranslationProviderStatus,
+} from './translations'

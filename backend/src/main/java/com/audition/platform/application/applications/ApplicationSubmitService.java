@@ -1,5 +1,6 @@
 package com.audition.platform.application.applications;
 
+import com.audition.platform.application.points.PointsService;
 import com.audition.platform.api.dto.ApplicationResponse;
 import com.audition.platform.api.dto.CreateApplicationRequest;
 import com.audition.platform.application.ApplicationService;
@@ -23,6 +24,7 @@ import com.audition.platform.domain.user.User;
 import com.audition.platform.domain.user.UserRepository;
 import com.audition.platform.infra.SecurityUtils;
 import org.springframework.dao.DataIntegrityViolationException;
+import com.audition.platform.application.consent.MinorPolicyService;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -40,6 +42,12 @@ import java.util.UUID;
  */
 @Service
 public class ApplicationSubmitService {
+    private final PointsService points;
+
+    /** 중복 지원. ko/en/mn `errors.ALREADY_APPLIED` 와 같은 키. */
+    public static final String ALREADY_APPLIED = "ALREADY_APPLIED";
+    /** 법정대리인(보호자) 확인 전 지원. ko/en/mn/km/uz `errors.GUARDIAN_CONSENT_REQUIRED`. */
+    public static final String GUARDIAN_CONSENT_REQUIRED = "GUARDIAN_CONSENT_REQUIRED";
 
     private final ApplicationService applicationService;
     private final ApplicationRepository applicationRepository;
@@ -51,6 +59,7 @@ public class ApplicationSubmitService {
     private final ApplicationRoundSubmissionService applicationRoundSubmissionService;
     private final AuditionSeriesEligibilityService auditionSeriesEligibilityService;
     private final ApplicationValidationService applicationValidationService;
+    private final MinorPolicyService minorPolicy;
 
     public ApplicationSubmitService(
             ApplicationService applicationService,
@@ -62,7 +71,11 @@ public class ApplicationSubmitService {
             CreditService creditService,
             ApplicationRoundSubmissionService applicationRoundSubmissionService,
             AuditionSeriesEligibilityService auditionSeriesEligibilityService,
-            ApplicationValidationService applicationValidationService) {
+            ApplicationValidationService applicationValidationService,
+            MinorPolicyService minorPolicy,
+            PointsService points) {
+        this.points = points;
+        this.minorPolicy = minorPolicy;
         this.applicationService = applicationService;
         this.applicationRepository = applicationRepository;
         this.auditionRepository = auditionRepository;
@@ -100,7 +113,13 @@ public class ApplicationSubmitService {
                     HttpStatus.FORBIDDEN, AuditionSeriesPresentation.APPLY_BLOCKED_PREV_ROUND_NOT_ACCEPTED);
         }
         if (applicationRepository.existsByAuditionIdAndApplicantId(auditionId, applicantId)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "이미 지원 완료입니다.");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, ALREADY_APPLIED);
+        }
+        // 미성년자라는 이유로 막지 않는다. 국가 정책상 법정대리인 동의가 필요한 나이인데 보호자 확인 전일 때만 막는다.
+        // 공고별 연령 제한 등 기존 지원 자격은 아래 검증에서 그대로 적용한다. 가입 동의를 다시 받지 않는다.
+        if (SecurityUtils.hasRole("APPLICANT")
+                && !minorPolicy.status(userRepository.findById(applicantId).orElse(null)).applyAllowed()) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, GUARDIAN_CONSENT_REQUIRED);
         }
 
         String applicantName = body.getName() != null ? body.getName().trim() : "";
@@ -117,7 +136,6 @@ public class ApplicationSubmitService {
         }
         List<NormalizedSnsLink> snsToSave = applicationValidationService.normalizeSnsPayload(body.snsLinksOrEmpty());
 
-        creditService.useCredits(applicantId, CreditPolicyKey.AUDITION_APPLY, auditionId.toString());
         User applicant = userRepository.findById(applicantId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "사용자를 찾을 수 없습니다."));
 
@@ -141,9 +159,15 @@ public class ApplicationSubmitService {
         app.setUpdatedAt(Instant.now());
 
         try {
-            app = applicationRepository.save(app);
+            app = applicationRepository.saveAndFlush(app);
         } catch (DataIntegrityViolationException e) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "이미 지원 완료입니다.");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, ALREADY_APPLIED);
+        }
+
+        if ("POINT".equals(body.getPaymentMethod())) {
+            points.payForApplication(applicantId, app.getId(), body.getExpectedPointCost());
+        } else {
+            creditService.useCredits(applicantId, CreditPolicyKey.AUDITION_APPLY, auditionId.toString());
         }
 
         ApplicationVideo video = new ApplicationVideo();
