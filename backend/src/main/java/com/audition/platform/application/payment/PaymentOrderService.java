@@ -264,19 +264,18 @@ public class PaymentOrderService {
                     order.getOrderNo(),
                     serverAmount);
         } catch (TossPaymentsException e) {
+            tossPayload = null;
             try {
                 JsonNode existing = tossPaymentsClient.getPayment(paymentSettingsService.requireActiveSecret(), key);
-                String status = existing.hasNonNull("status") ? existing.get("status").asText() : "";
-                if ("DONE".equalsIgnoreCase(status)) {
+                if (existing != null
+                        && existing.hasNonNull("status")
+                        && "DONE".equalsIgnoreCase(existing.get("status").asText())) {
                     tossPayload = existing;
-                } else {
-                    order.setStatus(PaymentOrderStatus.FAILED);
-                    order.setFailReason(safeFailReason(e.getMessage()));
-                    order.setUpdatedAt(Instant.now());
-                    paymentOrderRepository.save(order);
-                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
                 }
-            } catch (TossPaymentsException syncEx) {
+            } catch (TossPaymentsException ignored) {
+                // confirm failed and lookup did not recover
+            }
+            if (tossPayload == null) {
                 order.setStatus(PaymentOrderStatus.FAILED);
                 order.setFailReason(safeFailReason(e.getMessage()));
                 order.setUpdatedAt(Instant.now());
