@@ -1,7 +1,10 @@
 package com.audition.platform.application.payment;
 
+import com.audition.platform.domain.payment.PlatformPaymentSettings;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 
@@ -34,10 +37,28 @@ public class PaymentEnvironmentGuard {
     private static final Logger log = LoggerFactory.getLogger(PaymentEnvironmentGuard.class);
 
     private final Environment environment;
+    private final boolean tossLiveEnabled;
+    private final boolean paypalLiveEnabled;
+    private final PaymentSettingsService paymentSettingsService;
+    private final PayPalApiProperties payPalApiProperties;
     private final AtomicBoolean misconfigurationLogged = new AtomicBoolean();
 
     public PaymentEnvironmentGuard(Environment environment) {
+        this(environment, false, false, null, null);
+    }
+
+    @Autowired
+    public PaymentEnvironmentGuard(
+            Environment environment,
+            @Value("${app.payment.toss.live.enabled:false}") boolean tossLiveEnabled,
+            @Value("${app.payment.paypal.live.enabled:false}") boolean paypalLiveEnabled,
+            @Autowired(required = false) PaymentSettingsService paymentSettingsService,
+            @Autowired(required = false) PayPalApiProperties payPalApiProperties) {
         this.environment = environment;
+        this.tossLiveEnabled = tossLiveEnabled;
+        this.paypalLiveEnabled = paypalLiveEnabled;
+        this.paymentSettingsService = paymentSettingsService;
+        this.payPalApiProperties = payPalApiProperties;
     }
 
     public boolean mockAllowed() {
@@ -64,8 +85,35 @@ public class PaymentEnvironmentGuard {
         return !isMock(adapterCode, environmentCode) || mockAllowed();
     }
 
+    /**
+     * Toss (and IAP LIVE gate) LIVE execution. Default false.
+     * Production additionally requires super-admin payment channel: enabled + LIVE + complete LIVE keys/MID.
+     */
     public boolean liveExecutionAllowed() {
-        return false;
+        if (!tossLiveEnabled) {
+            return false;
+        }
+        if (production()) {
+            return tossSuperAdminChannelLiveReady();
+        }
+        return true;
+    }
+
+    public boolean paypalLiveExecutionAllowed() {
+        if (!paypalLiveEnabled) {
+            return false;
+        }
+        if (production()) {
+            return payPalApiProperties != null && !payPalApiProperties.configuredBaseUsesSandboxHost();
+        }
+        return true;
+    }
+
+    public boolean liveExecutionAllowedFor(String adapterCode) {
+        if (PAYPAL.equalsIgnoreCase(trim(adapterCode))) {
+            return paypalLiveExecutionAllowed();
+        }
+        return liveExecutionAllowed();
     }
 
     /** Direct PayPal checkout is deferred; never expose it as a user-facing method in production (fail-closed). */
@@ -129,5 +177,23 @@ public class PaymentEnvironmentGuard {
 
     private static String trim(String value) {
         return value == null ? "" : value.strip();
+    }
+
+    private boolean tossSuperAdminChannelLiveReady() {
+        if (paymentSettingsService == null) {
+            return false;
+        }
+        try {
+            PlatformPaymentSettings row = paymentSettingsService.current();
+            if (!row.isEnabled()) {
+                return false;
+            }
+            if (!PaymentSettingsService.ENV_LIVE.equals(row.getEnvironment())) {
+                return false;
+            }
+            return paymentSettingsService.isActivationComplete(row);
+        } catch (RuntimeException ex) {
+            return false;
+        }
     }
 }

@@ -40,6 +40,8 @@ Production 관리자는 Railway **Production** 백엔드 Variables에 사용자�
 
 - `APP_PAYMENT_MOCK_ALLOWED` — 기본 `false`. `true`이고 실행 환경이 허용 목록에 있을 때만 MOCK 결제 허용
 - `APP_PAYMENT_MOCK_ENVIRONMENTS` — 기본 `development,test,local`
+- `APP_PAYMENT_TOSS_LIVE_ENABLED` — 기본 `false`. Prod LIVE 실행은 슈퍼관리자 결제 채널(LIVE·키·MID)과 함께 필요
+- `APP_PAYMENT_PAYPAL_LIVE_ENABLED` / `APP_PAYMENT_PAYPAL_MODE` / `PAYPAL_WEBHOOK_ID` — PayPal 직접 연동(기본 비활성). Prod sandbox API 차단
 - 실행 환경 이름: `RAILWAY_ENVIRONMENT_NAME` → `RAILWAY_ENVIRONMENT` → `APP_RUNTIME_ENVIRONMENT`. `production`이면 위 값과 무관하게 항상 차단
 - Railway Development 백엔드에는 `APP_PAYMENT_MOCK_ALLOWED=true`, Production에는 설정하지 않습니다.
 

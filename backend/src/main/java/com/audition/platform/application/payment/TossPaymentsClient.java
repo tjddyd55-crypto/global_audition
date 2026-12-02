@@ -39,11 +39,15 @@ public class TossPaymentsClient {
     }
 
     public JsonNode confirm(String secretKey, String paymentKey, String orderId, long amount) {
+        return confirm(secretKey, paymentKey, orderId, amount, idempotencyConfirm(orderId));
+    }
+
+    public JsonNode confirm(String secretKey, String paymentKey, String orderId, long amount, String idempotencyKey) {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("paymentKey", paymentKey);
         body.put("orderId", orderId);
         body.put("amount", amount);
-        return request("POST", "/v1/payments/confirm", secretKey, body);
+        return request("POST", "/v1/payments/confirm", secretKey, body, idempotencyKey);
     }
 
     public JsonNode getPayment(String secretKey, String paymentKey) {
@@ -51,9 +55,17 @@ public class TossPaymentsClient {
     }
 
     public JsonNode cancel(String secretKey, String paymentKey, String cancelReason) {
+        return cancel(secretKey, paymentKey, cancelReason, null, idempotencyCancel(paymentKey, cancelReason, null));
+    }
+
+    public JsonNode cancel(
+            String secretKey, String paymentKey, String cancelReason, Long cancelAmountMinor, String idempotencyKey) {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("cancelReason", cancelReason);
-        return request("POST", "/v1/payments/" + encodePath(paymentKey) + "/cancel", secretKey, body);
+        if (cancelAmountMinor != null && cancelAmountMinor > 0) {
+            body.put("cancelAmount", cancelAmountMinor);
+        }
+        return request("POST", "/v1/payments/" + encodePath(paymentKey) + "/cancel", secretKey, body, idempotencyKey);
     }
 
     /**
@@ -93,8 +105,23 @@ public class TossPaymentsClient {
         return json != null && json.hasNonNull("code") ? json.get("code").asText() : null;
     }
 
+    public static String idempotencyConfirm(String orderId) {
+        return "toss-confirm-" + (orderId == null ? "" : orderId.trim());
+    }
+
+    public static String idempotencyCancel(String paymentKey, String reason, Long cancelAmountMinor) {
+        String key = paymentKey == null ? "" : paymentKey.trim();
+        String r = reason == null ? "" : reason.trim();
+        long amount = cancelAmountMinor == null ? 0L : cancelAmountMinor;
+        return "toss-cancel-" + key + "-" + amount + "-" + Integer.toHexString((key + r).hashCode());
+    }
+
     private JsonNode request(String method, String path, String secretKey, Map<String, Object> body) {
-        HttpResponse<String> response = send(method, path, secretKey, body);
+        return request(method, path, secretKey, body, null);
+    }
+
+    private JsonNode request(String method, String path, String secretKey, Map<String, Object> body, String idempotencyKey) {
+        HttpResponse<String> response = send(method, path, secretKey, body, idempotencyKey);
         int status = response.statusCode();
         JsonNode json = readJson(response.body());
         if (status >= 200 && status < 300) {
@@ -107,6 +134,10 @@ public class TossPaymentsClient {
     }
 
     private HttpResponse<String> send(String method, String path, String secretKey, Map<String, Object> body) {
+        return send(method, path, secretKey, body, null);
+    }
+
+    private HttpResponse<String> send(String method, String path, String secretKey, Map<String, Object> body, String idempotencyKey) {
         if (secretKey == null || secretKey.isBlank()) {
             throw new TossPaymentsException(401, "INVALID_SECRET", "시크릿 키가 없습니다.");
         }
@@ -116,6 +147,9 @@ public class TossPaymentsClient {
                     .timeout(Duration.ofSeconds(15))
                     .header("Authorization", basicAuth(secretKey))
                     .header("Content-Type", "application/json");
+            if (idempotencyKey != null && !idempotencyKey.isBlank()) {
+                builder.header("Idempotency-Key", idempotencyKey.trim());
+            }
             if ("GET".equals(method) || body == null) {
                 builder.GET();
             } else {

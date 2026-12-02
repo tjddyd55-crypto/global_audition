@@ -9,7 +9,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class PaymentEnvironmentGuardTest {
 
     private static PaymentEnvironmentGuard guard(MockEnvironment env) {
-        return new PaymentEnvironmentGuard(env);
+        boolean tossLive = "true".equalsIgnoreCase(env.getProperty("app.payment.toss.live.enabled"));
+        boolean paypalLive = "true".equalsIgnoreCase(env.getProperty("app.payment.paypal.live.enabled"));
+        return new PaymentEnvironmentGuard(env, tossLive, paypalLive, null, null);
     }
 
     @Test
@@ -20,6 +22,23 @@ class PaymentEnvironmentGuardTest {
         assertTrue(guard(env).mockAllowed());
         assertTrue(guard(env).permits("MOCK", "MOCK"));
         assertFalse(guard(env).liveExecutionAllowed());
+    }
+
+    @Test
+    void tossLiveRequiresExplicitFlag() {
+        var env = new MockEnvironment()
+                .withProperty("RAILWAY_ENVIRONMENT_NAME", "development")
+                .withProperty("app.payment.toss.live.enabled", "true");
+        assertTrue(guard(env).liveExecutionAllowed());
+        assertFalse(guard(new MockEnvironment()).liveExecutionAllowed());
+    }
+
+    @Test
+    void productionTossLiveStaysBlockedWithoutChannel() {
+        var prod = new MockEnvironment()
+                .withProperty("RAILWAY_ENVIRONMENT_NAME", "production")
+                .withProperty("app.payment.toss.live.enabled", "true");
+        assertFalse(guard(prod).liveExecutionAllowed());
     }
 
     @Test

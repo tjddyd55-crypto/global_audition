@@ -19,7 +19,18 @@ public final class GatewayTypes {
             String clientKey,
             String clientId,
             String secret,
-            String webhookSecret) {
+            String webhookSecret,
+            String merchantId) {
+
+        public GatewayContext(
+                String providerId,
+                String environment,
+                String clientKey,
+                String clientId,
+                String secret,
+                String webhookSecret) {
+            this(providerId, environment, clientKey, clientId, secret, webhookSecret, null);
+        }
     }
 
     public record GatewayCommand(
@@ -47,10 +58,32 @@ public final class GatewayTypes {
             String legacySignature,
             String tossSignatureHeader,
             String tossTransmissionTime,
-            String tossTransmissionId) {
+            String tossTransmissionId,
+            String paypalTransmissionId,
+            String paypalTransmissionTime,
+            String paypalTransmissionSig,
+            String paypalCertUrl,
+            String paypalAuthAlgo) {
+
+        public WebhookDelivery(
+                String legacySignature,
+                String tossSignatureHeader,
+                String tossTransmissionTime,
+                String tossTransmissionId) {
+            this(legacySignature, tossSignatureHeader, tossTransmissionTime, tossTransmissionId, null, null, null, null, null);
+        }
 
         public static WebhookDelivery legacy(String signature) {
             return new WebhookDelivery(signature, null, null, null);
+        }
+
+        public static WebhookDelivery paypal(
+                String transmissionId,
+                String transmissionTime,
+                String transmissionSig,
+                String certUrl,
+                String authAlgo) {
+            return new WebhookDelivery(null, null, null, null, transmissionId, transmissionTime, transmissionSig, certUrl, authAlgo);
         }
     }
 }

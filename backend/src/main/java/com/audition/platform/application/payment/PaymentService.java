@@ -15,6 +15,7 @@ import com.audition.platform.application.payment.gateway.GatewayTypes.GatewayRef
 import com.audition.platform.application.payment.gateway.GatewayTypes.GatewaySession;
 import com.audition.platform.application.payment.gateway.GatewayTypes.GatewayWebhook;
 import com.audition.platform.application.payment.gateway.GatewayTypes.WebhookDelivery;
+import com.audition.platform.application.payment.gateway.PayPalAdapter;
 import com.audition.platform.application.payment.gateway.TossPaymentsAdapter;
 import com.audition.platform.application.payment.gateway.GatewayTypes.Outcome;
 import com.audition.platform.application.payment.gateway.PaymentGateway;
@@ -213,6 +214,9 @@ public class PaymentService {
         }
         ProviderRow provider = requireProvider(order.getProviderConfigId());
         assertExecutable(provider);
+        if (paymentKey != null && !paymentKey.isBlank()) {
+            order.setPaymentKey(paymentKey.trim());
+        }
         PaymentGateway gateway = registry.require(provider.adapterCode());
         GatewayConfirm result;
         try {
@@ -256,7 +260,7 @@ public class PaymentService {
         if (order.getStatus() != PaymentOrderStatus.PAID && order.getStatus() != PaymentOrderStatus.CANCELLED) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "ORDER_NOT_REFUNDABLE");
         }
-        if ("LIVE".equals(order.getEnvironment()) || !guard.liveExecutionAllowed() && "LIVE".equals(order.getEnvironment())) {
+        if ("LIVE".equals(order.getEnvironment()) && !guard.liveExecutionAllowedFor(order.getProvider())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "LIVE_EXECUTION_DISABLED");
         }
         long issued = order.getCreditsIssued() == null ? order.getCredits() + order.getBonusCredits() : order.getCreditsIssued();
@@ -314,7 +318,7 @@ public class PaymentService {
         if (!guard.permits(provider.adapterCode(), provider.environment())) {
             throw new MockPaymentDisabledException();
         }
-        if ("LIVE".equals(provider.environment())) {
+        if ("LIVE".equals(provider.environment()) && !guard.liveExecutionAllowedFor(provider.adapterCode())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "LIVE_EXECUTION_DISABLED");
         }
         PaymentGateway gateway = registry.require(provider.adapterCode());
@@ -684,7 +688,12 @@ public class PaymentService {
             order.setStatus(PaymentOrderStatus.PAID);
             order.setPaidAt(now);
             order.setProviderTxId(result.providerTxId());
-            order.setPaymentKey(result.providerTxId());
+            if (PayPalAdapter.CODE.equalsIgnoreCase(order.getProvider())) {
+                order.setPaypalCaptureId(result.providerTxId());
+                // paymentKey holds PayPal order id from client confirm; do not overwrite with capture id.
+            } else {
+                order.setPaymentKey(result.providerTxId());
+            }
             order.setUpdatedAt(now);
             orders.save(order);
             credits.applyChargeFromPaymentOrder(order);
@@ -715,7 +724,7 @@ public class PaymentService {
         if ("APPROVAL_PENDING".equals(provider.contractStatus())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "APPROVAL_PENDING");
         }
-        if ("LIVE".equals(provider.environment()) || !guard.liveExecutionAllowed() && "LIVE".equals(provider.environment())) {
+        if ("LIVE".equals(provider.environment()) && !guard.liveExecutionAllowedFor(provider.adapterCode())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "LIVE_EXECUTION_DISABLED");
         }
         if (!guard.permits(provider.adapterCode(), provider.environment())) {
@@ -731,7 +740,7 @@ public class PaymentService {
                 row.providerId(), row.environment(), row.contractStatus(), row.connectionStatus(),
                 row.providerEnabled(), row.implemented(), row.providerCountries(), row.providerCurrencies(),
                 row.providerMethods(), row.paymentCountry(), row.merchantCountry(), row.methodCode(),
-                row.currency(), row.enabled()), guard.mockAllowed(), guard.liveExecutionAllowed(), guard.payPalUserFacingAllowed())
+                row.currency(), row.enabled()), guard.mockAllowed(), guard.liveExecutionAllowedFor(row.adapterCode()), guard.payPalUserFacingAllowed())
                 && guard.permits(row.adapterCode(), row.environment());
     }
 
@@ -808,7 +817,8 @@ public class PaymentService {
                 secret == null ? null : secret.clientKey(),
                 secret == null ? null : secret.clientId(),
                 secret == null ? null : decryptQuiet(secret.secretCipher()),
-                secret == null ? null : decryptQuiet(secret.webhookSecretCipher()));
+                secret == null ? null : decryptQuiet(secret.webhookSecretCipher()),
+                secret == null ? null : secret.merchantId());
     }
 
     private void ensureMockWebhookSecret(ProviderRow provider) {
@@ -856,7 +866,7 @@ public class PaymentService {
         body.put("operable", PaymentMethodGate.available(new PaymentMethodGate.MethodOffer(
                 row.id(), row.environment(), row.contractStatus(), row.connectionStatus(), row.enabled(), row.implemented(),
                 row.countries(), row.currencies(), row.methods(), first(row.countries()), "KR", first(row.methods()),
-                first(row.currencies()), true), guard.mockAllowed(), guard.liveExecutionAllowed(), guard.payPalUserFacingAllowed()));
+                first(row.currencies()), true), guard.mockAllowed(), guard.liveExecutionAllowedFor(row.adapterCode()), guard.payPalUserFacingAllowed()));
         body.put("updatedAt", row.updatedAt().toString());
         return body;
     }

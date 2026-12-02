@@ -264,11 +264,25 @@ public class PaymentOrderService {
                     order.getOrderNo(),
                     serverAmount);
         } catch (TossPaymentsException e) {
-            order.setStatus(PaymentOrderStatus.FAILED);
-            order.setFailReason(safeFailReason(e.getMessage()));
-            order.setUpdatedAt(Instant.now());
-            paymentOrderRepository.save(order);
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
+            try {
+                JsonNode existing = tossPaymentsClient.getPayment(paymentSettingsService.requireActiveSecret(), key);
+                String status = existing.hasNonNull("status") ? existing.get("status").asText() : "";
+                if ("DONE".equalsIgnoreCase(status)) {
+                    tossPayload = existing;
+                } else {
+                    order.setStatus(PaymentOrderStatus.FAILED);
+                    order.setFailReason(safeFailReason(e.getMessage()));
+                    order.setUpdatedAt(Instant.now());
+                    paymentOrderRepository.save(order);
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
+                }
+            } catch (TossPaymentsException syncEx) {
+                order.setStatus(PaymentOrderStatus.FAILED);
+                order.setFailReason(safeFailReason(e.getMessage()));
+                order.setUpdatedAt(Instant.now());
+                paymentOrderRepository.save(order);
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
+            }
         }
 
         Instant now = Instant.now();
@@ -310,7 +324,9 @@ public class PaymentOrderService {
                 tossPaymentsClient.cancel(
                         paymentSettingsService.requireActiveSecret(),
                         order.getPaymentKey(),
-                        reason);
+                        reason,
+                        null,
+                        TossPaymentsClient.idempotencyCancel(order.getPaymentKey(), reason, null));
             } catch (TossPaymentsException e) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
             }

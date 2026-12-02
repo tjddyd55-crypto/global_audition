@@ -77,8 +77,19 @@ public class GlobalPaymentController {
             @RequestHeader(value = "X-Payment-Signature", required = false) String signature,
             @RequestHeader(value = "tosspayments-webhook-signature", required = false) String tossSignature,
             @RequestHeader(value = "tosspayments-webhook-transmission-time", required = false) String tossTransmissionTime,
-            @RequestHeader(value = "tosspayments-webhook-transmission-id", required = false) String tossTransmissionId) {
-        WebhookDelivery delivery = new WebhookDelivery(signature, tossSignature, tossTransmissionTime, tossTransmissionId);
+            @RequestHeader(value = "tosspayments-webhook-transmission-id", required = false) String tossTransmissionId,
+            @RequestHeader(value = "PAYPAL-TRANSMISSION-ID", required = false) String paypalTransmissionId,
+            @RequestHeader(value = "PAYPAL-TRANSMISSION-TIME", required = false) String paypalTransmissionTime,
+            @RequestHeader(value = "PAYPAL-TRANSMISSION-SIG", required = false) String paypalTransmissionSig,
+            @RequestHeader(value = "PAYPAL-CERT-URL", required = false) String paypalCertUrl,
+            @RequestHeader(value = "PAYPAL-AUTH-ALGO", required = false) String paypalAuthAlgo) {
+        WebhookDelivery delivery;
+        if (paypalTransmissionId != null || paypalTransmissionSig != null) {
+            delivery = WebhookDelivery.paypal(
+                    paypalTransmissionId, paypalTransmissionTime, paypalTransmissionSig, paypalCertUrl, paypalAuthAlgo);
+        } else {
+            delivery = new WebhookDelivery(signature, tossSignature, tossTransmissionTime, tossTransmissionId);
+        }
         return paymentService.receiveWebhook(providerId, rawBody, delivery);
     }
 
