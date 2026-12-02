@@ -1,5 +1,6 @@
 package com.audition.platform.application.account;
 
+import com.audition.platform.application.credit.CreditService;
 import com.audition.platform.application.org.OrgRoles;
 import com.audition.platform.domain.user.User;
 import com.audition.platform.domain.user.UserRepository;
@@ -25,16 +26,19 @@ public class AccountDeletionService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final CreditService creditService;
     private final JdbcTemplate jdbc;
     private final ObjectMapper objectMapper;
 
     public AccountDeletionService(
             UserRepository userRepository,
             PasswordEncoder passwordEncoder,
+            CreditService creditService,
             JdbcTemplate jdbc,
             ObjectMapper objectMapper) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.creditService = creditService;
         this.jdbc = jdbc;
         this.objectMapper = objectMapper;
     }
@@ -51,7 +55,7 @@ public class AccountDeletionService {
     public Eligibility eligibility(UUID userId) {
         User user = loadActive(userId);
         List<String> blockers = blockersFor(user);
-        long balance = walletBalance(userId);
+        long balance = creditService.getBalance(userId);
         return new Eligibility(
                 blockers.isEmpty(),
                 blockers,
@@ -75,7 +79,7 @@ public class AccountDeletionService {
         if (!"DELETE".equals(normalizeConfirm(confirmPhrase))) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "확인 문구가 올바르지 않습니다.");
         }
-        long balance = walletBalance(userId);
+        long balance = creditService.getBalance(userId);
         if (balance > 0 && !agreeCreditForfeit) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "잔여 크레딧 소멸에 동의해야 합니다.");
         }
@@ -181,11 +185,6 @@ public class AccountDeletionService {
         user.setUpdatedAt(Instant.now());
         userRepository.save(user);
         jdbc.update("DELETE FROM user_sns_links WHERE user_id = ?", user.getId());
-    }
-
-    private long walletBalance(UUID userId) {
-        Long n = jdbc.queryForObject("SELECT balance FROM user_credits WHERE user_id = ?", Long.class, userId);
-        return n == null ? 0L : n;
     }
 
     private int count(String sql, UUID userId) {

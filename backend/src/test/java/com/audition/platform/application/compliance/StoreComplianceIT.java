@@ -74,6 +74,24 @@ class StoreComplianceIT {
     }
 
     @Test
+    void applicantWithoutWalletRowCanCheckEligibilityAndDelete() {
+        UUID user = applicantWithoutWallet("noWallet");
+        as(user, "ROLE_APPLICANT");
+        assertEquals(0, jdbc.queryForObject(
+                "SELECT COUNT(*) FROM user_credits WHERE user_id = ?", Integer.class, user));
+        AccountDeletionService.Eligibility elig = deletion.eligibility(user);
+        assertTrue(elig.allowed());
+        assertEquals(0L, elig.creditBalance());
+        assertFalse(elig.creditForfeitRequired());
+        deletion.deleteSelf(PASSWORD, false, "DELETE");
+        assertEquals("DELETED",
+                jdbc.queryForObject("SELECT account_status FROM users WHERE id = ?", String.class, user));
+        assertEquals(0, jdbc.queryForObject(
+                "SELECT COUNT(*) FROM credit_transactions WHERE user_id = ? AND reason = 'ACCOUNT_DELETION_FORFEIT'",
+                Integer.class, user));
+    }
+
+    @Test
     void superAdminCannotSelfDelete() {
         UUID admin = applicant("delAdmin");
         jdbc.update("UPDATE users SET role = 'SUPER_ADMIN' WHERE id = ?", admin);
@@ -95,13 +113,18 @@ class StoreComplianceIT {
         assertTrue(safety.viewerBlocks(viewer, owner));
     }
 
-    private UUID applicant(String nick) {
+    private UUID applicantWithoutWallet(String nick) {
         UUID id = UUID.randomUUID();
         jdbc.update("""
                 INSERT INTO users (id, email, password_hash, role, nickname, username, display_name, country_code,
                                    birth_date, account_status, created_at, updated_at)
                 VALUES (?, ?, ?, 'APPLICANT', ?, ?, ?, 'KR', ?, 'ACTIVE', NOW(), NOW())
                 """, id, nick + DOMAIN, passwordEncoder.encode(PASSWORD), nick, nick, nick, LocalDate.of(2000, 1, 1));
+        return id;
+    }
+
+    private UUID applicant(String nick) {
+        UUID id = applicantWithoutWallet(nick);
         jdbc.update("INSERT INTO user_credits (user_id, balance, updated_at) VALUES (?, 0, NOW()) ON CONFLICT DO NOTHING", id);
         return id;
     }
