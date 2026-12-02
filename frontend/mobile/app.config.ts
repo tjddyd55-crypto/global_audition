@@ -79,10 +79,6 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       ...(iosAssociatedDomains.length > 0 ? { associatedDomains: iosAssociatedDomains } : {}),
       infoPlist: {
         CFBundleAllowMixedLocalizations: true,
-        NSCameraUsageDescription:
-          '오디션 지원 영상을 촬영하기 위해 카메라에 접근합니다.',
-        NSMicrophoneUsageDescription:
-          '오디션 지원 영상의 오디오를 녹음하기 위해 마이크에 접근합니다.',
         NSPhotoLibraryUsageDescription:
           '갤러리에서 오디션 지원 영상을 선택하기 위해 사진 라이브러리에 접근합니다.',
         ITSAppUsesNonExemptEncryption: false,
@@ -100,10 +96,16 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       permissions: [
         'android.permission.INTERNET',
         'android.permission.ACCESS_NETWORK_STATE',
-        'android.permission.CAMERA',
-        'android.permission.RECORD_AUDIO',
+      ],
+      // The app only uses the system Photo Picker (expo-image-picker, Android 13+).
+      // Broad photo/video/storage access is not needed and is flagged by Play policy.
+      blockedPermissions: [
         'android.permission.READ_MEDIA_IMAGES',
         'android.permission.READ_MEDIA_VIDEO',
+        'android.permission.READ_EXTERNAL_STORAGE',
+        'android.permission.WRITE_EXTERNAL_STORAGE',
+        'android.permission.CAMERA',
+        'android.permission.RECORD_AUDIO',
       ],
       intentFilters: [
         ...(developmentLinks ? [{
@@ -168,8 +170,9 @@ export default ({ config }: ConfigContext): ExpoConfig => {
         'expo-image-picker',
         {
           photosPermission: '오디션 지원 참고 영상·프로필 이미지를 선택하기 위해 사진 라이브러리에 접근합니다.',
-          cameraPermission: '오디션 지원 참고 영상을 촬영하기 위해 카메라에 접근합니다.',
-          microphonePermission: '오디션 지원 영상의 오디오를 녹음하기 위해 마이크에 접근합니다.',
+          // No in-app capture/recording — do not merge CAMERA / RECORD_AUDIO into the manifest.
+          cameraPermission: false,
+          microphonePermission: false,
         },
       ],
     ],
