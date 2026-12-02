@@ -31,4 +31,12 @@ describe('eas.json build env', () => {
       }
     }
   })
+
+  it('production App Links target the Prod host with autoVerify enabled', () => {
+    const eas = require('../../eas.json') as { build: Record<string, { env?: Record<string, string> }> }
+    const env = eas.build.production.env ?? {}
+    expect(env.EXPO_PUBLIC_APP_LINK_HOST).toBe('frontend-production-8613a.up.railway.app')
+    expect(env.EXPO_PUBLIC_APP_LINK_AUTO_VERIFY).toBe('true')
+    expect(env.EXPO_PUBLIC_WEB_URL).toBe('https://frontend-production-8613a.up.railway.app')
+  })
 })
