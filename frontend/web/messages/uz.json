@@ -1825,7 +1825,8 @@
     "identityHint": "Rasm, sahna nomi, fuqarolik va tugʻilgan sanani (maxfiy) profilda tahrirlang.",
     "castingOffers": "Kasting takliflari",
     "privacy": "Maxfiylik va koʻrinish",
-    "fieldGender": "Jins"
+    "fieldGender": "Jins",
+    "accountDeletion": "Hisobni oʻchirish"
   },
   "languages": {
     "ko": "한국어",
@@ -2030,7 +2031,9 @@
     "birthDateInvalid": "Tugʻilgan sana notoʻgʻri. (masalan: 2008-03-15)",
     "afterSignupGuardian": "Yoshingiz uchun vasiy tasdigʻi kerak. Hozir havola yarating va vasiyga yuboring. Tasdiqlanmaguncha ariza berish va qidiruvda koʻrinish cheklanadi.",
     "goGuardian": "Vasiy havolasini yaratish",
-    "later": "Keyinroq"
+    "later": "Keyinroq",
+    "termsLink": "Shartlar",
+    "privacyLink": "Maxfiylik"
   },
   "privacy": {
     "gender_FEMALE": "Ayol",
@@ -2257,5 +2260,35 @@
     "granted": "Admin bergan ball",
     "deducted": "Admin yechgan ball",
     "revoked": "Mukofotni bekor qilish"
+  },
+  "accountDeletion": {
+    "title": "Hisobni oʻchirish",
+    "intro": "...",
+    "password": "Parol",
+    "confirmPhrase": "Yozing: {phrase}",
+    "forfeitCredits": "{balance} kreditni yoʻqotishga roziman",
+    "submit": "Oʻchirish",
+    "finalConfirm": "Butunlay oʻchirilsinmi?",
+    "failed": "Xatolik",
+    "policyNote": "...",
+    "publicTitle": "Hisobni oʻchirish",
+    "publicIntro": "...",
+    "stepsTitle": "Usul",
+    "stepLogin": "Kirish",
+    "stepSettings": "Sozlamalar",
+    "stepSupport": "...",
+    "supportEmail": "Qoʻllab-quvvatlash"
+  },
+  "footer": {
+    "privacy": "Maxfiylik",
+    "terms": "Shartlar",
+    "accountDeletion": "Oʻchirish"
+  },
+  "safety": {
+    "report": "Shikoyat",
+    "blockUser": "Bloklash",
+    "reason": "Sabab",
+    "detail": "Tafsilot",
+    "submitted": "Yuborildi"
   }
 }

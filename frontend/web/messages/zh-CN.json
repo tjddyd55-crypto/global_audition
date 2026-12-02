@@ -1825,7 +1825,8 @@
     "identityHint": "将相片、艺名、国籍和出生日期(私人)编辑到您的档案中。",
     "castingOffers": "铸造出价",
     "privacy": "隐私和能见度",
-    "fieldGender": "性别"
+    "fieldGender": "性别",
+    "accountDeletion": "注销账号"
   },
   "languages": {
     "ko": "한국어",
@@ -2030,7 +2031,9 @@
     "birthDateInvalid": "无效的出生日期(例如2008-03-15)",
     "afterSignupGuardian": "年龄需要监护人确认 。现在创建监护人链接并发送给您的监护人 。 应用和人才搜索在确认前是有限的 。",
     "goGuardian": "创建守护链接",
-    "later": "回头见"
+    "later": "回头见",
+    "termsLink": "查看条款",
+    "privacyLink": "查看隐私政策"
   },
   "privacy": {
     "gender_FEMALE": "妇女",
@@ -2257,5 +2260,35 @@
     "granted": "管理员发放",
     "deducted": "管理员扣除",
     "revoked": "收回奖励"
+  },
+  "accountDeletion": {
+    "title": "注销账号",
+    "intro": "...",
+    "password": "密码",
+    "confirmPhrase": "输入 {phrase}",
+    "forfeitCredits": "同意作废 {balance} 积分",
+    "submit": "注销",
+    "finalConfirm": "确定注销？",
+    "failed": "注销失败",
+    "policyNote": "...",
+    "publicTitle": "账号与数据删除",
+    "publicIntro": "...",
+    "stepsTitle": "步骤",
+    "stepLogin": "登录",
+    "stepSettings": "我的工作室 → 注销",
+    "stepSupport": "...",
+    "supportEmail": "客服"
+  },
+  "footer": {
+    "privacy": "隐私政策",
+    "terms": "条款",
+    "accountDeletion": "账号删除"
+  },
+  "safety": {
+    "report": "举报",
+    "blockUser": "屏蔽用户",
+    "reason": "原因",
+    "detail": "详情",
+    "submitted": "已提交举报"
   }
 }

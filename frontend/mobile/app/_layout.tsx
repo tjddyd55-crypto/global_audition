@@ -88,6 +88,7 @@ function LocalizedStack() {
         <Stack.Screen name="notifications" />
         <Stack.Screen name="studio/channel" />
         <Stack.Screen name="privacy" />
+        <Stack.Screen name="account-deletion" />
         <Stack.Screen name="web" />
       </Stack>
     </>

@@ -1825,7 +1825,8 @@
     "identityHint": "프로필 사진·활동명·국적·생년월일(비공개)은 프로필에서 수정합니다.",
     "castingOffers": "캐스팅 제안",
     "privacy": "개인정보 및 공개 설정",
-    "fieldGender": "성별"
+    "fieldGender": "성별",
+    "accountDeletion": "회원 탈퇴"
   },
   "languages": {
     "ko": "한국어",
@@ -2030,7 +2031,9 @@
     "birthDateInvalid": "생년월일 형식이 올바르지 않습니다. (예: 2008-03-15)",
     "afterSignupGuardian": "보호자 확인이 필요한 나이입니다. 지금 보호자 확인 링크를 만들어 보호자에게 보내 주세요. 확인 전에는 오디션 지원과 인재 검색 노출이 제한됩니다.",
     "goGuardian": "보호자 확인 링크 만들기",
-    "later": "나중에 하기"
+    "later": "나중에 하기",
+    "termsLink": "약관 보기",
+    "privacyLink": "개인정보처리방침 보기"
   },
   "privacy": {
     "gender_FEMALE": "여성",
@@ -2257,5 +2260,35 @@
     "granted": "관리자 지급",
     "deducted": "관리자 차감",
     "revoked": "보상 회수"
+  },
+  "accountDeletion": {
+    "title": "회원 탈퇴",
+    "intro": "탈퇴 시 개인정보는 파기·가명화되고 공개 콘텐츠는 비공개 처리됩니다. 결제·정산 원장은 식별 정보 제거 후 보관됩니다.",
+    "password": "비밀번호",
+    "confirmPhrase": "확인 문구: {phrase}",
+    "forfeitCredits": "잔여 크레딧 {balance}개 소멸에 동의합니다",
+    "submit": "탈퇴하기",
+    "finalConfirm": "정말 탈퇴하시겠습니까?",
+    "failed": "탈퇴하지 못했습니다.",
+    "policyNote": "타인의 지원서·오디션 데이터는 삭제되지 않습니다.",
+    "publicTitle": "계정 및 데이터 삭제",
+    "publicIntro": "Google Play 데이터 삭제 정책에 따라 로그인 후 설정에서 탈퇴하거나 고객지원으로 요청할 수 있습니다.",
+    "stepsTitle": "삭제 방법",
+    "stepLogin": "앱 또는 웹에 로그인",
+    "stepSettings": "마이 스튜디오 → 회원 탈퇴",
+    "stepSupport": "로그인이 어려우면 고객지원 이메일로 삭제를 요청",
+    "supportEmail": "고객지원"
+  },
+  "footer": {
+    "privacy": "개인정보처리방침",
+    "terms": "이용약관",
+    "accountDeletion": "계정 삭제 안내"
+  },
+  "safety": {
+    "report": "신고",
+    "blockUser": "사용자 차단",
+    "reason": "사유",
+    "detail": "상세(선택)",
+    "submitted": "신고를 접수했습니다."
   }
 }

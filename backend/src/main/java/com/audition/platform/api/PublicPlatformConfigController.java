@@ -2,6 +2,7 @@ package com.audition.platform.api;
 
 import com.audition.platform.application.media.VideoProviderPolicy;
 import com.audition.platform.application.payment.CustomerPaymentLinkFeature;
+import com.audition.platform.infra.LegalOperatorProperties;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -15,11 +16,15 @@ public class PublicPlatformConfigController {
 
     private final VideoProviderPolicy videoProviderPolicy;
     private final CustomerPaymentLinkFeature customerPaymentLinkFeature;
+    private final LegalOperatorProperties legalOperator;
 
     public PublicPlatformConfigController(
-            VideoProviderPolicy videoProviderPolicy, CustomerPaymentLinkFeature customerPaymentLinkFeature) {
+            VideoProviderPolicy videoProviderPolicy,
+            CustomerPaymentLinkFeature customerPaymentLinkFeature,
+            LegalOperatorProperties legalOperator) {
         this.videoProviderPolicy = videoProviderPolicy;
         this.customerPaymentLinkFeature = customerPaymentLinkFeature;
+        this.legalOperator = legalOperator;
     }
 
     @GetMapping("/config")
@@ -27,6 +32,7 @@ public class PublicPlatformConfigController {
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("videoBilibiliEnabled", videoProviderPolicy.bilibiliEnabled());
         out.put("customerPaymentLinkEnabled", customerPaymentLinkFeature.operational());
+        out.put("legal", legalOperator.toPublicMap());
         return out;
     }
 }

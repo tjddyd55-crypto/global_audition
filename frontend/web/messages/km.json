@@ -1825,7 +1825,8 @@
     "identityHint": "កែរូបភាព ឈ្មោះសិល្បៈ សញ្ជាតិ និងថ្ងៃខែឆ្នាំកំណើត (ឯកជន) នៅក្នុងប្រវត្តិរូប។",
     "castingOffers": "សំណើ Casting",
     "privacy": "ឯកជនភាព និងការបង្ហាញ",
-    "fieldGender": "ភេទ"
+    "fieldGender": "ភេទ",
+    "accountDeletion": "លុបគណនី"
   },
   "languages": {
     "ko": "한국어",
@@ -2030,7 +2031,9 @@
     "birthDateInvalid": "ថ្ងៃខែឆ្នាំកំណើតមិនត្រឹមត្រូវ។ (ឧ. 2008-03-15)",
     "afterSignupGuardian": "អាយុរបស់អ្នកតម្រូវឱ្យមានការបញ្ជាក់ពីអាណាព្យាបាល។ សូមបង្កើតតំណភ្ជាប់ ហើយផ្ញើទៅអាណាព្យាបាល។ មុនការបញ្ជាក់ ការដាក់ពាក្យ និងការស្វែងរកទេពកោសល្យត្រូវបានកំណត់។",
     "goGuardian": "បង្កើតតំណភ្ជាប់អាណាព្យាបាល",
-    "later": "ពេលក្រោយ"
+    "later": "ពេលក្រោយ",
+    "termsLink": "លក្ខខណ្ឌ",
+    "privacyLink": "ឯកជនភាព"
   },
   "privacy": {
     "gender_FEMALE": "ស្រី",
@@ -2257,5 +2260,35 @@
     "granted": "អ្នកគ្រប់គ្រងផ្តល់ពិន្ទុ",
     "deducted": "អ្នកគ្រប់គ្រងកាត់ពិន្ទុ",
     "revoked": "ដករង្វាន់វិញ"
+  },
+  "accountDeletion": {
+    "title": "លុបគណនី",
+    "intro": "...",
+    "password": "ពាក្យសម្ងាត់",
+    "confirmPhrase": "វាយ {phrase}",
+    "forfeitCredits": "យល់ព្រមបោះបង់ {balance}",
+    "submit": "លុប",
+    "finalConfirm": "លុបជារាល់ឬ?",
+    "failed": "បរាជ័យ",
+    "policyNote": "...",
+    "publicTitle": "ការលុបគណនី",
+    "publicIntro": "...",
+    "stepsTitle": "របៀប",
+    "stepLogin": "ចូល",
+    "stepSettings": "ការកំណត់",
+    "stepSupport": "...",
+    "supportEmail": "គាំទ្រ"
+  },
+  "footer": {
+    "privacy": "ឯកជនភាព",
+    "terms": "លក្ខខណ្ឌ",
+    "accountDeletion": "លុបគណនី"
+  },
+  "safety": {
+    "report": "រាយការណ៍",
+    "blockUser": "បិទ",
+    "reason": "មូលហេតុ",
+    "detail": "ព័ត៌មាន",
+    "submitted": "បានដាក់"
   }
 }
