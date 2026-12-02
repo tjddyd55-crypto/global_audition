@@ -54,6 +54,7 @@ const MENU = [
       { name: '웹훅', path: 'payments/webhooks' },
       { name: '결제 오류', path: 'payments/errors' },
       { name: '결제 테스트', path: 'payments/test' },
+      { name: '개인 결제 링크', path: 'payments/customer-payment-links' },
     ],
   },
   {
