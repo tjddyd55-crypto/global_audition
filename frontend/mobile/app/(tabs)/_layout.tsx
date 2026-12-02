@@ -32,7 +32,7 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: true,
-        headerTitle: '글로벌 오디션',
+        headerTitle: 'GLOBAL AUDITION',
         headerTitleAlign: 'left',
         headerTitleStyle: { fontWeight: '800', fontSize: 17, color: colors.text },
         headerRight: () => <LanguageMenu compact />,

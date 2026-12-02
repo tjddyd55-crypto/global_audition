@@ -60,9 +60,6 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   return {
     ...config,
     name: 'GLOBAL AUDITION',
-    locales: {
-      ko: './locales/ko.json',
-    },
     slug: 'global-audition',
     scheme: 'globalaudition',
     version: developmentLinks ? '1.2.0' : '1.0.0',

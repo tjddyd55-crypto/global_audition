@@ -5,7 +5,6 @@ import path from 'node:path'
 import packageJson from '../../package.json'
 
 const assetsDir = path.join(__dirname, '../../assets')
-const koLocale = path.join(__dirname, '../../locales/ko.json')
 
 function readPngSize(file: string): { width: number; height: number; hasAlpha: boolean } {
   const buf = fs.readFileSync(file)
@@ -31,14 +30,7 @@ describe('brand icon assets', () => {
     expect(favicon).toMatchObject({ width: 48, height: 48, hasAlpha: false })
   })
 
-  it('exposes Korean localized display name and default GLOBAL AUDITION', () => {
-    const ko = JSON.parse(fs.readFileSync(koLocale, 'utf8')) as {
-      ios: { infoPlist: { CFBundleDisplayName: string } }
-      android: { strings: { app_name: string } }
-    }
-    expect(ko.ios.infoPlist.CFBundleDisplayName).toBe('글로벌오디션')
-    expect(ko.android.strings.app_name).toBe('글로벌오디션')
-
+  it('uses GLOBAL AUDITION as the sole app display name (no per-locale overrides)', () => {
     const out = execSync('npx expo config --type public --json', {
       cwd: path.join(__dirname, '../..'),
       encoding: 'utf8',
@@ -49,13 +41,13 @@ describe('brand icon assets', () => {
       splash: { backgroundColor: string }
       android: { adaptiveIcon: { backgroundColor: string } }
       ios: { infoPlist: { CFBundleAllowMixedLocalizations: boolean } }
-      locales: Record<string, string>
+      locales?: Record<string, string>
     }
     expect(config.name).toBe('GLOBAL AUDITION')
+    expect(config.locales).toBeUndefined()
     expect(config.splash.backgroundColor).toBe('#2A1B6E')
     expect(config.android.adaptiveIcon.backgroundColor).toBe('#2A1B6E')
     expect(config.ios.infoPlist.CFBundleAllowMixedLocalizations).toBe(true)
-    expect(config.locales.ko).toBe('./locales/ko.json')
     expect(packageJson.private).toBe(true)
   })
 })
