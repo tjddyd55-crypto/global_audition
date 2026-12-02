@@ -22,4 +22,5 @@ it('allows only supported push destinations and converts the web casting route',
   expect(pushDestination(`/my/studio/casting/${candidate}`)).toBe(`/casting/${candidate}`)
   expect(pushDestination('//example.test')).toBeUndefined()
   expect(pushDestination('/admin/super')).toBeUndefined()
+  expect(pushDestination('/my/studio/agency-application')).toBe('/agency/application')
 })

@@ -51,7 +51,9 @@ public class AndroidPushDelivery {
                     SELECT id, user_id, notification_type AS kind, link, created_at
                       FROM user_notifications
                      WHERE created_at > NOW() - INTERVAL '1 day'
-                       AND notification_type IN ('APPLICATION_RESULT','CASTING_OFFER_NEW','SAVED_AUDITION_DEADLINE','NEW_MATCHING_AUDITION')
+                       AND notification_type IN ('APPLICATION_RESULT','CASTING_OFFER_NEW','SAVED_AUDITION_DEADLINE','NEW_MATCHING_AUDITION',
+                                                 'AGENCY_APPLICATION_NEW','AGENCY_APPLICATION_APPROVED','AGENCY_APPLICATION_REJECTED',
+                                                 'AGENCY_APPLICATION_SUPPLEMENT','AGENCY_APPLICATION_SUSPENDED')
                     UNION ALL
                     SELECT n.id, a.applicant_id, n.notification_type, '/applications/' || a.id, n.created_at
                       FROM audition_round_notifications n JOIN applications a ON a.id = n.application_id

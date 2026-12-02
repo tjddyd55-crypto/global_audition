@@ -23,12 +23,14 @@ class AgencySignupServiceTest {
     private JdbcTemplate jdbc;
     private JdbcCrmStore crm;
     private AgencySignupService service;
+    private AgencyApplicationNotifier notifier;
 
     @BeforeEach
     void setUp() {
         jdbc = mock(JdbcTemplate.class);
         crm = mock(JdbcCrmStore.class);
-        service = new AgencySignupService(jdbc, crm);
+        notifier = mock(AgencyApplicationNotifier.class);
+        service = new AgencySignupService(jdbc, crm, notifier);
         when(jdbc.queryForObject(anyString(), eq(Integer.class), any())).thenReturn(1);
     }
 
@@ -75,6 +77,7 @@ class AgencySignupServiceTest {
         assertEquals(AgencySignupService.NOTE, row.getValue().notes());
         assertEquals(user.getId(), row.getValue().linkedUserId());
         assertEquals(AgencyApproval.PENDING, row.getValue().approvalState());
+        verify(notifier).newApplication(row.getValue().id(), "KR", "GLOBAL TEST AGENCY");
     }
 
     @Test
@@ -83,6 +86,7 @@ class AgencySignupServiceTest {
         user.setId(UUID.randomUUID());
         service.openApplication(user, "APPLICANT", null);
         verify(crm, never()).insertAgency(any());
+        verify(notifier, never()).newApplication(any(), any(), any());
     }
 
     @Test

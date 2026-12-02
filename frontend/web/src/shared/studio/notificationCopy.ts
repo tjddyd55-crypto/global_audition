@@ -19,6 +19,16 @@ const CATALOG_KEYS = new Set([
 
 /** user_notifications(캐스팅·팔로우 채널 새 영상). 서버가 titleKey/bodyKey + params 를 준다. */
 export const USER_NOTIFICATION_KEYS = new Set([
+  'agencyApplicationNewTitle',
+  'agencyApplicationNewBody',
+  'agencyApplicationApprovedTitle',
+  'agencyApplicationApprovedBody',
+  'agencyApplicationRejectedTitle',
+  'agencyApplicationRejectedBody',
+  'agencyApplicationSupplementTitle',
+  'agencyApplicationSupplementBody',
+  'agencyApplicationSuspendedTitle',
+  'agencyApplicationSuspendedBody',
   'castingOfferNewTitle',
   'castingOfferNewBody',
   'castingOfferDeadlineTitle',

@@ -18,6 +18,8 @@ import {
 } from '@/shared/api/orgAdmin'
 import { apiClient } from '@/shared/api/client'
 import { ContractFiles } from '@/components/admin/ContractFiles'
+import { AgencyReviewPanel, type ReviewAction } from '@/components/admin/AgencyReviewPanel'
+import { approvalErrorKo, approvalStateKo, isOpenApprovalState } from '@/shared/org/agencyApproval'
 import { userApi } from '@/shared/api/user'
 import { formatCount, formatUsdAmount } from '@/shared/money/currency'
 
@@ -321,7 +323,7 @@ export function AgenciesScreen({ detailId }: { detailId?: string }) {
             ) },
             { key: 'legal', header: '법인', value: (row) => row.legalName },
             { key: 'staff', header: '담당', value: (row) => row.assignedStaffUserId },
-            { key: 'approval', header: '승인', value: (row) => row.approvalState },
+            { key: 'approval', header: '승인', value: (row) => approvalStateKo(row.approvalState) },
             { key: 'stage', header: '단계', value: (row) => row.stage },
           ]}
         />
@@ -537,47 +539,78 @@ export function ApprovalsScreen() {
   const [agencyId, setAgencyId] = useState('')
   const [reason, setReason] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
   const agencies = useQuery({ queryKey: ['org', 'agencies', code], queryFn: () => orgAdminApi.agencies(code), enabled: code.length === 2 })
-  const pending = (agencies.data ?? []).filter((row) => ['PENDING', 'COUNTRY_REVIEW', 'HQ_REVIEW'].includes(row.approvalState))
+  const pending = (agencies.data ?? []).filter((row) => isOpenApprovalState(row.approvalState))
+  const selected = (agencies.data ?? []).find((row) => row.id === agencyId) ?? null
   const act = useMutation({
     mutationFn: (action: string) => orgAdminApi.decide(agencyId, action, reason, code),
-    onSuccess: async () => {
+    onSuccess: async (row) => {
       setError(null)
+      setReason('')
+      setNotice(`${row.displayName}: ${approvalStateKo(row.approvalState)} 처리되었습니다.`)
       await qc.invalidateQueries({ queryKey: ['org', 'agencies', code] })
     },
-    onError: (err) => setError(orgErrorMessage(err)),
+    onError: (err) => {
+      setNotice(null)
+      setError(approvalErrorKo(orgErrorMessage(err)) ?? orgErrorMessage(err))
+    },
   })
-  if (staff) return <p className="text-sm">기획사 승인 검토는 국가 관리자 화면입니다. 직원은 등록과 상담을 돕습니다.</p>
+  // 직원은 접수·보완·본사 요청·반려까지. 최종 승인은 국가 관리자(대표)가 한다.
+  const actions: ReviewAction[] = staff
+    ? [
+        { action: 'SUBMIT', label: '접수' },
+        { action: 'SUPPLEMENT', label: '보완 요청', needsReason: true },
+        { action: 'RECOMMEND', label: '본사 검토 요청' },
+      ]
+    : [
+        { action: 'COUNTRY_APPROVE', label: '승인', primary: true },
+        { action: 'COUNTRY_REJECT', label: '반려', needsReason: true },
+        { action: 'SUPPLEMENT', label: '보완 요청', needsReason: true },
+        { action: 'RECOMMEND', label: '본사 검토 요청' },
+      ]
   return (
     <div>
       <h1 className="mb-2 text-xl font-semibold">{label(locale, 'approvals')}</h1>
-      <p className="mb-4 text-sm text-gray-600">최종 승인은 본사만 합니다. 이 화면은 접수, 보완, 본사 요청, 반려 요청만 합니다.</p>
-      {error ? <p className="mb-3 text-sm text-red-700">{error}</p> : null}
+      <p className="mb-4 text-sm text-gray-600">
+        {staff
+          ? '직원은 접수·보완 요청·본사 검토 요청을 할 수 있습니다. 최종 승인은 국가 관리자가 합니다.'
+          : '담당 국가의 기획사 신청을 국가 관리자가 최종 승인하거나 반려합니다. 판단이 어려우면 본사 검토를 요청하세요. 본사도 승인·반려·정지할 수 있습니다.'}
+      </p>
+      {notice ? <p className="mb-3 text-sm text-green-700" role="status">{notice}</p> : null}
+      {error ? <p className="mb-3 text-sm text-red-700" role="alert">{error}</p> : null}
       <StateLine loading={agencies.isLoading} error={agencies.error} empty={!agencies.isLoading && pending.length === 0} />
-      <div className="mb-4 grid max-w-xl gap-2">
-        <select className="rounded border px-3 py-2" aria-label="검토 기획사" value={agencyId} onChange={(e) => setAgencyId(e.target.value)}>
-          <option value="">기획사 선택</option>
-          {pending.map((row) => (
-            <option key={row.id} value={row.id}>{row.displayName} · {row.approvalState}</option>
-          ))}
-        </select>
-        <input className="rounded border px-3 py-2" aria-label="검토 사유" placeholder="검토 메모" value={reason} onChange={(e) => setReason(e.target.value)} />
-        <div className="flex flex-wrap gap-2">
-          <button type="button" className="rounded border px-3 py-2" onClick={() => act.mutate('SUBMIT')}>접수</button>
-          <button type="button" className="rounded border px-3 py-2" onClick={() => act.mutate('SUPPLEMENT')}>보완 요청</button>
-          <button type="button" className="rounded bg-black px-3 py-2 text-white" onClick={() => act.mutate('RECOMMEND')}>본사 승인 요청</button>
-          <button type="button" className="rounded border px-3 py-2" onClick={() => act.mutate('COUNTRY_REJECT')}>반려 요청</button>
-        </div>
-      </div>
       {pending.length > 0 ? (
         <DataTable
           rows={pending}
           columns={[
             { key: 'name', header: '기획사', value: (row) => row.displayName },
-            { key: 'state', header: '본사 결과 대기', value: (row) => row.approvalState },
-            { key: 'stage', header: '단계', value: (row) => row.stage },
+            { key: 'state', header: '상태', value: (row) => approvalStateKo(row.approvalState) },
+            { key: 'doc', header: '서류', value: (row) => (row.businessLicenseDocumentUrl ? '제출' : '미제출') },
+            {
+              key: 'open',
+              header: '',
+              value: (row) => row.id,
+              render: (row) => (
+                <button type="button" className="underline" onClick={() => { setAgencyId(row.id); setReason(''); setError(null) }}>
+                  검토
+                </button>
+              ),
+            },
           ]}
         />
+      ) : null}
+      {selected ? (
+        <div className="mt-4 max-w-2xl">
+          <AgencyReviewPanel
+            row={selected}
+            actions={isOpenApprovalState(selected.approvalState) ? actions : []}
+            reason={reason}
+            onReasonChange={setReason}
+            onDecide={(action) => act.mutate(action)}
+            busy={act.isPending}
+          />
+        </div>
       ) : null}
     </div>
   )

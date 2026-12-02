@@ -9,6 +9,9 @@ export function nativeRouteForNotification(item: NotificationCopySource, lang = 
   let m = link.match(/^\/my\/studio\/casting\/([A-Za-z0-9-]+)$/)
   if (m) return `/casting/${m[1]}`
   if (link === '/my/studio/casting') return '/casting'
+  if (link === '/my/studio/agency-application') return '/agency/application'
+  // 국가 관리자·본사 검토 화면은 로케일 없는 웹 관리자 경로다.
+  if (link === '/admin/country/approvals' || link === '/admin/super/agencies') return { pathname: '/web', params: { path: link } }
   m = link.match(/^\/channel\/([A-Za-z0-9-]+)$/)
   if (m) return `/channel/${m[1]}`
   m = link.match(/^\/auditions\/([A-Za-z0-9-]+)$/)

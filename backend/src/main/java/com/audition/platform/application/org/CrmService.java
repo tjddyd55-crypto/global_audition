@@ -17,16 +17,21 @@ public class CrmService {
     private static final Set<String> STAGES = Set.of(
             "LEAD", "CONTACTED", "MEETING", "REVIEW", "CONTRACTED", "ACTIVE", "STOPPED", "REJECTED", "DORMANT");
     private static final Set<String> COUNTRY_DECISIONS = Set.of(
-            AgencyApproval.SUBMIT, AgencyApproval.SUPPLEMENT, AgencyApproval.RECOMMEND, AgencyApproval.COUNTRY_REJECT);
+            AgencyApproval.SUBMIT, AgencyApproval.SUPPLEMENT, AgencyApproval.RECOMMEND,
+            AgencyApproval.COUNTRY_APPROVE, AgencyApproval.COUNTRY_REJECT);
+    /** 신청 결정으로 기획사 역할을 주는 대상 역할. 국가·본사 역할은 덮어쓰지 않는다. */
+    private static final Set<String> GRANTABLE_ROLES = Set.of("APPLICANT", "USER", OrgRoles.AGENCY, OrgRoles.AGENCY_ADMIN);
 
     private final JdbcCrmStore crm;
     private final JdbcOrgStore org;
     private final OrgAccess access;
+    private final AgencyApplicationNotifier notifier;
 
-    public CrmService(JdbcCrmStore crm, JdbcOrgStore org, OrgAccess access) {
+    public CrmService(JdbcCrmStore crm, JdbcOrgStore org, OrgAccess access, AgencyApplicationNotifier notifier) {
         this.crm = crm;
         this.org = org;
         this.access = access;
+        this.notifier = notifier;
     }
 
     @Transactional
@@ -117,6 +122,10 @@ public class CrmService {
         if (!hq) {
             access.requireStaffPermission(actor, current.countryCode(), OrgRoles.PERM_AGENCY_REVIEW);
             access.requireAssignedAgency(actor, current.countryCode(), id);
+            // 최종 승인은 국가 관리자(대표)만. 직원은 접수·보완·요청·반려까지.
+            if (AgencyApproval.COUNTRY_APPROVE.equals(action) && !OrgRoles.countryAdmin(actor.role())) {
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "COUNTRY_ADMIN_APPROVAL_REQUIRED");
+            }
         }
         String next = AgencyApproval.next(current.approvalState(), action, hq && country == null);
         if (linkedUserId != null && !(hq && AgencyApproval.HQ_APPROVE.equals(action))) {
@@ -131,17 +140,43 @@ public class CrmService {
             stage = "STOPPED";
         }
         UUID link = linkedUserId != null ? linkedUserId : current.linkedUserId();
+        String trimmedReason = reason == null || reason.isBlank() ? null : reason.trim();
         crm.updateState(id, stage, next, link);
-        crm.approvalEvent(UUID.randomUUID(), id, current.approvalState(), next, action, actor.id(), reason);
+        UUID eventId = UUID.randomUUID();
+        crm.approvalEvent(eventId, id, current.approvalState(), next, action, actor.id(), trimmedReason);
         if (!stage.equals(current.stage())) {
-            crm.stageEvent(UUID.randomUUID(), id, current.stage(), stage, actor.id(), reason);
+            crm.stageEvent(UUID.randomUUID(), id, current.stage(), stage, actor.id(), trimmedReason);
         }
-        if (AgencyApproval.APPROVED.equals(next) && link != null && !OrgRoles.hq(org.roleOf(link))) {
-            org.setRoleIfNotHq(link, OrgRoles.AGENCY);
+        if (link != null) {
+            if (AgencyApproval.APPROVED.equals(next)) {
+                if (GRANTABLE_ROLES.contains(org.roleOf(link))) {
+                    org.setRoleIfNotHq(link, OrgRoles.AGENCY);
+                }
+            } else if (AgencyApproval.REJECTED.equals(next) || AgencyApproval.SUSPENDED.equals(next)) {
+                // 승인 취소·정지는 운영 역할도 거둔다. 다른 승인 기획사가 있으면 유지한다.
+                org.revokeAgencyRoleIfNoApprovedAgency(link);
+            }
         }
         org.audit(UUID.randomUUID(), "CRM_APPROVAL_" + action, actor.id(), current.countryCode(), "CRM_AGENCY", id.toString(),
-                current.approvalState() + " → " + next + (reason == null ? "" : " · " + reason));
+                current.approvalState() + " → " + next + (trimmedReason == null ? "" : " · " + trimmedReason));
+        notifier.decision(eventId, link, action, next, current.countryCode(), current.displayName(), trimmedReason);
         return crm.find(id).orElseThrow();
+    }
+
+    /** 본사 전체 검토 목록. states 비어 있으면 대기 중(PENDING·COUNTRY_REVIEW·HQ_REVIEW). ALL 이면 전체. */
+    public List<AgencyRow> hqQueue(List<String> states) {
+        access.requireHq();
+        if (states != null && states.contains("ALL")) {
+            return crm.listAll(List.of());
+        }
+        List<String> wanted = states == null || states.isEmpty() ? List.copyOf(AgencyApproval.OPEN) : states;
+        return crm.listAll(wanted);
+    }
+
+    /** 승인 이력: 누가(역할 포함) 언제 어떤 결정을 했는지. 국가 범위 검사 후 보여 준다. */
+    public List<JdbcCrmStore.ApprovalEventRow> approvalHistory(UUID id) {
+        requireVisible(id);
+        return crm.approvalEvents(id);
     }
 
     @Transactional
@@ -249,7 +284,9 @@ public class CrmService {
                 row.businessRegistration(), row.contactName(), row.contactEmail(), row.contactPhone(),
                 row.website(), row.city(),
                 row.stage(), row.approvalState(), row.notes(),
-                crm.latestReason(row.id(), AgencyApproval.SUPPLEMENT));
+                AgencyApproval.open(row.approvalState()) ? crm.latestReason(row.id(), AgencyApproval.SUPPLEMENT) : null,
+                AgencyDocumentService.submitted(row.businessLicenseDocumentUrl()),
+                AgencyApproval.open(row.approvalState()));
     }
 
     public List<JdbcCrmStore.ActivityCount> activities(String rawCountry) {
@@ -297,7 +334,9 @@ public class CrmService {
             String stage,
             String approvalState,
             String origin,
-            String supplementReason) {
+            String supplementReason,
+            boolean licenseDocumentSubmitted,
+            boolean documentUploadAllowed) {
     }
 
     public record AgencyDraft(

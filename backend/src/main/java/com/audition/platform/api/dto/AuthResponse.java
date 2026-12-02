@@ -6,6 +6,10 @@ public class AuthResponse {
     private String role;
     /** 가입 요청 유형. 접근 역할 {@link #role} 과 다를 수 있다. */
     private String signupIntent;
+    /** 최근 기획사 신청 상태. 신청이 없으면 null. */
+    private String agencyApplicationState;
+    public String getAgencyApplicationState() { return agencyApplicationState; }
+    public void setAgencyApplicationState(String agencyApplicationState) { this.agencyApplicationState = agencyApplicationState; }
     private String userId;
     private String email;
     private String nickname;
