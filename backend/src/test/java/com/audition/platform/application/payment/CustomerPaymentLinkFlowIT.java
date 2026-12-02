@@ -46,8 +46,8 @@ class CustomerPaymentLinkFlowIT {
         SecurityContextHolder.clearContext();
         jdbc.update("UPDATE platform_payment_settings SET customer_payment_link_enabled = FALSE WHERE id = 1");
         String users = "SELECT id FROM users WHERE email LIKE '%" + DOMAIN + "'";
-        jdbc.update("DELETE FROM customer_payment_links WHERE target_user_id IN (" + users + ")");
         jdbc.update("DELETE FROM payment_orders WHERE user_id IN (" + users + ")");
+        jdbc.update("DELETE FROM customer_payment_links WHERE target_user_id IN (" + users + ")");
         jdbc.update("DELETE FROM credit_transactions WHERE user_id IN (" + users + ")");
         jdbc.update("DELETE FROM user_credits WHERE user_id IN (" + users + ")");
         jdbc.update("DELETE FROM users WHERE email LIKE '%" + DOMAIN + "'");
