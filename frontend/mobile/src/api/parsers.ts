@@ -16,6 +16,7 @@ import type {
   AuditionImages,
   AuthMe,
   ManageApplicationsPayload,
+  MyAgencyApplication,
   MyApplicationListItem,
   PublicVoteItem,
   PublicVotesPage,
@@ -127,6 +128,26 @@ export function parseAuthMe(raw: unknown): AuthMe {
     displayName: row.displayName != null ? asString(row.displayName) : null,
     profileImageUrl: row.profileImageUrl != null ? asString(row.profileImageUrl) : null,
     role: (role === 'USER' ? 'APPLICANT' : role) as UserRole,
+    signupIntent: row.signupIntent != null ? asString(row.signupIntent) : null,
+    agencyApplicationState: row.agencyApplicationState != null ? asString(row.agencyApplicationState) : null,
+    agencyCountryCode: row.agencyCountryCode != null ? asString(row.agencyCountryCode) : null,
+  }
+}
+
+/** GET /me/agency-application. 신청이 없으면 null. */
+export function parseMyAgencyApplication(raw: unknown): MyAgencyApplication | null {
+  if (raw == null) return null
+  const row = asRecord(raw)
+  const id = asString(row.id)
+  if (!id) return null
+  return {
+    id,
+    countryCode: asString(row.countryCode),
+    displayName: asString(row.displayName),
+    approvalState: asString(row.approvalState, 'PENDING'),
+    supplementReason: row.supplementReason != null && asString(row.supplementReason).trim() ? asString(row.supplementReason) : null,
+    licenseDocumentSubmitted: row.licenseDocumentSubmitted === true,
+    documentUploadAllowed: row.documentUploadAllowed === true,
   }
 }
 

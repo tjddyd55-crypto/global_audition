@@ -70,14 +70,20 @@ public class IapAdminDashboardService {
         body.put("recentErrors", catalog.recentErrors().stream()
                 .filter(e -> "GOOGLE_PLAY".equals(e.providerId()) || "APPLE_IAP".equals(e.providerId()))
                 .limit(30)
-                .map(e -> Map.of(
-                        "orderNo", e.orderNo(),
-                        "providerId", e.providerId(),
-                        "code", e.code(),
-                        "message", e.message(),
-                        "createdAt", e.createdAt()))
+                .map(e -> recentErrorView(e))
                 .toList());
         return body;
+    }
+
+    /** Map.of rejects nulls; order_no is null for RTDN auth/parse failures. */
+    static Map<String, Object> recentErrorView(PaymentCatalogStore.ErrorLogRow e) {
+        Map<String, Object> row = new LinkedHashMap<>();
+        row.put("orderNo", e.orderNo());
+        row.put("providerId", e.providerId());
+        row.put("code", e.code());
+        row.put("message", e.message());
+        row.put("createdAt", e.createdAt());
+        return row;
     }
 
     @Transactional(readOnly = true)

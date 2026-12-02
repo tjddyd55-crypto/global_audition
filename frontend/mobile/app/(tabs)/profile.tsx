@@ -169,6 +169,9 @@ export default function ProfileScreen() {
         {!isAgencyRole(session?.role) ? (
           <Button label={t('privacy.menu')} variant="secondary" onPress={() => router.push('/privacy')} />
         ) : null}
+        {session?.agencyApplicationState ? (
+          <Button label={t('agencyApplication.profileEntry')} variant="secondary" onPress={() => router.push('/agency/application')} />
+        ) : null}
         <Button label={t('nav.credits')} variant="secondary" onPress={() => router.push('/credits')} />
         <Button label={t('profile.notifications')} variant="secondary" onPress={() => router.push('/notifications')} />
         {!isAgencyRole(session?.role) ? (

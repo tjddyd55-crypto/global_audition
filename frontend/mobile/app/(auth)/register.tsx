@@ -3,6 +3,9 @@ import { safeNextPath } from '../../../web/src/shared/auth/safeNext'
 import { useState, type ComponentProps } from 'react'
 import { Keyboard, Pressable, StyleSheet, Text, View } from 'react-native'
 import { useAuth } from '../../src/auth/AuthProvider'
+import { agencyApplicationApi } from '../../src/api/endpoints'
+import { AGENCY_APPLICATION_ROUTE, documentUploadPart } from '../../src/features/agency/applicationStatus'
+import { pickLibraryImage, type PickedMedia } from '../../src/features/media/pickMedia'
 import { ApiError } from '../../src/api/http'
 import { signupPasswordConfirmationError, validateSignupDraft } from '../../src/domain/signupRules'
 import { parseInviteCode } from '../../../web/src/shared/audition/points'
@@ -55,7 +58,9 @@ export default function RegisterScreen() {
   const [gender, setGender] = useState('')
   const [consents, setConsents] = useState<SignupConsentState>(EMPTY_SIGNUP_CONSENTS)
   const [guardianNext, setGuardianNext] = useState(false)
-  const afterSignup = (needsGuardian: boolean) => router.replace((needsGuardian ? '/privacy' : nextPath || '/(tabs)') as never)
+  const [licensePick, setLicensePick] = useState<PickedMedia | null>(null)
+  const afterSignup = (needsGuardian: boolean) =>
+    router.replace((needsGuardian ? '/privacy' : role === 'AGENCY' ? AGENCY_APPLICATION_ROUTE : nextPath || '/(tabs)') as never)
 
   const changeRole = (nextRole: typeof role) => {
     Keyboard.dismiss()
@@ -92,6 +97,13 @@ export default function RegisterScreen() {
             <SignupTextField label={t('register.businessRegistrationNumber')} value={businessRegistrationNumber} onChangeText={setBusinessRegistrationNumber} />
             <SignupTextField label={t('register.enterCity')} value={businessCity} onChangeText={setBusinessCity} />
             <SignupTextField label={t('register.contactPhone')} value={contactPhone} onChangeText={setContactPhone} keyboardType="phone-pad" />
+            <Text style={styles.label}>{t('agencyApplication.signupDocumentLabel')}</Text>
+            <Text style={styles.hint}>{licensePick ? t('agencyApplication.signupDocumentPicked') : t('agencyApplication.documentHint')}</Text>
+            <Button
+              label={t(licensePick ? 'agencyApplication.documentReplace' : 'agencyApplication.documentPick')}
+              variant="secondary"
+              onPress={async () => { const picked = await pickLibraryImage(); if (picked) setLicensePick(picked) }}
+            />
           </>
         ) : (
           <>
@@ -196,6 +208,10 @@ export default function RegisterScreen() {
             setLoading(true)
             try {
               const result = await signup(draft)
+              if (role === 'AGENCY' && licensePick) {
+                // 가입은 이미 끝났다. 서류 실패는 신청 상태 화면에서 다시 올린다.
+                await agencyApplicationApi.uploadDocument(documentUploadPart(licensePick)).catch(() => undefined)
+              }
               setGuardianNext(result.guardianRequired)
               if (result.recoveryCode) {
                 setIssuedCode(result.recoveryCode)
@@ -282,6 +298,7 @@ const styles = StyleSheet.create({
   error: { color: colors.dangerText, marginVertical: 4 },
   small: { color: colors.muted, fontSize: 12, lineHeight: 18 },
   label: { fontSize: 13, fontWeight: '700', color: colors.text },
+  hint: { fontSize: 12, color: colors.muted },
   consentBox: {
     gap: 8,
     padding: 12,

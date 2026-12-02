@@ -3,6 +3,7 @@ import { safeNextPath } from '../../../web/src/shared/auth/safeNext'
 import { useState } from 'react'
 import { KeyboardAvoidingView, StyleSheet, Text } from 'react-native'
 import { useAuth } from '../../src/auth/AuthProvider'
+import { AGENCY_APPLICATION_ROUTE, needsAgencyStatusScreen } from '../../src/features/agency/applicationStatus'
 import { ApiError } from '../../src/api/http'
 import { API_BASE_URL, isCurrentApiLoopback } from '../../src/config/env'
 import { Button } from '../../src/ui/Button'
@@ -41,9 +42,10 @@ export default function LoginScreen() {
             setError(null)
             setLoading(true)
             try {
-              await login(email.trim(), password)
+              const me = await login(email.trim(), password)
               // 공유 링크 등에서 왔으면 같은 화면으로 돌아간다(자동 투표 없음).
               if (nextPath) router.replace(nextPath as never)
+              else if (needsAgencyStatusScreen(me)) router.replace(AGENCY_APPLICATION_ROUTE as never)
               else router.replace('/(tabs)')
             } catch (err) {
               setError(err instanceof ApiError ? err.message : t('auth.loginError'))

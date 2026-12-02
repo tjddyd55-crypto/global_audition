@@ -24,9 +24,28 @@ import java.util.UUID;
 public class CrmController {
 
     private final CrmService crm;
+    private final com.audition.platform.application.org.AgencyDocumentService documents;
 
-    public CrmController(CrmService crm) {
+    public CrmController(CrmService crm, com.audition.platform.application.org.AgencyDocumentService documents) {
         this.crm = crm;
+        this.documents = documents;
+    }
+
+    /** 본사 전체 검토 목록(국가 무관). state 생략 시 대기 중 전부, ALL 이면 전체. */
+    @GetMapping("/review-queue")
+    public List<AgencyRow> reviewQueue(@RequestParam(required = false) List<String> state) {
+        return crm.hqQueue(state);
+    }
+
+    @GetMapping("/{id}/approval-history")
+    public List<com.audition.platform.application.org.JdbcCrmStore.ApprovalEventRow> approvalHistory(@PathVariable UUID id) {
+        return crm.approvalHistory(id);
+    }
+
+    /** 사업자 서류 단기 열람 링크(5분). 공개 URL 은 만들지 않는다. */
+    @GetMapping("/{id}/license-document")
+    public com.audition.platform.application.org.AgencyDocumentService.Presign licenseDocument(@PathVariable UUID id) {
+        return documents.presignForReviewer(id);
     }
 
     @GetMapping("/self")

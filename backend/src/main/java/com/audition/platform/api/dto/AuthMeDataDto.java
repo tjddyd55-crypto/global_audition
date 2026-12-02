@@ -15,6 +15,19 @@ public class AuthMeDataDto {
     private String profileImageUrl;
     private String countryCode;
     private String timezone;
+    /** 가입 시 요청 유형(APPLICANT | AGENCY). 접근 역할(role)과 다르다. */
+    private String signupIntent;
+    /** 최근 기획사 신청 상태(PENDING … APPROVED | REJECTED | SUSPENDED). 신청이 없으면 null. */
+    private String agencyApplicationState;
+    /** 기획사 신청 국가(ISO 2자). 신청이 없으면 null. */
+    private String agencyCountryCode;
+
+    public String getSignupIntent() { return signupIntent; }
+    public void setSignupIntent(String signupIntent) { this.signupIntent = signupIntent; }
+    public String getAgencyApplicationState() { return agencyApplicationState; }
+    public void setAgencyApplicationState(String agencyApplicationState) { this.agencyApplicationState = agencyApplicationState; }
+    public String getAgencyCountryCode() { return agencyCountryCode; }
+    public void setAgencyCountryCode(String agencyCountryCode) { this.agencyCountryCode = agencyCountryCode; }
 
     public String getId() {
         return id;

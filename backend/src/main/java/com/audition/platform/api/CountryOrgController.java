@@ -35,7 +35,7 @@ public class CountryOrgController {
 
     @PostMapping("/{code}/representative")
     public void appoint(@PathVariable String code, @RequestBody AppointRequest request) {
-        countries.appointRepresentative(code, request.userId(), request.reason());
+        countries.appointRepresentative(code, request.userId(), request.email(), request.reason());
     }
 
     @GetMapping("/{code}/representatives")
@@ -66,7 +66,7 @@ public class CountryOrgController {
     public record CountryCreateRequest(String code, String name, String defaultCurrency) {
     }
 
-    public record AppointRequest(UUID userId, String reason) {
+    public record AppointRequest(UUID userId, String email, String reason) {
     }
 
     public record StaffRequest(UUID userId, List<String> permissions) {

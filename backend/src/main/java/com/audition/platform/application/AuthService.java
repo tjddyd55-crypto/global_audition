@@ -183,9 +183,10 @@ public class AuthService {
         return authResponse(token, user);
     }
 
-    private static AuthResponse authResponse(String token, User user) {
+    private AuthResponse authResponse(String token, User user) {
         AuthResponse res = new AuthResponse(token, user.getRole(), user.getId().toString());
         res.setSignupIntent(user.getSignupIntent());
+        res.setAgencyApplicationState(agencyState(user.getId()).map(AgencySignupService.ApplicationState::approvalState).orElse(null));
         res.setEmail(user.getEmail());
         res.setNickname(user.getNickname());
         res.setProfileImageUrl(user.getProfileImageUrl());
@@ -210,7 +211,17 @@ public class AuthService {
         d.setProfileImageUrl(user.getProfileImageUrl());
         d.setCountryCode(user.getCountryCode());
         d.setTimezone(user.getTimezone());
+        d.setSignupIntent(user.getSignupIntent());
+        agencyState(user.getId()).ifPresent(state -> {
+            d.setAgencyApplicationState(state.approvalState());
+            d.setAgencyCountryCode(state.countryCode());
+        });
         return d;
+    }
+
+    private java.util.Optional<AgencySignupService.ApplicationState> agencyState(UUID userId) {
+        java.util.Optional<AgencySignupService.ApplicationState> state = agencySignupService.applicationState(userId);
+        return state == null ? java.util.Optional.empty() : state;
     }
 
     private static String extractLocalPart(String email) {

@@ -24,10 +24,14 @@ type AgencyApplication = {
   approvalState: string
   origin: string | null
   supplementReason: string | null
+  licenseDocumentSubmitted?: boolean
 }
+
+const STATE_KEYS = new Set(['PENDING', 'COUNTRY_REVIEW', 'HQ_REVIEW', 'APPROVED', 'REJECTED', 'SUSPENDED'])
 
 export default function AgencyApplicationPage() {
   const t = useTranslations('studio')
+  const ta = useTranslations('agencyApplication')
   const query = useQuery({
     queryKey: ['me', 'agency-application'],
     queryFn: async () => {
@@ -50,7 +54,7 @@ export default function AgencyApplicationPage() {
       {query.data ? (
         <div className="rounded-lg border border-neutral-200 p-4 text-sm">
           <p data-testid="agency-application-state">
-            {query.data.displayName} · {query.data.countryCode} · {query.data.approvalState} · {query.data.stage}
+            {query.data.displayName} · {query.data.countryCode} · {ta(`state${STATE_KEYS.has(query.data.approvalState) ? query.data.approvalState : 'PENDING'}`)}
           </p>
           <p className={`mt-2 ${TEXT_SUB}`}>{query.data.legalName || '—'}</p>
           <p className={`mt-2 ${TEXT_SUB}`}>
@@ -58,6 +62,12 @@ export default function AgencyApplicationPage() {
             {query.data.city ? ` · ${query.data.city}` : ''}
           </p>
           {query.data.origin === 'SIGNUP' ? <p className={`mt-2 ${TEXT_SUB}`}>{t('agencyApplication')}</p> : null}
+          <p className={`mt-2 ${TEXT_SUB}`}>
+            {ta(query.data.approvalState === 'APPROVED' ? 'approvedHint' : query.data.approvalState === 'REJECTED' ? 'rejectedHint' : query.data.approvalState === 'SUSPENDED' ? 'suspendedHint' : 'pendingHint')}
+          </p>
+          <p className={`mt-2 ${TEXT_SUB}`} data-testid="agency-document-state">
+            {ta('documentTitle')}: {query.data.licenseDocumentSubmitted ? ta('documentSubmitted') : ta('documentMissing')}
+          </p>
           {query.data.supplementReason ? (
             <p className="mt-3 text-amber-800" data-testid="agency-supplement">
               {t('agencySupplement')}: {query.data.supplementReason}

@@ -14,6 +14,7 @@ import {
   parseApplicationDetail,
   parseAuditionDto,
   parseAuthMe,
+  parseMyAgencyApplication,
   parseManageApplications,
   parseMyApplicationList,
   parseRankingItems,
@@ -49,6 +50,7 @@ import type {
   MyVoteShare,
   RankingItem,
   UserRole,
+  MyAgencyApplication,
 } from './types'
 
 export const authApi = {
@@ -78,6 +80,8 @@ export const authApi = {
   }) =>
     apiRequest<AuthResponse>('/auth/signup', { method: 'POST', body, auth: false }),
   me: async (): Promise<AuthMe> => parseAuthMe(unwrapData(await apiRequest<unknown>('/auth/me'))),
+  /** 현재 DB 역할로 토큰을 다시 받는다(승인 직후 AGENCY 반영). */
+  session: () => apiRequest<AuthResponse>('/auth/session', { method: 'POST' }),
   logout: () => apiRequest<unknown>('/auth/logout', { method: 'POST' }),
   identifyByRecoveryCode: async (recoveryCode: string): Promise<{ accountIdentifier: string }> =>
     unwrapData(await apiRequest<unknown>('/auth/recover/identify', { method: 'POST', body: { recoveryCode }, auth: false })),
@@ -95,6 +99,19 @@ export const authApi = {
     ),
   issueRecoveryCodeIfMissing: async (): Promise<{ recoveryCode: string; accountIdentifier: string }> =>
     unwrapData(await apiRequest<unknown>('/me/recovery-code', { method: 'POST' })),
+}
+
+/** 기획사 가입 신청 상태와 사업자등록증 제출. 서류는 시스템 사진 선택기로 고른 파일만 올린다. */
+export const agencyApplicationApi = {
+  mine: async (): Promise<MyAgencyApplication | null> =>
+    parseMyAgencyApplication(unwrapData(await apiRequest<unknown>('/me/agency-application'))),
+  uploadDocument: async (file: { uri: string; name: string; type: string }): Promise<MyAgencyApplication | null> => {
+    const form = new FormData()
+    form.append('file', file as unknown as Blob)
+    return parseMyAgencyApplication(
+      unwrapData(await apiRequest<unknown>('/me/agency-application/document', { method: 'POST', formData: form })),
+    )
+  },
 }
 
 export const auditionApi = {
