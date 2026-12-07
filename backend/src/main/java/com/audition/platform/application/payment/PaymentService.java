@@ -647,6 +647,37 @@ public class PaymentService {
         return result;
     }
 
+    /**
+     * 재시도할 수 없는 결제 오류를 본사 운영자가 사유와 함께 닫는다. 주문·지갑·정산은 건드리지 않고
+     * 오류 행의 처리 상태만 RESOLVED 로 바꾸며 감사 로그를 남긴다. 이미 닫힌 행은 다시 닫지 않는다.
+     */
+    @Transactional
+    public Map<String, Object> resolveError(UUID errorId, String reason) {
+        SuperAdminAuthHelper.requireSuperAdmin();
+        String trimmed = reason == null ? "" : reason.trim();
+        if (trimmed.length() < 2) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "RESOLUTION_REASON_REQUIRED");
+        }
+        if (trimmed.length() > 400) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "RESOLUTION_REASON_TOO_LONG");
+        }
+        PaymentCatalogStore.ErrorLogRow error = catalog.error(errorId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "ERROR_NOT_FOUND"));
+        UUID admin = SecurityUtils.getCurrentUserId();
+        if (!"OPEN".equals(error.processStatus()) || !catalog.resolveError(errorId, admin, trimmed)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "ERROR_NOT_OPEN");
+        }
+        if (admin != null) {
+            audit.log(admin, AdminAuditAction.PAYMENT_ERROR_RESOLVE, "PAYMENT_ERROR", errorId.toString(),
+                    Map.of("processStatus", error.processStatus()),
+                    Map.of("errorResolved", true, "errorCode", error.code(), "resolveReason", trimmed));
+        }
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("id", errorId);
+        body.put("processStatus", "RESOLVED");
+        return body;
+    }
+
     @Transactional
     public Map<String, Object> runAdminMockTest(String email, UUID packageId, String paymentCountry, String scenario) {
         SuperAdminAuthHelper.requireSuperAdmin();

@@ -15,6 +15,7 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
 import org.springframework.validation.ObjectError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -80,6 +81,18 @@ public class GlobalExceptionHandler {
         boolean uuid = required != null && UUID.class.isAssignableFrom(required);
         String message = uuid ? "Invalid UUID" : "Invalid value";
         log.warn("Type mismatch on {} {}: {}", request.getMethod(), request.getRequestURI(), message);
+        if (useSsotEnvelope(request)) {
+            return ResponseEntity.badRequest().body(new ApiFailResponse(message));
+        }
+        return ResponseEntity.badRequest().body(
+                new ErrorResponse("400", message, request.getRequestURI(), Instant.now()));
+    }
+
+    /** 필수 쿼리 파라미터 누락은 호출자 입력 오류다. 500 이 아니라 400 으로 어떤 파라미터가 빠졌는지 알려 준다. */
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public ResponseEntity<?> handleMissingParameter(MissingServletRequestParameterException ex, HttpServletRequest request) {
+        String message = "Missing required parameter: " + ex.getParameterName();
+        log.warn("Missing parameter on {} {}: {}", request.getMethod(), request.getRequestURI(), ex.getParameterName());
         if (useSsotEnvelope(request)) {
             return ResponseEntity.badRequest().body(new ApiFailResponse(message));
         }

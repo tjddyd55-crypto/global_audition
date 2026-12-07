@@ -128,6 +128,11 @@ public class AdminPaymentProviderController {
         return paymentService.reprocessError(errorId, body.scenario());
     }
 
+    @PostMapping("/errors/{errorId}/resolve")
+    public Map<String, Object> resolve(@PathVariable UUID errorId, @RequestBody ResolveBody body) {
+        return paymentService.resolveError(errorId, body.reason());
+    }
+
     @GetMapping("/test-user")
     public PaymentCatalogStore.UserRef testUser(@RequestParam String email) {
         return paymentService.testUser(email);
@@ -161,6 +166,9 @@ public class AdminPaymentProviderController {
     }
 
     public record RefundBody(long amountMinor, String idempotencyKey) {
+    }
+
+    public record ResolveBody(String reason) {
     }
 
     public record ReprocessBody(String scenario) {
