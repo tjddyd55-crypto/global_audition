@@ -127,6 +127,8 @@ export function WebViewApp({ initialPath, session, safeAreaEdges = DEFAULT_EDGES
         applicationNameForUserAgent={userAgentSuffix}
         injectedJavaScriptBeforeContentLoaded={sessionBootstrap}
         injectedJavaScriptForMainFrameOnly
+        // 세션은 저장소로 넘긴다. 메모·필터 입력을 로그인 폼으로 오인해 비밀번호 저장(삼성 패스) 창이 뜨지 않게 한다.
+        saveFormDataDisabled
         onNavigationStateChange={handleNavChange}
         onShouldStartLoadWithRequest={handleShouldStart}
         onError={() => setLoadError(true)}

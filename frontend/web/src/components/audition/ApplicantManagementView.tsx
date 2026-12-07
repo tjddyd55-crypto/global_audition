@@ -259,7 +259,7 @@ export function ApplicantManagementView({
           </summary>
           <div className="flex flex-col gap-3 border-t px-3 py-3">
         <div className="flex flex-wrap gap-3">
-          <label className="text-sm">{sc.nameSearch}<input className="ml-2 rounded-lg border p-2" value={nameFilter} onChange={e => setNameFilter(e.target.value)} /></label>
+          <label className="text-sm">{sc.nameSearch}<input autoComplete="off" type="search" className="ml-2 rounded-lg border p-2" value={nameFilter} onChange={e => setNameFilter(e.target.value)} /></label>
           <label className="text-sm">{sc.sort}<select className="ml-2 rounded-lg border p-2" value={sort} onChange={e => setSort(e.target.value as typeof sort)}><option value="NEWEST">{sc.newest}</option><option value="NUMBER">{sc.number}</option><option value="NAME">{sc.name}</option><option value="SCORE">{sc.score}</option></select></label>
         </div>
         <ApplicantManagementFilterPanel
