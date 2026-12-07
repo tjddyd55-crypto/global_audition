@@ -40,12 +40,12 @@ export default function ApplicantListRow({ app, onOpen, reviewControls }: Applic
   const applied = formatAppliedDate(app.createdAt, locale)
 
   return (
-    <div className="flex items-start gap-2" data-testid="applicant-row">
+    <div className="relative flex min-w-0 items-start gap-2" data-testid="applicant-row">
       {reviewControls}
     <button
       type="button"
       onClick={onOpen}
-      className="flex w-full cursor-pointer gap-3 rounded-xl border border-gray-200 bg-white p-3 text-left shadow-sm transition hover:border-violet-200 hover:bg-violet-50/40 md:items-center md:gap-4 md:p-4"
+      className="flex min-w-0 w-full cursor-pointer gap-3 rounded-xl border border-gray-200 bg-white p-3 text-left shadow-sm transition hover:border-violet-200 hover:bg-violet-50/40 md:items-center md:gap-4 md:p-4"
     >
       <div className="relative h-16 w-14 shrink-0 overflow-hidden rounded-lg bg-gray-200 md:h-20 md:w-[4.5rem]">
         {listThumb ? (

@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { isAxiosError } from 'axios'
 import { superAdminApi, type TranslationQuotaPolicyPatch } from '@/shared/api/superAdmin'
+import { formatCount } from '@/shared/money/currency'
 
 function errorMessage(err: unknown): string {
   if (isAxiosError(err)) {
@@ -276,14 +277,14 @@ export default function TranslationSettingsPage() {
       {policy.data ? (
         <div className="mb-4 rounded border border-gray-200 p-3 text-sm" data-testid="translation-policy">
           <p className="mb-2">
-            사용량({policy.data.usageMonth}): 일 {policy.data.usageDailyBilledCharacters.toLocaleString()}자 / 월{' '}
-            {policy.data.usageMonthlyBilledCharacters.toLocaleString()}자 · 추정 {policy.data.estimatedCostMicroUsd}{' '}
+            사용량({policy.data.usageMonth}): 일 {formatCount(policy.data.usageDailyBilledCharacters)}자 / 월{' '}
+            {formatCount(policy.data.usageMonthlyBilledCharacters)}자 · 추정 {policy.data.estimatedCostMicroUsd}{' '}
             micro-USD
             {policy.data.remainingDailyCharacters != null
-              ? ` · 일 잔여 ${policy.data.remainingDailyCharacters.toLocaleString()}자`
+              ? ` · 일 잔여 ${formatCount(policy.data.remainingDailyCharacters)}자`
               : ''}
             {policy.data.remainingMonthlyCharacters != null
-              ? ` · 월 잔여 ${policy.data.remainingMonthlyCharacters.toLocaleString()}자`
+              ? ` · 월 잔여 ${formatCount(policy.data.remainingMonthlyCharacters)}자`
               : ''}
             {policy.data.overDailyLimit ? ' · 일 한도 초과' : ''}
             {policy.data.overMonthlyLimit ? ' · 월 한도 초과' : ''}
@@ -468,7 +469,7 @@ function QuotaField({
         onChange={(e) => onChange(e.target.value)}
       />
       <span className="text-xs text-gray-500">
-        env 상한 {ceiling > 0 ? ceiling.toLocaleString() : '무제한(0)'} · 적용 {effective > 0 ? effective.toLocaleString() : '무제한(0)'}
+        env 상한 {ceiling > 0 ? formatCount(ceiling) : '무제한(0)'} · 적용 {effective > 0 ? formatCount(effective) : '무제한(0)'}
       </span>
     </label>
   )

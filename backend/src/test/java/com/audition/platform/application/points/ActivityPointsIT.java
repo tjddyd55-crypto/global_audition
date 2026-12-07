@@ -164,6 +164,20 @@ class ActivityPointsIT {
     }
 
     @Test
+    void signupGrantIsNotRepaidAfterDeletionAndResignupWithSameEmail() {
+        policies.updateSettings(new Settings(true,false,true,true,250));
+        UUID first=user("KR","APPLICANT");
+        String email=jdbc.queryForObject("SELECT email FROM users WHERE id=?",String.class,first);
+        transaction.executeWithoutResult(x->assertTrue(points.grantSignupPoints(first,null)));
+        jdbc.update("UPDATE users SET email=? WHERE id=?","deleted-"+first+"@deleted.invalid",first);
+        UUID again=user("KR","APPLICANT");
+        String local=email.substring(0,email.indexOf('@'));
+        jdbc.update("UPDATE users SET email=? WHERE id=?"," "+local.toUpperCase()+"+re@ACTIVITY.points.it ",again);
+        transaction.executeWithoutResult(x->assertFalse(points.grantSignupPoints(again,null)));
+        assertEquals(0,wallets.read(again).balance());
+    }
+
+    @Test
     void ineligibleBirthYearIsRejectedBeforePayment() {
         UUID member=user("KR","APPLICANT"), owner=user("KR","AGENCY");
         UUID audition=audition(owner);

@@ -447,7 +447,7 @@
     "prevRoundBlocked": "只有前一輪的透過者可以申請",
     "policyLoadFailed": "無法裝入申請費。 稍後再試 。",
     "roundApplyCta": "申請回合 {n}",
-    "ageIneligible": "你不符合本次試鏡的報名資格（{range}），無法報名。如出生日期有誤，請在個人資料中修改。",
+    "ageIneligible": "你不符合本次試鏡的報名資格（{range}），無法報名。出生日期無法自行修改。如有誤，請聯絡客服申請更正。",
     "ageRangeBirthYears": "{from}–{to}年出生",
     "ageRangeAges": "{min}–{max}足歲"
   },
@@ -1144,6 +1144,8 @@
     "ageYears": "{age} 年數",
     "openSubmittedVideo": "開啟已提交的影片",
     "processMode": "程序 {mode}",
+    "processModeSingle": "單輪評審",
+    "processModeMulti": "多輪評審",
     "currentRoundOf": "當前 {current} / {max} 回合",
     "roundN": "回合 {n}",
     "currentMark": "(當前)",

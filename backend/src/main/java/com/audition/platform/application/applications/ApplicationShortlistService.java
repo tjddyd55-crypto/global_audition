@@ -17,14 +17,19 @@ public class ApplicationShortlistService {
     private final JdbcTemplate jdbc;
     private final AuditionManageAccess access;
     public ApplicationShortlistService(JdbcTemplate jdbc, AuditionManageAccess access) { this.jdbc = jdbc; this.access = access; }
-    public record Saved(UUID applicationId, int roundNumber, UUID savedBy, Instant savedAt, String memo) {}
+    public record Saved(UUID applicationId, int roundNumber, UUID savedBy, Instant savedAt, String memo, String savedByName) {}
 
     public Map<UUID, Saved> list(UUID auditionId, int round) {
         Audition audition = access.requireManagedAudition(auditionId);
         checkRound(round);
         Map<UUID, Saved> result = new HashMap<>();
-        jdbc.query("SELECT application_id, round_number, saved_by, saved_at, memo FROM application_shortlists WHERE agency_user_id=? AND audition_id=? AND round_number=?",
-            rs -> { UUID id = rs.getObject(1, UUID.class); result.put(id, new Saved(id, rs.getInt(2), rs.getObject(3, UUID.class), rs.getTimestamp(4).toInstant(), rs.getString(5))); },
+        jdbc.query("""
+                SELECT s.application_id, s.round_number, s.saved_by, s.saved_at, s.memo,
+                       COALESCE(NULLIF(u.display_name,''), NULLIF(u.nickname,''), NULLIF(u.username,'')) AS saved_by_name
+                FROM application_shortlists s LEFT JOIN users u ON u.id = s.saved_by
+                WHERE s.agency_user_id=? AND s.audition_id=? AND s.round_number=?
+                """,
+            rs -> { UUID id = rs.getObject(1, UUID.class); result.put(id, new Saved(id, rs.getInt(2), rs.getObject(3, UUID.class), rs.getTimestamp(4).toInstant(), rs.getString(5), rs.getString(6))); },
             audition.getOwnerId(), auditionId, round);
         return result;
     }

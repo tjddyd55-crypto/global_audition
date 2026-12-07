@@ -88,9 +88,35 @@ public class PointsService {
     public boolean grantSignupPoints(UUID user, UUID actor) {
         long amount = policies.settingsForShare().auditionCost();
         if (amount <= 0) return false;
+        if (!claimSignupEmail(user)) return false;
         var wallet = wallets.lock(user);
         return wallets.post(user,wallet,amount,SIGNUP_GRANT,SIGNUP_GRANT,null,null,null,actor,null,
                 SIGNUP_GRANT_KEY,PointWallet.today());
+    }
+
+    /** 정규화 이메일(trim·소문자·+태그 제거) SHA-256. 원문은 저장하지 않는다. */
+    static String signupEmailHash(String email) {
+        if (email == null || email.isBlank()) return null;
+        String n = email.trim().toLowerCase(java.util.Locale.ROOT).replaceFirst("\\+[^@]*@", "@");
+        try {
+            byte[] d = java.security.MessageDigest.getInstance("SHA-256").digest(n.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            return java.util.HexFormat.of().formatHex(d);
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** 이 이메일로 이미 다른 계정이 받았으면 false. 같은 계정 재호출은 true(원장 dedup 이 멱등 처리). */
+    private boolean claimSignupEmail(UUID user) {
+        String email = jdbc.query("SELECT email FROM users WHERE id=?", (rs,n)->rs.getString(1), user)
+                .stream().findFirst().orElse(null);
+        String hash = signupEmailHash(email);
+        if (hash == null || email.endsWith("@deleted.invalid")) return false;
+        jdbc.update("INSERT INTO point_signup_grant_claims(email_hash,user_id) VALUES (?,?) ON CONFLICT (email_hash) DO NOTHING",
+                hash, user);
+        UUID owner = jdbc.query("SELECT user_id FROM point_signup_grant_claims WHERE email_hash=?",
+                (rs,n)->rs.getObject(1, UUID.class), hash).stream().findFirst().orElse(null);
+        return user.equals(owner);
     }
 
     @Transactional

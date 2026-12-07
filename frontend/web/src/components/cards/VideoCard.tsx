@@ -4,6 +4,7 @@ import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 import { DEFAULT_IMAGES } from '@/shared/constants/fallbacks'
 import { AUDITION_CARD, VIDEO_CARD } from '@/shared/design-tokens'
+import { formatCount } from '@/shared/money/currency'
 
 /** 목업·API 공통 카드 입력 (메인·목록 등에서 재사용) */
 export type VideoCardModel = {
@@ -120,7 +121,7 @@ export default function VideoCard({ video, compact = false }: VideoCardProps) {
         </h3>
 
         <p style={{ fontSize: VIDEO_CARD.metaFontSizePx, color: VIDEO_CARD.metaColor, margin: 0 }}>
-          {tVideo('statsLine', { views: views.toLocaleString(), likes: likes.toLocaleString() })}
+          {tVideo('statsLine', { views: formatCount(views), likes: formatCount(likes) })}
         </p>
       </div>
     </article>

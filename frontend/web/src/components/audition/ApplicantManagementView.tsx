@@ -90,7 +90,12 @@ export function ApplicantManagementView({
     listFilters,
   } = useApplicantManageFilters()
   const [savedOnly, setSavedOnly] = useState(false)
+  const [filtersOpen, setFiltersOpen] = useState(false)
+  useEffect(() => {
+    if (typeof window !== 'undefined' && window.matchMedia?.('(min-width: 1024px)').matches) setFiltersOpen(true)
+  }, [])
   const [nameFilter, setNameFilter] = useState('')
+  const activeFilterCount = [numberFilter, minAge, maxAge, nationalityFilter, statusFilter, nameFilter, hasSnsFilter === 'all' ? '' : hasSnsFilter].filter(Boolean).length
   const [sort, setSort] = useState<'NEWEST' | 'NUMBER' | 'NAME' | 'SCORE'>('NEWEST')
   const [page, setPage] = useState(0)
   const [selected, setSelected] = useState<string[]>([])
@@ -246,17 +251,17 @@ export function ApplicantManagementView({
         {shortlist.error ? <p role="alert" className="mt-1 text-sm text-red-600">{sc.loadError}</p> : null}
         <div className="mt-2" />
         <ApplicantStatsGrid stats={stats} />
-        <div className="my-3 flex flex-wrap gap-3">
-          <label className="text-sm">{sc.nameSearch}<input className="ml-2 rounded-lg border p-2" value={nameFilter} onChange={e => setNameFilter(e.target.value)} /></label>
+        {/* 좁은 화면에서는 검색·정렬·필터를 접어 목록이 먼저 보이게 한다. 넓은 화면은 펼친 채 시작. */}
+        <details data-testid="applicant-filters" open={filtersOpen} onToggle={(e) => setFiltersOpen((e.currentTarget as HTMLDetailsElement).open)} className="my-2 rounded-xl border bg-white">
+          <summary className="flex min-h-11 cursor-pointer select-none items-center justify-between px-3 text-sm font-semibold text-gray-900">
+            <span>{t('filter')}{activeFilterCount ? ` · ${activeFilterCount}` : ''}</span>
+            <span aria-hidden className="text-gray-400">{filtersOpen ? '▲' : '▼'}</span>
+          </summary>
+          <div className="flex flex-col gap-3 border-t px-3 py-3">
+        <div className="flex flex-wrap gap-3">
+          <label className="text-sm">{sc.nameSearch}<input autoComplete="off" type="search" className="ml-2 rounded-lg border p-2" value={nameFilter} onChange={e => setNameFilter(e.target.value)} /></label>
           <label className="text-sm">{sc.sort}<select className="ml-2 rounded-lg border p-2" value={sort} onChange={e => setSort(e.target.value as typeof sort)}><option value="NEWEST">{sc.newest}</option><option value="NUMBER">{sc.number}</option><option value="NAME">{sc.name}</option><option value="SCORE">{sc.score}</option></select></label>
         </div>
-        <div className="my-3 flex flex-wrap items-center gap-3 rounded-xl border bg-white p-3">
-          <label className="flex items-center gap-2 text-sm"><input type="checkbox" aria-label={sc.selectPage} checked={items.length > 0 && items.every(x => selected.includes(x.applicationId))} onChange={e => setSelected(e.target.checked ? items.map(x => x.applicationId) : [])} /> {sc.selectPage}</label>
-          <span className="text-sm">{sc.bulk} {selected.length}{sc.people}</span>
-          <button type="button" disabled={!selected.length || shortlist.pending || shortlist.error} className="rounded-lg border px-3 py-2 text-sm disabled:opacity-40" onClick={() => shortlist.change(selected, true)}>{sc.save}</button>
-          <button type="button" disabled={!selected.length || shortlist.pending || shortlist.error} className="rounded-lg border px-3 py-2 text-sm disabled:opacity-40" onClick={() => shortlist.change(selected, false)}>{sc.unsave}</button>
-        </div>
-
         <ApplicantManagementFilterPanel
           applicantNumber={numberFilter}
           onApplicantNumberChange={setNumberFilter}
@@ -271,6 +276,15 @@ export function ApplicantManagementView({
           onStatusChange={(next) => setStatusFilter(next)}
           onHasSnsChange={setHasSnsFilter}
         />
+          </div>
+        </details>
+        <div className="my-2 flex flex-wrap items-center gap-2 rounded-xl border bg-white px-3 py-2">
+          <label className="flex items-center gap-2 text-sm"><input type="checkbox" aria-label={sc.selectPage} checked={items.length > 0 && items.every(x => selected.includes(x.applicationId))} onChange={e => setSelected(e.target.checked ? items.map(x => x.applicationId) : [])} /> {sc.selectPage}</label>
+          <span className="text-sm">{sc.bulk} {selected.length}{sc.people}</span>
+          {selected.length ? <button type="button" disabled={!selected.length || shortlist.pending || shortlist.error} className="rounded-lg border px-3 py-2 text-sm disabled:opacity-40" onClick={() => shortlist.change(selected, true)}>{sc.save}</button> : null}
+          {selected.length ? <button type="button" disabled={!selected.length || shortlist.pending || shortlist.error} className="rounded-lg border px-3 py-2 text-sm disabled:opacity-40" onClick={() => shortlist.change(selected, false)}>{sc.unsave}</button> : null}
+        </div>
+
 
         <ApplicantCategoryFilterChips
           categories={categories}

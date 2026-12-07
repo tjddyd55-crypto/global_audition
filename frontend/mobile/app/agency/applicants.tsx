@@ -9,6 +9,7 @@ import { agencyBoardStatusLabel } from '../../src/domain/statusLabels'
 import { EmptyState, ErrorState } from '../../src/ui/EmptyState'
 import { Screen } from '../../src/ui/Screen'
 import { parseEntryNumber } from '../../../web/src/shared/audition/entryNumbers'
+import { recruitFieldLabels } from '../../../web/src/shared/audition/recruitFields'
 import { TextField } from '../../src/ui/TextField'
 import { StatusPill, toneForApplicationStatus } from '../../src/ui/StatusPill'
 import { colors, radius } from '../../src/theme/tokens'
@@ -101,7 +102,7 @@ export default function AgencyApplicantsScreen() {
           {item.applicantNumber ? <Text style={styles.number}>{agencyCopy(item.numberScopeRound ? 'agency.reviewNumber' : 'agency.receiptNumber', { n: item.applicantNumber, round: item.numberScopeRound ?? 0 })}</Text> : null}
           <Text style={styles.name}>{item.name || item.userName}</Text>
           <Text style={styles.meta}>
-            {item.category} · {agencyCopy('agency.ageRoundVotes', { age: item.age ?? '-', round: item.round, votes: item.voteCount })}
+            {[item.category ? (recruitFieldLabels([item.category], (k) => agencyCopy(`recruitField.${k}`))[0] || item.category) : '', agencyCopy('agency.ageRoundVotes', { age: item.age ?? '-', round: item.round, votes: item.voteCount })].filter(Boolean).join(' · ')}
           </Text>
         </Pressable>
       ))}
