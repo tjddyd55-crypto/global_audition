@@ -108,7 +108,10 @@ public class AuthService {
         user.setUpdatedAt(Instant.now());
         String local = extractLocalPart(email);
         user.setUsername(uniqueUsername(local));
-        user.setNickname(userNicknameService.prepareNicknameOrThrow(req.getNickname(), null));
+        // 로그인 아이디는 이메일 하나다. 닉네임을 따로 받지 않은 가입은 서버가 고유 닉네임을 만든다(프로필에서 변경 가능).
+        user.setNickname(req.getNickname() == null || req.getNickname().isBlank()
+                ? userNicknameService.generateSignupNickname("AGENCY".equals(requested) ? req.getCompanyName() : null)
+                : userNicknameService.prepareNicknameOrThrow(req.getNickname(), null));
         if (req.getName() != null && !req.getName().isBlank()) {
             user.setName(req.getName().trim());
         }

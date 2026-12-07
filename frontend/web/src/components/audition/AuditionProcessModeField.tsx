@@ -36,7 +36,7 @@ export function AuditionProcessModeField({
   locked?: boolean
 }) {
   return (
-    <fieldset className="mb-6 rounded-xl border border-gray-200 p-4" data-testid="process-mode-field" disabled={locked}>
+    <fieldset className="mb-6 border-t border-gray-200 pt-4 lg:rounded-xl lg:border lg:p-4" data-testid="process-mode-field" disabled={locked}>
       <legend className="px-1 text-sm font-semibold text-gray-900">{COPY.title}</legend>
       <div className="flex flex-col gap-2 sm:flex-row">
         {(['SINGLE', 'MULTI_ROUND'] as const).map((m) => {

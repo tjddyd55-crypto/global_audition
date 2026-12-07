@@ -12,7 +12,8 @@ type SignupInput = {
   inviteCode?: string
   email: string
   password: string
-  nickname: string
+  /** 선택. 비우면 서버가 만든다(로그인 아이디는 이메일). */
+  nickname?: string
   role: 'APPLICANT' | 'AGENCY'
   name?: string
   countryCode?: string

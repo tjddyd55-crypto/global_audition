@@ -79,7 +79,7 @@ export default function PcAuditionDetailApplyBar({
   const locale = useLocale()
   if (interactionsDisabled) {
     return (
-      <div className="sticky bottom-0 z-20 border-t bg-white/95 p-4 backdrop-blur">
+      <div className="mt-8 border-t border-neutral-200 pt-4 pb-[max(16px,env(safe-area-inset-bottom))]">
         <button type="button" disabled className={`${mainCtaClass} cursor-not-allowed`}>
           {tApply('previewApplyDisabled')}
         </button>
@@ -95,7 +95,7 @@ export default function PcAuditionDetailApplyBar({
     <div
       id="audition-detail-apply"
       tabIndex={-1}
-      className="fixed bottom-0 left-0 right-0 z-50 border-t border-neutral-200 bg-white p-3 pb-[max(12px,env(safe-area-inset-bottom))] outline-none"
+      className="mt-8 border-t border-neutral-200 pt-4 pb-[max(16px,env(safe-area-inset-bottom))] outline-none"
     >
       <div className="flex flex-col gap-2">
         {showApplySubmitCta && alreadyApplied ? (

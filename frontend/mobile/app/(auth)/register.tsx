@@ -41,7 +41,6 @@ export default function RegisterScreen() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
-  const [nickname, setNickname] = useState('')
   const [name, setName] = useState('')
   const [countryCode, setCountryCode] = useState('')
   const [companyName, setCompanyName] = useState('')
@@ -84,7 +83,6 @@ export default function RegisterScreen() {
           <RoleChip label={t('auth.applicant')} selected={role === 'APPLICANT'} onPress={() => changeRole('APPLICANT')} />
           <RoleChip label={t('auth.business')} selected={role === 'AGENCY'} onPress={() => changeRole('AGENCY')} />
         </View>
-        <SignupTextField label={t('auth.nickname')} value={nickname} onChangeText={setNickname} />
         <SignupTextField label={t('auth.email')} value={email} onChangeText={setEmail} keyboardType="email-address" />
         <SignupTextField label={t('auth.passwordMin6')} value={password} onChangeText={setPassword} secureTextEntry />
         <SignupTextField label={t('auth.confirmPassword')} value={confirmPassword} onChangeText={setConfirmPassword} secureTextEntry error={confirmPassword && password !== confirmPassword ? t('auth.passwordMismatch') : undefined} />
@@ -132,7 +130,6 @@ export default function RegisterScreen() {
                   inviteCode: parseInviteCode(invite),
                   email: email.trim(),
                   password,
-                  nickname: nickname.trim(),
                   name: name.trim() || undefined,
                   countryCode,
                   birthDate,
@@ -143,7 +140,6 @@ export default function RegisterScreen() {
             const draft = {
               email: email.trim(),
               password,
-              nickname: nickname.trim(),
               role,
               name: role === 'AGENCY' ? legalName.trim() || undefined : name.trim() || undefined,
               countryCode: role === 'AGENCY' ? countryCode.trim().toUpperCase() : applicant?.countryCode,

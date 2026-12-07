@@ -139,7 +139,7 @@ export default function MobileLoginPage() {
           <button
             type="submit"
             disabled={!submitGuard.hydrated || isLoading}
-            className="bg-primary-600 hover:bg-primary-700 w-full rounded-lg px-6 py-3 text-white disabled:opacity-50"
+            className="w-full rounded-lg bg-gradient-to-r from-violet-600 to-pink-500 px-6 py-3 font-semibold text-white hover:opacity-95 disabled:opacity-50"
           >
             {isLoading ? t('loggingIn') : t('loginButton')}
           </button>

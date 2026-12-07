@@ -39,6 +39,12 @@ describe('validateSignupDraft', () => {
     expect(validateSignupDraft(valid)).toBeNull()
   })
 
+  it('accepts signup without a nickname (email is the only login id)', () => {
+    const { nickname: _omit, ...withoutNickname } = valid
+    expect(validateSignupDraft(withoutNickname)).toBeNull()
+    expect(validateSignupDraft({ ...valid, nickname: '   ' })).toBeNull()
+  })
+
   it('rejects short password and reserved nickname', () => {
     expect(validateSignupDraft({ ...valid, password: '123' })).toMatch(/6자/)
     expect(validateSignupDraft({ ...valid, nickname: 'admin' })).toMatch(/사용할 수 없는/)

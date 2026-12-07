@@ -15,10 +15,14 @@ import {
  * 아이콘 슬롯과 라벨 슬롯을 분리한다.
  * 보이는 이름은 하나이고, 스크린 리더는 전체 번역을 읽는다.
  */
+/** 홈은 앱 이름, 나머지 탭은 그 탭 이름을 상단 헤더 제목으로 쓴다(화면 안에 같은 제목을 다시 그리지 않는다). */
+export const HOME_HEADER_TITLE = 'GLOBAL AUDITION'
+
 function tabOptions(route: NativeTabRoute, visible: string, accessible: string) {
   const { icon } = NATIVE_TAB_ITEMS[route]
   return {
     title: accessible,
+    headerTitle: route === 'index' ? HOME_HEADER_TITLE : visible,
     tabBarAccessibilityLabel: accessible,
     tabBarIcon: ({ color }: { color: string }) => <TabIcon icon={icon} color={color} />,
     tabBarLabel: ({ color }: { color: string }) => <TabLabel label={visible} color={color} />,
@@ -32,7 +36,6 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: true,
-        headerTitle: 'GLOBAL AUDITION',
         headerTitleAlign: 'left',
         headerTitleStyle: { fontWeight: '800', fontSize: 17, color: colors.text },
         headerRight: () => <LanguageMenu compact />,

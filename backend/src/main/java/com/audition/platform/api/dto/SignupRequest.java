@@ -26,8 +26,10 @@ public class SignupRequest {
     @Pattern(regexp = "APPLICANT|AGENCY")
     private String role;
 
-    /** 화면용 닉네임(필수). 상세 규칙은 {@link com.audition.platform.domain.user.NicknamePolicy}. */
-    @NotBlank
+    /**
+     * 화면용 닉네임(선택). 비우면 서버가 고유 닉네임을 만든다(로그인 아이디는 이메일).
+     * 보내면 {@link com.audition.platform.domain.user.NicknamePolicy} 규칙을 그대로 검사한다.
+     */
     @Size(min = 2, max = 20)
     @Pattern(regexp = "^[a-zA-Z0-9가-힣._]+$")
     private String nickname;
@@ -117,7 +119,8 @@ public class SignupRequest {
     }
 
     public void setNickname(String nickname) {
-        this.nickname = nickname;
+        // 빈 문자열은 '입력 안 함'으로 본다(서버가 닉네임을 만든다).
+        this.nickname = nickname == null || nickname.isBlank() ? null : nickname;
     }
 
     public String getName() {

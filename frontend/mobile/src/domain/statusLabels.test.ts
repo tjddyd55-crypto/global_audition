@@ -1,6 +1,8 @@
 import i18n from '../i18n'
 import { DEFAULT_LOCALE } from '../i18n/runtime'
 import {
+  accountRoleLabel,
+  countryNameLabel,
   agencyBoardStatusLabel,
   agencyConfirmMessage,
   applicationResultCopy,
@@ -60,5 +62,13 @@ describe('statusLabels — 백엔드 문자열만 매핑', () => {
   it('결과 문구는 차분하게 유지한다', () => {
     expect(applicationResultCopy('REJECTED')).toContain('다음 기회')
     expect(applicationResultCopy('ACCEPTED')).toContain('합격')
+  })
+
+  it('maps account roles and country codes to catalog labels', () => {
+    expect(accountRoleLabel('AGENCY')).toBe('기획사')
+    expect(accountRoleLabel('APPLICANT')).toBe('지망생')
+    expect(accountRoleLabel(undefined)).toBe('')
+    expect(countryNameLabel('KR')).not.toBe('KR')
+    expect(countryNameLabel('ZZ')).toBe('ZZ')
   })
 })

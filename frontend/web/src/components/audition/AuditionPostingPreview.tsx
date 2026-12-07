@@ -198,7 +198,7 @@ export function AuditionPostingPreview({ auditionId }: Props) {
             readOnly
           />
           <div className="border-t p-3">
-            <button type="button" disabled className="w-full rounded-lg bg-black py-4 text-white opacity-60">
+            <button type="button" disabled className="w-full rounded-lg bg-gradient-to-r from-violet-600 to-pink-500 py-4 text-white opacity-60">
               {t('previewApplyDisabled')}
             </button>
           </div>

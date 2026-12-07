@@ -4,6 +4,7 @@ import * as SecureStore from 'expo-secure-store'
 import { useTranslation } from 'react-i18next'
 import { colors, radius } from '../theme/tokens'
 import { Button } from './Button'
+import { strongSegments } from './strongSegments'
 
 const LAST_CODE_KEY = 'ga.lastRecoveryCodeCopy'
 
@@ -20,7 +21,11 @@ export function RecoveryCodeNotice({ recoveryCode, onAcknowledged }: Props) {
   return (
     <View style={styles.box}>
       <Text style={styles.title}>{t('auth.recoverySaveTitle')}</Text>
-      <Text style={styles.body}>{t('auth.recoverySaveBody')}</Text>
+      <Text style={styles.body}>
+        {strongSegments(t('auth.recoverySaveBody')).map((part, index) => (
+          <Text key={index} style={part.strong ? styles.strong : undefined}>{part.text}</Text>
+        ))}
+      </Text>
       <Text selectable style={styles.code}>
         {recoveryCode}
       </Text>
@@ -50,6 +55,7 @@ const styles = StyleSheet.create({
   box: { gap: 12 },
   title: { fontSize: 20, fontWeight: '800', color: colors.text },
   body: { fontSize: 14, lineHeight: 22, color: colors.muted },
+  strong: { fontWeight: '800', color: colors.text },
   code: {
     textAlign: 'center',
     fontSize: 20,

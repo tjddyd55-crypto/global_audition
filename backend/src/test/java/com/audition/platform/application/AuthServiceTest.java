@@ -135,6 +135,34 @@ class AuthServiceTest {
         assertEquals("agency@example.com", res.getEmail());
     }
 
+    @Test
+    void signupWithoutNicknameUsesEmailAsOnlyIdAndServerGeneratedNickname() {
+        SignupRequest req = new SignupRequest();
+        req.setEmail("agency2@example.com");
+        req.setPassword("secret1");
+        req.setRole("AGENCY");
+        req.setNickname("  ");
+        req.setLegalName("QA Entity");
+        req.setCompanyName("GLOBAL TEST AGENCY");
+        req.setBusinessRegistrationNumber("123-45-67890");
+        req.setRepresentativeName("Hong Gildong");
+        req.setBusinessCity("Seoul");
+        req.setCountryCode("KR");
+        req.setAgreeTerms(true);
+        req.setAgreePrivacyCollection(true);
+        when(userRepository.existsByEmail("agency2@example.com")).thenReturn(false);
+        when(userNicknameService.generateSignupNickname("GLOBAL TEST AGENCY")).thenReturn("GLOBALTESTAGEN");
+        when(authRecoveryService.issueNewCode(any(User.class))).thenReturn("CODE-2345-WXYZ");
+
+        authService.signup(req);
+
+        verify(userNicknameService, never()).prepareNicknameOrThrow(any(), any());
+        org.mockito.ArgumentCaptor<User> saved = org.mockito.ArgumentCaptor.forClass(User.class);
+        verify(userRepository).save(saved.capture());
+        assertEquals("GLOBALTESTAGEN", saved.getValue().getNickname());
+        assertEquals("agency2@example.com", saved.getValue().getEmail());
+    }
+
     private static void agreeAll(SignupRequest req) {
         req.setAgreeTerms(true);
         req.setAgreePrivacyCollection(true);

@@ -39,12 +39,15 @@ export default function MobileAuditionApplyBar({
   const usd = formatUsdAmount(resolveApplicationFeeUsd(gate.applyPolicySnapshot), locale)
   const credits = formatCreditsCount(resolveApplicationFeeCredits(gate.applyPolicySnapshot), locale)
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-50 border-t bg-white p-3 pb-[max(12px,env(safe-area-inset-bottom))]">
+    <div
+      data-testid="audition-apply-inline"
+      className="mt-6 border-t border-neutral-200 px-4 pt-4 pb-[max(16px,env(safe-area-inset-bottom))]"
+    >
       {alreadyApplied ? (
         <button
           type="button"
           disabled
-          className="w-full rounded-xl bg-black py-3.5 text-base font-semibold text-white opacity-60"
+          className="w-full rounded-xl bg-gradient-to-r from-violet-600 to-pink-500 py-3.5 text-base font-semibold text-white opacity-60"
           title={tDetail('alreadyAppliedHere')}
         >
           {tDetail('alreadyAppliedShort')}
@@ -53,7 +56,7 @@ export default function MobileAuditionApplyBar({
         <button
           type="button"
           disabled
-          className="w-full rounded-xl bg-black py-3.5 text-base font-semibold text-white opacity-60"
+          className="w-full rounded-xl bg-gradient-to-r from-violet-600 to-pink-500 py-3.5 text-base font-semibold text-white opacity-60"
           title={applyBlockedDisplayMessage(
             audition.applyBlockedCode,
             tApply('prevRoundBlocked'),
@@ -65,7 +68,7 @@ export default function MobileAuditionApplyBar({
       ) : (
         <Link
           href={`/auditions/${auditionId}/apply`}
-          className="flex w-full items-center justify-center rounded-xl bg-black py-3.5 text-base font-semibold text-white no-underline"
+          className="flex w-full items-center justify-center rounded-xl bg-gradient-to-r from-violet-600 to-pink-500 py-3.5 text-base font-semibold text-white no-underline"
         >
           {tDetail('applyNow')}
         </Link>

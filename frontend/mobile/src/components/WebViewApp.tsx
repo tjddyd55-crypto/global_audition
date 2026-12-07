@@ -8,7 +8,7 @@ import {
   Text,
   View,
 } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
+import { SafeAreaView, type Edge } from 'react-native-safe-area-context'
 import { StatusBar } from 'expo-status-bar'
 import type { WebView as WebViewType } from 'react-native-webview'
 import { WebView } from 'react-native-webview'
@@ -20,10 +20,18 @@ import type {
 import { WEB_URL, isInternalUrl } from '../config/env'
 import { SHELL_BUILD_TAG } from '../config/shellBuild'
 import { OfflineScreen } from './OfflineScreen'
+import { buildWebSessionBootstrap, type WebSession } from './webSessionBootstrap'
 
 type Props = {
   /** 웹 전용 화면으로 바로 열 경로. 예: /ko/my/auditions */
   initialPath?: string
+  /**
+   * 앱 로그인 세션. 넘기면 웹 저장소에 같은 세션을 심어 웹 화면에서 다시 로그인하지 않는다.
+   * null 이면 웹에 남은 세션을 지운다. undefined 면 웹 저장소를 건드리지 않는다(전체 화면 셸).
+   */
+  session?: WebSession | null
+  /** 네이티브 헤더 아래에 끼울 때는 위쪽 안전 영역을 헤더가 이미 처리하므로 ['bottom'] 만 준다. */
+  safeAreaEdges?: Edge[]
 }
 
 function resolveStartUrl(initialPath?: string): string {
@@ -48,10 +56,17 @@ function resolveStartUrl(initialPath?: string): string {
  * - 앱 컨텍스트 식별: UserAgent에 GlobalAuditionApp 마커를 주입해 웹에서 PWA 설치
  *   프롬프트처럼 앱 환경과 충돌하는 UI를 숨길 수 있게 한다.
  */
-export function WebViewApp({ initialPath }: Props = {}) {
+const DEFAULT_EDGES: Edge[] = ['top', 'bottom']
+
+export function WebViewApp({ initialPath, session, safeAreaEdges = DEFAULT_EDGES }: Props = {}) {
   const webviewRef = useRef<WebViewType>(null)
   const [canGoBack, setCanGoBack] = useState(false)
   const [loadError, setLoadError] = useState(false)
+
+  const sessionBootstrap = useMemo(
+    () => (session === undefined ? undefined : buildWebSessionBootstrap(session, WEB_URL)),
+    [session],
+  )
 
   const userAgentSuffix = useMemo(
     () => `GlobalAuditionApp/1.0 (${Platform.OS})`,
@@ -95,7 +110,7 @@ export function WebViewApp({ initialPath }: Props = {}) {
 
   if (loadError) {
     return (
-      <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
+      <SafeAreaView style={styles.root} edges={safeAreaEdges}>
         <StatusBar style="dark" />
         <OfflineScreen onRetry={handleRetry} />
       </SafeAreaView>
@@ -103,13 +118,15 @@ export function WebViewApp({ initialPath }: Props = {}) {
   }
 
   return (
-    <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.root} edges={safeAreaEdges}>
       <StatusBar style="dark" />
       <WebView
         ref={webviewRef}
         source={{ uri: resolveStartUrl(initialPath) }}
         originWhitelist={['http://*', 'https://*']}
         applicationNameForUserAgent={userAgentSuffix}
+        injectedJavaScriptBeforeContentLoaded={sessionBootstrap}
+        injectedJavaScriptForMainFrameOnly
         onNavigationStateChange={handleNavChange}
         onShouldStartLoadWithRequest={handleShouldStart}
         onError={() => setLoadError(true)}

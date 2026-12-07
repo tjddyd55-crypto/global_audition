@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useRouter } from 'expo-router'
 import { useEffect, useState } from 'react'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { StyleSheet, Text, View } from 'react-native'
 import { COUNTRY_CODES, timezones } from '../../../web/src/shared/utils/countries'
 import { authApi, isAgencyRole, profileApi } from '../../src/api/endpoints'
 import { pointsApi } from '../../src/api/points'
@@ -11,13 +11,13 @@ import { useAuth } from '../../src/auth/AuthProvider'
 import { Button } from '../../src/ui/Button'
 import { Screen } from '../../src/ui/Screen'
 import { TextField } from '../../src/ui/TextField'
-import { persistLocale } from '../../src/i18n/LocaleProvider'
-import { PUBLIC_SELECTOR } from '../../src/i18n/runtime'
+import { SelectField } from '../../src/ui/SelectField'
+import { accountRoleLabel } from '../../src/domain/statusLabels'
 import { colors, radius } from '../../src/theme/tokens'
 import { useTranslation } from 'react-i18next'
 
 export default function ProfileScreen() {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const router = useRouter()
   const { isAuthenticated, ready, session, logout } = useAuth()
   const query = useQuery({ queryKey: queryKeys.profile, queryFn: profileApi.get, enabled: isAuthenticated })
@@ -50,7 +50,6 @@ export default function ProfileScreen() {
     return (
       <Screen topInset={false}>
         <View style={styles.guestActions}>
-          <Text style={styles.heading}>{t('profile.title')}</Text>
           <Button label={t('common.login')} onPress={() => router.push('/(auth)/login')} />
           <Button label={t('common.register')} variant="secondary" onPress={() => router.push('/(auth)/register')} />
         </View>
@@ -60,52 +59,32 @@ export default function ProfileScreen() {
 
   return (
     <Screen topInset={false} loading={query.isLoading}>
-      <Text style={styles.heading}>{t('profile.title')}</Text>
       {points.data ? <View style={styles.langRow}>
         <Text style={styles.meta}>{t('points.credit')} {points.data.creditBalance} C</Text>
         <Button variant="secondary" label={t('points.balance') + ' ' + points.data.pointBalance + ' P'} onPress={() => router.push('/points')} />
       </View> : null}
-      <View style={styles.langRow}>
-        <Text style={styles.meta}>{t('profile.language')}</Text>
-        <View style={styles.langBtns}>
-          {PUBLIC_SELECTOR.map((code) => (
-            <Button
-              key={code}
-              label={t(`locale.${code}`)}
-              variant={i18n.language === code ? 'primary' : 'secondary'}
-              onPress={() => void persistLocale(code)}
-            />
-          ))}
-        </View>
-      </View>
       <Text style={styles.meta}>{session?.email}</Text>
-      <Text style={styles.role}>{session?.role}</Text>
+      <Text style={styles.role}>{accountRoleLabel(session?.role)}</Text>
 
       <View style={styles.card}>
         <TextField label={t('profile.name')} value={name} onChangeText={setName} autoCapitalize="words" />
         <TextField label={t('profile.nickname')} value={nickname} onChangeText={setNickname} />
-        <Text style={styles.meta}>{t('profile.residenceCountry')}</Text>
-        <View style={styles.langBtns}>
-          <Pressable onPress={() => setCountryCode('')} accessibilityRole="button">
-            <Text style={countryCode === '' ? styles.picked : styles.meta}>{t('nationality.unspecified')}</Text>
-          </Pressable>
-          {COUNTRY_CODES.map((code) => (
-            <Pressable key={code} onPress={() => setCountryCode(code)} accessibilityRole="button">
-              <Text style={countryCode === code ? styles.picked : styles.meta}>{t(`countries.${code}`)}</Text>
-            </Pressable>
-          ))}
-        </View>
-        <Text style={styles.meta}>{t('profile.timezone')}</Text>
-        <View style={styles.langBtns}>
-          <Pressable onPress={() => setTimezone('')} accessibilityRole="button">
-            <Text style={timezone === '' ? styles.picked : styles.meta}>{t('register.selectTimezone')}</Text>
-          </Pressable>
-          {timezones.map((zone) => (
-            <Pressable key={zone.value} onPress={() => setTimezone(zone.value)} accessibilityRole="button">
-              <Text style={timezone === zone.value ? styles.picked : styles.meta}>{zone.label}</Text>
-            </Pressable>
-          ))}
-        </View>
+        <SelectField
+          testID="profile-country-select"
+          label={t('profile.residenceCountry')}
+          value={countryCode}
+          onChange={setCountryCode}
+          placeholder={t('nationality.unspecified')}
+          options={COUNTRY_CODES.map((code) => ({ value: code, label: t(`countries.${code}`) }))}
+        />
+        <SelectField
+          testID="profile-timezone-select"
+          label={t('profile.timezone')}
+          value={timezone}
+          onChange={setTimezone}
+          placeholder={t('register.selectTimezone')}
+          options={timezones.map((zone) => ({ value: zone.value, label: zone.label }))}
+        />
         <TextField label={t('profile.intro')} value={intro} onChangeText={setIntro} multiline />
         <TextField label={t('studio.career')} value={career} onChangeText={setCareer} multiline />
         <TextField label={t('studio.specialties')} value={specialties} onChangeText={setSpecialties} multiline />
@@ -208,9 +187,7 @@ export default function ProfileScreen() {
 
 const styles = StyleSheet.create({
   guestActions: { gap: 8 },
-  heading: { fontSize: 22, fontWeight: '800', color: colors.text },
   meta: { color: colors.muted, marginTop: 4 },
-  picked: { color: colors.purple, fontWeight: '700', marginTop: 4 },
   role: { color: colors.purple, fontWeight: '700', marginBottom: 16, marginTop: 4 },
   card: {
     backgroundColor: colors.surface,
@@ -222,5 +199,4 @@ const styles = StyleSheet.create({
   },
   links: { marginTop: 20, gap: 10 },
   langRow: { marginBottom: 16, gap: 8 },
-  langBtns: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
 })
