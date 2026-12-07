@@ -380,7 +380,7 @@
     "videoHint": "YouTube 또는 공개 영상 URL",
     "loginRequired": "지원하려면 로그인이 필요합니다.",
     "failed": "지원에 실패했습니다.",
-    "urlOnlyHint": "백엔드는 영상 파일 업로드가 아니라 YouTube/TikTok/Instagram URL을 받습니다.",
+    "urlOnlyHint": "YouTube·TikTok·Instagram 영상 링크를 붙여 넣어 주세요.",
     "creditConfirm": "지원 시 {usd} ({credits} 크레딧)이 차감됩니다. 보유 {balance}. 계속할까요?",
     "creditMeta": "{usd} ({credits} 크레딧) · 보유 {balance}",
     "previewApplyDisabled": "미리보기에서는 지원할 수 없습니다",
@@ -446,7 +446,10 @@
     "photoUrlN": "사진 URL {n}",
     "prevRoundBlocked": "이전 라운드 합격자만 지원 가능합니다",
     "policyLoadFailed": "지원 비용 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.",
-    "roundApplyCta": "{n}차 지원하기"
+    "roundApplyCta": "{n}차 지원하기",
+    "ageIneligible": "이 오디션의 지원 자격({range})에 해당하지 않아 지원할 수 없어요. 생년월일이 잘못됐다면 프로필에서 수정해 주세요.",
+    "ageRangeBirthYears": "{from}~{to}년생",
+    "ageRangeAges": "만 {min}~{max}세"
   },
   "myApplications": {
     "title": "내 지원",
@@ -1074,7 +1077,9 @@
     "cancelClosePreview": "닫기",
     "cancelDone": "오디션이 취소되었고 반환이 처리되었습니다.",
     "cancelFailed": "오디션 취소에 실패했습니다.",
-    "cancelAlready": "이 오디션은 이미 취소되었습니다."
+    "cancelAlready": "이 오디션은 이미 취소되었습니다.",
+    "manageFull": "★ 관심·메모·상태 관리",
+    "manageFullHint": "별표·내부 메모·합격/불합격 상태를 한 화면에서 관리합니다."
   },
   "errors": {
     "BILIBILI_SHORT_LINK_UNAVAILABLE": "단축 링크를 확인하지 못했습니다. Bilibili 원본 영상 주소를 입력해 주세요.",
@@ -1715,12 +1720,12 @@
     "channelHint": "커버, 채널 소개, 공개할 프로필 항목만 다룹니다. 프로필 내용을 다시 입력하지 않습니다.",
     "cover": "커버 이미지 URL",
     "channelIntro": "채널 소개",
-    "public": "공개 읽기 API에 이 채널을 공개",
+    "public": "채널 공개",
     "shownFields": "공개할 프로필 항목",
     "referenced": "프로필 값",
     "emptyReference": "프로필에 아직 없습니다.",
     "featured": "대표 영상",
-    "contentHint": "채널 영상입니다. 공개 범위에 따라 공개 읽기 API가 영상을 내려줍니다.",
+    "contentHint": "채널에 올린 영상입니다. 공개 범위에 따라 다른 사람에게 보입니다.",
     "addVideo": "영상 추가",
     "title": "제목",
     "videoUrl": "영상 URL",
@@ -1763,7 +1768,7 @@
     "profileImage": "프로필 이미지",
     "sns": "SNS",
     "snsHint": "한 줄에 하나: 플랫폼 URL.",
-    "legacyPublic": "선택을 저장하기 전에는 공개 읽기 API가 기존에 보여 주던 프로필 항목을 유지합니다.",
+    "legacyPublic": "공개 항목을 저장하기 전까지는 기존에 공개되던 프로필 항목이 그대로 보입니다.",
     "views": "조회수",
     "subscribers": "구독자",
     "unreadCount": "미읽음 {count}",
@@ -2277,7 +2282,8 @@
     "refunded": "포인트 반환",
     "granted": "관리자 지급",
     "deducted": "관리자 차감",
-    "revoked": "보상 회수"
+    "revoked": "보상 회수",
+    "welcome": "가입 축하 포인트"
   },
   "accountDeletion": {
     "title": "회원 탈퇴",

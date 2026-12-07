@@ -23,6 +23,7 @@ import { StickyCta } from '../../../src/ui/StickyCta'
 import { TextField } from '../../../src/ui/TextField'
 import { colors, radius } from '../../../src/theme/tokens'
 import { useTranslation } from 'react-i18next'
+import { AGE_NOT_ELIGIBLE, eligibilityRangeText, isIneligible, useApplyEligibility } from '../../../src/features/apply/applyEligibility'
 
 export default function ApplyScreen() {
   const { t } = useTranslation()
@@ -52,6 +53,7 @@ export default function ApplyScreen() {
   const [loading, setLoading] = useState(false)
   const [filled, setFilled] = useState(false)
   const [confirmOpen, setConfirmOpen] = useState(false)
+  const eligibility = useApplyEligibility(id ? String(id) : undefined, isAuthenticated)
 
   useEffect(() => {
     if (!profileQuery.data || filled) return
@@ -77,7 +79,14 @@ export default function ApplyScreen() {
   const choosing = !!quote && (quote.pointAllowed || method !== null)
   const pointShortfall = quote ? Math.max(0, quote.pointCost-quote.pointBalance) : 0
   const insufficient = creditMode && balance < credits && method !== 'POINT'
-  const cannotSubmit = points.isLoading || choosing && (method===null || method==='POINT' && (!quote.pointAllowed || pointShortfall>0))
+  // 프로필 생년월일 기준으로 자격 밖이면 지원 정보를 입력하기 전에 막는다(지원서에서 생년월일을 바꾸면 서버가 다시 판단).
+  const ageBlocked = isIneligible(eligibility.data) && birthDate.trim() === (profileQuery.data?.birthDate ?? '').trim()
+  const cannotSubmit = ageBlocked || points.isLoading || choosing && (method===null || method==='POINT' && (!quote.pointAllowed || pointShortfall>0))
+
+  // 가입 축하 포인트 등 포인트로 한 번 지원할 수 있으면 포인트를 먼저 고른다(크레딧으로 바꿀 수 있음).
+  useEffect(() => {
+    if (method === null && quote?.pointAllowed && quote.pointBalance >= quote.pointCost) selectMethod('POINT')
+  }, [method, quote])
 
   const submit = async () => {
     setError(null)
@@ -117,6 +126,8 @@ export default function ApplyScreen() {
               shortfall: short.shortfallCredits,
             }),
           )
+        } else if (err.status === 403 && JSON.stringify(err.body ?? '').includes(AGE_NOT_ELIGIBLE)) {
+          setError(t('apply.ageIneligible', { range: eligibilityRangeText(eligibility.data, t) }))
         } else if (err.status === 403) {
           setError(t('uploader.forbidden'))
         } else if (err.status === 409 && method === 'POINT') {
@@ -174,6 +185,11 @@ export default function ApplyScreen() {
         onConfirm={() => void submit()}
       />
       <KeyboardAvoidingView behavior="padding" style={styles.form}>
+        {ageBlocked ? (
+          <View style={styles.warn} testID="apply-age-ineligible">
+            <Text style={styles.warnText}>{t('apply.ageIneligible', { range: eligibilityRangeText(eligibility.data, t) })}</Text>
+          </View>
+        ) : null}
         <Text style={styles.lead}>{t('apply.urlOnlyHint')}</Text>
         {choosing && quote ? <View style={styles.warn}>
           <Text style={styles.label}>{t('points.choose')}</Text>

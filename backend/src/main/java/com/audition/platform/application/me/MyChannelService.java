@@ -155,7 +155,8 @@ public class MyChannelService {
         String[] shown = user.getChannelShownFields();
         r.setSelectionCustomized(shown != null);
         r.setShownFields(shown == null ? List.of() : Arrays.asList(shown));
-        r.setResidenceCountry(user.getResidenceCountry());
+        // 편집 화면: 채널 거주 국가를 아직 고르지 않았으면 프로필 거주 국가(country_code)를 기본값으로 보여 준다(저장 시 반영).
+        r.setResidenceCountry(user.getResidenceCountry() != null ? user.getResidenceCountry() : user.getCountryCode());
         r.setLanguages(user.getLanguages() == null ? List.of() : Arrays.asList(user.getLanguages()));
         r.setTalents(trimToNull(user.getTalents()));
         r.setTalentSearchVisible(user.isTalentSearchVisible());

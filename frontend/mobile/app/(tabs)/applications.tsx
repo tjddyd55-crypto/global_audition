@@ -31,7 +31,6 @@ export default function MyApplicationsScreen() {
 
   return (
     <Screen topInset={false} loading={query.isLoading} refreshing={query.isFetching} onRefresh={() => void query.refetch()}>
-      <Text style={styles.heading}>{t('myApplications.title')}</Text>
       {query.isError ? <ErrorState message={t('myApplications.loadFailed')} onRetry={() => void query.refetch()} /> : null}
       {(query.data ?? []).map((item) => (
         <Pressable
@@ -68,7 +67,6 @@ export default function MyApplicationsScreen() {
 }
 
 const styles = StyleSheet.create({
-  heading: { fontSize: 22, fontWeight: '800', marginBottom: 16, color: colors.text },
   card: {
     backgroundColor: colors.surface,
     borderWidth: 1,

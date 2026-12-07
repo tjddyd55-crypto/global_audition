@@ -380,7 +380,7 @@
     "videoHint": "YouTube 或 公共视频 URL",
     "loginRequired": "请先登录再申请。",
     "failed": "提交申请失败。",
-    "urlOnlyHint": "服务器接受一个YouTube,TikTok,或Instagram URL——而不是本地文件上传.",
+    "urlOnlyHint": "请粘贴 YouTube、TikTok 或 Instagram 视频链接。",
     "creditConfirm": "申请费用为 {usd}（{credits} 付费点数），当前余额为 {balance}。要继续吗？",
     "creditMeta": "{usd}（{credits} 付费点数），当前余额 {balance}",
     "previewApplyDisabled": "预览中已禁用应用",
@@ -446,7 +446,10 @@
     "photoUrlN": "图片 URL {n}",
     "prevRoundBlocked": "只有前一轮的通过者可以申请",
     "policyLoadFailed": "无法装入申请费。 稍后再试 。",
-    "roundApplyCta": "申请回合 {n}"
+    "roundApplyCta": "申请回合 {n}",
+    "ageIneligible": "你不符合本次试镜的报名资格（{range}），无法报名。如出生日期有误，请在个人资料中修改。",
+    "ageRangeBirthYears": "{from}–{to}年出生",
+    "ageRangeAges": "{min}–{max}周岁"
   },
   "myApplications": {
     "title": "我的申请",
@@ -1074,7 +1077,9 @@
     "cancelClosePreview": "Close",
     "cancelDone": "Audition cancelled and refunds processed.",
     "cancelFailed": "Failed to cancel audition.",
-    "cancelAlready": "This audition is already cancelled."
+    "cancelAlready": "This audition is already cancelled.",
+    "manageFull": "★ 关注·备注·状态管理",
+    "manageFullHint": "在一个页面中管理星标、内部备注和通过/未通过状态。"
   },
   "errors": {
     "BILIBILI_SHORT_LINK_UNAVAILABLE": "无法解析短链接，请输入 Bilibili 原视频链接。",
@@ -1715,12 +1720,12 @@
     "channelHint": "封面、 频道介绍以及要显示的配置字段。 配置文件文本不会再次被键入 。",
     "cover": "封面图像 URL",
     "channelIntro": "频道介绍",
-    "public": "在公众上发布此频道读取 API",
+    "public": "公开频道",
     "shownFields": "要公布的配置字段",
     "referenced": "从你的资料",
     "emptyReference": "没有填写在您的档案中。",
     "featured": "专用视频",
-    "contentHint": "频道视频 可见度决定公众阅读API可以返回什么.",
+    "contentHint": "频道中的视频。根据公开范围对他人显示。",
     "addVideo": "添加视频",
     "title": "标题",
     "videoUrl": "视频 URL",
@@ -1763,7 +1768,7 @@
     "profileImage": "配置图像",
     "sns": "社会联系",
     "snsHint": "每行一个链接:PLATFORM URL.",
-    "legacyPublic": "在您保存一个选择之前, 公众会读取 API 保留它已经显示的配置字段 。",
+    "legacyPublic": "保存选择之前，原先公开的资料项目将继续显示。",
     "views": "视图",
     "subscribers": "订阅者",
     "unreadCount": "未读 {count}",
@@ -2277,7 +2282,8 @@
     "refunded": "退还积分",
     "granted": "管理员发放",
     "deducted": "管理员扣除",
-    "revoked": "收回奖励"
+    "revoked": "收回奖励",
+    "welcome": "注册欢迎积分"
   },
   "accountDeletion": {
     "title": "注销账号",

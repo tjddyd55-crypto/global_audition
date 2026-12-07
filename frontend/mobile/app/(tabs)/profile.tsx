@@ -31,6 +31,8 @@ export default function ProfileScreen() {
   const [activity, setActivity] = useState('')
   const [specialties, setSpecialties] = useState('')
   const [saving, setSaving] = useState(false)
+  const [gender, setGender] = useState('')
+  const [saveNote, setSaveNote] = useState<{ ok: boolean; text: string } | null>(null)
   const [recoveryNote, setRecoveryNote] = useState<string | null>(null)
   const [issuedCode, setIssuedCode] = useState<string | null>(null)
 
@@ -44,6 +46,7 @@ export default function ProfileScreen() {
     setCareer(query.data.careerText ?? '')
     setActivity((query.data.activityFields ?? []).join('\n'))
     setSpecialties((query.data.categories ?? []).join('\n'))
+    setGender((query.data.gender ?? '').toUpperCase())
   }, [query.data])
 
   if (ready && !isAuthenticated) {
@@ -89,13 +92,26 @@ export default function ProfileScreen() {
         <TextField label={t('studio.career')} value={career} onChangeText={setCareer} multiline />
         <TextField label={t('studio.specialties')} value={specialties} onChangeText={setSpecialties} multiline />
         <TextField label={t('studio.activity')} value={activity} onChangeText={setActivity} multiline />
+        {session?.role === 'APPLICANT' ? (
+          <SelectField
+            testID="profile-gender-select"
+            label={t('register.gender')}
+            value={gender}
+            onChange={setGender}
+            placeholder={t('register.pickGender')}
+            options={[{ value: 'MALE', label: t('register.male') }, { value: 'FEMALE', label: t('register.female') }]}
+          />
+        ) : null}
+        {saveNote ? <Text testID="profile-save-note" style={saveNote.ok ? styles.saved : styles.saveError}>{saveNote.text}</Text> : null}
         <Button
           label={t('profile.save')}
           loading={saving}
           onPress={async () => {
             setSaving(true)
+            setSaveNote(null)
             try {
               await profileApi.patch({
+                ...(gender ? { gender } : {}),
                 name,
                 nickname,
                 countryCode,
@@ -113,6 +129,9 @@ export default function ProfileScreen() {
                   .filter((line) => line.length > 0),
               })
               await query.refetch()
+              setSaveNote({ ok: true, text: t('studio.saved') })
+            } catch (err) {
+              setSaveNote({ ok: false, text: err instanceof ApiError && err.message ? err.message : t('studio.saveFailed') })
             } finally {
               setSaving(false)
             }
@@ -188,6 +207,8 @@ export default function ProfileScreen() {
 const styles = StyleSheet.create({
   guestActions: { gap: 8 },
   meta: { color: colors.muted, marginTop: 4 },
+  saved: { color: colors.purple, fontWeight: '700', marginTop: 4 },
+  saveError: { color: colors.dangerText, marginTop: 4 },
   role: { color: colors.purple, fontWeight: '700', marginBottom: 16, marginTop: 4 },
   card: {
     backgroundColor: colors.surface,

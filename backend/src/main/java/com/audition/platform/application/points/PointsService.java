@@ -22,6 +22,8 @@ import java.util.UUID;
 
 @Service
 public class PointsService {
+    public static final String SIGNUP_GRANT = "SIGNUP_GRANT";
+    static final String SIGNUP_GRANT_KEY = "signup-grant";
     private final JdbcTemplate jdbc;
     private final PointPolicies policies;
     private final PointWallet wallets;
@@ -76,6 +78,27 @@ public class PointsService {
         var wallet = wallets.lock(user);
         wallets.post(user,wallet,-settings.auditionCost(),"AUDITION_APPLY","AUDITION_APPLY",null,null,null,
                 null,application,"audition:"+application,PointWallet.today());
+    }
+
+    /**
+     * 신규 회원 가입 축하 포인트: 오디션 1회 지원 비용만큼, 회원당 1회. 구매 불가·현금 전환 불가 포인트 원장에만 기록한다.
+     * 가입 경로와 운영자 수동 지급이 같은 경로를 쓴다. 이미 받은 회원이면 아무것도 하지 않는다.
+     */
+    @Transactional
+    public boolean grantSignupPoints(UUID user, UUID actor) {
+        long amount = policies.settingsForShare().auditionCost();
+        if (amount <= 0) return false;
+        var wallet = wallets.lock(user);
+        return wallets.post(user,wallet,amount,SIGNUP_GRANT,SIGNUP_GRANT,null,null,null,actor,null,
+                SIGNUP_GRANT_KEY,PointWallet.today());
+    }
+
+    @Transactional
+    public Member adminGrantSignupPoints(UUID user) {
+        SuperAdminAuthHelper.requireSuperAdmin();
+        if (user == null) PointPolicies.invalid("POINT_MEMBER_REQUIRED");
+        grantSignupPoints(user, SecurityUtils.getCurrentUserId());
+        return member(user);
     }
 
     public Member member(UUID id) {
@@ -154,7 +177,7 @@ public class PointsService {
         SuperAdminAuthHelper.requireSuperAdmin();
         var summary = jdbc.queryForMap("""
                 SELECT (SELECT COUNT(*) FROM applications) AS total_applications,
-                    COALESCE(SUM(amount) FILTER (WHERE kind IN ('EARN','ADMIN_GRANT')),0) AS earned,
+                    COALESCE(SUM(amount) FILTER (WHERE kind IN ('EARN','ADMIN_GRANT','SIGNUP_GRANT')),0) AS earned,
                     COALESCE(SUM(-amount) FILTER (WHERE kind='AUDITION_APPLY'),0) AS used,
                     (SELECT COALESCE(SUM(balance),0) FROM point_wallets) AS held,
                     COUNT(*) FILTER (WHERE kind='AUDITION_APPLY') AS point_applications,

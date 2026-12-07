@@ -29,6 +29,16 @@ public class MeProfileResponse {
     private String countryCode;
     /** IANA 시간대. UI 언어와 무관하다. */
     private String timezone;
+    /** MALE | FEMALE | 기타 허용 코드. 가입 시 받은 값을 프로필에서 확인·수정한다. */
+    private String gender;
+
+    public String getGender() {
+        return gender;
+    }
+
+    public void setGender(String gender) {
+        this.gender = gender;
+    }
 
     public String getId() {
         return id;

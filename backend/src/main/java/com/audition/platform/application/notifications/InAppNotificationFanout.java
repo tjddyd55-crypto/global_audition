@@ -237,8 +237,9 @@ public class InAppNotificationFanout {
         if (birthDate == null) {
             return false;
         }
-        int age = Period.between(birthDate.toLocalDate(), LocalDate.now(clock)).getYears();
-        return AgeEligibility.evaluate(qualifications, age) == AgeEligibility.Status.INELIGIBLE;
+        LocalDate born = birthDate.toLocalDate();
+        int age = Period.between(born, LocalDate.now(clock)).getYears();
+        return AgeEligibility.evaluate(qualifications, age, born.getYear()) == AgeEligibility.Status.INELIGIBLE;
     }
 
 

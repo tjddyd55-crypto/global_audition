@@ -11,10 +11,21 @@ public final class AgeEligibility {
 
     public enum Status { ELIGIBLE, INELIGIBLE, UNKNOWN }
 
-    public record Range(Integer minInclusive, Integer maxInclusive) {
+    public record Range(Integer minInclusive, Integer maxInclusive, Integer birthYearFrom, Integer birthYearTo) {
+        public Range(Integer minInclusive, Integer maxInclusive) {
+            this(minInclusive, maxInclusive, null, null);
+        }
+
+        public boolean empty() {
+            return minInclusive == null && maxInclusive == null && birthYearFrom == null && birthYearTo == null;
+        }
     }
 
-    private static final Pattern RANGE = Pattern.compile("(\\d{1,2})\\s*(?:[-~～]|내지)\\s*(\\d{1,2})\\s*(?:세|歳|age)?");
+    /** 예: "2003년 1월 1일 ~ 2012년 12월 31일 출생자", "2003~2012년생". 나이 범위보다 먼저 읽고 문장에서 지운다. */
+    private static final Pattern BIRTH_YEARS = Pattern.compile(
+            "((?:19|20)\\d{2})\\s*년?[^~～\\-]{0,12}[~～\\-]\\s*((?:19|20)\\d{2})\\s*년?[^,()~～]{0,12}?(?:출생|생|born)");
+    private static final Pattern RANGE = Pattern.compile(
+            "(?<!\\d)(\\d{1,2})\\s*(?:세|歳)?\\s*(?:[-~～]|내지)\\s*(\\d{1,2})(?!\\d)\\s*(?:세|歳|age)?");
     private static final Pattern MIN = Pattern.compile("(?:만\\s*)?(\\d{1,2})\\s*(?:세|歳)?\\s*(?:이상|이상부터|\\+|and\\s+over|or\\s+older|and\\s+above)");
     private static final Pattern MAX_IN = Pattern.compile("(?:만\\s*)?(\\d{1,2})\\s*(?:세|歳)?\\s*(?:이하|이하까지|or\\s+younger|and\\s+under)");
     private static final Pattern MAX_EX = Pattern.compile("(?:만\\s*)?(\\d{1,2})\\s*(?:세|歳)?\\s*(?:미만|under)");
@@ -29,11 +40,21 @@ public final class AgeEligibility {
         }
         Integer min = null;
         Integer max = null;
+        Integer fromYear = null;
+        Integer toYear = null;
         for (String raw : qualifications) {
             if (raw == null || raw.isBlank()) {
                 continue;
             }
             String text = raw.trim();
+            Matcher years = BIRTH_YEARS.matcher(text);
+            if (years.find()) {
+                int a = Integer.parseInt(years.group(1));
+                int b = Integer.parseInt(years.group(2));
+                fromYear = fromYear == null ? Math.min(a, b) : Math.max(fromYear, Math.min(a, b));
+                toYear = toYear == null ? Math.max(a, b) : Math.min(toYear, Math.max(a, b));
+                text = years.replaceAll(" ");
+            }
             Matcher range = RANGE.matcher(text);
             if (range.find()) {
                 min = tighterMin(min, Integer.parseInt(range.group(1)));
@@ -53,13 +74,25 @@ public final class AgeEligibility {
                 max = tighterMax(max, Integer.parseInt(maxEx.group(1)) - 1);
             }
         }
-        return new Range(min, max);
+        return new Range(min, max, fromYear, toYear);
     }
 
     public static Status evaluate(String[] qualifications, Integer ageYears) {
+        return evaluate(qualifications, ageYears, null);
+    }
+
+    /** 출생연도 범위가 공고에 있고 생년이 있으면 그것을 우선 판단하고, 나이 범위가 있으면 함께 본다. */
+    public static Status evaluate(String[] qualifications, Integer ageYears, Integer birthYear) {
         Range range = parse(qualifications);
-        if (range.minInclusive() == null && range.maxInclusive() == null) {
+        if (range.empty()) {
             return Status.UNKNOWN;
+        }
+        boolean hasYears = range.birthYearFrom() != null && birthYear != null;
+        if (hasYears && (birthYear < range.birthYearFrom() || birthYear > range.birthYearTo())) {
+            return Status.INELIGIBLE;
+        }
+        if (range.minInclusive() == null && range.maxInclusive() == null) {
+            return hasYears ? Status.ELIGIBLE : Status.UNKNOWN;
         }
         if (ageYears == null) {
             return Status.UNKNOWN;

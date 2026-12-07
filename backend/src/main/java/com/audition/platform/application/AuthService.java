@@ -128,6 +128,8 @@ public class AuthService {
         userRepository.flush();
         consentService.recordSignup(user.getId(), signupConsents);
         if (applicant && req.getInviteCode() != null) points.registerReferral(user.getId(), req.getInviteCode());
+        // 신규 지원자 회원: 오디션 1회 지원 비용만큼 가입 축하 포인트(1회, 구매 불가·현금 전환 불가).
+        if (applicant) points.grantSignupPoints(user.getId(), null);
         agencySignupService.openApplication(user, requested, AgencySignupProfile.fromSignup(
                 req.getCountryCode(),
                 req.getCompanyName(),

@@ -230,27 +230,21 @@ export function ApplicantManagementView({
         maxRoundNumber={auditionHeader?.maxRoundNumber ?? null}
       />
 
-      <AuditionCancelPanel
-        auditionId={auditionId}
-        auditionStatus={auditionHeader?.status}
-        queryKeyPrefix={queryKeyPrefix}
-      />
-
       <ApplicantManagementContentShell>
+        {/* 차수 탭과 ★ 관심 필터를 한 줄로 합친다. */}
         <ApplicantRoundTabs
           value={roundTab}
           maxRound={maxRound}
           applicantTotalCount={applicantTotalCount}
           getRoundCount={(round) => countForRound(roundCounts, round)}
           onChange={setRoundTab}
-        />
-
-        <div className="mb-3 mt-2 flex flex-wrap items-center gap-2" role="group" aria-label={sc.view}>
-          <button type="button" aria-pressed={!savedOnly} onClick={() => setSavedOnly(false)} className={`rounded-full border px-3 py-1 text-sm ${!savedOnly ? 'border-violet-600 bg-violet-600 text-white' : 'bg-white text-gray-800'}`}>{sc.all} {scope ? countForRound(roundCounts, scope) : applicantTotalCount}</button>
-          <button type="button" aria-pressed={savedOnly} onClick={() => setSavedOnly(true)} className={`rounded-full border px-3 py-1 text-sm ${savedOnly ? 'border-violet-600 bg-violet-600 text-white' : 'bg-white text-gray-800'}`}>{sc.saved} {shortlist.entries.length}</button>
-          <span className="cursor-help text-xs text-gray-400" title={sc.starTip} aria-label={sc.starTip}>ⓘ</span>
-          {shortlist.error ? <p role="alert" className="text-sm text-red-600">{sc.loadError}</p> : null}
-        </div>
+          ariaLabel={sc.view}
+        >
+          <button type="button" data-testid="saved-filter" aria-pressed={savedOnly} onClick={() => setSavedOnly(!savedOnly)} className={`min-h-9 shrink-0 rounded-full border px-3 py-1.5 text-sm ${savedOnly ? 'border-amber-500 bg-amber-500 font-semibold text-white' : 'border-gray-200 bg-white text-gray-800'}`}>{sc.saved} {shortlist.entries.length}</button>
+          <span className="cursor-help self-center text-xs text-gray-400" title={sc.starTip} aria-label={sc.starTip}>ⓘ</span>
+        </ApplicantRoundTabs>
+        {shortlist.error ? <p role="alert" className="mt-1 text-sm text-red-600">{sc.loadError}</p> : null}
+        <div className="mt-2" />
         <ApplicantStatsGrid stats={stats} />
         <div className="my-3 flex flex-wrap gap-3">
           <label className="text-sm">{sc.nameSearch}<input className="ml-2 rounded-lg border p-2" value={nameFilter} onChange={e => setNameFilter(e.target.value)} /></label>
@@ -310,6 +304,14 @@ export function ApplicantManagementView({
           <span className="text-sm">{page + 1} / {Math.max(1, payload?.totalPages ?? 1)} · {payload?.totalElements ?? items.length}{sc.people}</span>
           <button type="button" disabled={page + 1 >= (payload?.totalPages ?? 1)} className="rounded-lg border bg-white px-4 py-2 disabled:opacity-40" onClick={() => { setPage(page + 1); setSelected([]) }}>{sc.next}</button>
         </nav>
+        {/* 공고 취소는 되돌리기 어려운 작업이라 목록 아래(위험 영역)에 둔다. */}
+        <div className="mt-6 pb-8">
+          <AuditionCancelPanel
+            auditionId={auditionId}
+            auditionStatus={auditionHeader?.status}
+            queryKeyPrefix={queryKeyPrefix}
+          />
+        </div>
       </ApplicantManagementContentShell>
 
       {panelAppId ? (
