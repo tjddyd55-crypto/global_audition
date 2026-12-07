@@ -21,7 +21,6 @@ export function AuditionAudienceFilter({ country, onChange }: Props) {
           </FilterChip>
         ))}
       </div>
-      <p className="mt-2 max-w-xl whitespace-normal break-words text-sm text-neutral-500">{t('filterHint')}</p>
     </div>
   )
 }

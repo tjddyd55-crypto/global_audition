@@ -61,7 +61,7 @@ export const authApi = {
     email: string
     password: string
     role: 'APPLICANT' | 'AGENCY'
-    nickname: string
+    nickname?: string
     name?: string
     countryCode?: string
     companyName?: string

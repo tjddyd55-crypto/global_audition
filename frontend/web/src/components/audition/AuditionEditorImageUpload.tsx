@@ -162,7 +162,7 @@ export function SingleImageUploadField({
         </div>
       ) : null}
       <p style={{ ...inputBaseStyle, marginTop: AUDITION_DETAIL.galleryGapPx, color: '#6b7280' }}>
-        {tEditor('imageRules')}
+        {tUploader('formatsMax', { n: 10 })}
       </p>
     </div>
   )

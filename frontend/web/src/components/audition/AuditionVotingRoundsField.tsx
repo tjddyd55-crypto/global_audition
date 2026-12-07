@@ -51,7 +51,7 @@ export function AuditionVotingRoundsField({
   }
 
   return (
-    <fieldset className="mb-6 rounded-xl border border-gray-200 p-4" data-testid="voting-rounds-field" disabled={disabled}>
+    <fieldset className="mb-6 border-t border-gray-200 pt-4 lg:rounded-xl lg:border lg:p-4" data-testid="voting-rounds-field" disabled={disabled}>
       <legend className="px-1 text-sm font-semibold text-gray-900">{COPY.title}</legend>
       <p className="mb-3 text-xs leading-5 text-gray-500">{COPY.hint}</p>
 

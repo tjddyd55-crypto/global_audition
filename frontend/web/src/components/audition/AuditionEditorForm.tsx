@@ -1,6 +1,6 @@
 ﻿'use client'
 
-import { useEffect, useMemo, useState, type FormEvent, type CSSProperties } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent, type CSSProperties } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { SIGNUP, HERO, AUDITION_DETAIL } from '@/shared/design-tokens'
@@ -37,7 +37,7 @@ import { useTranslations } from 'next-intl'
 import { RECRUIT_FIELD_CODES, toRecruitFieldCode } from '@/shared/audition/recruitFields'
 import { Link } from '@/i18n.config'
 import { PostingBranchField, usePostingBranchChoice } from '@/components/audition/PostingBranchField'
-import { postingBranchIdForPayload, postingBranchPublishBlock } from '@/shared/audition/postingBranchChoice'
+import { defaultAgencyNameFromBranch, postingBranchIdForPayload, postingBranchPublishBlock } from '@/shared/audition/postingBranchChoice'
 import type { PostingBranchFieldState } from '@/shared/audition/postingBranchChoice'
 
 function staleBranchSaveError(
@@ -97,9 +97,9 @@ function RecruitFieldPicker({ values, onChange }: { values: string[]; onChange: 
               style={{
                 padding: '6px 12px',
                 borderRadius: 999,
-                border: on ? '1px solid #2563eb' : '1px solid #d1d5db',
-                background: on ? '#eff6ff' : '#fff',
-                color: on ? '#1d4ed8' : '#374151',
+                border: on ? `1px solid ${HERO.primaryGradientStart}` : `1px solid ${SIGNUP.inputBorderColor}`,
+                background: on ? HERO.gradientStart : '#fff',
+                color: on ? HERO.primaryGradientStart : '#374151',
                 fontSize: 13,
               }}
             >
@@ -115,10 +115,13 @@ function RecruitFieldPicker({ values, onChange }: { values: string[]; onChange: 
 
 function StringListEditor({
   label,
+  hideLabel = false,
   values,
   onChange,
 }: {
   label: string
+  /** 섹션 제목과 같은 글자일 때 라벨 줄을 숨긴다(스크린리더용 이름은 유지). */
+  hideLabel?: boolean
   values: string[]
   onChange: (next: string[]) => void
 }) {
@@ -141,28 +144,23 @@ function StringListEditor({
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
-          marginBottom: AUDITION_DETAIL.galleryGapPx,
+          marginBottom: hideLabel ? 0 : AUDITION_DETAIL.galleryGapPx,
         }}
       >
-        <label style={{ fontSize: AUDITION_DETAIL.bodyFontPx, fontWeight: 600 }}>{label}</label>
-        <button
-          type="button"
-          onClick={add}
-          style={{ fontSize: AUDITION_DETAIL.bodyFontPx, color: HERO.primaryGradientStart, background: 'none', border: 'none', cursor: 'pointer' }}
-        >
-          {t('addItem')}
-        </button>
+        <label className={hideLabel ? 'sr-only' : undefined} style={{ fontSize: AUDITION_DETAIL.bodyFontPx, fontWeight: 600 }}>{label}</label>
       </div>
       {list.map((v, i) => (
         <div
           key={`${label}-row-${i}`}
-          style={{ display: 'flex', gap: AUDITION_DETAIL.galleryGapPx, marginBottom: AUDITION_DETAIL.galleryGapPx }}
+          style={{ display: 'flex', alignItems: 'center', gap: AUDITION_DETAIL.galleryGapPx, marginBottom: AUDITION_DETAIL.galleryGapPx }}
         >
           <input
             value={v}
             onChange={(e) => setAt(i, e.target.value)}
+            aria-label={`${label} ${i + 1}`}
             style={{
               flex: 1,
+              minWidth: 0,
               height: SIGNUP.inputHeightPx,
               borderRadius: SIGNUP.inputRadiusPx,
               border: `1px solid ${SIGNUP.inputBorderColor}`,
@@ -170,20 +168,52 @@ function StringListEditor({
               fontSize: SIGNUP.inputFontSizePx,
             }}
           />
+          {/* 행 삭제: 입력칸과 같은 줄·같은 높이의 아이콘 버튼(터치 영역 44px 이상). 글자 버튼은 좁은 화면에서 세로로 접혔다. */}
           <button
             type="button"
             onClick={() => remove(i)}
+            aria-label={`${t('deleteItem')}: ${label} ${i + 1}`}
+            title={t('deleteItem')}
             style={{
-              padding: `0 ${AUDITION_DETAIL.benefitCardPaddingPx}px`,
+              flexShrink: 0,
+              width: Math.max(44, SIGNUP.inputHeightPx),
+              height: Math.max(44, SIGNUP.inputHeightPx),
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
               border: `1px solid ${SIGNUP.inputBorderColor}`,
               borderRadius: SIGNUP.inputRadiusPx,
               background: '#fff',
+              color: '#6b7280',
+              cursor: 'pointer',
             }}
           >
-            {t('deleteItem')}
+            <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M3 6h18" />
+              <path d="M8 6V4h8v2" />
+              <path d="M19 6l-1 14H6L5 6" />
+            </svg>
           </button>
         </div>
       ))}
+      {/* 항목 추가: 목록 아래 전체 폭 보조(outline) 버튼. */}
+      <button
+        type="button"
+        onClick={add}
+        style={{
+          width: '100%',
+          minHeight: 44,
+          borderRadius: SIGNUP.inputRadiusPx,
+          border: `1px dashed ${HERO.primaryGradientStart}`,
+          background: HERO.gradientStart,
+          color: HERO.primaryGradientStart,
+          fontSize: AUDITION_DETAIL.bodyFontPx,
+          fontWeight: 600,
+          cursor: 'pointer',
+        }}
+      >
+        {t('addItem')}
+      </button>
     </div>
   )
 }
@@ -316,6 +346,16 @@ export function AuditionEditorForm({ mode, auditionId, initialAudition, topSlot,
     mode === 'edit' && !initialAudition,
   )
   const [publishReviewed, setPublishReviewed] = useState(false)
+  const agencyNamePrefilled = useRef(false)
+
+  // 새 공고: 기획사명이 비어 있으면 승인된 게시 지점(기획사) 이름으로 한 번만 채운다. 기획사가 고쳐 쓴 값은 덮지 않는다.
+  useEffect(() => {
+    if (mode !== 'create' || agencyNamePrefilled.current) return
+    const name = defaultAgencyNameFromBranch(postingBranchState)
+    if (!name) return
+    agencyNamePrefilled.current = true
+    setAgencyName((current) => current || name)
+  }, [mode, postingBranchState])
 
   const effectiveId = mode === 'edit' ? auditionId : draftId
 
@@ -700,7 +740,6 @@ export function AuditionEditorForm({ mode, auditionId, initialAudition, topSlot,
                 </option>
               ))}
             </select>
-            <span className="mt-1 block text-xs text-gray-500">{tEditor('targetCountryHint')}</span>
           </label>
         </div>
 
@@ -720,9 +759,6 @@ export function AuditionEditorForm({ mode, auditionId, initialAudition, topSlot,
                 </option>
               ))}
             </select>
-            <p style={{ marginTop: AUDITION_DETAIL.galleryGapPx, fontSize: 12, color: '#6b7280' }}>
-              {tEditor('statusHint')}
-            </p>
           </div>
         )}
 
@@ -967,7 +1003,7 @@ export function AuditionEditorForm({ mode, auditionId, initialAudition, topSlot,
         <StringListEditor label={tEditor('schedules')} values={schedules} onChange={setSchedules} />
 
         <h2 style={sectionTitle}>{tEditor('sectionBenefits')}</h2>
-        <StringListEditor label={tEditor('benefits')} values={benefits} onChange={setBenefits} />
+        <StringListEditor label={tEditor('benefits')} hideLabel values={benefits} onChange={setBenefits} />
 
         <label className="mt-4 flex items-start gap-2 text-sm">
           <input

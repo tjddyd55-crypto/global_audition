@@ -1,24 +1,32 @@
 import { useEffect, useState } from 'react'
 import { Image, StyleSheet, Text, View } from 'react-native'
 import { colors, radius } from '../theme/tokens'
-import { isRenderablePosterUri, POSTER_ASPECT } from '../domain/auditionImages'
+import { detailCoverAspect, isRenderablePosterUri, POSTER_ASPECT } from '../domain/auditionImages'
 
-/** Never show a silent blank frame for missing or broken Development poster URLs. */
-export function PosterImage({ uri, compact }: { uri?: string | null; compact?: boolean }) {
+/**
+ * Never show a silent blank frame for missing or broken Development poster URLs.
+ * natural: 상세 커버. 원본 비율 그대로(자르지 않음) 보여 준다.
+ */
+export function PosterImage({ uri, compact, natural }: { uri?: string | null; compact?: boolean; natural?: boolean }) {
   const [failed, setFailed] = useState(false)
+  const [aspect, setAspect] = useState(POSTER_ASPECT)
   const source = uri?.trim() || ''
-  useEffect(() => setFailed(false), [source])
+  useEffect(() => {
+    setFailed(false)
+    setAspect(POSTER_ASPECT)
+  }, [source])
   // 상대 경로·SVG 는 RN Image 가 못 그려 빈 회색 칸이 되므로 바로 placeholder.
   const showImage = isRenderablePosterUri(source) && !failed
 
   return (
-    <View style={[styles.frame, compact && styles.compact]}>
+    <View style={[styles.frame, compact && styles.compact, natural && { aspectRatio: aspect }]}>
       {showImage ? (
         <Image
           source={{ uri: source }}
           style={styles.image}
-          resizeMode="cover"
+          resizeMode={natural ? 'contain' : 'cover'}
           accessibilityIgnoresInvertColors
+          onLoad={natural ? (e) => setAspect(detailCoverAspect(e.nativeEvent.source?.width, e.nativeEvent.source?.height)) : undefined}
           onError={() => setFailed(true)}
         />
       ) : (

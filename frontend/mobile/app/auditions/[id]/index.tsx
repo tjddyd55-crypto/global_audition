@@ -13,7 +13,6 @@ import { PosterImage } from '../../../src/ui/PosterImage'
 import { SaveAuditionButton } from '../../../src/features/saves/SaveAuditionButton'
 import { Screen } from '../../../src/ui/Screen'
 import { StatusPill, toneForApplicationStatus } from '../../../src/ui/StatusPill'
-import { StickyCta } from '../../../src/ui/StickyCta'
 import { colors } from '../../../src/theme/tokens'
 import { useTranslation } from 'react-i18next'
 import { applyBlockedDisplayMessage } from '../../../src/domain/applyBlocked'
@@ -42,35 +41,15 @@ export default function AuditionDetailScreen() {
   return (
     <Screen
       topInset={false}
+      bottomInset
       loading={query.isLoading}
       padded={false}
-      footer={
-        audition ? (
-          <StickyCta>
-            <Button
-              label={ctaLabel}
-              disabled={applyBlocked && !alreadyApplied}
-              onPress={() => {
-                if (alreadyApplied && audition.myApplicationId) {
-                  router.push(`/applications/${audition.myApplicationId}`)
-                  return
-                }
-                if (!isAuthenticated) {
-                  router.push('/(auth)/login')
-                  return
-                }
-                router.push(`/auditions/${id}/apply`)
-              }}
-            />
-          </StickyCta>
-        ) : null
-      }
     >
       {query.isError ? <ErrorState message={t('auditionDetail.loadFailed')} onRetry={() => void query.refetch()} /> : null}
       {audition ? (
         <View>
           <View style={styles.posterWrap}>
-            <PosterImage uri={auditionDetailImageUrl(audition.images)} />
+            <PosterImage natural uri={auditionDetailImageUrl(audition.images)} />
             {id ? (
               <View style={styles.heart}>
                 <SaveAuditionButton auditionId={String(Array.isArray(id) ? id[0] : id)} tone="onImage" />
@@ -150,6 +129,24 @@ export default function AuditionDetailScreen() {
                 <NativeVideoPlayer videoUrl={audition.videoUrl} />
               </View>
             ) : null}
+            {/* 지원 버튼: 하단 고정 바 대신 본문 끝 인라인 버튼(스크롤해서 도달). 상태 분기(이미 지원·지원 불가·로그인 필요)는 그대로. */}
+            <View style={styles.applyInline} testID="audition-apply-inline">
+              <Button
+                label={ctaLabel}
+                disabled={applyBlocked && !alreadyApplied}
+                onPress={() => {
+                  if (alreadyApplied && audition.myApplicationId) {
+                    router.push(`/applications/${audition.myApplicationId}`)
+                    return
+                  }
+                  if (!isAuthenticated) {
+                    router.push('/(auth)/login')
+                    return
+                  }
+                  router.push(`/auditions/${id}/apply`)
+                }}
+              />
+            </View>
           </View>
         </View>
       ) : null}
@@ -183,4 +180,5 @@ const styles = StyleSheet.create({
   warn: { color: colors.warnText, backgroundColor: colors.warnBg, padding: 10, borderRadius: 8 },
   section: { fontWeight: '700', color: colors.text, marginTop: 8 },
   row: { flexDirection: 'row', gap: 8 },
+  applyInline: { marginTop: 16, paddingTop: 16, borderTopWidth: 1, borderTopColor: colors.border },
 })

@@ -108,3 +108,13 @@ export function postingBranchPublishBlock(state: PostingBranchFieldState): 'none
   if (state.kind === 'choose' && !state.selectedId) return 'required'
   return null
 }
+
+/** 새 공고의 기획사명 기본값. 하나로 정해진(또는 고른) 승인 지점 이름, 아니면 빈 문자열. */
+export function defaultAgencyNameFromBranch(state: PostingBranchFieldState): string {
+  if (state.kind === 'fixed') return state.branch.displayName?.trim() ?? ''
+  if (state.kind === 'choose') {
+    const picked = state.branches.find((branch) => branch.id === state.selectedId)
+    return picked?.displayName?.trim() ?? ''
+  }
+  return ''
+}

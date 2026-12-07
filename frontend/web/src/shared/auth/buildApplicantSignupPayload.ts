@@ -4,7 +4,8 @@ export type ApplicantSignupFields = {
   inviteCode?: string
   email: string
   password: string
-  nickname: string
+  /** 선택. 비우면 서버가 만든다(로그인 아이디는 이메일). */
+  nickname?: string
   name?: string
   countryCode: string
   timezone?: string
@@ -19,7 +20,7 @@ export type ApplicantSignupPayload = {
   email: string
   password: string
   role: 'APPLICANT'
-  nickname: string
+  nickname?: string
   name?: string
   countryCode?: string
   timezone?: string
@@ -40,7 +41,7 @@ export function buildApplicantSignupPayload(fields: ApplicantSignupFields): Appl
     email: fields.email.trim(),
     password: fields.password,
     role: 'APPLICANT',
-    nickname: fields.nickname.trim(),
+    nickname: fields.nickname?.trim() || undefined,
     name: fields.name?.trim() ? fields.name.trim() : undefined,
     countryCode: countryCode || undefined,
     timezone: timezone || undefined,

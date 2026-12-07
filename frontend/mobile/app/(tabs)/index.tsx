@@ -15,7 +15,7 @@ import { AudienceFilter } from '../../src/ui/AudienceFilter'
 import { AuditionCard } from '../../src/ui/AuditionCard'
 import { EmptyState, ErrorState } from '../../src/ui/EmptyState'
 import { Screen } from '../../src/ui/Screen'
-import { colors, radius } from '../../src/theme/tokens'
+import { colors } from '../../src/theme/tokens'
 
 const HOME_LIMIT = 6
 
@@ -37,6 +37,10 @@ export default function HomeScreen() {
     queryKey: [...queryKeys.auditionsOpen(country, i18n.language), 'home-latest'],
     queryFn: () => auditionApi.listOpen(country),
   })
+  const votes = useQuery({
+    queryKey: queryKeys.auditionsVoting(country, i18n.language),
+    queryFn: () => auditionApi.listOpenVotes(country),
+  })
   const channels = useQuery({
     queryKey: ['home-channels', country],
     queryFn: async () => {
@@ -55,6 +59,7 @@ export default function HomeScreen() {
   const shownIds = new Set([...recItems.map((item) => item.audition.id), ...closingItems.map((row) => row.id)])
   const latestItems = (latest.data ?? []).filter((row) => !shownIds.has(row.id)).slice(0, HOME_LIMIT)
   const channelRows = (channels.data ?? []).filter((row) => row.userId).slice(0, HOME_LIMIT)
+  const voteItems = (votes.data ?? []).slice(0, HOME_LIMIT)
   const failed = recommended.isError && closingSoon.isError && latest.isError
   const recoTitle =
     isAuthenticated && recommended.data?.personalized ? t('recommend.title') : t('recommend.guestTitle')
@@ -62,18 +67,15 @@ export default function HomeScreen() {
   return (
     <Screen
       topInset={false}
-      refreshing={recommended.isRefetching || closingSoon.isRefetching || latest.isRefetching || channels.isRefetching}
+      refreshing={recommended.isRefetching || closingSoon.isRefetching || latest.isRefetching || channels.isRefetching || votes.isRefetching}
       onRefresh={() => {
         void recommended.refetch()
         void closingSoon.refetch()
         void latest.refetch()
         void channels.refetch()
+        void votes.refetch()
       }}
     >
-      <View style={styles.banner} testID="home-brand-banner">
-        <Text style={styles.brand}>{t('home.brandName')}</Text>
-        <Text style={[styles.tagline, { lineHeight: scriptLineHeight(i18n.language, 14, 20) }]}>{t('home.brandTagline')}</Text>
-      </View>
       <AudienceFilter />
       {failed ? <ErrorState message={t('errors.generic')} onRetry={() => void recommended.refetch()} /> : null}
 
@@ -105,8 +107,22 @@ export default function HomeScreen() {
         </Section>
       ) : null}
 
+      {/* 대시보드: 진행 중 공개 투표. 없으면 섹션을 숨긴다(가짜 데이터 없음). */}
+      {voteItems.length > 0 || votes.isPending ? (
+        <Section title={t('vote.hubTitle')} onSeeAll={() => router.push('/(tabs)/vote')} seeAllLabel={t('home.seeAll')}>
+          {voteItems.map((audition) => (
+            <AuditionCard
+              key={audition.id}
+              audition={audition}
+              variant="home"
+              onPress={() => router.push(`/auditions/${audition.id}/vote`)}
+            />
+          ))}
+        </Section>
+      ) : null}
+
       {channelRows.length > 0 || channels.isPending ? (
-        <Section title={t('recommend.channelsTitle')} onSeeAll={() => router.push('/channels')} seeAllLabel={t('home.seeAll')}>
+        <Section title={t('recommend.channelsTitle')} onSeeAll={() => router.push('/(tabs)/channels')} seeAllLabel={t('home.seeAll')}>
           {channelRows.map((row) => (
             <HomeChannelCard key={row.userId} row={row} onOpen={() => router.push(`/channel/${row.userId}`)} />
           ))}
@@ -154,18 +170,6 @@ function Section({
 }
 
 const styles = StyleSheet.create({
-  banner: {
-    backgroundColor: colors.heroStart,
-    borderRadius: radius.card,
-    borderWidth: 1,
-    borderColor: colors.border,
-    paddingVertical: 16,
-    paddingHorizontal: 16,
-    marginBottom: 12,
-    gap: 4,
-  },
-  brand: { fontSize: 20, fontWeight: '800', color: colors.purple, letterSpacing: 0.4 },
-  tagline: { fontSize: 14, color: colors.text },
   section: { marginTop: 8, marginBottom: 16, gap: 10 },
   sectionHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   sectionTitle: { flex: 1, fontSize: 18, fontWeight: '700', color: colors.text },

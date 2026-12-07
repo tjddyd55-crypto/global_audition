@@ -212,32 +212,34 @@ export default function PcAuditionDetailPage() {
         </DetailTwoColumnGrid>
 
         <PcAuditionBenefitsSection benefits={benefits} />
+
+        {/* 지원 버튼: 하단 고정 바가 아니라 본문 끝 인라인 버튼(스크롤해서 도달). */}
+        <PcAuditionDetailApplyBar
+          auditionId={id}
+          votingEnabled={audition.votingEnabled !== false}
+          isOpen={isOpen}
+          alreadyApplied={alreadyApplied}
+          showApplySubmitCta={showApplySubmitCta}
+          showApplyLoginCta={showApplyLoginCta}
+          showApplyDisabledCta={showApplyDisabledCta}
+          applyNavDisabledCombined={applyNavDisabledCombined}
+          applyNavBlockedBySeries={applyNavBlockedBySeries}
+          applyBlockedCode={audition.applyBlockedCode}
+          applyPolicyLoading={applyPolicyLoading}
+          balanceLoading={balanceLoading}
+          isMultiRoundAudition={isMultiRoundAudition}
+          myApplicationIdForRound={myApplicationIdForRound}
+          myCurrentRoundUuid={myCurrentRoundUuid}
+          myApplicantRoundNumber={myApplicantRoundNumber}
+          applyPolicySnapshot={applyPolicySnapshot}
+          creditBalanceAmount={creditBalanceAmount}
+          needCreditsForApply={needCreditsForApply}
+          creditGateReady={creditGateReady}
+          hasEnoughCredits={hasEnoughCredits}
+          applyPolicyError={applyPolicyError}
+        />
       </DetailContentShell>
 
-      <PcAuditionDetailApplyBar
-        auditionId={id}
-        votingEnabled={audition.votingEnabled !== false}
-        isOpen={isOpen}
-        alreadyApplied={alreadyApplied}
-        showApplySubmitCta={showApplySubmitCta}
-        showApplyLoginCta={showApplyLoginCta}
-        showApplyDisabledCta={showApplyDisabledCta}
-        applyNavDisabledCombined={applyNavDisabledCombined}
-        applyNavBlockedBySeries={applyNavBlockedBySeries}
-        applyBlockedCode={audition.applyBlockedCode}
-        applyPolicyLoading={applyPolicyLoading}
-        balanceLoading={balanceLoading}
-        isMultiRoundAudition={isMultiRoundAudition}
-        myApplicationIdForRound={myApplicationIdForRound}
-        myCurrentRoundUuid={myCurrentRoundUuid}
-        myApplicantRoundNumber={myApplicantRoundNumber}
-        applyPolicySnapshot={applyPolicySnapshot}
-        creditBalanceAmount={creditBalanceAmount}
-        needCreditsForApply={needCreditsForApply}
-        creditGateReady={creditGateReady}
-        hasEnoughCredits={hasEnoughCredits}
-        applyPolicyError={applyPolicyError}
-      />
     </PageSurface>
   )
 }

@@ -16,7 +16,6 @@ import { APPLICANT_SIGNUP_GENDERS } from '@/shared/privacy/model'
 import { SignupCountrySelect } from '@/components/auth/SignupCountrySelect'
 import { RecoveryCodeNotice } from '@/components/auth/RecoveryCodeNotice'
 import { languages } from '@/shared/utils/countries'
-import { createNicknameZodField } from '@/shared/user/nicknameZod'
 import { useLocale, useTranslations } from 'next-intl'
 
 function createMobileRegisterSchema(
@@ -24,16 +23,10 @@ function createMobileRegisterSchema(
   tVal: (key: string) => string,
   tAuth: (key: string) => string,
 ) {
-  const nickname = createNicknameZodField({
-    required: tAuth('nameRequired'),
-    length: tAuth('nicknameLen'),
-    charset: tAuth('nicknameCharset'),
-  })
   const applicantSchema = z.object({
     email: z.string().email(tReg('emailInvalid')),
     password: z.string().min(6, tReg('passwordMin6')),
     confirmPassword: z.string().min(6, tReg('passwordMin6')),
-    nickname,
     name: z.string().max(120).optional().or(z.literal('')),
     userType: z.literal('APPLICANT'),
     country: z.string().length(2, tVal('countryRequired')),
@@ -48,7 +41,6 @@ function createMobileRegisterSchema(
     email: z.string().email(tReg('emailInvalid')),
     password: z.string().min(6, tReg('passwordMin6')),
     confirmPassword: z.string().min(6, tReg('passwordMin6')),
-    nickname,
     name: z.string().max(120).optional().or(z.literal('')),
     userType: z.literal('BUSINESS'),
     businessCountry: z.string().length(2, tVal('countryRequired')),
@@ -218,7 +210,6 @@ export default function MobileRegisterPage() {
           ? buildAgencySignupPayload({
               email: submitData.email,
               password: submitData.password,
-              nickname: submitData.nickname,
               name: submitData.name,
               countryCode: submitData.businessCountry,
               companyName: submitData.companyName,
@@ -239,7 +230,6 @@ export default function MobileRegisterPage() {
               inviteCode: parseInviteCode(searchParams?.get('invite')),
               email: submitData.email,
               password: submitData.password,
-              nickname: submitData.nickname.trim(),
               name: submitData.name,
               countryCode: submitData.country,
               birthDate: submitData.birthday,
@@ -348,19 +338,6 @@ export default function MobileRegisterPage() {
             <label htmlFor="confirmPassword" className="block text-sm font-medium mb-2">{tAuth('confirmPassword')} *</label>
             <input id="confirmPassword" type="password" autoComplete="new-password" {...register('confirmPassword')} className="w-full px-4 py-2 border rounded-lg" placeholder={tAuth('confirmPasswordPlaceholder')} />
             {errors.confirmPassword ? <p className="text-red-500 text-sm mt-1">{errors.confirmPassword.message}</p> : null}
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium mb-2">{tAuth('nickname')} *</label>
-            <input
-              type="text"
-              {...register('nickname')}
-              className="w-full px-4 py-2 border rounded-lg"
-              placeholder={tAuth('displayNamePlaceholder')}
-            />
-            {'nickname' in errors && errors.nickname && (
-              <p className="text-red-500 text-sm mt-1">{errors.nickname.message}</p>
-            )}
           </div>
 
           <div>

@@ -54,3 +54,15 @@ export function isRenderablePosterUri(uri?: string | null): boolean {
   if (/\.svgz?$/i.test(parsed.pathname)) return false
   return true
 }
+
+/** 상세 커버가 화면을 지나치게 차지하지 않도록 허용하는 가장 세로로 긴 비율(가로/세로). 3:4 포스터는 그대로 들어간다. */
+export const DETAIL_COVER_MIN_ASPECT = 0.6
+
+/**
+ * 상세 커버 프레임 비율. 원본 크기를 알면 그 비율(자르지 않음), 모르면 기본 포스터 비율.
+ * 너무 긴 이미지는 DETAIL_COVER_MIN_ASPECT 프레임 안에 레터박스로 넣는다.
+ */
+export function detailCoverAspect(width?: number | null, height?: number | null): number {
+  if (!width || !height || width <= 0 || height <= 0) return POSTER_ASPECT
+  return Math.max(DETAIL_COVER_MIN_ASPECT, width / height)
+}

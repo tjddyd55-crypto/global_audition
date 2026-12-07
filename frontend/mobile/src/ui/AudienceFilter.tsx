@@ -1,9 +1,7 @@
-import { StyleSheet, Text, View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { AUDIENCE_FILTER_OPTIONS, type AudienceFilterOption } from '../domain/audience'
 import { useAudienceCountry } from '../domain/AudienceCountryProvider'
-import { colors } from '../theme/tokens'
-import { scriptLineHeight } from '../i18n/typography'
 import { ScrollChipRow } from './ScrollChipRow'
 
 /**
@@ -13,7 +11,7 @@ import { ScrollChipRow } from './ScrollChipRow'
  * (화면 재마운트·앱 재실행 후 저장된 국가가 복원될 때도 동일)
  */
 export function AudienceFilter() {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const { country, selectCountry } = useAudienceCountry()
   return (
     <View style={styles.wrap}>
@@ -23,12 +21,10 @@ export function AudienceFilter() {
         onSelect={(option) => selectCountry(option as AudienceFilterOption)}
         labelOf={(option) => (option === 'ALL' ? t('auditions.filterAll') : t(`country.${option}`))}
       />
-      <Text style={[styles.hint, { lineHeight: scriptLineHeight(i18n.language, 13, 18) }]}>{t('auditions.filterHint')}</Text>
     </View>
   )
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: 8, marginBottom: 12, alignSelf: 'stretch', maxWidth: '100%' },
-  hint: { color: colors.muted, fontSize: 13, lineHeight: 18 },
+  wrap: { marginBottom: 12, alignSelf: 'stretch', maxWidth: '100%' },
 })

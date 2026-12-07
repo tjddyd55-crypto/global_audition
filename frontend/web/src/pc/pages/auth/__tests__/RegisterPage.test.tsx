@@ -32,7 +32,6 @@ describe('PcRegisterPage applicant signup', () => {
       </QueryClientProvider>,
     )
     fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'singer@example.com' } })
-    fireEvent.change(screen.getByLabelText('Nickname *'), { target: { value: 'singer' } })
     fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'secret1' } })
     fireEvent.change(screen.getByLabelText('Confirm password'), { target: { value: 'secret1' } })
     fireEvent.change(screen.getByRole('combobox', { name: 'Country' }), { target: { value: 'MN' } })
@@ -40,6 +39,8 @@ describe('PcRegisterPage applicant signup', () => {
 
   it('blocks signup until birth date, gender and the required consents are given', async () => {
     fillBase()
+    // 이메일이 유일한 아이디다. 별도 닉네임 입력란은 없다(서버가 표시용 닉네임을 만든다).
+    expect(screen.queryByLabelText(/Nickname/)).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: en.register.submit }))
     expect(await screen.findByText(en.consent.birthDateRequired)).toBeTruthy()
     fireEvent.change(document.getElementById('birthDate')!, { target: { value: '2010-05-01' } })
@@ -65,7 +66,7 @@ describe('PcRegisterPage applicant signup', () => {
       email: 'singer@example.com',
       password: 'secret1',
       role: 'APPLICANT',
-      nickname: 'singer',
+      nickname: undefined,
       name: undefined,
       countryCode: 'MN',
       timezone: undefined,

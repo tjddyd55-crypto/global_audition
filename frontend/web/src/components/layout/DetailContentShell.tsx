@@ -11,7 +11,7 @@ type DetailContentShellProps = {
 export default function DetailContentShell({ children, className, style }: DetailContentShellProps) {
   return (
     <div
-      className={className ?? 'w-full px-4 pb-[calc(120px+env(safe-area-inset-bottom))]'}
+      className={className ?? 'w-full px-4'}
       style={style}
     >
       {children}

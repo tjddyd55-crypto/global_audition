@@ -16,7 +16,8 @@ import {
 import { pickLibraryImage } from '../../src/features/media/pickMedia'
 import { Button } from '../../src/ui/Button'
 import { Screen } from '../../src/ui/Screen'
-import { colors, radius } from '../../src/theme/tokens'
+import { countryNameLabel } from '../../src/domain/statusLabels'
+import { colors, radius, space } from '../../src/theme/tokens'
 
 /** 기획사 가입 신청 상태. 국가 관리자(또는 본사) 결정을 보여 주고, 사업자등록증 사진을 시스템 선택기로만 받는다. */
 export default function AgencyApplicationScreen() {
@@ -58,7 +59,7 @@ export default function AgencyApplicationScreen() {
         {data ? (
           <View style={styles.card}>
             <Text style={styles.heading}>{data.displayName}</Text>
-            <Text style={styles.meta}>{t('agencyApplication.country')}: {data.countryCode}</Text>
+            <Text style={styles.meta}>{t('agencyApplication.country')}: {countryNameLabel(data.countryCode)}</Text>
             <Text style={styles.state} testID="agency-application-state">
               {t('agencyApplication.state')}: {t(agencyStateKey(data.approvalState))}
             </Text>
@@ -91,10 +92,12 @@ export default function AgencyApplicationScreen() {
           </View>
         ) : null}
         {notice ? <Text style={styles.meta}>{notice}</Text> : null}
-        {state === 'APPROVED' ? (
-          <Button label={t('agencyApplication.openAgencyTools')} onPress={() => { void refreshSession().finally(() => router.replace('/(tabs)/profile')) }} />
-        ) : null}
-        <Button label={t('agencyApplication.refresh')} variant="secondary" onPress={() => { setNotice(null); void application.refetch(); void refreshSession() }} />
+        <View style={styles.actions}>
+          {state === 'APPROVED' ? (
+            <Button label={t('agencyApplication.openAgencyTools')} onPress={() => { void refreshSession().finally(() => router.replace('/(tabs)/profile')) }} />
+          ) : null}
+          <Button label={t('agencyApplication.refresh')} variant="secondary" onPress={() => { setNotice(null); void application.refetch(); void refreshSession() }} />
+        </View>
       </Screen>
     </RequireAuth>
   )
@@ -110,4 +113,6 @@ const styles = StyleSheet.create({
   body: { fontSize: 14, color: colors.text },
   reason: { backgroundColor: colors.warnBg, borderRadius: radius.input, padding: 10, gap: 4 },
   error: { color: colors.dangerText, marginBottom: 8 },
+  /** 세로로 쌓인 버튼 사이 간격(프로필 링크 목록과 같은 space.sm). */
+  actions: { gap: space.sm, marginTop: space.xs },
 })

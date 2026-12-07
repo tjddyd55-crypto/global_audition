@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useLocale, useTranslations } from 'next-intl'
 import { useState } from 'react'
 import { apiClient } from '@/shared/api/client'
+import { languageDisplayName } from '@/shared/i18n/languageName'
 import {
   displayedField,
   translationNotice,
@@ -44,12 +45,13 @@ export function TranslationNotice({
   onToggle: (next: boolean) => void
 }) {
   const t = useTranslations('translation')
+  const uiLocale = useLocale()
   const notice = translationNotice(view, showOriginal)
   if (!notice && !view) return null
   if (!view) return null
   return (
     <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-neutral-500">
-      {view.sourceLocale ? <span>{t('sourceLocale', { locale: view.sourceLocale })}</span> : null}
+      {view.sourceLocale ? <span>{t('sourceLocale', { locale: languageDisplayName(view.sourceLocale, uiLocale) })}</span> : null}
       {notice === 'original' ? <span>{t('showingOriginal')}</span> : null}
       {notice === 'stale' ? <span>{t('stale')}</span> : null}
       <button type="button" className="underline" onClick={() => onToggle(!showOriginal)}>

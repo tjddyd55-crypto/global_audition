@@ -9,7 +9,7 @@ import { WEB_URL } from '../src/config/env'
 import { Button } from '../src/ui/Button'
 import { EmptyState } from '../src/ui/EmptyState'
 import { Screen } from '../src/ui/Screen'
-import { ScrollChipRow } from '../src/ui/ScrollChipRow'
+import { SelectField } from '../src/ui/SelectField'
 import { TextField } from '../src/ui/TextField'
 import { colors, radius } from '../src/theme/tokens'
 import {
@@ -96,12 +96,13 @@ export default function PrivacyScreen() {
           {FIELDS.map((key) => (
             <Toggle key={key} testID={`privacy-${key}`} label={t(`privacy.${key}`)} on={s[key]} onToggle={() => flip(key)} />
           ))}
-          <Text style={styles.label}>{t('privacy.genderValue')}</Text>
-          <ScrollChipRow
-            options={['', ...GENDER_CODES]}
-            selected={s.gender ?? ''}
-            onSelect={(g) => setDraft((cur) => (cur ? { ...cur, gender: g || null } : cur))}
-            labelOf={(g) => (g ? t(`privacy.gender_${g}`) : t('privacy.genderNone'))}
+          <SelectField
+            testID="privacy-gender-select"
+            label={t('privacy.genderValue')}
+            value={s.gender ?? ''}
+            onChange={(g) => setDraft((cur) => (cur ? { ...cur, gender: g || null } : cur))}
+            placeholder={t('privacy.genderNone')}
+            options={GENDER_CODES.map((g) => ({ value: g, label: t(`privacy.gender_${g}`) }))}
           />
           <Text style={styles.hintSmall}>{t('privacy.fieldsHint')}</Text>
           {note ? <Text style={styles.note}>{note}</Text> : null}
@@ -171,12 +172,14 @@ export default function PrivacyScreen() {
               {s.minor.guardianLegallyRequired && !s.minor.guardianConfirmed ? (
                 <>
                   <TextField label={t('privacy.guardianName')} value={guardianName} onChangeText={setGuardianName} autoCapitalize="words" />
-                  <Text style={styles.label}>{t('privacy.relationship')}</Text>
-                  <ScrollChipRow
-                    options={GUARDIAN_RELATIONSHIPS}
-                    selected={relationship}
-                    onSelect={setRelationship}
-                    labelOf={(r) => t(`privacy.rel_${r}`)}
+                  <SelectField
+                    testID="privacy-relationship-select"
+                    label={t('privacy.relationship')}
+                    value={relationship}
+                    onChange={setRelationship}
+                    placeholder={t('privacy.relationship')}
+                    allowEmpty={false}
+                    options={GUARDIAN_RELATIONSHIPS.map((r) => ({ value: r, label: t(`privacy.rel_${r}`) }))}
                   />
                   <Button
                     label={gStatus === 'PENDING' ? t('privacy.renewLink') : t('privacy.createLink')}
@@ -297,7 +300,6 @@ const styles = StyleSheet.create({
   hint: { color: colors.muted, fontSize: 13, lineHeight: 20, marginTop: 4, marginBottom: 8 },
   hintSmall: { color: colors.muted, fontSize: 12, lineHeight: 18, marginVertical: 4 },
   section: { fontSize: 16, fontWeight: '800', color: colors.text, marginTop: 16, marginBottom: 4 },
-  label: { fontSize: 13, fontWeight: '700', color: colors.text, marginTop: 8 },
   meta: { color: colors.muted, fontSize: 12, marginTop: 4 },
   statusLine: { color: colors.purple, fontWeight: '700', marginTop: 8 },
   note: { color: colors.purple, marginVertical: 6 },
