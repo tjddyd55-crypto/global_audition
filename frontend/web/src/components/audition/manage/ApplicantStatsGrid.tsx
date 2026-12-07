@@ -1,7 +1,6 @@
-﻿'use client'
+'use client'
 
 import { useTranslations } from 'next-intl'
-import { CARD_BASE, TEXT_SUB } from '@/shared/ui/specClasses'
 
 type ApplicantStatsGridProps = {
   stats: {
@@ -13,43 +12,28 @@ type ApplicantStatsGridProps = {
   }
 }
 
+/** 지원 현황을 한 줄 요약으로 보여 준다(모바일에서 큰 카드 5개가 화면 절반을 차지하던 것을 줄임). */
 export default function ApplicantStatsGrid({ stats }: ApplicantStatsGridProps) {
   const tAgency = useTranslations('agency')
   const tStatus = useTranslations('status')
+  const items: { label: string; value: number; color: string }[] = [
+    { label: tAgency('all'), value: stats.total, color: 'text-violet-700' },
+    { label: tAgency('waitingUnreviewed'), value: stats.submitted, color: 'text-gray-900' },
+    { label: tStatus('underReview'), value: stats.reviewing, color: 'text-blue-700' },
+    { label: tStatus('accepted'), value: stats.accepted, color: 'text-green-700' },
+    { label: tStatus('rejected'), value: stats.rejected, color: 'text-red-700' },
+  ]
   return (
-    <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
-      <ApplicantStatCard label={tAgency('all')} value={stats.total} tone="violet" />
-      <ApplicantStatCard label={tAgency('waitingUnreviewed')} value={stats.submitted} tone="neutral" />
-      <ApplicantStatCard label={tStatus('underReview')} value={stats.reviewing} tone="blue" />
-      <ApplicantStatCard label={tStatus('accepted')} value={stats.accepted} tone="green" />
-      <ApplicantStatCard label={tStatus('rejected')} value={stats.rejected} tone="red" />
-    </div>
-  )
-}
-
-function ApplicantStatCard({
-  label,
-  value,
-  tone,
-}: {
-  label: string
-  value: number
-  tone: 'violet' | 'neutral' | 'blue' | 'green' | 'red'
-}) {
-  const color =
-    tone === 'violet'
-      ? 'text-violet-600'
-      : tone === 'blue'
-        ? 'text-blue-600'
-        : tone === 'green'
-          ? 'text-green-600'
-          : tone === 'red'
-            ? 'text-red-600'
-            : 'text-gray-900'
-  return (
-    <div className={`${CARD_BASE} text-center`}>
-      <div className={`text-2xl font-bold ${color}`}>{value}</div>
-      <div className={`${TEXT_SUB} whitespace-normal break-words`}>{label}</div>
-    </div>
+    <dl
+      data-testid="applicant-stats"
+      className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm"
+    >
+      {items.map((item) => (
+        <div key={item.label} className="flex items-baseline gap-1">
+          <dt className="text-gray-600">{item.label}</dt>
+          <dd className={`font-bold tabular-nums ${item.color}`}>{item.value}</dd>
+        </div>
+      ))}
+    </dl>
   )
 }

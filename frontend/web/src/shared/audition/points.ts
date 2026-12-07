@@ -25,7 +25,7 @@ export type PointEntry = {
   userId: string
   amount: number
   balanceAfter: number
-  kind: 'EARN' | 'AUDITION_APPLY' | 'REFUND' | 'ADMIN_GRANT' | 'ADMIN_DEDUCT' | 'REVOKE'
+  kind: 'EARN' | 'AUDITION_APPLY' | 'REFUND' | 'ADMIN_GRANT' | 'ADMIN_DEDUCT' | 'REVOKE' | 'SIGNUP_GRANT'
   activity: PointActivity | null
   reason: string
   actorId: string | null
@@ -46,5 +46,5 @@ export const pointActivityLabels = {
 
 export const pointEntryLabels = {
   EARN: 'earned', AUDITION_APPLY: 'applied', REFUND: 'refunded',
-  ADMIN_GRANT: 'granted', ADMIN_DEDUCT: 'deducted', REVOKE: 'revoked',
+  ADMIN_GRANT: 'granted', ADMIN_DEDUCT: 'deducted', REVOKE: 'revoked', SIGNUP_GRANT: 'welcome',
 } as const satisfies Record<PointEntry['kind'], string>

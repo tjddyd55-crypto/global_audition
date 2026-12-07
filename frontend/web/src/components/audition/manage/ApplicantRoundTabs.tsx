@@ -1,5 +1,6 @@
 ﻿'use client'
 
+import type { ReactNode } from 'react'
 import { useTranslations } from 'next-intl'
 
 export type RoundTabValue = 'all' | number
@@ -10,6 +11,9 @@ type ApplicantRoundTabsProps = {
   applicantTotalCount: number
   getRoundCount: (round: number) => number
   onChange: (next: RoundTabValue) => void
+  /** 같은 줄 끝에 붙일 필터(예: ★ 관심). */
+  children?: ReactNode
+  ariaLabel?: string
 }
 
 export default function ApplicantRoundTabs({
@@ -18,11 +22,13 @@ export default function ApplicantRoundTabs({
   applicantTotalCount,
   getRoundCount,
   onChange,
+  children,
+  ariaLabel,
 }: ApplicantRoundTabsProps) {
   const t = useTranslations('agency')
   return (
     <div className="flex flex-col gap-2">
-      <div className="-mx-1 flex gap-2 overflow-x-auto pb-1">
+      <div className="-mx-1 flex gap-2 overflow-x-auto pb-1" role="group" aria-label={ariaLabel}>
         <button
           type="button"
           onClick={() => onChange('all')}
@@ -34,7 +40,8 @@ export default function ApplicantRoundTabs({
         >
           {t('allWithCount', { n: applicantTotalCount })}
         </button>
-        {Array.from({ length: maxRound }, (_, i) => i + 1).map((n) => {
+        {/* 단일 차수 공고는 '1차' 탭이 '전체'와 같아서 숨긴다. */}
+        {Array.from({ length: maxRound > 1 ? maxRound : 0 }, (_, i) => i + 1).map((n) => {
           const c = getRoundCount(n)
           const active = value === n
           return (
@@ -52,6 +59,7 @@ export default function ApplicantRoundTabs({
             </button>
           )
         })}
+        {children}
       </div>
     </div>
   )

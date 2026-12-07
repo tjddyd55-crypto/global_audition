@@ -43,6 +43,7 @@ import java.util.UUID;
 @Service
 public class ApplicationSubmitService {
     private final PointsService points;
+    private final ApplicationEligibilityService applicationEligibility;
 
     /** 중복 지원. ko/en/mn `errors.ALREADY_APPLIED` 와 같은 키. */
     public static final String ALREADY_APPLIED = "ALREADY_APPLIED";
@@ -73,8 +74,10 @@ public class ApplicationSubmitService {
             AuditionSeriesEligibilityService auditionSeriesEligibilityService,
             ApplicationValidationService applicationValidationService,
             MinorPolicyService minorPolicy,
-            PointsService points) {
+            PointsService points,
+            ApplicationEligibilityService applicationEligibility) {
         this.points = points;
+        this.applicationEligibility = applicationEligibility;
         this.minorPolicy = minorPolicy;
         this.applicationService = applicationService;
         this.applicationRepository = applicationRepository;
@@ -128,6 +131,7 @@ public class ApplicationSubmitService {
         }
 
         ValidatedBirthDate birth = applicationValidationService.validateBirthDate(body.getBirthDate(), body.getAge());
+        applicationEligibility.requireEligible(auditionId, birth.birthDate());
         String nationality = applicationValidationService.normalizeNationality(body.getNationality());
         String videoUrl = applicationValidationService.validateAuditionVideoUrl(body.getVideoUrl());
         String introText = body.getIntroText() != null ? body.getIntroText().trim() : "";

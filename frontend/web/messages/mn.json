@@ -380,7 +380,7 @@
     "videoHint": "YouTube эсвэл нээлттэй видео холбоос",
     "loginRequired": "Бүртгүүлэхийн тулд нэвтэрнэ үү.",
     "failed": "Өргөдөл амжилтгүй.",
-    "urlOnlyHint": "Сервер орон нутгийн файл биш YouTube/TikTok/Instagram холбоос авна.",
+    "urlOnlyHint": "YouTube, TikTok эсвэл Instagram видеоны холбоосыг оруулна уу.",
     "creditConfirm": "Бүртгүүлэхэд {usd} ({credits} кредит) хасагдана. Үлдэгдэл {balance}. Үргэлжлүүлэх үү?",
     "creditMeta": "{usd} ({credits} кредит) · үлдэгдэл {balance}",
     "previewApplyDisabled": "Урьдчилан харахад бүртгүүлэх боломжгүй",
@@ -446,7 +446,10 @@
     "photoUrlN": "Зургийн URL {n}",
     "prevRoundBlocked": "Зөвхөн өмнөх шатанд тэнцсэн хүмүүс бүртгүүлнэ",
     "policyLoadFailed": "Өргөдлийн төлбөрийг ачаалж чадсангүй.",
-    "roundApplyCta": "{n}-р шатанд бүртгүүлэх"
+    "roundApplyCta": "{n}-р шатанд бүртгүүлэх",
+    "ageIneligible": "Энэ шалгаруулалтын нөхцөлд ({range}) тохирохгүй тул өргөдөл гаргах боломжгүй. Төрсөн огноо буруу бол профайлаас засна уу.",
+    "ageRangeBirthYears": "{from}–{to} онд төрсөн",
+    "ageRangeAges": "{min}–{max} настай"
   },
   "myApplications": {
     "title": "Миний өргөдөл",
@@ -1074,7 +1077,9 @@
     "cancelClosePreview": "Close",
     "cancelDone": "Audition cancelled and refunds processed.",
     "cancelFailed": "Failed to cancel audition.",
-    "cancelAlready": "This audition is already cancelled."
+    "cancelAlready": "This audition is already cancelled.",
+    "manageFull": "★ Сонирхол, тэмдэглэл, төлөв",
+    "manageFullHint": "Од, дотоод тэмдэглэл, тэнцсэн/тэнцээгүй төлөвийг нэг дэлгэцэнд удирдана."
   },
   "errors": {
     "BILIBILI_SHORT_LINK_UNAVAILABLE": "Богино холбоосыг шалгаж чадсангүй. Bilibili бичлэгийн эх холбоосыг оруулна уу.",
@@ -1715,12 +1720,12 @@
     "channelHint": "Хавтас, сувгийн танилцуулга, харуулах профайлын талбарыг сонгоно. Профайлын текстийг дахин оруулахгүй.",
     "cover": "Хавтасны зургийн URL",
     "channelIntro": "Сувгийн танилцуулга",
-    "public": "Энэ сувгийг нийтийн унших API-д нийтлэх",
+    "public": "Сувгийг нийтэд нээх",
     "shownFields": "Нийтлэх профайлын талбар",
     "referenced": "Профайлаас",
     "emptyReference": "Профайлд хоосон байна.",
     "featured": "Онцлох бичлэг",
-    "contentHint": "Сувгийн бичлэг. Нээлттэй эсэх нь нийтийн унших API-д гарах эсэхийг шийднэ.",
+    "contentHint": "Таны сувгийн видеонууд. Харагдах тохиргооноос хамаарч бусдад харагдана.",
     "addVideo": "Бичлэг нэмэх",
     "title": "Гарчиг",
     "videoUrl": "Бичлэгийн URL",
@@ -1763,7 +1768,7 @@
     "profileImage": "Профайлын зураг",
     "sns": "Нийгмийн холбоос",
     "snsHint": "Мөр бүрт нэг: PLATFORM URL.",
-    "legacyPublic": "Сонголтоо хадгалах хүртэл нийтийн унших API өмнө нь харуулж байсан профайлын талбарыг хэвээр үлдээнэ.",
+    "legacyPublic": "Сонголтоо хадгалах хүртэл өмнө нь нийтэд харагдаж байсан профайлын талбарууд хэвээр харагдана.",
     "views": "Үзэлт",
     "subscribers": "Захиалагч",
     "unreadCount": "Уншаагүй {count}",
@@ -2277,7 +2282,8 @@
     "refunded": "Онооны буцаалт",
     "granted": "Админы олголт",
     "deducted": "Админы суутгал",
-    "revoked": "Шагнал буцаах"
+    "revoked": "Шагнал буцаах",
+    "welcome": "Бүртгэлийн урамшууллын оноо"
   },
   "accountDeletion": {
     "title": "Бүртгэл устгах",

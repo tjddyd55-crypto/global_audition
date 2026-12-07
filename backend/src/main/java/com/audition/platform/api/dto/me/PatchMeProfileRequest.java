@@ -30,6 +30,16 @@ public class PatchMeProfileRequest {
 
     @Size(max = 8)
     private List<@Size(max = 40) String> activityFields;
+    /** null = 변경 없음. 지원자는 MALE/FEMALE 중 하나(가입과 같은 규칙). */
+    private String gender;
+
+    public String getGender() {
+        return gender;
+    }
+
+    public void setGender(String gender) {
+        this.gender = gender;
+    }
 
     /** ISO-8601 날짜(yyyy-MM-dd). 빈 문자열이면 삭제. */
     @Size(max = 32)

@@ -380,7 +380,7 @@
     "videoHint": "YouTube または公開ビデオ URL",
     "loginRequired": "応募するにはログインしてください。",
     "failed": "アプリケーションが失敗しました。",
-    "urlOnlyHint": "サーバは、ローカルファイルアップロードではなく、YouTube、TikTok、Instagram URL を受け付けます。",
+    "urlOnlyHint": "YouTube・TikTok・Instagramの動画リンクを貼り付けてください。",
     "creditConfirm": "応募には{usd}（{credits}クレジット）が必要です。現在の残高は{balance}です。応募しますか？",
     "creditMeta": "{usd}（{credits}クレジット） · 現在の残高 {balance}",
     "previewApplyDisabled": "申請はプレビューで無効になっています",
@@ -446,7 +446,10 @@
     "photoUrlN": "サイトマップ {n}",
     "prevRoundBlocked": "前周パスのみ適用可能",
     "policyLoadFailed": "申請料の負担は出来ません。後でお試しください。",
-    "roundApplyCta": "第{n}回に応募する"
+    "roundApplyCta": "第{n}回に応募する",
+    "ageIneligible": "このオーディションの応募資格（{range}）に該当しないため応募できません。生年月日が誤っている場合はプロフィールで修正してください。",
+    "ageRangeBirthYears": "{from}〜{to}年生まれ",
+    "ageRangeAges": "満{min}〜{max}歳"
   },
   "myApplications": {
     "title": "応募履歴",
@@ -1074,7 +1077,9 @@
     "cancelClosePreview": "Close",
     "cancelDone": "Audition cancelled and refunds processed.",
     "cancelFailed": "Failed to cancel audition.",
-    "cancelAlready": "This audition is already cancelled."
+    "cancelAlready": "This audition is already cancelled.",
+    "manageFull": "★ お気に入り・メモ・ステータス管理",
+    "manageFullHint": "スター・内部メモ・合否ステータスを1つの画面で管理します。"
   },
   "errors": {
     "BILIBILI_SHORT_LINK_UNAVAILABLE": "短縮リンクを確認できませんでした。Bilibiliの元の動画URLを入力してください。",
@@ -1715,12 +1720,12 @@
     "channelHint": "表紙、チャンネル紹介、および表示するプロファイルフィールド。 プロフィールのテキストは、再び入力されません。",
     "cover": "カバーイメージURL",
     "channelIntro": "チャンネル紹介",
-    "public": "パブリック読み取りAPIでこのチャンネルを公開する",
+    "public": "チャンネルを公開",
     "shownFields": "プロフィールフィールドを公開する",
     "referenced": "あなたのプロフィールから",
     "emptyReference": "あなたのプロフィールに記入されていない。",
     "featured": "おすすめ動画",
-    "contentHint": "チャンネルビデオ。 可視性は、パブリックリードAPIが返すことができるものを決定します。",
+    "contentHint": "チャンネルの動画です。公開範囲に応じて他の人に表示されます。",
     "addVideo": "ビデオを追加",
     "title": "タイトル",
     "videoUrl": "ビデオURL",
@@ -1763,7 +1768,7 @@
     "profileImage": "プロフィール画像",
     "sns": "ソーシャルリンク",
     "snsHint": "ラインごとの1つのリンク:プラットホームのURL。",
-    "legacyPublic": "選択を保存するまで、パブリックリード API は既に表示されているプロファイルフィールドを保持します。",
+    "legacyPublic": "選択を保存するまでは、これまで公開されていたプロフィール項目がそのまま表示されます。",
     "views": "プロフィール",
     "subscribers": "購読者",
     "unreadCount": "リリース {count}",
@@ -2277,7 +2282,8 @@
     "refunded": "返還",
     "granted": "付与",
     "deducted": "差し引き",
-    "revoked": "取り消し"
+    "revoked": "取り消し",
+    "welcome": "新規登録ポイント"
   },
   "accountDeletion": {
     "title": "アカウント削除",

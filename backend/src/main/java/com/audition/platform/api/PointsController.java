@@ -58,6 +58,13 @@ public class PointsController {
         return points.dashboard(member);
     }
 
+    public record SignupGrantRequest(UUID userId) {}
+
+    @PostMapping("/admin/points/signup-grant")
+    public PointsService.Member grantSignup(@RequestBody SignupGrantRequest body) {
+        return points.adminGrantSignupPoints(body == null ? null : body.userId());
+    }
+
     @GetMapping("/admin/points/settings")
     public PointPolicies.Settings settings() {
         SuperAdminAuthHelper.requireSuperAdmin();

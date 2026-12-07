@@ -380,7 +380,7 @@
     "videoHint": "YouTube or a public video URL",
     "loginRequired": "Sign in to apply.",
     "failed": "Application failed.",
-    "urlOnlyHint": "The server accepts a YouTube, TikTok, or Instagram URL — not a local file upload.",
+    "urlOnlyHint": "Paste a YouTube, TikTok, or Instagram video link.",
     "creditConfirm": "Applying charges {usd} ({credits} credits). You have {balance}. Continue?",
     "creditMeta": "{usd} ({credits} credits) · you have {balance}",
     "previewApplyDisabled": "Apply is disabled in preview",
@@ -446,7 +446,10 @@
     "photoUrlN": "Photo URL {n}",
     "prevRoundBlocked": "Only previous-round passers can apply",
     "policyLoadFailed": "Could not load the apply fee. Try again later.",
-    "roundApplyCta": "Apply for round {n}"
+    "roundApplyCta": "Apply for round {n}",
+    "ageIneligible": "You can’t apply because you’re outside this audition’s eligibility ({range}). If your birth date is wrong, fix it in your profile.",
+    "ageRangeBirthYears": "born {from}–{to}",
+    "ageRangeAges": "ages {min}–{max}"
   },
   "myApplications": {
     "title": "My applications",
@@ -1074,7 +1077,9 @@
     "cancelClosePreview": "Close",
     "cancelDone": "Audition cancelled and refunds processed.",
     "cancelFailed": "Failed to cancel audition.",
-    "cancelAlready": "This audition is already cancelled."
+    "cancelAlready": "This audition is already cancelled.",
+    "manageFull": "★ Shortlist, notes & status",
+    "manageFullHint": "Star applicants, add internal notes, and set pass/fail status in one screen."
   },
   "errors": {
     "BILIBILI_SHORT_LINK_UNAVAILABLE": "The short link could not be resolved. Enter the original Bilibili video URL.",
@@ -1715,12 +1720,12 @@
     "channelHint": "Cover, channel introduction, and which profile fields to show. Profile text is not typed again.",
     "cover": "Cover image URL",
     "channelIntro": "Channel introduction",
-    "public": "Publish this channel on the public read API",
+    "public": "Make channel public",
     "shownFields": "Profile fields to publish",
     "referenced": "From your profile",
     "emptyReference": "Not filled in on your profile.",
     "featured": "Featured video",
-    "contentHint": "Channel videos. Visibility decides what the public read API can return.",
+    "contentHint": "Videos on your channel. Others see them based on each video’s visibility.",
     "addVideo": "Add video",
     "title": "Title",
     "videoUrl": "Video URL",
@@ -1763,7 +1768,7 @@
     "profileImage": "Profile image",
     "sns": "Social links",
     "snsHint": "One link per line: PLATFORM URL.",
-    "legacyPublic": "Until you save a selection, the public read API keeps the profile fields it already showed.",
+    "legacyPublic": "Until you save your choices, the profile fields that were already public stay visible.",
     "views": "Views",
     "subscribers": "Subscribers",
     "unreadCount": "Unread {count}",
@@ -2277,7 +2282,8 @@
     "refunded": "Point refund",
     "granted": "Admin grant",
     "deducted": "Admin deduction",
-    "revoked": "Reward reversal"
+    "revoked": "Reward reversal",
+    "welcome": "Welcome points"
   },
   "accountDeletion": {
     "title": "Delete account",

@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { agencyApi, auditionApi, isAgencyRole } from '../../src/api/endpoints'
-import { agencyCopy } from '../../src/i18n/agencyCopy'
+import { AGENCY_UI_LOCALE, agencyCopy } from '../../src/i18n/agencyCopy'
 import { queryKeys } from '../../src/api/queryKeys'
 import { useAuth } from '../../src/auth/AuthProvider'
 import { agencyBoardStatusLabel } from '../../src/domain/statusLabels'
@@ -65,7 +65,17 @@ export default function AgencyApplicantsScreen() {
             : ''}
         </Text>
       ) : null}
-      {auditionId ? <Pressable accessibilityRole="button" style={styles.chip} onPress={() => router.push({ pathname: '/web', params: { path: `/ko/my/applicants?auditionId=${encodeURIComponent(auditionId)}` } })}><Text style={styles.name}>★ 관심 지원자·내부 메모 관리</Text><Text style={styles.meta}>기존 기획사 웹 관리 화면에서 검토합니다.</Text></Pressable> : null}
+      {auditionId ? (
+        <Pressable
+          accessibilityRole="button"
+          testID="agency-manage-full"
+          style={[styles.chip, styles.manageLink]}
+          onPress={() => router.push({ pathname: '/web', params: { path: `/${AGENCY_UI_LOCALE}/my/applicants?auditionId=${encodeURIComponent(auditionId)}` } })}
+        >
+          <Text style={styles.manageTitle}>{agencyCopy('agency.manageFull')}</Text>
+          <Text style={styles.meta}>{agencyCopy('agency.manageFullHint')}</Text>
+        </Pressable>
+      ) : null}
       <TextField label={agencyCopy('agency.numberSearch')} value={params.applicantNumber ?? ''} onChangeText={(value) => router.setParams({ applicantNumber: value || undefined, page: '0' })} keyboardType="number-pad" />
       {manageQuery.data ? <View style={styles.chips}>
         {[undefined, ...Array.from({ length: manageQuery.data.maxRound }, (_, i) => i + 1)].map((n) => <Pressable key={n ?? 'all'} accessibilityRole="button" onPress={() => router.setParams({ round: n ? String(n) : undefined, page: '0' })} style={[styles.chip, styles.roundChip, round === n && styles.chipOn]}>
@@ -96,9 +106,9 @@ export default function AgencyApplicantsScreen() {
         </Pressable>
       ))}
       <View style={styles.chips}>
-        <Pressable accessibilityRole="button" disabled={page === 0} style={styles.chip} onPress={() => router.setParams({ page: String(page - 1) })}><Text style={styles.chipText}>이전</Text></Pressable>
+        <Pressable accessibilityRole="button" disabled={page === 0} style={styles.chip} onPress={() => router.setParams({ page: String(page - 1) })}><Text style={styles.chipText}>{agencyCopy('common.previous')}</Text></Pressable>
         <Text style={styles.meta}>{page + 1} / {Math.max(1, manageQuery.data?.totalPages ?? 1)}</Text>
-        <Pressable accessibilityRole="button" disabled={page + 1 >= (manageQuery.data?.totalPages ?? 1)} style={styles.chip} onPress={() => router.setParams({ page: String(page + 1) })}><Text style={styles.chipText}>다음</Text></Pressable>
+        <Pressable accessibilityRole="button" disabled={page + 1 >= (manageQuery.data?.totalPages ?? 1)} style={styles.chip} onPress={() => router.setParams({ page: String(page + 1) })}><Text style={styles.chipText}>{agencyCopy('common.next')}</Text></Pressable>
       </View>
       {!manageQuery.isLoading && (manageQuery.data?.items.length ?? 0) === 0 ? <EmptyState title={agencyCopy('agency.empty')} /> : null}
     </Screen>
@@ -106,6 +116,8 @@ export default function AgencyApplicantsScreen() {
 }
 
 const styles = StyleSheet.create({
+  manageLink: { borderColor: colors.purple, marginBottom: 12 },
+  manageTitle: { fontWeight: '800', color: colors.purple },
   title: { fontSize: 22, fontWeight: '800', marginBottom: 12, color: colors.text },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 12 },
   chip: { paddingHorizontal: 10, paddingVertical: 8, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border },
