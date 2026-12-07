@@ -39,8 +39,8 @@ describe('PcRegisterPage applicant signup', () => {
 
   it('blocks signup until birth date, gender and the required consents are given', async () => {
     fillBase()
-    // 이메일이 유일한 아이디다. 별도 닉네임 입력란은 없다(서버가 표시용 닉네임을 만든다).
-    expect(screen.queryByLabelText(/Nickname/)).toBeNull()
+    // 이메일이 아이디다. 닉네임은 앱과 같이 선택 입력(비우면 서버가 표시용 닉네임을 만든다).
+    expect(document.getElementById('nickname')).not.toBeNull()
     fireEvent.click(screen.getByRole('button', { name: en.register.submit }))
     expect(await screen.findByText(en.consent.birthDateRequired)).toBeTruthy()
     fireEvent.change(document.getElementById('birthDate')!, { target: { value: '2010-05-01' } })
@@ -56,6 +56,7 @@ describe('PcRegisterPage applicant signup', () => {
     fillBase()
     fireEvent.change(document.getElementById('birthDate')!, { target: { value: '2010-05-01' } })
     fireEvent.change(document.getElementById('gender')!, { target: { value: 'FEMALE' } })
+    fireEvent.change(document.getElementById('nickname')!, { target: { value: ' Singer ' } })
     fireEvent.click(screen.getByTestId('consent-terms'))
     fireEvent.click(screen.getByTestId('consent-privacyCollection'))
     fireEvent.click(screen.getByTestId('consent-privacyDisclosure'))
@@ -66,10 +67,10 @@ describe('PcRegisterPage applicant signup', () => {
       email: 'singer@example.com',
       password: 'secret1',
       role: 'APPLICANT',
-      nickname: undefined,
+      nickname: 'Singer',
       name: undefined,
       countryCode: 'MN',
-      timezone: undefined,
+      timezone: expect.stringMatching(/^[A-Za-z_]+(\/[A-Za-z0-9_+-]+)+$|^UTC$/),
       birthDate: '2010-05-01',
       gender: 'FEMALE',
       agreeTerms: true,

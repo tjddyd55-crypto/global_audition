@@ -18,6 +18,7 @@ import AuthCardLayout from '@/components/auth/AuthCardLayout'
 import { RecoveryCodeNotice } from '@/components/auth/RecoveryCodeNotice'
 import { EMPTY_SIGNUP_EXTRAS, SignupConsentFields, signupExtrasErrorKey, type SignupExtras } from '@/components/auth/SignupConsentFields'
 import { SIGNUP } from '@/shared/design-tokens'
+import { deviceTimezone } from '@/shared/time/deviceTimezone'
 
 type RegisterFormData = {
   email: string
@@ -76,6 +77,7 @@ export default function PcRegisterPage() {
   const tVal = useTranslations('validation')
   const [error, setError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
+  const [nickname, setNickname] = useState('')
   const [role, setRole] = useState<RegisterRole>('APPLICANT')
   const [countryCode, setCountryCode] = useState('')
   const [issuedCode, setIssuedCode] = useState<string | null>(null)
@@ -166,6 +168,8 @@ export default function PcRegisterPage() {
               password: data.password,
               name: data.legalName?.trim() ? data.legalName.trim() : undefined,
               countryCode: applicantCountry,
+              nickname: nickname.trim() || undefined,
+              timezone: deviceTimezone(),
               birthDate: extras.birthDate,
               gender: extras.gender,
               consents: extras.consents,
@@ -244,6 +248,11 @@ export default function PcRegisterPage() {
             </Field>
           </>
         )}
+        {role === 'APPLICANT' ? (
+          <Field id="nickname" label={tAuth('nickname')}>
+            <input id="nickname" name="nickname" autoComplete="nickname" maxLength={20} value={nickname} onChange={(e) => setNickname(e.target.value)} placeholder={tReg('nicknamePlaceholder')} style={inputStyle} />
+          </Field>
+        ) : null}
         <Field id="email" label={tAuth('email')} error={errors.email?.message}>
           <input id="email" type="email" autoComplete="email" {...register('email')} placeholder="your@email.com" style={inputStyle} />
         </Field>

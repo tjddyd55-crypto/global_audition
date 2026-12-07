@@ -17,6 +17,7 @@ import { SignupCountrySelect } from '@/components/auth/SignupCountrySelect'
 import { RecoveryCodeNotice } from '@/components/auth/RecoveryCodeNotice'
 import { languages } from '@/shared/utils/countries'
 import { useLocale, useTranslations } from 'next-intl'
+import { deviceTimezone } from '@/shared/time/deviceTimezone'
 
 function createMobileRegisterSchema(
   tReg: (key: string) => string,
@@ -72,6 +73,7 @@ export default function MobileRegisterPage() {
   const queryClient = useQueryClient()
   const [error, setError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
+  const [nickname, setNickname] = useState('')
   const [selectedLanguages, setSelectedLanguages] = useState<string[]>([])
   const [issuedCode, setIssuedCode] = useState<string | null>(null)
   const [issuedRole, setIssuedRole] = useState<string>('APPLICANT')
@@ -232,6 +234,8 @@ export default function MobileRegisterPage() {
               password: submitData.password,
               name: submitData.name,
               countryCode: submitData.country,
+              nickname: nickname.trim() || undefined,
+              timezone: deviceTimezone(),
               birthDate: submitData.birthday,
               gender: submitData.gender || undefined,
               consents: extras.consents,
@@ -305,6 +309,13 @@ export default function MobileRegisterPage() {
               {error}
             </div>
           )}
+
+          {userType !== 'BUSINESS' ? (
+            <div>
+              <label htmlFor="nickname" className="block text-sm font-medium mb-2">{tAuth('nickname')}</label>
+              <input id="nickname" name="nickname" autoComplete="nickname" maxLength={20} value={nickname} onChange={(e) => setNickname(e.target.value)} className="w-full px-4 py-2 border rounded-lg" placeholder={tReg('nicknamePlaceholder')} />
+            </div>
+          ) : null}
 
           <div>
             <label className="block text-sm font-medium mb-2">{tAuth('email')} *</label>
