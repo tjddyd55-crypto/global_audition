@@ -38,9 +38,13 @@
 }
 
 .audition-detail-hero-feed-cover img {
+  /* 커버는 자르지 않는다(3:4 포스터 포함). 아주 긴 이미지는 화면 높이에 맞춰 레터박스. */
   width: 100%;
   height: auto;
+  max-height: 80vh;
+  object-fit: contain;
   display: block;
+  margin: 0 auto;
 }
 
 /* 오디션 상세 피드(갤러리 등): 인스타형 cover·고정 높이. 전체화면은 .fullscreen-image */

@@ -2324,7 +2324,7 @@
     "stateAPPROVED": "Approved",
     "stateREJECTED": "Declined",
     "stateSUSPENDED": "Suspended",
-    "pendingHint": "The country administrator for your country will review it. We will notify you of the result.",
+    "pendingHint": "An administrator will review your application. We will notify you of the result.",
     "approvedHint": "Approved. You can now use agency tools.",
     "rejectedHint": "Your application was declined. Contact support if you have questions.",
     "suspendedHint": "Agency tools are suspended. Please contact support.",

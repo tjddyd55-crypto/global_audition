@@ -142,6 +142,7 @@ export default function MobileAuditionDetailSummary({
 
   const showFallbackPoster = posterSrc === AUDITION_COVER_PLACEHOLDER_SRC
   const fallbackLabel = recruitList[0] ?? safeStr(audition.agencyName)
+  // 커버는 자르지 않는다: 원래 비율 그대로(3:4 포스터 포함), 너무 길면 화면 70% 높이에서 레터박스.
   const PosterInner = showFallbackPoster ? (
     <div
       data-testid="audition-poster-fallback"
@@ -164,7 +165,7 @@ export default function MobileAuditionDetailSummary({
       alt=""
       width={1200}
       height={800}
-      className="aspect-[16/10] max-h-[44vh] w-full object-cover"
+      className="mx-auto block h-auto max-h-[70vh] w-full object-contain"
       loading="eager"
       decoding="async"
       onError={() => setPosterFailed(true)}
