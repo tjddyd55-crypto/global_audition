@@ -7,7 +7,8 @@ export interface SignupRequest {
   email: string
   password: string
   role: 'APPLICANT' | 'AGENCY'
-  nickname: string
+  /** 선택. 비우면 서버가 만든다. 로그인 아이디는 이메일 하나다. */
+  nickname?: string
   name?: string | null
   countryCode?: string | null
   /** IANA 시간대. UI 언어와 무관하다. */

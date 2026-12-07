@@ -53,21 +53,23 @@ export function AuditionEditorPreview({
   }, [])
 
   return (
+    /* 모바일·앱: 카드 없이 제목 + 헤어라인 구분선만 두는 평면 섹션(좌우 여백 낭비 방지). 데스크톱(lg)에서만 카드. */
     <aside
-      className="rounded-xl border border-gray-200 bg-white shadow-sm overflow-hidden"
+      data-testid="audition-editor-preview"
+      className="overflow-hidden bg-white lg:rounded-xl lg:border lg:border-gray-200 lg:shadow-sm"
       style={{ borderColor: AUDITION_DETAIL.cardBorderColor }}
     >
-      <div
-        className="border-b border-gray-100 px-4 py-3 text-sm font-semibold text-gray-800"
+      <h2
+        className="border-b border-gray-200 py-3 text-lg font-bold text-gray-900 lg:px-4 lg:text-sm lg:font-semibold lg:text-gray-800"
         style={{ borderColor: AUDITION_DETAIL.cardBorderColor }}
       >
         {tEditor('previewTitle')}
-      </div>
-      <p className="px-4 pt-2 text-xs text-gray-500 leading-snug">{tEditor('previewHint')}</p>
+      </h2>
+      <p className="pt-2 text-xs leading-snug text-gray-500 lg:px-4">{tEditor('previewHint')}</p>
 
-      <div className="p-4">
+      <div className="py-4 lg:p-4">
         <div
-          className="overflow-hidden rounded-lg border border-gray-100 bg-gray-50"
+          className="overflow-hidden lg:rounded-lg lg:border lg:border-gray-100 lg:bg-gray-50"
           style={{ borderColor: AUDITION_DETAIL.cardBorderColor }}
         >
           <div className="relative aspect-[3/4] w-full max-w-xs mx-auto bg-gray-200 rounded-lg overflow-hidden">
@@ -88,7 +90,7 @@ export function AuditionEditorPreview({
             )}
           </div>
 
-          <div className="space-y-2 p-4">
+          <div className="space-y-2 pt-4 lg:p-4">
             <div className="flex flex-wrap items-center gap-2">
               <span
                 className="rounded-full px-2.5 py-0.5 text-xs font-medium"

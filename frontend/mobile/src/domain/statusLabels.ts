@@ -20,6 +20,22 @@ export function auditionStatusLabel(status: string, recruitmentRoundLabel?: stri
   return status
 }
 
+/** 프로필에 보이는 계정 역할. 지원자·기획사는 가입 화면과 같은 라벨, 그 밖의 운영 역할은 원문. */
+export function accountRoleLabel(role: string | null | undefined): string {
+  if (!role) return ''
+  if (role === 'AGENCY') return t('auth.business')
+  if (role === 'APPLICANT' || role === 'USER') return t('auth.applicant')
+  return role
+}
+
+/** 국가 코드를 카탈로그 국가명으로. 카탈로그에 없으면 코드 그대로. */
+export function countryNameLabel(code: string | null | undefined): string {
+  if (!code) return ''
+  const key = `countries.${code}`
+  const label = t(key)
+  return label && label !== key ? label : code
+}
+
 export function applicationStatusLabel(status: string): string {
   if (status === 'ACCEPTED') return t('status.accepted')
   if (status === 'REJECTED') return t('status.rejected')

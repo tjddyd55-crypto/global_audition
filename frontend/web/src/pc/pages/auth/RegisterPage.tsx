@@ -18,11 +18,9 @@ import AuthCardLayout from '@/components/auth/AuthCardLayout'
 import { RecoveryCodeNotice } from '@/components/auth/RecoveryCodeNotice'
 import { EMPTY_SIGNUP_EXTRAS, SignupConsentFields, signupExtrasErrorKey, type SignupExtras } from '@/components/auth/SignupConsentFields'
 import { SIGNUP } from '@/shared/design-tokens'
-import { createNicknameZodField } from '@/shared/user/nicknameZod'
 
 type RegisterFormData = {
   email: string
-  nickname: string
   legalName?: string
   password: string
   confirmPassword: string
@@ -49,11 +47,6 @@ function createRegisterSchema(tAuth: (key: string) => string, tReg: (key: string
   return z
     .object({
       email: z.string({ required_error: tAuth('requiredValues') }).min(1, tAuth('requiredValues')).email(tReg('emailInvalid')),
-      nickname: createNicknameZodField({
-        required: tAuth('nameRequired'),
-        length: tAuth('nicknameLen'),
-        charset: tAuth('nicknameCharset'),
-      }),
       legalName: z.string().max(200).optional().or(z.literal('')),
       companyName: z.string().max(200).optional().or(z.literal('')),
       businessRegistrationNumber: z.string().max(80).optional().or(z.literal('')),
@@ -158,7 +151,6 @@ export default function PcRegisterPage() {
           ? buildAgencySignupPayload({
               email: data.email,
               password: data.password,
-              nickname: data.nickname,
               countryCode: agencyCountry,
               companyName: data.companyName!.trim(),
               legalName: data.legalName!.trim(),
@@ -172,7 +164,6 @@ export default function PcRegisterPage() {
               inviteCode: parseInviteCode(searchParams?.get('invite')),
               email: data.email,
               password: data.password,
-              nickname: data.nickname.trim(),
               name: data.legalName?.trim() ? data.legalName.trim() : undefined,
               countryCode: applicantCountry,
               birthDate: extras.birthDate,
@@ -255,9 +246,6 @@ export default function PcRegisterPage() {
         )}
         <Field id="email" label={tAuth('email')} error={errors.email?.message}>
           <input id="email" type="email" autoComplete="email" {...register('email')} placeholder="your@email.com" style={inputStyle} />
-        </Field>
-        <Field id="nickname" label={`${tAuth('nickname')} *`} error={errors.nickname?.message}>
-          <input id="nickname" type="text" {...register('nickname')} placeholder={tAuth('displayNamePlaceholder')} style={inputStyle} />
         </Field>
         <Field id="password" label={tAuth('password')} error={errors.password?.message}>
           <input id="password" type="password" autoComplete="new-password" {...register('password')} placeholder={tReg('passwordMin6')} style={inputStyle} />

@@ -6,10 +6,17 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.security.SecureRandom;
 import java.util.UUID;
 
 @Service
 public class UserNicknameService {
+
+    /** 가입 화면에서 닉네임을 받지 않을 때 쓰는 기본 접두어. 이메일 앞부분은 공개 닉네임에 쓰지 않는다(개인정보). */
+    static final String DEFAULT_SEED = "member";
+    private static final int SEED_MAX = 14;
+    private static final int MAX_ATTEMPTS = 30;
+    private static final SecureRandom RANDOM = new SecureRandom();
 
     private final UserRepository userRepository;
 
@@ -39,5 +46,38 @@ public class UserNicknameService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "이미 사용 중인 닉네임입니다.");
         }
         return n;
+    }
+
+    /**
+     * 가입 시 닉네임 입력이 없으면 서버가 정책에 맞는 고유 닉네임을 만든다.
+     * 로그인 아이디는 이메일 하나이고, 닉네임은 화면용이라 나중에 프로필에서 바꿀 수 있다.
+     *
+     * @param seed 기획사는 회사명, 그 외는 null. 허용 문자만 남기고, 쓸 수 없으면 {@value #DEFAULT_SEED}.
+     */
+    public String generateSignupNickname(String seed) {
+        String base = sanitizeSeed(seed);
+        if (!userRepository.existsByNicknameIgnoreCase(base)) {
+            return base;
+        }
+        for (int i = 0; i < MAX_ATTEMPTS; i++) {
+            String candidate = base + "_" + (1000 + RANDOM.nextInt(9000));
+            if (!userRepository.existsByNicknameIgnoreCase(candidate)) {
+                return candidate;
+            }
+        }
+        throw new ResponseStatusException(HttpStatus.CONFLICT, "닉네임을 만들 수 없습니다. 잠시 후 다시 시도해 주세요.");
+    }
+
+    static String sanitizeSeed(String seed) {
+        String cleaned = seed == null ? "" : seed.trim().replaceAll("[^a-zA-Z0-9가-힣._]", "");
+        if (cleaned.length() > SEED_MAX) {
+            cleaned = cleaned.substring(0, SEED_MAX);
+        }
+        try {
+            NicknamePolicy.validateOrThrow(cleaned);
+        } catch (IllegalArgumentException e) {
+            return DEFAULT_SEED;
+        }
+        return cleaned;
     }
 }

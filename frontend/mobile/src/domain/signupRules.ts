@@ -24,7 +24,8 @@ const RESERVED_NICKNAMES = new Set([
 export type SignupDraft = {
   email: string
   password: string
-  nickname: string
+  /** 선택. 가입 화면에서 받지 않으면 서버가 만든다(로그인 아이디는 이메일). */
+  nickname?: string
   role: 'APPLICANT' | 'AGENCY'
   name?: string
   countryCode?: string
@@ -51,15 +52,17 @@ export function validateSignupDraft(input: SignupDraft): string | null {
   if (input.password.length < 6) {
     return i18n.t('auth.passwordTooShort')
   }
-  const nickname = input.nickname.trim()
-  if (nickname.length < 2 || nickname.length > 20) {
-    return i18n.t('auth.nicknameLen')
-  }
-  if (!NICKNAME_RE.test(nickname)) {
-    return i18n.t('auth.nicknameCharset')
-  }
-  if (RESERVED_NICKNAMES.has(nickname.toLowerCase())) {
-    return i18n.t('auth.nicknameReserved')
+  const nickname = input.nickname?.trim() ?? ''
+  if (nickname) {
+    if (nickname.length < 2 || nickname.length > 20) {
+      return i18n.t('auth.nicknameLen')
+    }
+    if (!NICKNAME_RE.test(nickname)) {
+      return i18n.t('auth.nicknameCharset')
+    }
+    if (RESERVED_NICKNAMES.has(nickname.toLowerCase())) {
+      return i18n.t('auth.nicknameReserved')
+    }
   }
   if (input.role !== 'APPLICANT' && input.role !== 'AGENCY') {
     return i18n.t('auth.roleApplicantOrAgency')

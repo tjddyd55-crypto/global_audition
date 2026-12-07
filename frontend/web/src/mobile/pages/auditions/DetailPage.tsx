@@ -38,7 +38,7 @@ export default function MobileAuditionDetailPage() {
   const shown = overlayPosting(audition, posting.view)
 
   return (
-    <PageSurface style={{ paddingBottom: 'calc(7.5rem + env(safe-area-inset-bottom, 0px))' }}>
+    <PageSurface>
       <div className="px-4 pt-2 empty:hidden" data-testid="posting-translation-notice">
         <TranslationNotice view={posting.view} showOriginal={posting.showOriginal} onToggle={posting.setShowOriginal} />
       </div>
@@ -49,6 +49,7 @@ export default function MobileAuditionDetailPage() {
         applyBlocked={applyBlocked}
       />
       <AuditionVoteRankingLinks auditionId={id} votingEnabled={audition.votingEnabled !== false} />
+      {/* 지원 버튼: 하단 고정 바 대신 본문 끝 인라인 버튼(스크롤해서 도달). 상태 분기는 그대로. */}
       <MobileAuditionApplyBar
         audition={audition}
         auditionId={id}

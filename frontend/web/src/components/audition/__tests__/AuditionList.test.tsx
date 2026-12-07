@@ -67,7 +67,7 @@ describe('AuditionList narrow layout', () => {
 
     const guide = screen.getByTestId('audition-country-guide')
     expect(guide.className).toContain('px-4')
-    expect(guide).toHaveTextContent(en.auditions.filterHint)
+    expect(guide).not.toHaveTextContent('Before you pick a country')
 
     const search = screen.getByPlaceholderText(en.auditions.search)
     expect(search.className).toContain('hidden')

@@ -52,7 +52,6 @@ export default function ChannelsScreen() {
   const filtered = q !== '' || country !== 'ALL' || field !== 'ALL'
   return (
     <Screen topInset={false} refreshing={query.isRefetching} onRefresh={() => void query.refetch()}>
-      <Text style={styles.title}>{t('common.channels')}</Text>
       <TextInput
         value={stageName}
         onChangeText={setStageName}
@@ -134,7 +133,6 @@ function ChannelRow({ card, onOpen, language }: { card: ChannelCardView; onOpen:
 }
 
 const styles = StyleSheet.create({
-  title: { fontSize: 22, fontWeight: '700', color: colors.text },
   search: { borderWidth: 1, borderColor: '#ddd', borderRadius: 8, padding: 10, marginTop: 12, marginBottom: 8 },
   filters: { gap: 8, marginBottom: 12 },
   card: {

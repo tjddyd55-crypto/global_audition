@@ -1,4 +1,5 @@
 import {
+  defaultAgencyNameFromBranch,
   postingBranchFieldState,
   postingBranchIdForPayload,
   postingBranchPublishBlock,
@@ -138,5 +139,17 @@ describe('postingBranchChoice', () => {
     expect(postingBranchPublishBlock(postingBranchFieldState(undefined, '', true))).toBeNull()
     expect(postingBranchFieldState([branch('jp', 'JP')], '', false, null, true).kind).toBe('loading')
     expect(postingBranchIdForPayload(postingBranchFieldState([branch('jp', 'JP')], '', false, null, true))).toBeUndefined()
+  })
+})
+
+describe('defaultAgencyNameFromBranch', () => {
+  it('uses the fixed branch name, the selected branch name, or empty', () => {
+    const a = branch('a', 'KR', 'ACTIVE', 'APPROVED', ' 올인원솔루션 ')
+    const b = branch('b', 'MN', 'ACTIVE', 'APPROVED', 'Mongol Branch')
+    expect(defaultAgencyNameFromBranch({ kind: 'fixed', branch: a })).toBe('올인원솔루션')
+    expect(defaultAgencyNameFromBranch({ kind: 'choose', branches: [a, b], selectedId: 'b' })).toBe('Mongol Branch')
+    expect(defaultAgencyNameFromBranch({ kind: 'choose', branches: [a, b], selectedId: '' })).toBe('')
+    expect(defaultAgencyNameFromBranch({ kind: 'loading' })).toBe('')
+    expect(defaultAgencyNameFromBranch({ kind: 'none' })).toBe('')
   })
 })

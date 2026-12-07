@@ -4,7 +4,8 @@ import { signupConsentBody, type SignupConsentState } from '../privacy/model'
 export type AgencySignupFormFields = {
   email: string
   password: string
-  nickname: string
+  /** 선택. 비우면 서버가 회사명으로 만든다(로그인 아이디는 이메일). */
+  nickname?: string
   /** 개인 실명(선택). 하위 호환용. */
   name?: string | null
   countryCode: string
@@ -36,7 +37,7 @@ export function buildAgencySignupPayload(fields: AgencySignupFormFields): Signup
     email: fields.email.trim(),
     password: fields.password,
     role: 'AGENCY',
-    nickname: fields.nickname.trim(),
+    nickname: fields.nickname?.trim() || undefined,
     name: trimOrUndefined(fields.name),
     countryCode: fields.countryCode.trim().toUpperCase(),
     companyName: fields.companyName.trim(),

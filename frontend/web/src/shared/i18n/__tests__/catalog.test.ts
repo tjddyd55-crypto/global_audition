@@ -115,7 +115,7 @@ describe('i18n catalogs', () => {
       expect(root.editor.statusOpen).toBeTruthy()
       expect(root.editor.titlePlaceholder).toBeTruthy()
       expect(root.auditions.filterRegion).toBeTruthy()
-      expect(root.auditions.filterHint).toBeTruthy()
+      expect(root.auditions.filterHint).toBeUndefined()
       expect(root.native.otaTitle).toBeTruthy()
       expect(root.agency.confirmPass).toBeTruthy()
       expect(root.agency.filter).toBeTruthy()
