@@ -19,6 +19,7 @@ public final class AdminAuditAction {
     public static final String RECOVERY_REISSUE = "RECOVERY_REISSUE";
     public static final String RECOVERY_REJECT = "RECOVERY_REJECT";
     public static final String PAYMENT_SETTINGS_PATCH = "PAYMENT_SETTINGS_PATCH";
+    public static final String PAYMENT_ERROR_RESOLVE = "PAYMENT_ERROR_RESOLVE";
     public static final String PAYMENT_CONNECTION_TEST = "PAYMENT_CONNECTION_TEST";
     public static final String CUSTOMER_PAYMENT_LINK_ISSUE = "CUSTOMER_PAYMENT_LINK_ISSUE";
     public static final String CUSTOMER_PAYMENT_LINK_REVOKE = "CUSTOMER_PAYMENT_LINK_REVOKE";

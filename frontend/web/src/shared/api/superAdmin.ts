@@ -709,6 +709,14 @@ export const superAdminApi = {
     return data
   },
 
+  resolvePaymentError: async (errorId: string, reason: string): Promise<{ id: string; processStatus: string }> => {
+    const { data } = await apiClient.post<{ id: string; processStatus: string }>(
+      `/admin/payment-providers/errors/${encodeURIComponent(errorId)}/resolve`,
+      { reason }
+    )
+    return data
+  },
+
   lookupPaymentTestUser: async (email: string): Promise<PaymentTestUser> => {
     const { data } = await apiClient.get<PaymentTestUser>('/admin/payment-providers/test-user', { params: { email } })
     return data
@@ -1029,6 +1037,8 @@ export type PaymentErrorAdmin = {
   retryable: boolean
   processStatus: string
   createdAt: string
+  resolvedAt?: string | null
+  resolutionReason?: string | null
 }
 
 export type PaymentTestUser = {

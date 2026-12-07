@@ -62,4 +62,20 @@ class ApplicantSignupProfileServiceTest {
         assertNull(user.getTimezone());
         verifyNoInteractions(jdbc);
     }
+
+    @Test
+    void agencySignupAlsoStoresResidenceCountry() {
+        when(jdbc.queryForObject(any(String.class), eq(Integer.class), eq("KR"))).thenReturn(1);
+        User user = new User();
+        service.apply(user, "AGENCY", "kr", null);
+        assertEquals("KR", user.getCountryCode());
+    }
+
+    @Test
+    void unknownRolesStillStoreNoCountry() {
+        User user = new User();
+        service.apply(user, "ADMIN", "KR", null);
+        assertNull(user.getCountryCode());
+        verifyNoInteractions(jdbc);
+    }
 }

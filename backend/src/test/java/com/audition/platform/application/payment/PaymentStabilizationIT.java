@@ -380,6 +380,48 @@ class PaymentStabilizationIT {
         assertTrue(payments.webhooks().stream().noneMatch(row -> row.orderNo() != null && row.orderNo().contains(applicant.toString())));
     }
 
+    @Test
+    void superAdminResolvesNonRetryableErrorOnceWithReasonAndAudit() {
+        UUID hq = hq();
+        UUID applicant = user();
+        UUID errorId = UUID.randomUUID();
+        jdbc.update("""
+                INSERT INTO payment_error_logs (id, order_no, provider_id, code, message, retryable, process_status)
+                VALUES (?, NULL, 'GOOGLE_PLAY', 'RTDN_AUTH_INVALID', 'Pub/Sub auth failed', FALSE, 'OPEN')
+                """, errorId);
+        try {
+            asUser(applicant, "APPLICANT");
+            assertStatus(403, () -> payments.resolveError(errorId, "확인함"));
+
+            asUser(hq, "SUPER_ADMIN");
+            assertStatus(400, () -> payments.resolveError(errorId, "  "));
+            assertStatus(400, () -> payments.resolveError(errorId, "x".repeat(401)));
+            assertStatus(404, () -> payments.resolveError(UUID.randomUUID(), "확인함"));
+            assertEquals("OPEN", jdbc.queryForObject(
+                    "SELECT process_status FROM payment_error_logs WHERE id = ?", String.class, errorId));
+
+            Map<String, Object> result = payments.resolveError(errorId, "  오래된 Pub/Sub 인증 실패, 설정 수정 후 재발 없음  ");
+            assertEquals("RESOLVED", result.get("processStatus"));
+            Map<String, Object> row = jdbc.queryForMap(
+                    "SELECT process_status, resolution_reason, resolved_by, resolved_at FROM payment_error_logs WHERE id = ?", errorId);
+            assertEquals("RESOLVED", row.get("process_status"));
+            assertEquals("오래된 Pub/Sub 인증 실패, 설정 수정 후 재발 없음", row.get("resolution_reason"));
+            assertEquals(hq, row.get("resolved_by"));
+            assertTrue(row.get("resolved_at") != null);
+            assertEquals(1, jdbc.queryForObject(
+                    "SELECT COUNT(*) FROM admin_logs WHERE action = 'PAYMENT_ERROR_RESOLVE' AND target_id = ?",
+                    Integer.class, errorId.toString()));
+            assertTrue(payments.paymentAdminHistory().stream()
+                    .anyMatch(r -> String.valueOf(r.get("summary")).contains("errorCode=RTDN_AUTH_INVALID")));
+
+            assertStatus(409, () -> payments.resolveError(errorId, "다시 처리"));
+            assertTrue(payments.errors().stream().anyMatch(e -> errorId.equals(e.id()) && "RESOLVED".equals(e.processStatus())));
+        } finally {
+            jdbc.update("DELETE FROM admin_logs WHERE action = 'PAYMENT_ERROR_RESOLVE' AND target_id = ?", errorId.toString());
+            jdbc.update("DELETE FROM payment_error_logs WHERE id = ?", errorId);
+        }
+    }
+
     private void remember(String targetId) {
         UUID id = jdbc.queryForObject("""
                 SELECT id FROM admin_logs

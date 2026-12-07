@@ -78,10 +78,13 @@ public class IapAdminDashboardService {
     /** Map.of rejects nulls; order_no is null for RTDN auth/parse failures. */
     static Map<String, Object> recentErrorView(PaymentCatalogStore.ErrorLogRow e) {
         Map<String, Object> row = new LinkedHashMap<>();
+        row.put("id", e.id());
         row.put("orderNo", e.orderNo());
         row.put("providerId", e.providerId());
         row.put("code", e.code());
         row.put("message", e.message());
+        row.put("retryable", e.retryable());
+        row.put("processStatus", e.processStatus());
         row.put("createdAt", e.createdAt());
         return row;
     }

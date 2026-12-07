@@ -13,6 +13,7 @@ import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.validation.BeanPropertyBindingResult;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -98,5 +99,17 @@ class GlobalExceptionHandlerTest {
         } finally {
             logger.detachAppender(appender);
         }
+    }
+
+    @Test
+    void missingRequiredQueryParameterIs400NotServerError() {
+        GlobalExceptionHandler handler = new GlobalExceptionHandler();
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/admin/org/crm/agencies");
+
+        ResponseEntity<?> response = handler.handleMissingParameter(
+                new MissingServletRequestParameterException("country", "String"), request);
+
+        assertEquals(400, response.getStatusCode().value());
+        assertTrue(((com.audition.platform.api.dto.ApiFailResponse) response.getBody()).getMessage().contains("country"));
     }
 }
