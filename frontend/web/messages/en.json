@@ -447,7 +447,7 @@
     "prevRoundBlocked": "Only previous-round passers can apply",
     "policyLoadFailed": "Could not load the apply fee. Try again later.",
     "roundApplyCta": "Apply for round {n}",
-    "ageIneligible": "You can’t apply because you’re outside this audition’s eligibility ({range}). If your birth date is wrong, fix it in your profile.",
+    "ageIneligible": "You can’t apply because you’re outside this audition’s eligibility ({range}). Birth dates can’t be changed in the app. If yours is wrong, ask Support to correct it.",
     "ageRangeBirthYears": "born {from}–{to}",
     "ageRangeAges": "ages {min}–{max}"
   },

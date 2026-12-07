@@ -447,7 +447,7 @@
     "prevRoundBlocked": "Faqat oldingi bosqichdan oʻtganlar ariza bera oladi",
     "policyLoadFailed": "Ariza toʻlovini yuklab boʻlmadi. Keyinroq qayta urinib koʻring.",
     "roundApplyCta": "{n}-bosqichga ariza berish",
-    "ageIneligible": "Ushbu tanlov shartlariga ({range}) mos kelmaganingiz uchun ariza topshira olmaysiz. Tugʻilgan sana notoʻgʻri boʻlsa, profilda tuzating.",
+    "ageIneligible": "Ushbu tanlov shartlariga ({range}) mos kelmaganingiz uchun ariza topshira olmaysiz. Tugʻilgan sanani oʻzingiz oʻzgartira olmaysiz. Notoʻgʻri boʻlsa, yordam xizmatidan tuzatishni soʻrang.",
     "ageRangeBirthYears": "{from}–{to} yillarda tugʻilganlar",
     "ageRangeAges": "{min}–{max} yosh"
   },

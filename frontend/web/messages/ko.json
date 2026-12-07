@@ -447,7 +447,7 @@
     "prevRoundBlocked": "이전 라운드 합격자만 지원 가능합니다",
     "policyLoadFailed": "지원 비용 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.",
     "roundApplyCta": "{n}차 지원하기",
-    "ageIneligible": "이 오디션의 지원 자격({range})에 해당하지 않아 지원할 수 없어요. 생년월일이 잘못됐다면 프로필에서 수정해 주세요.",
+    "ageIneligible": "이 오디션의 지원 자격({range})에 해당하지 않아 지원할 수 없어요. 생년월일은 직접 바꿀 수 없어요. 잘못 입력했다면 고객센터에 정정을 요청해 주세요.",
     "ageRangeBirthYears": "{from}~{to}년생",
     "ageRangeAges": "만 {min}~{max}세"
   },

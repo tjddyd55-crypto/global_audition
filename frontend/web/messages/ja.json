@@ -447,7 +447,7 @@
     "prevRoundBlocked": "前周パスのみ適用可能",
     "policyLoadFailed": "申請料の負担は出来ません。後でお試しください。",
     "roundApplyCta": "第{n}回に応募する",
-    "ageIneligible": "このオーディションの応募資格（{range}）に該当しないため応募できません。生年月日が誤っている場合はプロフィールで修正してください。",
+    "ageIneligible": "このオーディションの応募資格（{range}）に該当しないため応募できません。生年月日はご自身で変更できません。誤っている場合はサポートに訂正を依頼してください。",
     "ageRangeBirthYears": "{from}〜{to}年生まれ",
     "ageRangeAges": "満{min}〜{max}歳"
   },
