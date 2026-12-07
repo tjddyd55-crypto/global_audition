@@ -41,10 +41,12 @@ export default function ApplicantDetailActionBar({
             <button
               key={target}
               type="button"
-              disabled={patching}
+              disabled={patching || isCurrent}
+              aria-pressed={isCurrent}
+              data-testid={`status-action-${target}`}
               className={
                 isCurrent
-                  ? `${BTN_PRIMARY} w-full justify-center ${primaryClass}`
+                  ? `${BTN_PRIMARY} w-full justify-center ${primaryClass} cursor-default disabled:opacity-100`
                   : `${BTN_SECONDARY} w-full justify-center`
               }
               onClick={() => onRequestStatusChange(target)}

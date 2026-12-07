@@ -4,6 +4,7 @@ import { useState, type FormEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiClient } from '@/shared/api/client'
 import type { PointActivity, PointEntry, PointTotals } from '@/shared/audition/points'
+import { formatCount } from '@/shared/money/currency'
 
 type Settings = { enabled: boolean; earningEnabled: boolean; spendingEnabled: boolean; auditionEnabled: boolean; auditionCost: number }
 type Rule = {
@@ -35,7 +36,7 @@ const statLabels: Record<string, string> = {
 }
 const get = async <T,>(path: string) => (await apiClient.get<T>(root + path)).data
 const put = async <T,>(path: string, body: T) => (await apiClient.put<T>(root + path, body)).data
-const format = (n: number) => new Intl.NumberFormat('ko-KR').format(n)
+const format = (n: number) => formatCount(n)
 
 export default function AdminActivityPoints() {
   const cache = useQueryClient()

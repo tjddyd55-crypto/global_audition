@@ -447,7 +447,7 @@
     "prevRoundBlocked": "只有前一轮的通过者可以申请",
     "policyLoadFailed": "无法装入申请费。 稍后再试 。",
     "roundApplyCta": "申请回合 {n}",
-    "ageIneligible": "你不符合本次试镜的报名资格（{range}），无法报名。如出生日期有误，请在个人资料中修改。",
+    "ageIneligible": "你不符合本次试镜的报名资格（{range}），无法报名。出生日期无法自行修改。如有误，请联系客服申请更正。",
     "ageRangeBirthYears": "{from}–{to}年出生",
     "ageRangeAges": "{min}–{max}周岁"
   },
@@ -1144,6 +1144,8 @@
     "ageYears": "{age} 年数",
     "openSubmittedVideo": "打开已提交的视频",
     "processMode": "进程 {mode}",
+    "processModeSingle": "单轮评审",
+    "processModeMulti": "多轮评审",
     "currentRoundOf": "当前 {current} / {max} 回合",
     "roundN": "回合 {n}",
     "currentMark": "(当前)",

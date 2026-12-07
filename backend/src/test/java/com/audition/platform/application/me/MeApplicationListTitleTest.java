@@ -76,4 +76,29 @@ class MeApplicationListTitleTest {
         assertEquals("서울 오디션", audition.getTitle());
         verify(localization).titleForViewer(audition, "en");
     }
+
+    @Test
+    void viewerLocaleFallsBackToMemberLanguageWhenRequestHasNone() {
+        UUID userId = UUID.randomUUID();
+        ContentLocaleResolver locales = mock(ContentLocaleResolver.class);
+        MeApplicationService service = new MeApplicationService(
+                mock(ApplicationRepository.class),
+                mock(ApplicationVideoRepository.class),
+                mock(ApplicationSnsLinkRepository.class),
+                mock(AuditionRepository.class),
+                mock(AuditionRoundService.class),
+                mock(AuditionLocalizationService.class),
+                locales,
+                mock(com.audition.platform.application.media.VideoLinkValidation.class),
+                mock(com.audition.platform.application.audition.cancel.ApplicationRefundViewService.class));
+        com.audition.platform.domain.user.UserRepository users = mock(com.audition.platform.domain.user.UserRepository.class);
+        service.setUserRepository(users);
+        com.audition.platform.domain.user.User user = new com.audition.platform.domain.user.User();
+        user.setLanguages(new String[] {"ko", "en"});
+        when(users.findById(userId)).thenReturn(Optional.of(user));
+        when(locales.resolveExplicit()).thenReturn(null);
+        assertEquals("ko", service.viewerLocale(userId));
+        when(locales.resolveExplicit()).thenReturn("ja");
+        assertEquals("ja", service.viewerLocale(userId));
+    }
 }

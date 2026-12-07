@@ -75,7 +75,7 @@ export default function ApplicationDetailScreen() {
             </Text>
           ))}
           <Text style={styles.section}>
-            {t('application.processMode', { mode: app.processMode })}
+            {t(app.processMode === 'MULTI_ROUND' ? 'application.processModeMulti' : 'application.processModeSingle')}
             {app.processMode === 'MULTI_ROUND'
               ? ` · ${t('application.currentRoundOf', {
                   current: app.currentRoundNumber ?? '-',

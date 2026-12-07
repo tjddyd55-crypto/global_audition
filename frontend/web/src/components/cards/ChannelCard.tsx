@@ -6,6 +6,7 @@ import { Link } from '../../i18n.config'
 import type { PublicChannelListItem } from '@/shared/api/channel'
 import { DEFAULT_IMAGES } from '@/shared/constants/fallbacks'
 import { AUDITION_CARD, CHANNEL_CARD } from '@/shared/design-tokens'
+import { formatCount } from '@/shared/money/currency'
 
 interface ChannelCardProps {
   channel: PublicChannelListItem
@@ -76,7 +77,7 @@ export default function ChannelCard({ channel }: ChannelCardProps) {
           color: CHANNEL_CARD.statsColor,
         }}
       >
-        {tChannel('subscribersVideos', { subs: subscribers.toLocaleString(), videos: videoCount.toLocaleString() })}
+        {tChannel('subscribersVideos', { subs: formatCount(subscribers), videos: formatCount(videoCount) })}
       </div>
 
       <Link

@@ -40,7 +40,7 @@ export default function MemberPointsScreen() {
     },
   })
   const d = dashboard.data
-  const number = new Intl.NumberFormat(i18n.language)
+  const number = { format: (n: number) => formatNum(n) }
   const checked = !!d?.attendance.includes(d.today)
   const hasCheckIn = d?.activities.some(a => a.activity === 'DAILY_CHECK_IN' || a.activity === 'MONTHLY_CHECK_IN')
   return <RequireAuth message={t('apply.loginRequired')}><Screen loading={dashboard.isLoading}>
