@@ -15,6 +15,7 @@ import { SelectField } from '../../src/ui/SelectField'
 import { accountRoleLabel } from '../../src/domain/statusLabels'
 import { colors, radius } from '../../src/theme/tokens'
 import { useTranslation } from 'react-i18next'
+import { formatNum } from '../../src/i18n/format'
 
 export default function ProfileScreen() {
   const { t } = useTranslation()
@@ -63,8 +64,8 @@ export default function ProfileScreen() {
   return (
     <Screen topInset={false} loading={query.isLoading}>
       {points.data ? <View style={styles.langRow}>
-        <Text style={styles.meta}>{t('points.credit')} {points.data.creditBalance} C</Text>
-        <Button variant="secondary" label={t('points.balance') + ' ' + points.data.pointBalance + ' P'} onPress={() => router.push('/points')} />
+        <Text style={styles.meta}>{t('points.credit')} {formatNum(points.data.creditBalance)} C</Text>
+        <Button variant="secondary" label={t('points.balance') + ' ' + formatNum(points.data.pointBalance) + ' P'} onPress={() => router.push('/points')} />
       </View> : null}
       <Text style={styles.meta}>{session?.email}</Text>
       <Text style={styles.role}>{accountRoleLabel(session?.role)}</Text>

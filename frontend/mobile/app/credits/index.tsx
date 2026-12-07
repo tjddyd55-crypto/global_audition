@@ -8,7 +8,7 @@ import { Button } from '../../src/ui/Button'
 import { EmptyState } from '../../src/ui/EmptyState'
 import { Screen } from '../../src/ui/Screen'
 import { useTranslation } from 'react-i18next'
-import { formatCount } from '../../src/i18n/format'
+import { formatCount, formatNum } from '../../src/i18n/format'
 import { iapApi, iapChannel } from '../../src/features/payments/iapApi'
 import { useNativeIap } from '../../src/features/payments/useNativeIap'
 import { displayPriceForSku, storePurchaseBlocked } from '../../src/features/payments/storePrice'
@@ -84,7 +84,7 @@ export default function CreditStoreScreen() {
             <View key={item.packageId} style={styles.card}>
               <Text style={styles.pkgName}>{item.packageName}{item.featured ? ` · ${t('credits.featuredBadge')}` : ''}</Text>
               <Text style={styles.meta}>
-                {item.credits}{item.bonusCredits > 0 ? ` +${item.bonusCredits}` : ''} {t('credits.creditUnit')}
+                {formatNum(item.credits)}{item.bonusCredits > 0 ? ` +${formatNum(item.bonusCredits)}` : ''} {t('credits.creditUnit')}
               </Text>
               <Text style={styles.meta}>
                 {price ? `${t('credits.chargedAmount')}: ${price}` : t('credits.storePriceBlocked')}

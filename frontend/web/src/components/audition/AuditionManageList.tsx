@@ -11,6 +11,7 @@ import { ALL_CATEGORY_SENTINEL, isAllCategoryName } from '@/shared/audition/allC
 import { recruitFieldLabel } from '@/shared/audition/recruitFields'
 import { BTN_SECONDARY, CARD_BASE, PAGE_CONTAINER, TEXT_SUB } from '@/shared/ui/specClasses'
 import { VoteStartPanel } from '@/components/audition/VoteStartPanel'
+import { formatCount } from '@/shared/money/currency'
 
 type StatusBtn = 'REVIEWING' | 'APPROVED' | 'REJECTED'
 
@@ -172,7 +173,7 @@ export function AuditionManageList({
                   }
                 >
                   {isAll ? t('all') : recruitFieldLabel(c.name, tField)}
-                  {isAll ? '' : ` ${c.count}`}
+                  {isAll ? '' : ` ${formatCount(c.count)}`}
                 </button>
               )
             })}

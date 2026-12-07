@@ -17,9 +17,12 @@ describe('pickHomeAuditions', () => {
 })
 
 describe('carouselCardWidth', () => {
-  it('keeps the next card peeking and stays within bounds', () => {
-    expect(carouselCardWidth(412)).toBe(338)
-    expect(carouselCardWidth(200)).toBe(240)
-    expect(carouselCardWidth(1000)).toBe(360)
+  it('fills the content width with a single card', () => {
+    expect(carouselCardWidth(380, 1)).toBe(380)
+    expect(carouselCardWidth(380, 0)).toBe(380)
+  })
+  it('leaves exactly gap + peek for the next card when there are more', () => {
+    expect(carouselCardWidth(380, 2)).toBe(380 - 12 - 40)
+    expect(carouselCardWidth(380, 10, 12, 40) + 12 + 40).toBe(380)
   })
 })

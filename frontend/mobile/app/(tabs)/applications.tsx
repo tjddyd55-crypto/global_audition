@@ -10,6 +10,7 @@ import { Screen } from '../../src/ui/Screen'
 import { StatusPill, toneForApplicationStatus } from '../../src/ui/StatusPill'
 import { colors, radius } from '../../src/theme/tokens'
 import { useTranslation } from 'react-i18next'
+import { formatNum } from '../../src/i18n/format'
 
 export default function MyApplicationsScreen() {
   const { t, i18n } = useTranslation()
@@ -50,9 +51,9 @@ export default function MyApplicationsScreen() {
             <Text style={styles.meta}>
               {t('myApplications.refundSummary', {
                 defaultValue: 'Refunded — paid {{paid}}, free {{free}} credits, {{points}} points',
-                paid: item.refundPaidCredits ?? 0,
-                free: item.refundFreeCredits ?? 0,
-                points: item.refundPoints ?? 0,
+                paid: formatNum(item.refundPaidCredits ?? 0),
+                free: formatNum(item.refundFreeCredits ?? 0),
+                points: formatNum(item.refundPoints ?? 0),
                 date: item.refundCompletedAt ?? '',
               })}
             </Text>

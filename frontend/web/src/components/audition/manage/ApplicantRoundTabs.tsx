@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react'
 import { useTranslations } from 'next-intl'
+import { formatCount } from '@/shared/money/currency'
 
 export type RoundTabValue = 'all' | number
 
@@ -55,7 +56,7 @@ export default function ApplicantRoundTabs({
                   : 'min-h-9 shrink-0 whitespace-normal break-words rounded-full border border-gray-200 bg-white px-3 py-1.5 text-sm font-medium text-gray-800 hover:bg-gray-50'
               }
             >
-              {t('roundWithCount', { n, count: c })}
+              {t('roundWithCount', { n, count: formatCount(c) })}
             </button>
           )
         })}
