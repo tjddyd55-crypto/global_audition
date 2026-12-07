@@ -1144,6 +1144,8 @@
     "ageYears": "{age} 年数",
     "openSubmittedVideo": "打开已提交的视频",
     "processMode": "进程 {mode}",
+    "processModeSingle": "单轮评审",
+    "processModeMulti": "多轮评审",
     "currentRoundOf": "当前 {current} / {max} 回合",
     "roundN": "回合 {n}",
     "currentMark": "(当前)",

@@ -1144,6 +1144,8 @@
     "ageYears": "{age} yosh",
     "openSubmittedVideo": "Yuborilgan videoni ochish",
     "processMode": "Jarayon {mode}",
+    "processModeSingle": "Bir bosqichli saralash",
+    "processModeMulti": "Koʻp bosqichli saralash",
     "currentRoundOf": "Joriy {current} / {max} bosqich",
     "roundN": "{n}-bosqich",
     "currentMark": "(joriy)",

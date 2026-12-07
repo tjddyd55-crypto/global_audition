@@ -90,8 +90,12 @@ export default function HomeScreen() {
         ) : null}
       </Section>
 
-      {channelRows.length > 0 || channels.isPending ? (
-        <Section title={t('recommend.channelsTitle')} onSeeAll={() => router.push('/(tabs)/channels')} seeAllLabel={t('home.seeAll')}>
+      {/* 오디션 섹션과 같은 규칙: 로딩 중엔 비우고, 공개 채널이 없으면 짧은 빈 상태를 보여 준다. */}
+      <Section title={t('recommend.channelsTitle')} onSeeAll={() => router.push('/(tabs)/channels')} seeAllLabel={t('home.seeAll')}>
+        {!channels.isPending && channelRows.length === 0 ? (
+          <EmptyState title={t('channel.listEmpty')} />
+        ) : null}
+        {channelRows.length > 0 ? (
           <Carousel
             testID="home-channel-carousel"
             data={channelRows}
@@ -99,8 +103,8 @@ export default function HomeScreen() {
             keyOf={(row) => String(row.userId)}
             render={(row) => <HomeChannelCard row={row} onOpen={() => router.push(`/channel/${row.userId}`)} />}
           />
-        </Section>
-      ) : null}
+        ) : null}
+      </Section>
     </Screen>
   )
 }

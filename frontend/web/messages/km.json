@@ -1144,6 +1144,8 @@
     "ageYears": "{age} ឆ្នាំ",
     "openSubmittedVideo": "បើកវីដេអូដែលបានដាក់ស្នើ",
     "processMode": "ដំណើរការ {mode}",
+    "processModeSingle": "ការពិនិត្យមួយដំណាក់កាល",
+    "processModeMulti": "ការពិនិត្យច្រើនដំណាក់កាល",
     "currentRoundOf": "បច្ចុប្បន្ន {current} / {max} ជុំ",
     "roundN": "ជុំទី {n}",
     "currentMark": "(បច្ចុប្បន្ន)",

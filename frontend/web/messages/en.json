@@ -1144,6 +1144,8 @@
     "ageYears": "{age} yrs",
     "openSubmittedVideo": "Open submitted video",
     "processMode": "Process {mode}",
+    "processModeSingle": "Single-stage review",
+    "processModeMulti": "Multi-round review",
     "currentRoundOf": "Current {current} / {max} rounds",
     "roundN": "Round {n}",
     "currentMark": "(current)",

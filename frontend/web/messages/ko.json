@@ -1144,6 +1144,8 @@
     "ageYears": "{age}세",
     "openSubmittedVideo": "제출 영상 열기",
     "processMode": "진행 방식 {mode}",
+    "processModeSingle": "단일 심사",
+    "processModeMulti": "다단계 심사",
     "currentRoundOf": "현재 {current} / {max} 라운드",
     "roundN": "라운드 {n}",
     "currentMark": "(현재)",

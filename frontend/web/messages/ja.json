@@ -1144,6 +1144,8 @@
     "ageYears": "{age} ミルズ",
     "openSubmittedVideo": "提出されたビデオを開く",
     "processMode": "プロセス {mode}",
+    "processModeSingle": "単一審査",
+    "processModeMulti": "多段階審査",
     "currentRoundOf": "現在の位置: {current} / {max} ラウンド",
     "roundN": "ラウンドラウンド {n}",
     "currentMark": "(現在の)",

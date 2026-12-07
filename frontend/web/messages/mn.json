@@ -1144,6 +1144,8 @@
     "ageYears": "{age} нас",
     "openSubmittedVideo": "Илгээсэн видео нээх",
     "processMode": "Явц {mode}",
+    "processModeSingle": "Нэг шаттай шалгаруулалт",
+    "processModeMulti": "Олон шаттай шалгаруулалт",
     "currentRoundOf": "Одоо {current}-р шат / {max}",
     "roundN": "{n}-р шат",
     "currentMark": "(одоо)",
