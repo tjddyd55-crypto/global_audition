@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { superAdminApi, type PaymentOrderAdminRow } from '@/shared/api/superAdmin'
 import { formatCurrency } from '@/shared/money/currency'
+import { formatCount } from '@/shared/money/currency'
 
 const PAGE_SIZE = 50
 
@@ -125,8 +126,8 @@ export default function PaymentOrdersPage() {
                     <td className="py-2 pr-2 tabular-nums">
                       {formatCurrency(Number(o.amount))} {o.currency}
                     </td>
-                    <td className="py-2 pr-2 tabular-nums">{o.credits}</td>
-                    <td className="py-2 pr-2 tabular-nums">{o.bonusCredits}</td>
+                    <td className="py-2 pr-2 tabular-nums">{formatCount(o.credits)}</td>
+                    <td className="py-2 pr-2 tabular-nums">{formatCount(o.bonusCredits)}</td>
                     <td className="py-2 pr-2 text-xs">{o.provider}</td>
                     <td className="py-2 pr-2 whitespace-nowrap text-xs text-gray-600">
                       {o.paidAt ? new Date(o.paidAt).toLocaleString('ko-KR') : '—'}

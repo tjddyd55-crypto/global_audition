@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { accountDeletionApi } from '../src/api/endpoints'
 import { useAuth } from '../src/auth/AuthProvider'
 import { ApiError } from '../src/api/http'
+import { formatNum } from '../src/i18n/format'
 
 const CONFIRM = 'DELETE'
 
@@ -26,7 +27,7 @@ export default function AccountDeletionScreen() {
       <Text style={styles.title}>{t('title')}</Text>
       <Text style={styles.body}>{t('intro')}</Text>
       {needsForfeit ? (
-        <Text style={styles.body}>{t('forfeitCredits', { balance })}</Text>
+        <Text style={styles.body}>{t('forfeitCredits', { balance: formatNum(balance) })}</Text>
       ) : null}
       <TextInput secureTextEntry value={password} onChangeText={setPassword} placeholder={t('password')} style={styles.input} />
       <TextInput value={confirm} onChangeText={setConfirm} placeholder={t('confirmPhrase', { phrase: CONFIRM })} style={styles.input} autoCapitalize="characters" />

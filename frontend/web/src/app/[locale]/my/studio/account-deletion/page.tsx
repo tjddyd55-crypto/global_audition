@@ -7,6 +7,7 @@ import { useRouter } from '@/i18n.config'
 import { accountDeletionApi } from '@/shared/api/accountDeletion'
 import { useAuthStore } from '@/shared/auth/authStore'
 import { CARD_BASE, INPUT_BASE, TEXT_SUB, TITLE_PAGE } from '@/shared/ui/specClasses'
+import { formatCount } from '@/shared/money/currency'
 
 const CONFIRM_PHRASE = 'DELETE'
 
@@ -53,7 +54,7 @@ export default function AccountDeletionPage() {
       {eligibility.data?.creditForfeitRequired ? (
         <label className="flex gap-2 text-sm">
           <input type="checkbox" checked={forfeit} onChange={(e) => setForfeit(e.target.checked)} data-testid="forfeit-consent" />
-          {t('forfeitCredits', { balance: eligibility.data.creditBalance })}
+          {t('forfeitCredits', { balance: formatCount(eligibility.data.creditBalance) })}
         </label>
       ) : null}
       <label className="text-sm font-medium">

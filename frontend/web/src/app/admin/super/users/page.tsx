@@ -10,6 +10,7 @@ import {
   type CreditGrantReason,
   type UserCreditLookup,
 } from '@/shared/api/superAdmin'
+import { formatCount } from '@/shared/money/currency'
 
 function grantErrorMessage(err: unknown): string {
   if (isAxiosError(err)) {
@@ -244,7 +245,7 @@ export default function UsersPage() {
                     <td className="py-2 pr-2">{u.email}</td>
                     <td className="py-2 pr-2 text-gray-700">{u.accountStatus ?? '—'}</td>
                     <td className="py-2 pr-2 whitespace-nowrap text-gray-600">{formatJoinedAt(u.createdAt)}</td>
-                    <td className="py-2 pr-2 font-medium">{u.balance}</td>
+                    <td className="py-2 pr-2 font-medium">{formatCount(u.balance)}</td>
                     <td className="py-2 pr-4">
                       <button
                         type="button"

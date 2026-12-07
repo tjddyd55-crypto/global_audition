@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl'
 import { TEXT_SUB } from '@/shared/ui/specClasses'
 import { recruitFieldLabel } from '@/shared/audition/recruitFields'
 import { isAllCategoryName } from '@/shared/audition/allCategorySentinel'
+import { formatCount } from '@/shared/money/currency'
 
 type ApplicantCategoryItem = {
   name: string
@@ -45,7 +46,7 @@ export default function ApplicantCategoryFilterChips({
                   : 'min-h-11 whitespace-normal break-words rounded-full border border-gray-200 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50'
               }
             >
-              {isAll ? t('all') : `${recruitFieldLabel(c.name, tField)} (${c.count})`}
+              {isAll ? t('all') : `${recruitFieldLabel(c.name, tField)} (${formatCount(c.count)})`}
             </button>
           )
         })}

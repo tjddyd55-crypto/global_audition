@@ -7,6 +7,7 @@ import { agencyCastingApi, type SavedTalent, type TalentCard, type TalentSearchP
 import { AGE_BANDS, CHANNEL_FIELD_FILTERS, CHANNEL_LANGUAGE_CODES } from '@/shared/channel/discovery'
 import { AgencyCastingGate } from '@/components/casting/AgencyGate'
 import { koAgeBand, koCountry, koField, koLanguage, koStatus } from '@/components/casting/agencyKo'
+import { formatCount } from '@/shared/money/currency'
 
 const COUNTRIES = ['KR', 'MN', 'JP', 'KH', 'UZ', 'OTHER']
 const GENDERS = ['FEMALE', 'MALE', 'NON_BINARY'] as const
@@ -138,7 +139,7 @@ function SearchTab() {
       {search.isLoading ? <p className="text-sm text-neutral-600">검색 중…</p> : null}
       {search.isError ? <p className="text-sm text-red-600">검색하지 못했습니다.</p> : null}
       <p className="text-sm text-neutral-600" data-testid="talent-total">
-        {total}명
+        {formatCount(total)}명
       </p>
       {search.data && search.data.items.length === 0 ? <p className="text-sm text-neutral-600">조건에 맞는 인재가 없습니다.</p> : null}
       <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">

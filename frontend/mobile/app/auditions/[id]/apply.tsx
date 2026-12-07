@@ -24,6 +24,7 @@ import { TextField } from '../../../src/ui/TextField'
 import { colors, radius } from '../../../src/theme/tokens'
 import { useTranslation } from 'react-i18next'
 import { AGE_NOT_ELIGIBLE, eligibilityRangeText, isIneligible, useApplyEligibility } from '../../../src/features/apply/applyEligibility'
+import { formatNum } from '../../../src/i18n/format'
 
 export default function ApplyScreen() {
   const { t } = useTranslation()
@@ -163,7 +164,7 @@ export default function ApplyScreen() {
                 return
               }
               if (insufficient) {
-                setError(t('apply.insufficientDetail', { usd, required: credits, current: balance, shortfall: credits - balance }))
+                setError(t('apply.insufficientDetail', { usd, required: formatNum(credits), current: formatNum(balance), shortfall: formatNum(credits - balance) }))
                 return
               }
               if (creditMode || method === 'POINT') {
@@ -178,7 +179,7 @@ export default function ApplyScreen() {
     >
       <ConfirmDialog
         visible={confirmOpen}
-        message={method==='POINT' ? t('points.pointConfirm',{n:quote?.pointCost ?? 0}) : t('apply.creditConfirm', { usd, credits, balance })}
+        message={method==='POINT' ? t('points.pointConfirm',{n:formatNum(quote?.pointCost ?? 0)}) : t('apply.creditConfirm', { usd, credits: formatNum(credits), balance: formatNum(balance) })}
         confirmLabel={t('apply.title')}
         loading={loading}
         onCancel={() => setConfirmOpen(false)}
@@ -193,9 +194,9 @@ export default function ApplyScreen() {
         <Text style={styles.lead}>{t('apply.urlOnlyHint')}</Text>
         {choosing && quote ? <View style={styles.warn}>
           <Text style={styles.label}>{t('points.choose')}</Text>
-          <Text style={styles.meta}>{t('points.credit')} {quote.creditBalance} C · {t('points.balance')} {quote.pointBalance} P</Text>
-          <Button label={t('points.creditMethod',{n:quote.creditCost})} variant={method==='CREDIT'?'primary':'secondary'} onPress={()=>selectMethod('CREDIT')} />
-          <Button label={t('points.pointMethod',{n:quote.pointCost})} variant={method==='POINT'?'primary':'secondary'} disabled={!quote.pointAllowed} onPress={()=>selectMethod('POINT')} />
+          <Text style={styles.meta}>{t('points.credit')} {formatNum(quote.creditBalance)} C · {t('points.balance')} {formatNum(quote.pointBalance)} P</Text>
+          <Button label={t('points.creditMethod',{n:formatNum(quote.creditCost)})} variant={method==='CREDIT'?'primary':'secondary'} onPress={()=>selectMethod('CREDIT')} />
+          <Button label={t('points.pointMethod',{n:formatNum(quote.pointCost)})} variant={method==='POINT'?'primary':'secondary'} disabled={!quote.pointAllowed} onPress={()=>selectMethod('POINT')} />
           {pointShortfall>0 ? <Text style={styles.warnText}>{t('points.shortfall',{n:pointShortfall})}</Text> : null}
         </View> : null}
         {!choosing && runtime && !creditMode ? <Text style={styles.meta}>{t('apply.freeApply')}</Text> : null}
@@ -205,7 +206,7 @@ export default function ApplyScreen() {
         {insufficient && (!choosing || method==='CREDIT') ? (
           <View style={styles.warn}>
             <Text style={styles.warnText}>
-              {t('apply.insufficientDetail', { usd, required: credits, current: balance, shortfall: credits - balance })}
+              {t('apply.insufficientDetail', { usd, required: formatNum(credits), current: formatNum(balance), shortfall: formatNum(credits - balance) })}
             </Text>
             <Button
               label={t('apply.charge')}

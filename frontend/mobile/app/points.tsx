@@ -12,6 +12,7 @@ import { WEB_URL } from '../src/config/env'
 import { Screen } from '../src/ui/Screen'
 import { Button } from '../src/ui/Button'
 import { colors, radius } from '../src/theme/tokens'
+import { formatNum } from '../src/i18n/format'
 
 export default function MemberPointsScreen() {
   const { t, i18n } = useTranslation()
@@ -47,8 +48,8 @@ export default function MemberPointsScreen() {
     {dashboard.isError ? <Text style={styles.error}>{t('points.loadingError')}</Text> : null}
     {d ? <>
       <View style={styles.row}>
-        <View style={styles.balance}><Text style={styles.meta}>{t('points.credit')}</Text><Text style={styles.amount}>{number.format(d.quote.creditBalance)} C</Text></View>
-        <View style={styles.balance}><Text style={styles.meta}>{t('points.balance')}</Text><Text style={styles.amount}>{number.format(d.quote.pointBalance)} P</Text></View>
+        <View style={styles.balance}><Text style={styles.meta}>{t('points.credit')}</Text><Text style={styles.amount}>{formatNum(d.quote.creditBalance)} C</Text></View>
+        <View style={styles.balance}><Text style={styles.meta}>{t('points.balance')}</Text><Text style={styles.amount}>{formatNum(d.quote.pointBalance)} P</Text></View>
       </View>
       <Button variant="secondary" label={t('nav.credits')} onPress={()=>router.push('/credits')} />
       <Text style={styles.meta}>{t('points.today')} {number.format(d.totals.earnedToday)} P · {t('points.month')} {number.format(d.totals.earnedMonth)} P</Text>
