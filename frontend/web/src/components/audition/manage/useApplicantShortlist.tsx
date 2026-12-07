@@ -5,7 +5,7 @@ import { apiClient } from '@/shared/api/client'
 import { useAuthStore } from '@/shared/auth/authStore'
 import { toast } from 'sonner'
 
-export type SavedApplicant = { applicationId: string; roundNumber: number; savedBy: string; savedAt: string; memo: string | null }
+export type SavedApplicant = { applicationId: string; roundNumber: number; savedBy: string; savedByName?: string | null; savedAt: string; memo: string | null }
 
 export function useApplicantShortlist(auditionId: string, round: number) {
   const client = useQueryClient()
