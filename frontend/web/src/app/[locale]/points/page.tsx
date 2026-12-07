@@ -8,6 +8,7 @@ import { useAuthStore } from '@/shared/auth/authStore'
 import { pointsApi } from '@/shared/api/points'
 import { pointActivityLabels, pointEntryLabels } from '@/shared/audition/points'
 import { BTN_PRIMARY, BTN_SECONDARY, CARD_BASE } from '@/shared/ui/specClasses'
+import { formatCount } from '@/shared/money/currency'
 
 export default function PointsPage() {
   const t = useTranslations('points')
@@ -40,7 +41,7 @@ export default function PointsPage() {
     mutationFn: pointsApi.invite,
     onSuccess: code => setInviteLink(new URL('/' + locale + '/register?invite=' + code, window.location.origin).href),
   })
-  const number = new Intl.NumberFormat(locale)
+  const number = { format: (n: number) => formatCount(n) }
   const d = dashboard.data
   if (!d) return <main className="mx-auto max-w-4xl p-6">{dashboard.isError ? t('loadingError') : common('loading')}</main>
   const checked = d.attendance.includes(d.today)

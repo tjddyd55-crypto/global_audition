@@ -21,6 +21,7 @@ import {
 import { AgencyDashboardShell } from '@/components/agency/AgencyDashboardShell'
 import { applicationStatusMessageKey } from '@/shared/i18n/applicationStatusKey'
 import { intlTagForUiLocale } from '@/shared/i18n/uiLocales'
+import { formatCount } from '@/shared/money/currency'
 
 function formatLocaleDate(iso: string | undefined, locale: string): string {
   if (!iso) return ''
@@ -185,7 +186,7 @@ export default function MyDashboardPage() {
             ].map(({ key, count, path }) => (
               <Link key={key} href={path} className="rounded-md border border-gray-200 bg-white p-3 text-sm hover:border-violet-400">
                 <span className="block text-gray-600">{tDash(key)}</span>
-                <strong className="block text-lg text-gray-900">{count == null ? '—' : new Intl.NumberFormat(locale).format(count)}</strong>
+                <strong className="block text-lg text-gray-900">{count == null ? '—' : formatCount(count)}</strong>
               </Link>
             ))}
           </div>

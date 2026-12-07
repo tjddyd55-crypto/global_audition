@@ -25,40 +25,38 @@ export function intlLocaleFor(appLocale?: string): string {
 }
 
 /**
- * 화면의 건수. `Intl.NumberFormat` 천 단위 구분.
- * CSV·원장 원값은 이 함수를 거치지 않는다.
+ * 화면의 건수·포인트·크레딧. 앱 언어와 무관하게 항상 쉼표 천 단위(3,000) — 사용자 확정(t267u).
+ * Intl 로케일 구분자(uz·mn 공백, km 마침표)를 쓰지 않는다. CSV·원장 원값은 이 함수를 거치지 않는다.
  */
-export function formatCount(value: number | string | null | undefined, appLocale = 'en'): string {
+export function groupThousands(amount: number, fractionDigits = 0): string {
+  const negative = amount < 0
+  const [int, frac] = Math.abs(amount).toFixed(fractionDigits).split('.')
+  const grouped = int.replace(/\B(?=(\d{3})+(?!\d))/g, ',')
+  return `${negative && Number(`${int}.${frac ?? 0}`) !== 0 ? '-' : ''}${grouped}${frac ? `.${frac}` : ''}`
+}
+
+export function formatCount(value: number | string | null | undefined, _appLocale = 'en'): string {
   if (value === null || value === undefined || value === '') return '—'
-  const amount = typeof value === 'number' ? value : Number(value)
+  const amount = typeof value === 'number' ? value : Number(String(value).replace(/,/g, ''))
   if (!Number.isFinite(amount)) return String(value)
-  return new Intl.NumberFormat(intlLocaleFor(appLocale), {
-    useGrouping: true,
-    maximumFractionDigits: 0,
-  }).format(amount)
+  return groupThousands(amount, 0)
 }
 
 /**
- * 화면의 USD. 정수는 `1,234 USD`, 소수는 소수 둘째 자리 `1,234.56 USD`.
+ * 화면의 USD. 정수는 `1,234 USD`, 소수는 소수 둘째 자리 `1,234.56 USD`. 쉼표 구분 고정.
  * 결제 입력용 `$10` 정수 표기({@link formatWholeUsd})와는 따로 둔다.
  */
-export function formatUsdAmount(value: number | string | null | undefined, appLocale = 'en'): string {
+export function formatUsdAmount(value: number | string | null | undefined, _appLocale = 'en'): string {
   if (value === null || value === undefined || value === '') return '—'
   const amount = typeof value === 'number' ? value : Number(value)
   if (!Number.isFinite(amount)) return `${value} USD`
-  const fractionDigits = Number.isInteger(amount) ? 0 : 2
-  const formatted = new Intl.NumberFormat(intlLocaleFor(appLocale), {
-    useGrouping: true,
-    minimumFractionDigits: fractionDigits,
-    maximumFractionDigits: 2,
-  }).format(amount)
-  return `${formatted} USD`
+  return `${groupThousands(amount, Number.isInteger(amount) ? 0 : 2)} USD`
 }
 
 /** 사용자 표시: `$10` 정수 달러만. `$10.00` / 센트 / float 금지. */
 export function formatWholeUsd(amount: number): string {
   const n = Number.isFinite(amount) ? Math.round(amount) : 0
-  return `$${n}`
+  return `$${groupThousands(n)}`
 }
 
 export function formatCurrency(amount: number, _locale = 'en'): string {
