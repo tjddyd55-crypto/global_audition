@@ -23,7 +23,9 @@ public class ApplicantSignupProfileService {
 
     public void apply(User user, String requestedRole, String countryCode, String timezone) {
         user.setTimezone(Timezones.optional(timezone));
-        if (!"APPLICANT".equals(requestedRole)) {
+        // 지원자와 기획사 신청 모두 가입 화면의 국가를 거주 국가로 저장한다. 기획사는 신청 국가가 곧 활동 국가이며,
+        // 프로필에서 언제든 바꿀 수 있다(예전에는 기획사 가입이 이 값을 버려 프로필이 '선택 안 함'으로 보였다).
+        if (!"APPLICANT".equals(requestedRole) && !"AGENCY".equals(requestedRole)) {
             return;
         }
         if (countryCode == null || countryCode.isBlank()) {

@@ -25,7 +25,8 @@ public class PaymentCatalogStore {
     private static final List<String> AUDIT_KEYS = List.of(
             "secretEnvironment", "rotated", "refund", "amountMinor", "credits", "environment",
             "idempotencyKey", "reprocess", "orderNo", "mockTest", "email", "contractStatus",
-            "enabled", "methodEnabled", "chargeCurrency", "rate", "effectiveFrom");
+            "enabled", "methodEnabled", "chargeCurrency", "rate", "effectiveFrom",
+            "errorResolved", "errorCode", "resolveReason");
 
     private final JdbcTemplate jdbc;
 
@@ -244,7 +245,8 @@ public class PaymentCatalogStore {
 
     public List<ErrorLogRow> recentErrors() {
         return jdbc.query("""
-                SELECT id, order_no, provider_id, code, message, retryable, process_status, created_at
+                SELECT id, order_no, provider_id, code, message, retryable, process_status, created_at,
+                       resolved_at, resolution_reason
                 FROM payment_error_logs
                 ORDER BY created_at DESC
                 LIMIT 100
@@ -256,12 +258,15 @@ public class PaymentCatalogStore {
                 rs.getString("message"),
                 rs.getBoolean("retryable"),
                 rs.getString("process_status"),
-                rs.getTimestamp("created_at").toInstant()));
+                rs.getTimestamp("created_at").toInstant(),
+                rs.getTimestamp("resolved_at") == null ? null : rs.getTimestamp("resolved_at").toInstant(),
+                rs.getString("resolution_reason")));
     }
 
     public Optional<ErrorLogRow> error(UUID id) {
         List<ErrorLogRow> rows = jdbc.query("""
-                SELECT id, order_no, provider_id, code, message, retryable, process_status, created_at
+                SELECT id, order_no, provider_id, code, message, retryable, process_status, created_at,
+                       resolved_at, resolution_reason
                 FROM payment_error_logs WHERE id = ?
                 """, (rs, n) -> new ErrorLogRow(
                 rs.getObject("id", UUID.class),
@@ -271,12 +276,23 @@ public class PaymentCatalogStore {
                 rs.getString("message"),
                 rs.getBoolean("retryable"),
                 rs.getString("process_status"),
-                rs.getTimestamp("created_at").toInstant()), id);
+                rs.getTimestamp("created_at").toInstant(),
+                rs.getTimestamp("resolved_at") == null ? null : rs.getTimestamp("resolved_at").toInstant(),
+                rs.getString("resolution_reason")), id);
         return rows.stream().findFirst();
     }
 
     public void markError(UUID id, String processStatus) {
         jdbc.update("UPDATE payment_error_logs SET process_status = ? WHERE id = ?", processStatus, id);
+    }
+
+    /** OPEN 인 행만 닫는다. 이미 처리된 행은 건드리지 않으므로 갱신 건수 0 이면 호출자가 충돌로 처리한다. */
+    public boolean resolveError(UUID id, UUID adminId, String reason) {
+        return jdbc.update("""
+                UPDATE payment_error_logs
+                SET process_status = 'RESOLVED', resolved_at = NOW(), resolved_by = ?, resolution_reason = ?
+                WHERE id = ? AND process_status = 'OPEN'
+                """, adminId, reason, id) == 1;
     }
 
     public List<OrderAdminRow> searchOrders(String query, String environment, String status, Instant from, Instant to) {
@@ -394,7 +410,7 @@ public class PaymentCatalogStore {
         return jdbc.query("""
                 SELECT id, action, target_id, payload::text AS payload, created_at
                 FROM admin_logs
-                WHERE action = 'PAYMENT_SETTINGS_PATCH'
+                WHERE action IN ('PAYMENT_SETTINGS_PATCH', 'PAYMENT_ERROR_RESOLVE')
                 ORDER BY created_at DESC
                 LIMIT 50
                 """, (rs, n) -> {
@@ -573,7 +589,9 @@ public class PaymentCatalogStore {
             String message,
             boolean retryable,
             String processStatus,
-            Instant createdAt) {
+            Instant createdAt,
+            Instant resolvedAt,
+            String resolutionReason) {
     }
 
     public record OrderAdminRow(

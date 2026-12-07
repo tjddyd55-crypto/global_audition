@@ -34,7 +34,7 @@ export function useApplicantShortlist(auditionId: string, round: number) {
     saveMemo: async (id: string, memo: string) => { await apiClient.put(`${url}/${id}/memo`, { memo }, { params: { round } }); await client.invalidateQueries({ queryKey: key }) } }
 }
 
-export function ApplicantStar({ saved, disabled, onClick }: { saved: boolean; disabled?: boolean; onClick: () => void }) {
+export function ApplicantStar({ saved, disabled, onClick, compact }: { saved: boolean; disabled?: boolean; onClick: () => void; compact?: boolean }) {
   return <button type="button" aria-label={saved ? '관심 지원자 해제' : '관심 지원자 등록'} aria-pressed={saved} disabled={disabled} onClick={onClick}
-    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border text-3xl disabled:opacity-50 ${saved ? 'border-yellow-300 bg-yellow-50 text-yellow-500' : 'border-gray-200 bg-white text-gray-500'}`}>{saved ? '★' : '☆'}</button>
+    className={`flex shrink-0 items-center justify-center rounded-lg border ${compact ? 'h-9 w-9 text-xl' : 'h-11 w-11 text-3xl'} disabled:opacity-50 ${saved ? 'border-yellow-300 bg-yellow-50 text-yellow-500' : 'border-gray-200 bg-white text-gray-500'}`}>{saved ? '★' : '☆'}</button>
 }
