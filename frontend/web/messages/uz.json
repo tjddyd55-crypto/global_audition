@@ -2324,7 +2324,7 @@
     "stateAPPROVED": "Tasdiqlangan",
     "stateREJECTED": "Rad etilgan",
     "stateSUSPENDED": "Toʻxtatilgan",
-    "pendingHint": "Mamlakatingiz administratori koʻrib chiqadi. Natija haqida xabar beramiz.",
+    "pendingHint": "Administrator arizangizni koʻrib chiqadi. Natija haqida xabar beramiz.",
     "approvedHint": "Tasdiqlandi. Endi agentlik vositalaridan foydalanishingiz mumkin.",
     "rejectedHint": "Arizangiz rad etildi. Savollar boʻlsa, yordam xizmatiga murojaat qiling.",
     "suspendedHint": "Agentlik vositalari toʻxtatilgan. Yordam xizmatiga murojaat qiling.",

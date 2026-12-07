@@ -2324,7 +2324,7 @@
     "stateAPPROVED": "已批准",
     "stateREJECTED": "已拒绝",
     "stateSUSPENDED": "已暂停",
-    "pendingHint": "将由您所在国家的管理员审核，结果会通过通知告诉您。",
+    "pendingHint": "管理员将审核您的申请，结果会通过通知告诉您。",
     "approvedHint": "已获批准，现在可以使用机构功能。",
     "rejectedHint": "您的申请被拒绝，如有疑问请联系客服。",
     "suspendedHint": "机构功能已暂停，请联系客服。",

@@ -12,7 +12,8 @@ import { apiClient } from '@/shared/api/client'
 import { TranslationNotice } from '@/components/i18n/TranslatedField'
 import { overlayPosting } from '@/shared/i18n/postingTranslation'
 import type { ContentTranslationView } from '@/shared/i18n/contentTranslation'
-import { CONTENT_AUTHORING_LOCALES } from '@/shared/audition/audience'
+import { PUBLIC_SELECTOR } from '@/shared/i18n/uiLocales'
+import { languageDisplayName } from '@/shared/i18n/languageName'
 import { dateFnsLocale } from '@/shared/datetime/dateFnsLocale'
 import { safeArr, safeNum, safeStr } from '@/shared/utils/safe'
 import { AuditionDetailHeroSection } from '@/components/audition/AuditionDetailHeroSection'
@@ -41,9 +42,11 @@ export function AuditionPostingPreview({ auditionId }: Props) {
   const tStatus = useTranslations('status')
   const tRecruit = useTranslations('recruitField')
   const tTag = useTranslations('auditionTag')
-  const tLocale = useTranslations('locale')
   const uiLocale = useLocale()
-  const [locale, setLocale] = useState('en')
+  // 미리보기 언어는 실제 공개 서비스에서 고를 수 있는 언어(publicSelector)만. 처음엔 지금 화면 언어.
+  const [locale, setLocale] = useState<string>(
+    (PUBLIC_SELECTOR as readonly string[]).includes(uiLocale) ? uiLocale : PUBLIC_SELECTOR[0],
+  )
   const [layout, setLayout] = useState<Layout>('pc')
   const [showOriginal, setShowOriginal] = useState(false)
   const query = useQuery({
@@ -84,7 +87,7 @@ export function AuditionPostingPreview({ auditionId }: Props) {
         <h1 className="text-lg font-bold">{t('previewReadOnlyTitle')}</h1>
         <p className="mt-1 text-sm text-amber-950">{t('previewReadOnlyHint')}</p>
         <div className="mt-3 flex flex-wrap gap-2">
-          {CONTENT_AUTHORING_LOCALES.map((code) => (
+          {PUBLIC_SELECTOR.map((code) => (
             <button
               key={code}
               type="button"
@@ -93,7 +96,7 @@ export function AuditionPostingPreview({ auditionId }: Props) {
                 locale === code ? 'bg-black text-white' : 'border border-gray-300 bg-white'
               }`}
             >
-              {tLocale(code)}
+              {languageDisplayName(code, code)}
             </button>
           ))}
         </div>
@@ -146,6 +149,7 @@ export function AuditionPostingPreview({ auditionId }: Props) {
             location={safeStr(audition.location)}
             subtitle={safeStr(audition.description).split('\n').find((line) => line.trim()) ?? ''}
             interactionsDisabled
+            votingEnabled={audition.votingEnabled !== false}
           />
           <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
             <PcAuditionDetailInfo
@@ -168,6 +172,7 @@ export function AuditionPostingPreview({ auditionId }: Props) {
           <PcAuditionDetailApplyBar
             interactionsDisabled
             auditionId={auditionId}
+            votingEnabled={audition.votingEnabled !== false}
             isOpen={false}
             alreadyApplied={false}
             showApplySubmitCta={false}

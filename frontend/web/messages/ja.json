@@ -2324,7 +2324,7 @@
     "stateAPPROVED": "承認済み",
     "stateREJECTED": "却下",
     "stateSUSPENDED": "停止中",
-    "pendingHint": "申請国の管理者が審査します。結果は通知でお知らせします。",
+    "pendingHint": "管理者が申請内容を審査します。結果は通知でお知らせします。",
     "approvedHint": "承認されました。事務所機能を利用できます。",
     "rejectedHint": "申請は却下されました。ご不明点はサポートへお問い合わせください。",
     "suspendedHint": "事務所機能は停止中です。サポートにお問い合わせください。",

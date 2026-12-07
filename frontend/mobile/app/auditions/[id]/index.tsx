@@ -49,7 +49,7 @@ export default function AuditionDetailScreen() {
       {audition ? (
         <View>
           <View style={styles.posterWrap}>
-            <PosterImage uri={auditionDetailImageUrl(audition.images)} />
+            <PosterImage natural uri={auditionDetailImageUrl(audition.images)} />
             {id ? (
               <View style={styles.heart}>
                 <SaveAuditionButton auditionId={String(Array.isArray(id) ? id[0] : id)} tone="onImage" />
