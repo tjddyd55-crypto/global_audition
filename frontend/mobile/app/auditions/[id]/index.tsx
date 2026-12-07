@@ -20,6 +20,7 @@ import { recruitFieldLabels } from '../../../../web/src/shared/audition/recruitF
 import { displayAuditionTag } from '../../../../web/src/shared/audition/auditionTagLabels'
 import { NativeVideoPlayer } from '../../../src/features/media/NativeVideoPlayer'
 import { getRuntimeLocale } from '../../../src/i18n/runtime'
+import { eligibilityRangeText, isIneligible, useApplyEligibility } from '../../../src/features/apply/applyEligibility'
 
 export default function AuditionDetailScreen() {
   const { t } = useTranslation()
@@ -34,8 +35,14 @@ export default function AuditionDetailScreen() {
   })
   const audition = query.data
 
-  const applyBlocked = audition?.canApply === false
   const alreadyApplied = audition?.hasApplied === true
+  const eligibility = useApplyEligibility(
+    id ? String(Array.isArray(id) ? id[0] : id) : undefined,
+    isAuthenticated && audition?.status === 'OPEN' && !alreadyApplied,
+  )
+  // 나이·출생연도 자격이 확실히 맞지 않으면 지원 흐름에 들어가기 전에 안내하고 버튼을 막는다.
+  const ageBlocked = !alreadyApplied && isIneligible(eligibility.data)
+  const applyBlocked = audition?.canApply === false || ageBlocked
   const ctaLabel = alreadyApplied ? t('auditionDetail.viewApplication') : applyBlocked ? t('auditionDetail.cannotApply') : t('apply.title')
 
   return (
@@ -74,6 +81,11 @@ export default function AuditionDetailScreen() {
                 <Text style={styles.meta}>{t('auditionDetail.registeredAt')}: {audition.createdAt.slice(0, 10)}</Text>
               ) : null}
             </View>
+            {ageBlocked ? (
+              <Text style={styles.warn} testID="audition-age-ineligible">
+                {t('apply.ageIneligible', { range: eligibilityRangeText(eligibility.data, t) })}
+              </Text>
+            ) : null}
             {audition.canApply === false ? (
               <Text style={styles.warn}>
                 {applyBlockedDisplayMessage(audition.applyBlockedCode, t('apply.prevRoundBlocked'), t('apply.failed'))}

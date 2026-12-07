@@ -1,6 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { safeNextPath } from '../../../web/src/shared/auth/safeNext'
 import { useState, type ComponentProps } from 'react'
+import { deviceTimezone } from '../../src/domain/deviceTimezone'
 import { Keyboard, Pressable, StyleSheet, Text, View } from 'react-native'
 import { useAuth } from '../../src/auth/AuthProvider'
 import { agencyApplicationApi } from '../../src/api/endpoints'
@@ -42,6 +43,7 @@ export default function RegisterScreen() {
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [name, setName] = useState('')
+  const [nickname, setNickname] = useState('')
   const [countryCode, setCountryCode] = useState('')
   const [companyName, setCompanyName] = useState('')
   const [legalName, setLegalName] = useState('')
@@ -106,6 +108,7 @@ export default function RegisterScreen() {
         ) : (
           <>
             <SignupTextField label={t('auth.legalNameOptional')} value={name} onChangeText={setName} autoCapitalize="words" />
+            <SignupTextField label={t('auth.nickname')} value={nickname} onChangeText={setNickname} placeholder={t('register.nicknamePlaceholder')} />
             <SignupCountrySelect label={t('register.country')} value={countryCode} onChange={setCountryCode} />
             <SignupBirthDateField value={birthDate} onChange={setBirthDate} />
             <Text style={styles.label}>{t('register.gender')} *</Text>
@@ -141,6 +144,8 @@ export default function RegisterScreen() {
               email: email.trim(),
               password,
               role,
+              nickname: role === 'APPLICANT' ? nickname.trim() || undefined : undefined,
+              timezone: deviceTimezone(),
               name: role === 'AGENCY' ? legalName.trim() || undefined : name.trim() || undefined,
               countryCode: role === 'AGENCY' ? countryCode.trim().toUpperCase() : applicant?.countryCode,
               companyName: role === 'AGENCY' ? companyName.trim() || undefined : undefined,

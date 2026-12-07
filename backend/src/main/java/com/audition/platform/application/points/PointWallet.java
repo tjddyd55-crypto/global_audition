@@ -93,7 +93,7 @@ public class PointWallet {
         return jdbc.queryForObject("""
                 SELECT COALESCE(SUM(amount) FILTER (WHERE kind='EARN' AND event_day=?),0),
                        COALESCE(SUM(amount) FILTER (WHERE kind='EARN' AND event_day>=?),0),
-                       COALESCE(SUM(amount) FILTER (WHERE kind IN ('EARN','ADMIN_GRANT')),0),
+                       COALESCE(SUM(amount) FILTER (WHERE kind IN ('EARN','ADMIN_GRANT','SIGNUP_GRANT')),0),
                        COALESCE(SUM(-amount) FILTER (WHERE kind='AUDITION_APPLY'),0)
                 FROM point_entries WHERE user_id=?
                 """, (rs,n) -> new Totals(rs.getLong(1),rs.getLong(2),rs.getLong(3),rs.getLong(4)),

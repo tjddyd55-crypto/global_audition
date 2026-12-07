@@ -380,7 +380,7 @@
     "videoHint": "YouTube yoki ommaviy video URL",
     "loginRequired": "Ariza berish uchun tizimga kiring.",
     "failed": "Ariza yuborilmadi.",
-    "urlOnlyHint": "Server faqat YouTube, TikTok yoki Instagram URL manzilini qabul qiladi — qurilmadan fayl yuklash emas.",
+    "urlOnlyHint": "YouTube, TikTok yoki Instagram video havolasini kiriting.",
     "creditConfirm": "Ariza berish uchun {usd} ({credits} kredit) yechiladi. Sizda {balance} bor. Davom etasizmi?",
     "creditMeta": "{usd} ({credits} kredit) · sizda {balance}",
     "previewApplyDisabled": "Oldindan koʻrish rejimida ariza berish oʻchirilgan",
@@ -446,7 +446,10 @@
     "photoUrlN": "Rasm URL {n}",
     "prevRoundBlocked": "Faqat oldingi bosqichdan oʻtganlar ariza bera oladi",
     "policyLoadFailed": "Ariza toʻlovini yuklab boʻlmadi. Keyinroq qayta urinib koʻring.",
-    "roundApplyCta": "{n}-bosqichga ariza berish"
+    "roundApplyCta": "{n}-bosqichga ariza berish",
+    "ageIneligible": "Ushbu tanlov shartlariga ({range}) mos kelmaganingiz uchun ariza topshira olmaysiz. Tugʻilgan sana notoʻgʻri boʻlsa, profilda tuzating.",
+    "ageRangeBirthYears": "{from}–{to} yillarda tugʻilganlar",
+    "ageRangeAges": "{min}–{max} yosh"
   },
   "myApplications": {
     "title": "Arizalarim",
@@ -1074,7 +1077,9 @@
     "cancelClosePreview": "Yopish",
     "cancelDone": "Kasting bekor qilindi va qaytarishlar bajarildi.",
     "cancelFailed": "Kastingni bekor qilib boʻlmadi.",
-    "cancelAlready": "Bu kasting allaqachon bekor qilingan."
+    "cancelAlready": "Bu kasting allaqachon bekor qilingan.",
+    "manageFull": "★ Saralangan, izoh va holat",
+    "manageFullHint": "Yulduzcha, ichki izoh va oʻtdi/oʻtmadi holatini bitta ekranda boshqaring."
   },
   "errors": {
     "BILIBILI_SHORT_LINK_UNAVAILABLE": "Qisqa havolani tekshirib boʻlmadi. Bilibili videosining asl havolasini kiriting.",
@@ -1715,12 +1720,12 @@
     "channelHint": "Muqova, kanal tanishtiruvi va qaysi profil maydonlari koʻrsatilishi. Profil matni qayta yozilmaydi.",
     "cover": "Muqova rasmi URL",
     "channelIntro": "Kanal tanishtiruvi",
-    "public": "Bu kanalni ommaviy oʻqish API orqali eʼlon qilish",
+    "public": "Kanalni ommaga ochish",
     "shownFields": "Eʼlon qilinadigan profil maydonlari",
     "referenced": "Profilingizdan",
     "emptyReference": "Profilingizda toʻldirilmagan.",
     "featured": "Tanlangan video",
-    "contentHint": "Kanal videolari. Koʻrinish ommaviy oʻqish API nimani qaytarishini belgilaydi.",
+    "contentHint": "Kanalingizdagi videolar. Koʻrinish sozlamasiga qarab boshqalarga koʻrinadi.",
     "addVideo": "Video qoʻshish",
     "title": "Sarlavha",
     "videoUrl": "Video URL",
@@ -1763,7 +1768,7 @@
     "profileImage": "Profil rasmi",
     "sns": "Ijtimoiy tarmoq havolalari",
     "snsHint": "Har qatorda bitta havola: PLATFORMA URL.",
-    "legacyPublic": "Tanlovni saqlamaguningizcha ommaviy oʻqish API avval koʻrsatgan profil maydonlarini koʻrsatishda davom etadi.",
+    "legacyPublic": "Tanlovni saqlaguningizcha, avval ochiq boʻlgan profil maydonlari koʻrinib turadi.",
     "views": "Koʻrishlar",
     "subscribers": "Obunachilar",
     "unreadCount": "Oʻqilmagan {count}",
@@ -2277,7 +2282,8 @@
     "refunded": "Ballni qaytarish",
     "granted": "Admin bergan ball",
     "deducted": "Admin yechgan ball",
-    "revoked": "Mukofotni bekor qilish"
+    "revoked": "Mukofotni bekor qilish",
+    "welcome": "Xush kelibsiz ballari"
   },
   "accountDeletion": {
     "title": "Hisobni oʻchirish",

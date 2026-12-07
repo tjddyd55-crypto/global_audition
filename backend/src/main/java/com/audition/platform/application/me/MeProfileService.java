@@ -1,5 +1,6 @@
 package com.audition.platform.application.me;
 
+import com.audition.platform.application.consent.ProfileCodes;
 import com.audition.platform.application.points.PointRewards;
 import com.audition.platform.api.dto.me.MeProfileResponse;
 import com.audition.platform.api.dto.me.MeUserSnsLinkDto;
@@ -155,6 +156,11 @@ public class MeProfileService {
             }
             user.setCareerText(career.isEmpty() ? null : career);
         }
+        if (req.getGender() != null) {
+            user.setGender("APPLICANT".equals(user.getRole())
+                    ? ProfileCodes.signupGender(req.getGender())
+                    : emptyToNull(ProfileCodes.gender(req.getGender())));
+        }
         if (req.getActivityFields() != null) {
             try {
                 user.setActivityFields(ProfileActivityFields.normalize(req.getActivityFields()));
@@ -211,6 +217,7 @@ public class MeProfileService {
         r.setCareerText(trimToNull(user.getCareerText()));
         String[] activity = user.getActivityFields();
         r.setActivityFields(activity != null && activity.length > 0 ? Arrays.asList(activity) : List.of());
+        r.setGender(user.getGender());
         List<UserSnsLink> links = userSnsLinkRepository.findByUserIdOrderByCreatedAtAsc(user.getId());
         r.setSnsLinks(links.stream().map(l -> {
             MeUserSnsLinkDto d = new MeUserSnsLinkDto();
@@ -228,5 +235,9 @@ public class MeProfileService {
             return null;
         }
         return value.trim();
+    }
+
+    private static String emptyToNull(String v) {
+        return v == null || v.isEmpty() ? null : v;
     }
 }

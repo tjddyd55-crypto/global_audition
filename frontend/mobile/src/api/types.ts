@@ -300,6 +300,7 @@ export type MeProfile = {
   careerText?: string | null
   categories?: string[]
   activityFields?: string[]
+  gender?: string | null
   snsLinks?: { platform: string; url: string }[]
 }
 

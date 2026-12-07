@@ -143,6 +143,41 @@ class ActivityPointsIT {
     }
 
     @Test
+    void signupGrantIsOncePerMemberAndPaysExactlyOneApplication() {
+        UUID member=user("KR","APPLICANT"), owner=user("KR","AGENCY");
+        UUID audition=audition(owner);
+        policies.updateSettings(new Settings(true,false,true,true,250));
+        transaction.executeWithoutResult(x->assertTrue(points.grantSignupPoints(member,null)));
+        transaction.executeWithoutResult(x->assertFalse(points.grantSignupPoints(member,null)));
+        points.adminGrantSignupPoints(member);
+        assertEquals(250,wallets.read(member).balance());
+        assertEquals(1,jdbc.queryForObject("SELECT COUNT(*) FROM point_entries WHERE user_id=? AND kind='SIGNUP_GRANT'",Integer.class,member));
+        assertThrows(org.springframework.dao.DataIntegrityViolationException.class,()->jdbc.update("""
+                INSERT INTO point_entries(id,user_id,amount,balance_after,kind,reason,event_day,dedup_key)
+                VALUES (?,?,1,251,'SIGNUP_GRANT','x',CURRENT_DATE,'other-key')
+                """,UUID.randomUUID(),member));
+        long c=credits.getBalance(member);
+        actor(member,"APPLICANT");
+        applications.submitApplication(request(audition,250));
+        assertEquals(0,wallets.read(member).balance());
+        assertEquals(c,credits.getBalance(member));
+    }
+
+    @Test
+    void ineligibleBirthYearIsRejectedBeforePayment() {
+        UUID member=user("KR","APPLICANT"), owner=user("KR","AGENCY");
+        UUID audition=audition(owner);
+        jdbc.update("UPDATE auditions SET qualifications=ARRAY['2003년 1월 1일 ~ 2012년 12월 31일 출생자 (만 14세~24세)'] WHERE id=?",audition);
+        policies.updateSettings(new Settings(true,false,true,true,100));
+        points.adjust(new PointsService.Adjustment(member,UUID.randomUUID(),100,"test seed",null));
+        actor(member,"APPLICANT");
+        var ex=assertThrows(ResponseStatusException.class,()->applications.submitApplication(request(audition,100)));
+        assertEquals("AGE_NOT_ELIGIBLE",ex.getReason());
+        assertFalse(existsApplication(audition,member));
+        assertEquals(100,wallets.read(member).balance());
+    }
+
+    @Test
     void deduplicatesVerifiedEventsAndRecordsReversalsAndReferrals() {
         UUID member=user("KR","APPLICANT"), invited=user("KR","APPLICANT");
         for (Activity type : List.of(Activity.VIDEO,Activity.COMMENT,Activity.PUBLIC_VOTE,Activity.REFERRAL,Activity.PROFILE))
