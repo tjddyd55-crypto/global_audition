@@ -28,7 +28,7 @@ export default function HomeScreen() {
   const router = useRouter()
   const { country } = useAudienceCountry()
   const { width } = useWindowDimensions()
-  const cardWidth = carouselCardWidth(width - space.lg * 2)
+  const contentWidth = width - space.lg * 2
 
   const closingSoon = useQuery({
     queryKey: queryKeys.closingSoon(country, HOME_CAROUSEL_LIMIT),
@@ -81,7 +81,7 @@ export default function HomeScreen() {
           <Carousel
             testID="home-audition-carousel"
             data={pick.items}
-            cardWidth={cardWidth}
+            contentWidth={contentWidth}
             keyOf={(row) => row.id}
             render={(audition) => (
               <AuditionCard audition={audition} variant="home" onPress={() => router.push(`/auditions/${audition.id}`)} />
@@ -95,7 +95,7 @@ export default function HomeScreen() {
           <Carousel
             testID="home-channel-carousel"
             data={channelRows}
-            cardWidth={cardWidth}
+            contentWidth={contentWidth}
             keyOf={(row) => String(row.userId)}
             render={(row) => <HomeChannelCard row={row} onOpen={() => router.push(`/channel/${row.userId}`)} />}
           />
@@ -107,17 +107,19 @@ export default function HomeScreen() {
 
 function Carousel<T>({
   data,
-  cardWidth,
+  contentWidth,
   keyOf,
   render,
   testID,
 }: {
   data: T[]
-  cardWidth: number
+  contentWidth: number
   keyOf: (row: T) => string
   render: (row: T) => ReactNode
   testID?: string
 }) {
+  // 1장이면 꽉 채우고, 여러 장이면 다음 카드가 오른쪽에 보이게(빈 공간 없음).
+  const cardWidth = carouselCardWidth(contentWidth, data.length, CARD_GAP)
   return (
     <FlatList
       testID={testID}

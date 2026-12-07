@@ -16,7 +16,14 @@ export function pickHomeAuditions<T extends { id: string }>(
   return closing.length > 0 ? { kind: 'closingSoon', items: closing } : { kind: 'latest', items: unique(latest) }
 }
 
-/** 한 장씩 넘기는 스냅 간격: 카드 폭은 화면의 약 82%(다음 카드가 살짝 보이게), 최대 360. */
-export function carouselCardWidth(screenWidth: number): number {
-  return Math.round(Math.min(360, Math.max(240, screenWidth * 0.82)))
+export const CAROUSEL_PEEK = 40
+
+/**
+ * 캐러셀 카드 폭. 카드가 1장이면 콘텐츠 폭을 꽉 채우고(오른쪽 빈 공간 없음),
+ * 2장 이상이면 다음 카드가 오른쪽 끝에 {@link CAROUSEL_PEEK}만큼 보이도록 맞춘다.
+ */
+export function carouselCardWidth(contentWidth: number, count: number, gap = 12, peek = CAROUSEL_PEEK): number {
+  const full = Math.max(0, Math.round(contentWidth))
+  if (count <= 1) return full
+  return Math.max(Math.min(full, 200), full - gap - peek)
 }

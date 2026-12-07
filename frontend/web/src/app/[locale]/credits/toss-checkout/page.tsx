@@ -17,6 +17,7 @@ import {
   type TossCheckoutMethod,
   type TossRequestResult,
 } from '@/shared/payments/tossCheckoutMethod'
+import { formatCount } from '@/shared/money/currency'
 
 const OVERSEAS_METHODS: TossCheckoutMethod[] = ['OVERSEAS_CARD', 'OVERSEAS_EASY_PAY']
 const METHOD_LABEL: Record<TossCheckoutMethod, string> = {
@@ -237,7 +238,7 @@ function TossCheckoutContent() {
               {t('order')} {globalOrder.orderNo}
             </p>
             <p>
-              {globalOrder.chargeAmountMinor} {globalOrder.chargeCurrency} · {globalOrder.credits} {t('creditsUnit')} · {globalOrder.environment}
+              {formatCount(globalOrder.chargeAmountMinor)} {globalOrder.chargeCurrency} · {formatCount(globalOrder.credits)} {t('creditsUnit')} · {globalOrder.environment}
             </p>
             {globalOrder.chargeCurrency === 'KRW' ? (
               <p className={`${TEXT_SUB} mt-1`}>
@@ -254,7 +255,7 @@ function TossCheckoutContent() {
               {t('order')} {prep.orderNo}
             </p>
             <p>
-              {prep.tossAmount} {prep.currency} · {prep.credits + prep.bonusCredits} {t('creditsUnit')}
+              {formatCount(prep.tossAmount)} {prep.currency} · {formatCount(prep.credits + prep.bonusCredits)} {t('creditsUnit')}
             </p>
             <fieldset className="mt-4 flex flex-col gap-2" data-testid="toss-overseas-method">
               <legend className="mb-1 text-sm font-semibold text-gray-800">{t('selectedMethod')}</legend>

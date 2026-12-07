@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { superAdminApi } from '@/shared/api/superAdmin'
 import { formatCreditsCount } from '@/shared/money/creditsDisplay'
 import { adminError } from '../desk'
+import { formatCount } from '@/shared/money/currency'
 
 const copy = async (text: string) => {
   await navigator.clipboard.writeText(text)
@@ -144,7 +145,7 @@ export default function CustomerPaymentLinksAdminPage() {
                 .filter((p) => p.active)
                 .map((p) => (
                   <option key={p.id} value={p.id}>
-                    {p.name} · {p.credits} 크레딧
+                    {p.name} · {formatCount(p.credits)} 크레딧
                   </option>
                 ))}
             </select>

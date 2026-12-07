@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { adminCastingApi, type AgencyControl, type CastingReport } from '@/shared/api/casting'
 import { koCountry, koField, koReportReason, koStatus } from '@/components/casting/agencyKo'
+import { formatCount } from '@/shared/money/currency'
 
 type Tab = 'stats' | 'reports' | 'agencies' | 'moderation'
 const TABS: [Tab, string][] = [
@@ -77,7 +78,7 @@ function Stats() {
             {s.channelsByCountry.map((r) => (
               <li key={r.key} className="flex justify-between border-b py-1">
                 <span>{r.key === 'UNSPECIFIED' ? '미입력' : koCountry(r.key)}</span>
-                <span>{r.count}</span>
+                <span>{formatCount(r.count)}</span>
               </li>
             ))}
           </ul>
@@ -88,7 +89,7 @@ function Stats() {
             {s.talentsByField.map((r) => (
               <li key={r.key} className="flex justify-between border-b py-1">
                 <span>{koField(r.key)}</span>
-                <span>{r.count}</span>
+                <span>{formatCount(r.count)}</span>
               </li>
             ))}
           </ul>
@@ -336,7 +337,7 @@ function Moderation() {
                 {(videos.data ?? []).map((v) => (
                   <li key={v.videoId} className="flex flex-wrap items-center justify-between gap-2 text-xs">
                     <span className="min-w-0 truncate">
-                      {v.title ?? '—'} · {v.visibility} · {v.embedStatus ?? 'UNKNOWN'} · 조회 {v.viewCount}
+                      {v.title ?? '—'} · {v.visibility} · {v.embedStatus ?? 'UNKNOWN'} · 조회 {formatCount(v.viewCount)}
                       {v.hidden ? <span className="ml-1 text-red-600">숨김</span> : null}
                     </span>
                     <span className="flex gap-2">

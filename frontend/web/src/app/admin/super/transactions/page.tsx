@@ -3,6 +3,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { superAdminApi, type CreditTransactionRow } from '@/shared/api/superAdmin'
+import { formatCount } from '@/shared/money/currency'
 
 const PAGE_SIZE = 50
 
@@ -143,7 +144,7 @@ export default function TransactionsPage() {
                       }`}
                     >
                       {t.amount > 0 ? '+' : ''}
-                      {t.amount}
+                      {formatCount(t.amount)}
                     </td>
                     <td className="py-2 pr-2">{t.type}</td>
                     <td className="max-w-[140px] truncate py-2 pr-2" title={t.reason}>

@@ -10,6 +10,7 @@ import {
   type CreditGrantReason,
 } from '@/shared/api/superAdmin'
 import { LAYOUT } from '@/shared/design-tokens'
+import { formatCount } from '@/shared/money/currency'
 
 export default function SuperAdminBulkGrantPanel() {
   const qc = useQueryClient()
@@ -54,7 +55,7 @@ export default function SuperAdminBulkGrantPanel() {
     }
     if (
       !confirm(
-        `대량 지급을 실행할까요?\n\n인당 ${amount} 크레딧 · 사유: ${reason}\n조건: country=${country.trim() || '(미지정)'} / createdAfter=${createdAfterLocal || '(미지정)'}\n\n실행 전 대상 인원은 서버에서 다시 검증됩니다.`
+        `대량 지급을 실행할까요?\n\n인당 ${formatCount(amount)} 크레딧 · 사유: ${reason}\n조건: country=${country.trim() || '(미지정)'} / createdAfter=${createdAfterLocal || '(미지정)'}\n\n실행 전 대상 인원은 서버에서 다시 검증됩니다.`
       )
     ) {
       return
