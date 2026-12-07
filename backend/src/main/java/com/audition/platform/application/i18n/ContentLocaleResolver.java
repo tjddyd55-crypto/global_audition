@@ -34,9 +34,27 @@ public class ContentLocaleResolver {
         return resolve(attrs.getRequest());
     }
 
+    /**
+     * 요청에 명시된 로케일(query · X-Content-Locale · Accept-Language)만. 없으면 null —
+     * 로그인 회원 API 는 이때 회원 언어로 대체한다.
+     */
+    public String resolveExplicit() {
+        ServletRequestAttributes attrs = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
+        if (attrs == null) {
+            return null;
+        }
+        String resolved = resolve(attrs.getRequest(), null);
+        return resolved;
+    }
+
     public String resolve(HttpServletRequest request) {
+        String resolved = resolve(request, null);
+        return resolved != null ? resolved : localeRegistry.viewingDefault();
+    }
+
+    private String resolve(HttpServletRequest request, String fallback) {
         if (request == null) {
-            return localeRegistry.viewingDefault();
+            return fallback;
         }
         String query = request.getParameter(QUERY_PARAM);
         if (ContentLocales.isSupported(query)) {
@@ -50,7 +68,7 @@ public class ContentLocaleResolver {
         if (accepted != null) {
             return accepted;
         }
-        return localeRegistry.viewingDefault();
+        return fallback;
     }
 
     /** q 가중치 순으로 정렬된 Accept-Language 중 지원 언어의 첫 번째. 없거나 형식이 틀리면 null. */

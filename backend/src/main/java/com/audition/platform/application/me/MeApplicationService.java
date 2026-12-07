@@ -60,6 +60,37 @@ public class MeApplicationService {
         this.refundViews = refundViews;
     }
 
+    private com.audition.platform.domain.user.UserRepository userRepository;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setUserRepository(com.audition.platform.domain.user.UserRepository userRepository) {
+        this.userRepository = userRepository;
+    }
+
+    /** 요청 로케일 → 없으면 회원 언어(languages[0] · 프로필 원문 언어) → 기본값. */
+    String viewerLocale(UUID userId) {
+        String explicit = contentLocaleResolver.resolveExplicit();
+        if (explicit != null) {
+            return explicit;
+        }
+        if (userRepository != null) {
+            String fromUser = userRepository.findById(userId).map(u -> {
+                for (String l : u.getLanguages()) {
+                    if (com.audition.platform.application.i18n.ContentLocales.isSupported(l)) {
+                        return com.audition.platform.application.i18n.ContentLocales.normalize(l);
+                    }
+                }
+                String src = u.getTextSourceLocale();
+                return com.audition.platform.application.i18n.ContentLocales.isSupported(src)
+                        ? com.audition.platform.application.i18n.ContentLocales.normalize(src) : null;
+            }).orElse(null);
+            if (fromUser != null) {
+                return fromUser;
+            }
+        }
+        return contentLocaleResolver.resolve();
+    }
+
     private UUID requireApplicant() {
         UUID userId = SecurityUtils.getCurrentUserId();
         if (userId == null) {
@@ -97,7 +128,7 @@ public class MeApplicationService {
 
     public MyApplicationsPageDto listApplications() {
         UUID userId = requireApplicant();
-        String requestedLocale = contentLocaleResolver.resolve();
+        String requestedLocale = viewerLocale(userId);
         List<Application> all = applicationRepository.findByApplicantIdOrderByCreatedAtDesc(userId);
         List<MyApplicationListItemDto> items = all.stream().map(app -> {
             MyApplicationListItemDto dto = new MyApplicationListItemDto();

@@ -83,7 +83,10 @@ class JwtSecretPolicyTest {
         assertEquals("HS256", JwtService.headerAlg(wrongAlg));
         assertThrows(JwtException.class, () -> server.parseToken(wrongAlg));
         String valid = server.createToken(userId, "a@b.c", "APPLICANT");
-        String tampered = valid.substring(0, valid.length() - 2) + "aa";
+        int sigStart = valid.lastIndexOf('.') + 1;
+        char first = valid.charAt(sigStart);
+        // 서명 첫 글자는 6비트 모두 유효 → 항상 다른 서명(결정적).
+        String tampered = valid.substring(0, sigStart) + (first == 'A' ? 'B' : 'A') + valid.substring(sigStart + 1);
         assertThrows(JwtException.class, () -> server.parseToken(tampered));
     }
 
