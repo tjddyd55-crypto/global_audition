@@ -149,7 +149,7 @@ export function AuditionTranslationPanel({ auditionId, defaultLocale }: Props) {
 
   return (
     <section
-      className="mt-8 rounded-xl border border-gray-200 bg-white p-4"
+      className="mt-8 border-t border-gray-200 bg-white pt-4 lg:rounded-xl lg:border lg:p-4"
       data-testid="audition-translation-panel"
     >
       <div className="mb-3">
