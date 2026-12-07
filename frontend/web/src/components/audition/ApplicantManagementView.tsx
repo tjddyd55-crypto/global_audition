@@ -2,6 +2,7 @@
 
 import { adminAuditionRoundsApi } from '@/shared/api/adminAuditionRounds'
 import { shortlistCopy as sc } from './manage/shortlistCopy'
+import { ApplicantRowMemo } from './manage/ApplicantRowMemo'
 import { useAuthStore } from '@/shared/auth/authStore'
 import { ApplicantStar, useApplicantShortlist } from './manage/useApplicantShortlist'
 import { useEffect, useState } from 'react'
@@ -244,10 +245,10 @@ export function ApplicantManagementView({
           onChange={setRoundTab}
         />
 
-        <div className="mb-4 flex flex-wrap items-center gap-2" aria-label={sc.view}>
-          <button type="button" aria-pressed={!savedOnly} onClick={() => setSavedOnly(false)} className={`rounded-lg border px-4 py-2 ${!savedOnly ? 'bg-violet-700 text-white' : 'bg-white'}`}>{sc.all} {scope ? countForRound(roundCounts, scope) : applicantTotalCount}{sc.people}</button>
-          <button type="button" aria-pressed={savedOnly} onClick={() => setSavedOnly(true)} className={`rounded-lg border px-4 py-2 ${savedOnly ? 'bg-violet-700 text-white' : 'bg-white'}`}>{sc.saved} {shortlist.entries.length}{sc.people}</button>
-          <p className="w-full text-xs text-gray-500">{sc.stageHint(scope)}</p>
+        <div className="mb-3 mt-2 flex flex-wrap items-center gap-2" role="group" aria-label={sc.view}>
+          <button type="button" aria-pressed={!savedOnly} onClick={() => setSavedOnly(false)} className={`rounded-full border px-3 py-1 text-sm ${!savedOnly ? 'border-violet-600 bg-violet-600 text-white' : 'bg-white text-gray-800'}`}>{sc.all} {scope ? countForRound(roundCounts, scope) : applicantTotalCount}</button>
+          <button type="button" aria-pressed={savedOnly} onClick={() => setSavedOnly(true)} className={`rounded-full border px-3 py-1 text-sm ${savedOnly ? 'border-violet-600 bg-violet-600 text-white' : 'bg-white text-gray-800'}`}>{sc.saved} {shortlist.entries.length}</button>
+          <span className="cursor-help text-xs text-gray-400" title={sc.starTip} aria-label={sc.starTip}>ⓘ</span>
           {shortlist.error ? <p role="alert" className="text-sm text-red-600">{sc.loadError}</p> : null}
         </div>
         <ApplicantStatsGrid stats={stats} />
@@ -290,10 +291,14 @@ export function ApplicantManagementView({
             {items.map((app) => (
               <ApplicantListRow
                 key={app.applicationId}
-                reviewControls={<div className="flex shrink-0 flex-col items-center gap-2 pt-2">
-                  <ApplicantStar saved={shortlist.entries.some(x => x.applicationId === app.applicationId)} disabled={shortlist.pending || shortlist.error} onClick={() => shortlist.change([app.applicationId], !shortlist.entries.some(x => x.applicationId === app.applicationId))} />
-                  <input type="checkbox" aria-label={sc.select(app.name)} checked={selected.includes(app.applicationId)} onChange={e => setSelected(old => e.target.checked ? [...old, app.applicationId] : old.filter(id => id !== app.applicationId))} />
-                </div>}
+                reviewControls={(() => {
+                  const entry = shortlist.entries.find(x => x.applicationId === app.applicationId)
+                  return <div className="flex shrink-0 flex-col items-center gap-1 pt-2">
+                    <ApplicantStar compact saved={!!entry} disabled={shortlist.pending || shortlist.error} onClick={() => shortlist.change([app.applicationId], !entry)} />
+                    <ApplicantRowMemo name={app.name} starred={!!entry} memo={entry?.memo} disabled={shortlist.pending} onSave={(memo) => shortlist.saveMemo(app.applicationId, memo)} />
+                    <input type="checkbox" aria-label={sc.select(app.name)} checked={selected.includes(app.applicationId)} onChange={e => setSelected(old => e.target.checked ? [...old, app.applicationId] : old.filter(id => id !== app.applicationId))} />
+                  </div>
+                })()}
                 app={app}
                 onOpen={() => setPanelAppId(app.applicationId)}
               />
