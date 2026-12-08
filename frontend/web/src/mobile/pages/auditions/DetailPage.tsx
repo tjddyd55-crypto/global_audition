@@ -10,6 +10,7 @@ import { overlayPosting } from '@/shared/i18n/postingTranslation'
 import MobileAuditionDetailSummary from './components/MobileAuditionDetailSummary'
 import MobileAuditionApplyBar from './components/MobileAuditionApplyBar'
 import { AuditionVoteRankingLinks } from '@/components/audition/AuditionVoteRankingLinks'
+import { WithdrawalPolicyNotice } from '@/components/application/WithdrawalPolicyNotice'
 
 export default function MobileAuditionDetailPage() {
   const params = useParams()
@@ -56,6 +57,7 @@ export default function MobileAuditionDetailPage() {
         alreadyApplied={alreadyApplied}
         applyBlocked={applyBlocked}
       />
+      <div className="px-4 pb-6"><WithdrawalPolicyNotice auditionId={id} /></div>
     </PageSurface>
   )
 }

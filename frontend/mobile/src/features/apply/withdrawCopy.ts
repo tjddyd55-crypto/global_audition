@@ -45,3 +45,11 @@ export function withdrawConfirmMessage(p: WithdrawalPreview, t: T): string {
 export function withdrawResultMessage(r: WithdrawalResult, t: T): string {
   return r.refunded ? t('withdraw.doneRefund', { amount: refundAmountLabel(r) }) : t('withdraw.doneNoRefund')
 }
+
+export type WithdrawalPolicy = { auditionId: string; deadlineDate: string | null; auditionZone: string; refundUntilDeadline: boolean }
+
+/** 지원 전 사전 안내 문구. 마감일은 서버가 오디션 시간대로 계산한 날짜를 그대로 쓴다. */
+export function withdrawalPolicyNotice(p: WithdrawalPolicy | null | undefined, t: T): string | null {
+  if (!p || !p.refundUntilDeadline) return null
+  return p.deadlineDate ? t('withdraw.policyNotice', { deadline: p.deadlineDate }) : t('withdraw.policyNoticeNoDeadline')
+}
