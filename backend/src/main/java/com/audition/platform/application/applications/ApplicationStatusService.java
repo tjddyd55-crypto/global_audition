@@ -70,6 +70,10 @@ public class ApplicationStatusService {
         }
 
         String previousDb = app.getStatus();
+        if ("WITHDRAWN".equals(previousDb)) {
+            // 지원자가 철회한 지원서는 기획사가 상태를 바꿀 수 없다.
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "APPLICATION_WITHDRAWN");
+        }
         app.setStatus(dbTarget);
         app.setUpdatedAt(Instant.now());
         app = applicationRepository.save(app);

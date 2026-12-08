@@ -986,6 +986,7 @@
     "resultSubmitted": "收到申請,結果將在此列出。",
     "agencyOnly": "僅機構賬戶",
     "stats": "全部( A) {total} · 待定 {submitted} ·審查 {reviewing} · 通行證 {accepted} · 拒絕 {rejected}",
+    "withdrawnByApplicant": "申請人已撤回此報名，無法變更狀態。",
     "loadFailed": "無法載入申請人 。",
     "empty": "無申請人",
     "ageRoundVotes": "{age} yrs* 圓形 {round} · {votes} 投票票",
@@ -2347,5 +2348,18 @@
     "signupDocumentLabel": "營業登記證照片（選填）",
     "signupDocumentPicked": "已選擇照片，註冊後一併提交。",
     "profileEntry": "查看機構申請"
+  },
+  "withdraw": {
+    "action": "撤回報名",
+    "confirmTitle": "要撤回報名嗎？",
+    "confirmRefund": "在報名截止日（{deadline}）當天及之前撤回，報名費 {amount} 將依原付款方式全額退回。撤回後無法復原。",
+    "confirmNoRefund": "報名截止日（{deadline}）已過，現在撤回將不退還報名費。撤回後無法復原。",
+    "confirm": "撤回",
+    "cancel": "關閉",
+    "doneRefund": "已撤回報名，{amount} 已退回。",
+    "doneNoRefund": "已撤回報名。截止日已過，不予退款。",
+    "failed": "撤回失敗，請稍後再試。",
+    "withdrawnNote": "你已撤回此報名。",
+    "result": "你已撤回此報名。"
   }
 }

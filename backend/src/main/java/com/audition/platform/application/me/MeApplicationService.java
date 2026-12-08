@@ -121,7 +121,7 @@ public class MeApplicationService {
 
     private void assertCanEditVideos(Application app) {
         String s = app.getStatus();
-        if ("ACCEPTED".equals(s) || "REJECTED".equals(s)) {
+        if ("ACCEPTED".equals(s) || "REJECTED".equals(s) || "WITHDRAWN".equals(s)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "검토 완료된 지원서는 영상을 수정할 수 없습니다.");
         }
     }

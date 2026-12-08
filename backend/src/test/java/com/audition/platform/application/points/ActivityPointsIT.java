@@ -46,6 +46,7 @@ class ActivityPointsIT {
     @Autowired com.audition.platform.application.me.MeProfileService profiles;
     @Autowired com.audition.platform.application.channel.ChannelVideoPublicService channel;
     @Autowired TransactionTemplate transaction;
+    @Autowired com.audition.platform.application.applications.ApplicationWithdrawalService withdrawals;
 
     private UUID admin;
     private Settings original;
@@ -74,6 +75,7 @@ class ActivityPointsIT {
         jdbc.update("DELETE FROM application_videos WHERE application_id IN (SELECT p.id FROM applications p JOIN auditions a ON a.id=p.audition_id WHERE a.title='points-it')");
         jdbc.update("DELETE FROM applications WHERE audition_id IN (SELECT id FROM auditions WHERE title='points-it')");
         jdbc.update("DELETE FROM auditions WHERE title='points-it'");
+        jdbc.update("DELETE FROM country_org_audit WHERE actor_id IN (SELECT id FROM users WHERE email LIKE '%@activity.points.it')");
         jdbc.update("DELETE FROM users WHERE email LIKE '%@activity.points.it'");
         jdbc.update("DELETE FROM point_policies WHERE country_code='MN' AND activity IN ('DAILY_CHECK_IN','PROFILE')");
         SecurityContextHolder.clearContext();
@@ -161,6 +163,44 @@ class ActivityPointsIT {
         applications.submitApplication(request(audition,250));
         assertEquals(0,wallets.read(member).balance());
         assertEquals(c,credits.getBalance(member));
+    }
+
+    @Test
+    void withdrawalOnDeadlineDayRefundsPointsOnceAndAfterDeadlineRefundsNothing() {
+        UUID member=user("KR","APPLICANT"), owner=user("KR","AGENCY");
+        UUID onTime=audition(owner), late=audition(owner);
+        // 마감: 오늘 23:59(Asia/Seoul) → 당일 철회는 반환. 어제 마감 → 반환 없음.
+        java.time.ZonedDateTime seoulNow=java.time.ZonedDateTime.now(java.time.ZoneId.of("Asia/Seoul"));
+        jdbc.update("UPDATE auditions SET deadline_at=? WHERE id=?",java.sql.Timestamp.from(seoulNow.toLocalDate().atTime(23,59).atZone(seoulNow.getZone()).toInstant()),onTime);
+        policies.updateSettings(new Settings(true,false,true,true,100));
+        points.adjust(new PointsService.Adjustment(member,UUID.randomUUID(),200,"test seed",null));
+        actor(member,"APPLICANT");
+        var a1=applications.submitApplication(request(onTime,100));
+        var a2=applications.submitApplication(request(late,100));
+        jdbc.update("UPDATE auditions SET deadline_at=? WHERE id=?",java.sql.Timestamp.from(seoulNow.minusDays(1).toInstant()),late);
+        assertEquals(0,wallets.read(member).balance());
+        var preview=withdrawals.preview(a1.getId());
+        assertTrue(preview.refundEligible());
+        assertEquals("POINT",preview.rail());
+        var r1=withdrawals.withdraw(a1.getId());
+        assertTrue(r1.refunded());
+        assertEquals(100,r1.points());
+        assertEquals("WITHDRAWN",r1.status());
+        assertEquals(100,wallets.read(member).balance());
+        var again=withdrawals.withdraw(a1.getId());
+        assertTrue(again.refunded());
+        assertEquals(100,wallets.read(member).balance());
+        assertEquals(1,jdbc.queryForObject("SELECT COUNT(*) FROM point_entries WHERE user_id=? AND kind='REFUND' AND reason='APPLICANT_WITHDRAWAL_REFUND'",Integer.class,member));
+        assertEquals("APPLICANT_WITHDRAWAL",jdbc.queryForObject("SELECT refund_reason FROM application_refunds WHERE application_id=?",String.class,a1.getId()));
+        assertFalse(withdrawals.preview(a2.getId()).refundEligible());
+        var r2=withdrawals.withdraw(a2.getId());
+        assertFalse(r2.refunded());
+        assertEquals("WITHDRAWN",r2.status());
+        assertEquals(100,wallets.read(member).balance());
+        assertEquals(2,jdbc.queryForObject("SELECT COUNT(*) FROM country_org_audit WHERE action='APPLICATION_WITHDRAWN' AND actor_id=?",Integer.class,member));
+        UUID other=user("KR","APPLICANT");
+        actor(other,"APPLICANT");
+        assertThrows(ResponseStatusException.class,()->withdrawals.withdraw(a1.getId()));
     }
 
     @Test

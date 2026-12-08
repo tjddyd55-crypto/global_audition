@@ -16,7 +16,7 @@ export function toneForApplicationStatus(status: string): Tone {
   if (status === 'REJECTED' || status === 'FAILED' || status === 'FINAL_FAILED') return 'danger'
   if (status === 'REVIEWING' || status === 'REVIEWED' || status === 'UNDER_REVIEW') return 'info'
   if (status === 'OPEN') return 'success'
-  if (status === 'CLOSED') return 'neutral'
+  if (status === 'CLOSED' || status === 'WITHDRAWN') return 'neutral'
   return 'warn'
 }
 

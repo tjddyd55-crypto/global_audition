@@ -986,6 +986,7 @@
     "resultSubmitted": "收到申请,结果将在此列出。",
     "agencyOnly": "仅机构账户",
     "stats": "全部( A) {total} · 待定 {submitted} ·审查 {reviewing} · 通行证 {accepted} · 拒绝 {rejected}",
+    "withdrawnByApplicant": "申请人已撤回此报名，无法更改状态。",
     "loadFailed": "无法加载申请人 。",
     "empty": "无申请人",
     "ageRoundVotes": "{age} yrs* 圆形 {round} · {votes} 投票票",
@@ -2347,5 +2348,18 @@
     "signupDocumentLabel": "营业执照照片（可选）",
     "signupDocumentPicked": "已选择照片，注册后一并提交。",
     "profileEntry": "查看机构申请"
+  },
+  "withdraw": {
+    "action": "撤回报名",
+    "confirmTitle": "要撤回报名吗？",
+    "confirmRefund": "在报名截止日（{deadline}）当天及之前撤回，报名费 {amount} 将按原支付方式全额退回。撤回后无法恢复。",
+    "confirmNoRefund": "报名截止日（{deadline}）已过，现在撤回将不退还报名费。撤回后无法恢复。",
+    "confirm": "撤回",
+    "cancel": "关闭",
+    "doneRefund": "已撤回报名，{amount} 已退回。",
+    "doneNoRefund": "已撤回报名。截止日已过，不予退款。",
+    "failed": "撤回失败，请稍后再试。",
+    "withdrawnNote": "你已撤回此报名。",
+    "result": "你已撤回此报名。"
   }
 }

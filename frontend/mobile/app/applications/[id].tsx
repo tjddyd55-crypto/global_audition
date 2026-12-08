@@ -16,6 +16,7 @@ import { StatusPill, toneForApplicationStatus } from '../../src/ui/StatusPill'
 import { TextField } from '../../src/ui/TextField'
 import { NativeVideoPlayer } from '../../src/features/media/NativeVideoPlayer'
 import { MyVoteShareCard } from '../../src/features/vote/MyVoteShareCard'
+import { WithdrawApplication } from '../../src/features/apply/WithdrawApplication'
 import { colors, radius } from '../../src/theme/tokens'
 
 export default function ApplicationDetailScreen() {
@@ -89,6 +90,7 @@ export default function ApplicationDetailScreen() {
               {round.roundNumber === app.currentRoundNumber ? ` ${t('application.currentMark')}` : ''}
             </Text>
           ))}
+          <WithdrawApplication applicationId={app.id} status={app.status} />
           {eligibilityQuery.data ? (
             <View style={styles.card}>
               <Text style={styles.section}>{t('application.nextRound')}</Text>

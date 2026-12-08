@@ -986,6 +986,7 @@
     "resultSubmitted": "Ariza qabul qilindi. Natijalar shu yerda koʻrinadi.",
     "agencyOnly": "Faqat agentlik hisoblari uchun",
     "stats": "Jami {total} · Kutilmoqda {submitted} · Koʻrib chiqilmoqda {reviewing} · Oʻtdi {accepted} · Rad etildi {rejected}",
+    "withdrawnByApplicant": "Arizachi bu arizani qaytarib olgan. Holatini oʻzgartirib boʻlmaydi.",
     "loadFailed": "Nomzodlarni yuklab boʻlmadi.",
     "empty": "Nomzodlar yoʻq",
     "ageRoundVotes": "{age} yosh · {round}-bosqich · {votes} ovoz",
@@ -2347,5 +2348,18 @@
     "signupDocumentLabel": "Biznes guvohnomasi rasmi (ixtiyoriy)",
     "signupDocumentPicked": "Rasm tanlandi. Roʻyxatdan oʻtgach yuboriladi.",
     "profileEntry": "Agentlik arizasini koʻrish"
+  },
+  "withdraw": {
+    "action": "Arizani qaytarib olish",
+    "confirmTitle": "Arizani qaytarib olasizmi?",
+    "confirmRefund": "Qabul muddati ({deadline}) tugaguncha qaytarib olsangiz, {amount} toʻlov toʻlagan usulingizda toʻliq qaytariladi. Qaytarib olishni bekor qilib boʻlmaydi.",
+    "confirmNoRefund": "Qabul muddati ({deadline}) oʻtgan, hozir qaytarib olsangiz toʻlov qaytarilmaydi. Qaytarib olishni bekor qilib boʻlmaydi.",
+    "confirm": "Qaytarib olish",
+    "cancel": "Yopish",
+    "doneRefund": "Ariza qaytarib olindi. {amount} qaytarildi.",
+    "doneNoRefund": "Ariza qaytarib olindi. Muddat oʻtgani uchun toʻlov qaytarilmadi.",
+    "failed": "Qaytarib olib boʻlmadi. Birozdan soʻng qayta urinib koʻring.",
+    "withdrawnNote": "Siz bu arizani qaytarib oldingiz.",
+    "result": "Siz bu arizani qaytarib oldingiz."
   }
 }

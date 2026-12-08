@@ -61,6 +61,7 @@ export default function AgencyApplicantsScreen() {
             accepted: manageQuery.data.stats.accepted,
             rejected: manageQuery.data.stats.rejected,
           })}
+          {manageQuery.data.stats.withdrawn ? ` · ${agencyCopy('status.withdrawn')} ${manageQuery.data.stats.withdrawn}` : ''}
           {manageQuery.data.audition.processMode === 'MULTI_ROUND'
             ? ` · ${agencyCopy('agency.maxRoundSuffix', { n: manageQuery.data.maxRound })}`
             : ''}

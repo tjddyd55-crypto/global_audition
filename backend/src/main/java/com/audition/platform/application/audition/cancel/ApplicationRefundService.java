@@ -93,29 +93,40 @@ public class ApplicationRefundService {
 
     @Transactional
     public UUID refundApplication(UUID applicationId, UUID auditionId, UUID initiatedBy, String cancelReason) {
+        return refundApplication(applicationId, auditionId, initiatedBy, cancelReason, REASON_AUDITION_CANCEL);
+    }
+
+    public static final String REASON_AUDITION_CANCEL = "AUDITION_CANCEL";
+    public static final String REASON_APPLICANT_WITHDRAWAL = "APPLICANT_WITHDRAWAL";
+
+    /** 같은 반환 경로(원장·lot 복원·정산 조정). 사유만 다르며, 철회 반환은 오디션 취소 알림을 보내지 않는다. */
+    @Transactional
+    public UUID refundApplication(UUID applicationId, UUID auditionId, UUID initiatedBy, String cancelReason, String refundReason) {
         RefundRow existing = findRefund(applicationId).orElse(null);
         if (existing != null && "SUCCEEDED".equals(existing.status())) {
             return existing.id();
         }
         UUID refundId = existing != null ? existing.id() : UUID.randomUUID();
         if (existing == null) {
-            insertPending(refundId, applicationId, auditionId, initiatedBy);
+            insertPending(refundId, applicationId, auditionId, initiatedBy, refundReason);
         } else if ("FAILED".equals(existing.status())) {
             jdbc.update(
                     "UPDATE application_refunds SET status = 'PENDING', failure_reason = NULL, updated_at = NOW() WHERE id = ?",
                     refundId);
         }
         try {
-            RefundOutcome outcome = executeRefund(applicationId, auditionId, initiatedBy);
+            RefundOutcome outcome = executeRefund(applicationId, auditionId, initiatedBy, refundReason);
             jdbc.update("""
                     UPDATE application_refunds SET status = 'SUCCEEDED', payment_rail = ?, credit_refund_transaction_id = ?,
                         point_refund_entry_id = ?, credit_paid_restored = ?, credit_free_restored = ?, point_amount_restored = ?,
                         completed_at = NOW(), updated_at = NOW() WHERE id = ?
                     """, outcome.rail(), outcome.creditTxId(), outcome.pointEntryId(), outcome.paidCredits(),
                     outcome.freeCredits(), outcome.points(), refundId);
-            notifyApplicant(applicationId, auditionId, cancelReason, outcome);
+            if (REASON_AUDITION_CANCEL.equals(refundReason)) {
+                notifyApplicant(applicationId, auditionId, cancelReason, outcome);
+            }
             org.audit(UUID.randomUUID(), "APPLICATION_REFUND_SUCCEEDED", initiatedBy, null, "APPLICATION",
-                    applicationId.toString(), "audition=" + auditionId);
+                    applicationId.toString(), "audition=" + auditionId + " reason=" + refundReason);
             return refundId;
         } catch (RuntimeException ex) {
             String reason = ex.getMessage() != null ? ex.getMessage() : ex.getClass().getSimpleName();
@@ -128,11 +139,12 @@ public class ApplicationRefundService {
         }
     }
 
-    private RefundOutcome executeRefund(UUID applicationId, UUID auditionId, UUID initiatedBy) {
+    private RefundOutcome executeRefund(UUID applicationId, UUID auditionId, UUID initiatedBy, String refundReason) {
         UUID applicantId = jdbc.queryForObject(
                 "SELECT applicant_id FROM applications WHERE id = ?", UUID.class, applicationId);
         if (paidWithPoints(applicationId)) {
-            long pts = refundPoints(applicantId, applicationId);
+            long pts = refundPoints(applicantId, applicationId,
+                    REASON_APPLICANT_WITHDRAWAL.equals(refundReason) ? "APPLICANT_WITHDRAWAL_REFUND" : "AUDITION_CANCEL_REFUND");
             return new RefundOutcome("POINT", null, null, 0, 0, pts);
         }
         Optional<UseRow> use = findCreditUse(applicantId, auditionId);
@@ -263,7 +275,7 @@ public class ApplicationRefundService {
         }
     }
 
-    private long refundPoints(UUID userId, UUID applicationId) {
+    private long refundPoints(UUID userId, UUID applicationId, String ledgerReason) {
         Long amount = jdbc.queryForObject("""
                 SELECT ABS(amount) FROM point_entries
                 WHERE user_id = ? AND kind = 'AUDITION_APPLY' AND reference_id = ? LIMIT 1
@@ -277,7 +289,7 @@ public class ApplicationRefundService {
                 wallet,
                 amount,
                 "REFUND",
-                "AUDITION_CANCEL_REFUND",
+                ledgerReason,
                 null,
                 null,
                 null,
@@ -340,13 +352,13 @@ public class ApplicationRefundService {
         return Boolean.TRUE.equals(exists);
     }
 
-    private void insertPending(UUID id, UUID applicationId, UUID auditionId, UUID initiatedBy) {
+    private void insertPending(UUID id, UUID applicationId, UUID auditionId, UUID initiatedBy, String refundReason) {
         jdbc.update("""
                 INSERT INTO application_refunds (
                     id, application_id, audition_id, initiated_by_user_id, status, payment_rail,
-                    credit_paid_restored, credit_free_restored, point_amount_restored)
-                VALUES (?, ?, ?, ?, 'PENDING', 'NONE', 0, 0, 0)
-                """, id, applicationId, auditionId, initiatedBy);
+                    credit_paid_restored, credit_free_restored, point_amount_restored, refund_reason)
+                VALUES (?, ?, ?, ?, 'PENDING', 'NONE', 0, 0, 0, ?)
+                """, id, applicationId, auditionId, initiatedBy, refundReason);
     }
 
     private Optional<RefundRow> findRefund(UUID applicationId) {
