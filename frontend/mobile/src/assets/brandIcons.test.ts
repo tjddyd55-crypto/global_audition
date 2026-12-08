@@ -45,8 +45,8 @@ describe('brand icon assets', () => {
     }
     expect(config.name).toBe('GLOBAL AUDITION')
     expect(config.locales).toBeUndefined()
-    expect(config.splash.backgroundColor).toBe('#2A1B6E')
-    expect(config.android.adaptiveIcon.backgroundColor).toBe('#2A1B6E')
+    expect(config.splash.backgroundColor).toBe('#0F1648')
+    expect(config.android.adaptiveIcon.backgroundColor).toBe('#3F4FD0')
     expect(config.ios.infoPlist.CFBundleAllowMixedLocalizations).toBe(true)
     expect(packageJson.private).toBe(true)
   })

@@ -16,6 +16,7 @@ import { AuditionCard } from '../../src/ui/AuditionCard'
 import { EmptyState, ErrorState } from '../../src/ui/EmptyState'
 import { Screen } from '../../src/ui/Screen'
 import { colors, space } from '../../src/theme/tokens'
+import { publicChannelQueryOptions } from '../../../web/src/shared/channel/publicChannelCache'
 
 const CARD_GAP = 12
 
@@ -40,6 +41,7 @@ export default function HomeScreen() {
   })
   const channels = useQuery({
     queryKey: ['home-channels', country, HOME_CAROUSEL_LIMIT],
+    ...publicChannelQueryOptions,
     queryFn: async () => {
       const data = await publicPlatformApi.channels({
         country: country === 'ALL' ? undefined : country,

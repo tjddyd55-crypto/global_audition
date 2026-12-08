@@ -24,6 +24,7 @@ import {
   formatCareerPeriod,
 } from '../../../web/src/shared/channel/discovery'
 import { NATIONALITY_CODES } from '../../../web/src/shared/i18n/nationalityOptions'
+import { invalidatePublicChannelQueries } from '../../../web/src/shared/channel/publicChannelCache'
 
 const FIELD_LABEL: Record<string, string> = {
   NAME: 'fieldName',
@@ -220,6 +221,7 @@ export default function StudioChannelScreen() {
               castingOffersEnabled: castingOn,
             })
             setNote(t('studio.saved'))
+            void invalidatePublicChannelQueries(qc)
             await query.refetch()
           } catch (e) {
             setNote(t(errorKey(e) ?? 'studio.saveFailed'))
@@ -237,6 +239,7 @@ export default function StudioChannelScreen() {
         onChanged={async () => {
           await videos.refetch()
           await qc.invalidateQueries({ queryKey: queryKeys.channel })
+          await invalidatePublicChannelQueries(qc)
         }}
       />
       <CareerManager />

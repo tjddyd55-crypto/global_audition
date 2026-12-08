@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl'
 import { channelApi } from '@/shared/api/channel'
 import { invalidateAfterChannelVideoMutation } from '@/shared/query/channelVideoQuery'
 import { CARD_BASE, TEXT_SUB } from '@/shared/ui/specClasses'
+import { invalidatePublicChannelQueries } from '@/shared/channel/publicChannelCache'
 
 const SWITCH_TRACK = 'relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50'
 
@@ -52,6 +53,7 @@ export function ChannelPublicSettings() {
     mutationFn: (isPublic: boolean) => channelApi.patchMine({ isChannelPublic: isPublic }),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['me-channel-meta'] })
+      await invalidatePublicChannelQueries(queryClient)
       await invalidateAfterChannelVideoMutation(queryClient)
       router.refresh()
     },

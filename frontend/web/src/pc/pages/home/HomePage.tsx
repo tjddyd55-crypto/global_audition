@@ -59,7 +59,7 @@ export default function PcHomePage() {
 
       {feed.channels.length > 0 || feed.channelsPending ? (
         <HomeSection title={tRec('channelsTitle')} href="/channels" seeAll={tHome('seeAll')} testId="home-channels">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {feed.channels.map((channel: PublicChannelListItem) => (
               <HomeChannelCard key={channel.userId} channel={channel} />
             ))}

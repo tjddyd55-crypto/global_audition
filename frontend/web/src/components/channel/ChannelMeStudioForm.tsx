@@ -14,6 +14,7 @@ import {
 } from '@/shared/channel/channelProfilePatch'
 import { isNationalityCode, nationalityOptionValues } from '@/shared/i18n/nationalityOptions'
 import { useTranslations } from 'next-intl'
+import { invalidatePublicChannelQueries } from '@/shared/channel/publicChannelCache'
 
 const BTN_PRIMARY = 'rounded-md bg-neutral-900 px-4 py-2 text-sm font-semibold text-white hover:bg-neutral-800 disabled:opacity-50'
 const BTN_GHOST = 'rounded-md border border-neutral-300 bg-white px-3 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-50'
@@ -93,7 +94,7 @@ export function ChannelMeStudioForm() {
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['me-profile-channel-studio'] })
       await queryClient.invalidateQueries({ queryKey: ['me-profile-manage'] })
-      await queryClient.invalidateQueries({ queryKey: ['public-channel'] })
+      await invalidatePublicChannelQueries(queryClient)
       await queryClient.invalidateQueries({ queryKey: ['me-channel-meta'] })
       await queryClient.invalidateQueries({ queryKey: ['channelVideos'] })
     },
