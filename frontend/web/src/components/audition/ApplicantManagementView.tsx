@@ -301,7 +301,7 @@ export function ApplicantManagementView({
                 key={app.applicationId}
                 reviewControls={(() => {
                   const entry = shortlist.entries.find(x => x.applicationId === app.applicationId)
-                  return <div className="flex shrink-0 flex-col items-center gap-1 pt-2">
+                  return <div className="flex w-14 shrink-0 flex-col items-center gap-1 pt-2 sm:w-auto">
                     <ApplicantStar compact saved={!!entry} disabled={shortlist.pending || shortlist.error} onClick={() => shortlist.change([app.applicationId], !entry)} />
                     <ApplicantRowMemo name={app.name} starred={!!entry} memo={entry?.memo} disabled={shortlist.pending} onSave={(memo) => shortlist.saveMemo(app.applicationId, memo)} />
                     <input type="checkbox" aria-label={sc.select(app.name)} checked={selected.includes(app.applicationId)} onChange={e => setSelected(old => e.target.checked ? [...old, app.applicationId] : old.filter(id => id !== app.applicationId))} />

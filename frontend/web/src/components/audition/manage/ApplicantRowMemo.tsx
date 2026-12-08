@@ -19,7 +19,7 @@ export function ApplicantRowMemo({ name, starred, memo, disabled, onSave }: {
     return <span className="text-[11px] text-gray-400" title={sc.memoNeedsStar}>{sc.memo}</span>
   }
   if (!open) {
-    return <button type="button" className="max-w-[9rem] truncate text-left text-xs text-violet-700 underline-offset-2 hover:underline" title={memo || sc.memoAdd}
+    return <button type="button" className="w-14 truncate text-center text-xs text-violet-700 underline-offset-2 hover:underline sm:w-auto sm:max-w-[9rem] sm:text-left" title={memo || sc.memoAdd}
       onClick={() => { setDraft(memo ?? ''); setOpen(true) }}>{memo ? `📝 ${memo}` : `+ ${sc.memo}`}</button>
   }
   // 행 위에 겹쳐 띄운다: 좁은 화면에서도 카드를 밀어내지 않는다(행 컨테이너가 relative).
