@@ -1,7 +1,6 @@
 ﻿'use client'
 
 import { useTranslations } from 'next-intl'
-import { CARD_BASE, TEXT_SUB } from '@/shared/ui/specClasses'
 import type { AgencyBoardStatus } from '@/shared/api/auditions'
 import { nationalityOptionValues } from '@/shared/i18n/nationalityOptions'
 
@@ -40,8 +39,8 @@ export default function ApplicantManagementFilterPanel({
   const tStatus = useTranslations('status')
 
   return (
-    <div className={`${CARD_BASE} flex flex-col gap-4`}>
-      <p className={`${TEXT_SUB} font-semibold text-gray-900`}>{t('filter')}</p>
+    // 접이식 '필터' 영역 안에 들어가므로 자체 카드·'필터' 제목은 두지 않는다(제목 중복 방지).
+    <div className="flex flex-col gap-4" data-testid="applicant-filter-panel">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <label className="flex min-w-0 flex-col gap-1 text-sm">
           <span className="text-gray-600">{t('numberSearch')}</span>

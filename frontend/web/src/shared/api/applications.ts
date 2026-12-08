@@ -6,7 +6,7 @@ export interface ApplicationResponse {
   auditionId: string
   applicantId: string
   applicantEmail: string | null
-  status: 'SUBMITTED' | 'REVIEWING' | 'REVIEWED' | 'ACCEPTED' | 'REJECTED'
+  status: 'SUBMITTED' | 'REVIEWING' | 'REVIEWED' | 'ACCEPTED' | 'REJECTED' | 'WITHDRAWN'
   message?: string | null
   updatedAt?: string
   createdAt: string

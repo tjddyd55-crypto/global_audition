@@ -4,7 +4,7 @@
 
 ## 확정 정책
 
-1. **지원자 자발 철회**: 원칙 미반환. `app.application-refund.voluntary-refund-enabled=false`(기본). 법적 청약철회 권리는 별도 → `docs/agent/LEGAL_REVIEW_ITEMS.md`.
+1. **지원자 자발 철회**(2026-12-08 확정): 지원자는 언제든 본인 지원을 철회할 수 있다(상태 `WITHDRAWN`, V102). 오디션 **모집 마감일 당일까지**(오디션 시간대 기준 날짜 비교, 서버에서만 판정) 철회하면 **결제 수단 그대로 전액 반환**(포인트→포인트, 크레딧→크레딧, 현금 없음, 기획사 취소와 같은 서버 경로·원장 사유 `APPLICANT_WITHDRAWAL_REFUND`). 마감일 이후 철회는 허용하되 **반환 없음**. 1회만 반환(멱등), `application_withdrawals`·감사 로그(`APPLICATION_WITHDRAWN`) 기록. 오디션 시간대 = 기획사 소유자 `users.timezone` → 국가 기본 시간대 → UTC. 철회 후 같은 오디션 재지원은 불가. 법적 청약철회 권리 검토는 별도 → `docs/agent/LEGAL_REVIEW_ITEMS.md`.
 2. **기획사 오디션 취소**: 실제 부담 지원비 **전액** 반환, 심사·합격 무관, 중복 반환 금지. `CLOSED`(모집 마감)와 구분 — `CANCELLED`만 반환 트리거.
 3. **반환 수단**: 유상→유상, 무상→무상, 포인트→포인트. PG 주문 환불과 분리.
 4. **정산**: SALES 귀속 `REFUND` / 마감 월 `settlement_adjustments` + `audition_cancel_settlement_adjustments`.
@@ -22,7 +22,7 @@
 
 | 키 | 기본 | 의미 |
 | --- | --- | --- |
-| `voluntary-refund-enabled` | false | 자발 철회 자동 반환 |
+| `withdrawal-refund-until-deadline` | true | 지원자 철회 시 마감일 당일까지만 전액 반환(이 규칙에만 적용, 다른 환불 동작에는 영향 없음) |
 | `paid-credit-expiry-days` | 0 | 유상 달력 만료(0=비활성) |
 | `paid-lot-extension-days` | 0 | PAID 복원 lot replay 순서 연장 일수 |
 
@@ -53,5 +53,5 @@
 
 - 법무: `LEGAL_REVIEW_ITEMS.md` 질문 목록 처리.
 - `paid-credit-expiry-days` > 0 도입 시 Flyway·소비 job 별도 PR.
-- 자발 철회 플래그 ON 시 UX.
+- 지원자 철회 UX: 확인 창에서 환불 여부·금액을 먼저 보여 주고 결과 안내(웹·앱).
 - mn/ja/zh 등 취소 문구 품질(이번 범위: km·uz만).

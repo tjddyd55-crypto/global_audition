@@ -66,9 +66,15 @@ export default function AgencyApplicantDetailScreen() {
               {snsPlatformLabel(link.platform, agencyCopy)} · {link.url}
             </Text>
           ))}
-          <Button label={agencyCopy('agency.markReviewing')} variant="secondary" onPress={() => setPending('REVIEWING')} />
-          <Button label={agencyCopy('agency.markPass')} onPress={() => setPending('APPROVED')} />
-          <Button label={agencyCopy('agency.markReject')} variant="danger" onPress={() => setPending('REJECTED')} />
+          {detail.status === 'WITHDRAWN' ? (
+            <Text style={styles.meta}>{agencyCopy('agency.withdrawnByApplicant')}</Text>
+          ) : (
+            <>
+              <Button label={agencyCopy('agency.markReviewing')} variant="secondary" onPress={() => setPending('REVIEWING')} />
+              <Button label={agencyCopy('agency.markPass')} onPress={() => setPending('APPROVED')} />
+              <Button label={agencyCopy('agency.markReject')} variant="danger" onPress={() => setPending('REJECTED')} />
+            </>
+          )}
         </View>
       ) : null}
       <ConfirmDialog

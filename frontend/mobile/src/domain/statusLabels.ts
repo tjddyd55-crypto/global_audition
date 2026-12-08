@@ -41,6 +41,7 @@ export function applicationStatusLabel(status: string): string {
   if (status === 'REJECTED') return t('status.rejected')
   if (status === 'SUBMITTED') return t('status.submitted')
   if (status === 'REVIEWING' || status === 'REVIEWED') return t('status.reviewing')
+  if (status === 'WITHDRAWN') return t('status.withdrawn')
   return status
 }
 
@@ -49,6 +50,7 @@ export function agencyBoardStatusLabel(status: AgencyBoardStatus | string, label
   if (status === 'APPROVED') return label('status.approved')
   if (status === 'REJECTED') return label('status.rejected')
   if (status === 'PENDING') return label('status.pending')
+  if (status === 'WITHDRAWN') return label('status.withdrawn')
   return status
 }
 
@@ -64,6 +66,7 @@ export function applicationResultCopy(status: ApplicationStatus | string): strin
   if (status === 'REJECTED') return t('agency.resultRejected')
   if (status === 'REVIEWING' || status === 'REVIEWED') return t('agency.resultReviewing')
   if (status === 'SUBMITTED') return t('agency.resultSubmitted')
+  if (status === 'WITHDRAWN') return t('withdraw.result')
   return ''
 }
 

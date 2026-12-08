@@ -59,7 +59,7 @@ export type ManageApplicationStats = {
 }
 
 /** 기획사 보드 API 상태 (백엔드 agencyBoardStatusToApi) */
-export type AgencyBoardStatus = 'PENDING' | 'REVIEWING' | 'APPROVED' | 'REJECTED'
+export type AgencyBoardStatus = 'PENDING' | 'REVIEWING' | 'APPROVED' | 'REJECTED' | 'WITHDRAWN'
 
 export type ManageApplicantItem = {
   shortlisted?: boolean

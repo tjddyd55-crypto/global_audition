@@ -29,6 +29,14 @@ export default function ApplicantDetailActionBar({
     { target: 'APPROVED', label: isRoundDecision ? shortlistCopy.roundPass : tAgency('markPass'), primaryClass: 'bg-emerald-600 hover:bg-emerald-700' },
     { target: 'REJECTED', label: isRoundDecision ? shortlistCopy.roundFail : tAgency('markReject'), primaryClass: 'bg-red-600 hover:bg-red-700' },
   ]
+  if (currentStatus === 'WITHDRAWN') {
+    // 지원자 본인이 철회한 지원서: 기획사는 상태를 바꿀 수 없다(서버도 409).
+    return (
+      <div className="shrink-0 border-t border-gray-200 bg-gray-50/80 px-4 py-4" data-testid="withdrawn-by-applicant">
+        <p className="text-sm text-gray-700">{tAgency('withdrawnByApplicant')}</p>
+      </div>
+    )
+  }
   return (
     <div className="shrink-0 space-y-3 border-t border-gray-200 bg-gray-50/80 px-4 py-4">
       <p className="whitespace-normal break-words text-sm text-gray-800">

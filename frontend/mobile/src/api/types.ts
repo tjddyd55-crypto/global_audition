@@ -7,8 +7,8 @@ import type { NumberHistoryItem } from '../../../web/src/shared/audition/entryNu
 export type UserRole = 'APPLICANT' | 'AGENCY' | 'ADMIN' | 'SUPER_ADMIN' | 'USER'
 
 export type AuditionStatus = 'DRAFT' | 'OPEN' | 'CLOSED'
-export type ApplicationStatus = 'SUBMITTED' | 'REVIEWING' | 'REVIEWED' | 'ACCEPTED' | 'REJECTED'
-export type AgencyBoardStatus = 'PENDING' | 'REVIEWING' | 'APPROVED' | 'REJECTED'
+export type ApplicationStatus = 'SUBMITTED' | 'REVIEWING' | 'REVIEWED' | 'ACCEPTED' | 'REJECTED' | 'WITHDRAWN'
+export type AgencyBoardStatus = 'PENDING' | 'REVIEWING' | 'APPROVED' | 'REJECTED' | 'WITHDRAWN'
 export type ProcessMode = 'SINGLE' | 'MULTI_ROUND'
 export type NationalityCode = 'KR' | 'MN' | 'JP' | 'KH' | 'UZ' | 'OTHER'
 
@@ -262,6 +262,7 @@ export type ManageApplicationsPayload = {
     reviewing: number
     accepted: number
     rejected: number
+    withdrawn?: number
   }
   items: ManageApplicantItem[]
   maxRound: number

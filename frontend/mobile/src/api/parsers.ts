@@ -292,6 +292,7 @@ export function parseManageApplications(raw: unknown): ManageApplicationsPayload
       reviewing: asNumber(stats.reviewing),
       accepted: asNumber(stats.accepted),
       rejected: asNumber(stats.rejected),
+      withdrawn: asNumber(stats.withdrawn),
     },
     maxRound: Math.max(1, asNumber(body.maxRound, 1)),
     items: items.map((item) => {

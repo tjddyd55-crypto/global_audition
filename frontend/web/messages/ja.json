@@ -986,6 +986,7 @@
     "resultSubmitted": "申請受付完了です。結果はこちらをご覧ください。",
     "agencyOnly": "エージェンシーアカウントのみ",
     "stats": "全て すべて {total} ・ ペンディング {submitted} · レビュー {reviewing} ・ パス {accepted} ・レジェクト {rejected}",
+    "withdrawnByApplicant": "応募者がこの応募を取り下げました。ステータスは変更できません。",
     "loadFailed": "応募者を負担できません。",
     "empty": "応募者数",
     "ageRoundVotes": "{age} yrs・ラウンド {round} · {votes} 投票する",
@@ -2347,5 +2348,18 @@
     "signupDocumentLabel": "事業者登録証の写真（任意）",
     "signupDocumentPicked": "写真を選択しました。登録後に提出されます。",
     "profileEntry": "事務所申請の状況を見る"
+  },
+  "withdraw": {
+    "action": "応募を取り下げる",
+    "confirmTitle": "応募を取り下げますか？",
+    "confirmRefund": "募集締切日（{deadline}）までに取り下げると、応募料 {amount} はお支払いの方法で全額戻ります。取り下げは元に戻せません。",
+    "confirmNoRefund": "募集締切日（{deadline}）を過ぎているため、今取り下げても応募料は戻りません。取り下げは元に戻せません。",
+    "confirm": "取り下げる",
+    "cancel": "閉じる",
+    "doneRefund": "応募を取り下げました。{amount} が戻りました。",
+    "doneNoRefund": "応募を取り下げました。締切日を過ぎているため返金はありません。",
+    "failed": "取り下げできませんでした。しばらくしてからもう一度お試しください。",
+    "withdrawnNote": "この応募は取り下げ済みです。",
+    "result": "この応募は取り下げ済みです。"
   }
 }
