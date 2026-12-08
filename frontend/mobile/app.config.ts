@@ -70,7 +70,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     splash: {
       image: './assets/splash-icon.png',
       resizeMode: 'contain',
-      backgroundColor: '#2A1B6E',
+      backgroundColor: '#0F1648',
     },
     assetBundlePatterns: ['**/*'],
     ios: {
@@ -89,7 +89,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       ...(googleServicesFile ? { googleServicesFile } : {}),
       adaptiveIcon: {
         foregroundImage: './assets/adaptive-icon.png',
-        backgroundColor: '#2A1B6E',
+        backgroundColor: '#3F4FD0',
       },
       edgeToEdgeEnabled: true,
       predictiveBackGestureEnabled: false,

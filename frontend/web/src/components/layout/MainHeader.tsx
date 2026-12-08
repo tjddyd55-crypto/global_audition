@@ -142,10 +142,9 @@ export default function MainHeader() {
             </svg>
           </button>
           <Link href="/" className="flex min-w-0 items-center gap-2 no-underline lg:shrink-0" data-testid="brand-link">
-            {/* 모바일은 원형 G 로고 없이 서비스명만 보여준다. PC(lg 이상)는 기존 유지. */}
-            <div aria-hidden className="flex h-9 w-9 shrink-0 max-lg:hidden items-center justify-center rounded-full bg-gradient-to-r from-[#7c3aed] to-[#ec4899] text-base font-bold text-white">
-              G
-            </div>
+            {/* 모바일은 로고 마크 없이 서비스명만, PC(lg 이상)는 별 트로피 마크 + 서비스명. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/icons/brand-mark.png" alt="" aria-hidden width={36} height={36} className="h-9 w-9 shrink-0 rounded-xl max-lg:hidden" data-testid="brand-mark" />
             <span className="truncate text-base font-semibold text-black max-lg:text-[17px] max-lg:font-extrabold max-lg:tracking-tight">{t('appName')}</span>
           </Link>
         </div>
