@@ -119,9 +119,10 @@ public final class UserChannelProfilePatchSupport {
         }
         try {
             UUID vid = UUID.fromString(raw);
-            channelVideoRepository.findByIdAndOwnerId(vid, ownerId)
+            ChannelVideo picked = channelVideoRepository.findByIdAndOwnerId(vid, ownerId)
                     .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY,
                             "대표 영상을 찾을 수 없거나 권한이 없습니다."));
+            requirePublic(picked);
             user.setFeaturedVideoId(vid);
             return;
         } catch (IllegalArgumentException ignored) {
@@ -140,11 +141,19 @@ public final class UserChannelProfilePatchSupport {
             }
             String inUrl = YoutubeUrls.tryExtractYoutubeVideoId(url);
             if (inUrl != null && normalizedTarget.equalsIgnoreCase(inUrl.trim())) {
+                requirePublic(v);
                 user.setFeaturedVideoId(v.getId());
                 return;
             }
         }
         throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY,
                 "대표 영상을 찾을 수 없거나 권한이 없습니다. 내 채널에 등록한 YouTube 영상 URL 또는 영상 ID를 입력해 주세요.");
+    }
+
+    /** 대표 영상은 공개 영상만(비공개·운영 숨김 불가). 공개 카드 썸네일로 쓰이기 때문. */
+    static void requirePublic(ChannelVideo v) {
+        if (!"PUBLIC".equalsIgnoreCase(v.getVisibility()) || v.isModerationHidden()) {
+            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "FEATURED_VIDEO_NOT_PUBLIC");
+        }
     }
 }
