@@ -10,8 +10,11 @@ import org.springframework.stereotype.Component;
 @ConfigurationProperties(prefix = "app.application-refund")
 public class ApplicationRefundProperties {
 
-    /** 지원자 자발 철회 자동 반환 — 기본 비활성(정책 확정). */
-    private boolean voluntaryRefundEnabled;
+    /**
+     * 지원자 자발 철회 반환 규칙(t268u): 모집 마감일(오디션 시간대, 당일 포함)까지 철회하면 전액 반환,
+     * 이후 철회는 반환 없음. 이 철회 규칙에만 적용되며 오디션 취소 반환 등 다른 반환에는 영향이 없다.
+     */
+    private boolean withdrawalRefundUntilDeadline = true;
 
     /**
      * 유상 lot 복원 시 replay 순서를 뒤로 미루는 일수. 0=비활성(신규 구매 lot와 동일·즉시 사용).
@@ -24,12 +27,12 @@ public class ApplicationRefundProperties {
      */
     private int paidCreditExpiryDays;
 
-    public boolean isVoluntaryRefundEnabled() {
-        return voluntaryRefundEnabled;
+    public boolean isWithdrawalRefundUntilDeadline() {
+        return withdrawalRefundUntilDeadline;
     }
 
-    public void setVoluntaryRefundEnabled(boolean voluntaryRefundEnabled) {
-        this.voluntaryRefundEnabled = voluntaryRefundEnabled;
+    public void setWithdrawalRefundUntilDeadline(boolean withdrawalRefundUntilDeadline) {
+        this.withdrawalRefundUntilDeadline = withdrawalRefundUntilDeadline;
     }
 
     public int getPaidLotExtensionDays() {

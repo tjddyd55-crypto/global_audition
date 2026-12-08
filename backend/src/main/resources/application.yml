@@ -14,7 +14,8 @@ app:
   cors:
     allowed-origins: "${APP_CORS_ALLOWED_ORIGINS:https://frontend-develop-3d3e.up.railway.app}"
   application-refund:
-    voluntary-refund-enabled: false
+    # 지원자 철회: 모집 마감일(당일 포함)까지 전액 반환, 이후 반환 없음. 철회 규칙에만 적용.
+    withdrawal-refund-until-deadline: true
     # 유상 크레딧 달력 만료(0=비활성, 초기 운영 기본). 신규 구매·취소 반환 lot 동일.
     paid-credit-expiry-days: ${APP_APPLICATION_REFUND_PAID_CREDIT_EXPIRY_DAYS:0}
     # 유상 복원 lot replay 순서 조정만(만료 아님). 0=연장 없음(기본).

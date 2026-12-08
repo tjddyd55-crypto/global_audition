@@ -147,7 +147,7 @@ public class ManageApplicationsQueryService {
         for (int n=1; n<=maxRound; n++) roundCounts.add(new ManageRoundCountDto(n, countsByRound.getOrDefault(n,0L)));
         ManageApplicationStatsDto stats = new ManageApplicationStatsDto(); stats.setTotal(totalApplicants);
         jdbc.query("SELECT status,COUNT(*) AS cnt FROM applications WHERE audition_id=:audition GROUP BY status", args, (org.springframework.jdbc.core.RowCallbackHandler) rs -> {
-            long count=rs.getLong("cnt"); switch(rs.getString("status")) { case "SUBMITTED" -> stats.setSubmitted(count); case "REVIEWING" -> stats.setReviewing(count); case "ACCEPTED" -> stats.setAccepted(count); case "REJECTED" -> stats.setRejected(count); default -> {} }
+            long count=rs.getLong("cnt"); switch(rs.getString("status")) { case "SUBMITTED" -> stats.setSubmitted(count); case "REVIEWING" -> stats.setReviewing(count); case "ACCEPTED" -> stats.setAccepted(count); case "REJECTED" -> stats.setRejected(count); case "WITHDRAWN" -> stats.setWithdrawn(count); default -> {} }
         });
         List<CategoryCountDto> categories = new ArrayList<>(); categories.add(new CategoryCountDto("전체", totalApplicants));
         // Category totals retain the existing all-applicant meaning, independent of review filters.
