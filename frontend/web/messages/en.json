@@ -2350,6 +2350,9 @@
     "profileEntry": "View agency application"
   },
   "withdraw": {
+    "policyTitle": "Withdrawal & refund",
+    "policyNotice": "Withdraw by the recruitment deadline ({deadline}) for a full refund (points as points, credits as credits). You can still withdraw after the deadline, but no refund is given.",
+    "policyNoticeNoDeadline": "Withdraw before recruitment closes for a full refund (points as points, credits as credits). You can still withdraw after it closes, but no refund is given.",
     "action": "Withdraw application",
     "confirmTitle": "Withdraw this application?",
     "confirmRefund": "If you withdraw by the deadline ({deadline}), your {amount} fee is fully returned the way you paid. A withdrawal can’t be undone.",

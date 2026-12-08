@@ -54,6 +54,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/credits/public/policies/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/credits/public/runtime").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/public/config").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/public/auditions/*/withdrawal-policy").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/public/r2/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/payments/public/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/customer-payment-links/c/*/bootstrap").permitAll()

@@ -2350,6 +2350,9 @@
     "profileEntry": "Agentlik arizasini koʻrish"
   },
   "withdraw": {
+    "policyTitle": "Qaytarib olish va toʻlovni qaytarish",
+    "policyNotice": "Qabul muddati ({deadline}) gacha qaytarib olsangiz, toʻliq qaytariladi (ballar ball, kreditlar kredit sifatida). Muddat oʻtgach ham qaytarib olish mumkin, lekin pul qaytarilmaydi.",
+    "policyNoticeNoDeadline": "Qabul yopilishidan oldin qaytarib olsangiz, toʻliq qaytariladi (ballar ball, kreditlar kredit sifatida). Yopilgandan keyin ham qaytarib olish mumkin, lekin pul qaytarilmaydi.",
     "action": "Arizani qaytarib olish",
     "confirmTitle": "Arizani qaytarib olasizmi?",
     "confirmRefund": "Qabul muddati ({deadline}) tugaguncha qaytarib olsangiz, {amount} toʻlov toʻlagan usulingizda toʻliq qaytariladi. Qaytarib olishni bekor qilib boʻlmaydi.",

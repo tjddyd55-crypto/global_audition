@@ -2350,6 +2350,9 @@
     "profileEntry": "기획사 신청 상태 보기"
   },
   "withdraw": {
+    "policyTitle": "철회·환불 안내",
+    "policyNotice": "모집 마감일({deadline})까지 철회 시 전액 환불(포인트는 포인트, 크레딧은 크레딧). 마감 이후 철회는 가능하지만 환불되지 않습니다.",
+    "policyNoticeNoDeadline": "모집 마감 전까지 철회 시 전액 환불(포인트는 포인트, 크레딧은 크레딧). 마감 이후 철회는 가능하지만 환불되지 않습니다.",
     "action": "지원 철회",
     "confirmTitle": "지원을 철회할까요?",
     "confirmRefund": "모집 마감일({deadline})까지 철회하면 지원비 {amount}이 결제한 수단 그대로 전액 돌아와요. 철회한 지원은 되돌릴 수 없어요.",

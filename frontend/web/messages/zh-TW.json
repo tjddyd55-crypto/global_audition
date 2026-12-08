@@ -2350,6 +2350,9 @@
     "profileEntry": "查看機構申請"
   },
   "withdraw": {
+    "policyTitle": "撤回與退還說明",
+    "policyNotice": "在招募截止日（{deadline}）前（含當天）撤回可全額退還（點數退回點數，額度退回額度）。截止後仍可撤回，但不予退還。",
+    "policyNoticeNoDeadline": "在招募截止前撤回可全額退還（點數退回點數，額度退回額度）。截止後仍可撤回，但不予退還。",
     "action": "撤回報名",
     "confirmTitle": "要撤回報名嗎？",
     "confirmRefund": "在報名截止日（{deadline}）當天及之前撤回，報名費 {amount} 將依原付款方式全額退回。撤回後無法復原。",

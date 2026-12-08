@@ -91,6 +91,25 @@ public class ApplicationWithdrawalService {
     private record Row(UUID applicationId, UUID auditionId, UUID applicantId, String status,
                        Instant deadlineAt, String auditionStatus, ZoneId zone) {}
 
+    /** 지원 전 안내용 공개 정책: 모집 마감일(오디션 시간대 기준 날짜)과 마감일까지 반환 여부. */
+    public record PublicPolicy(UUID auditionId, String deadlineDate, String auditionZone, boolean refundUntilDeadline) {}
+
+    public PublicPolicy publicPolicy(UUID auditionId) {
+        List<PublicPolicy> rows = jdbc.query("""
+                SELECT au.deadline_at, ou.timezone AS owner_tz, au.country_code
+                FROM auditions au
+                LEFT JOIN users ou ON ou.id = au.owner_id
+                WHERE au.id = ?
+                """, (rs, n) -> {
+            ZoneId zone = auditionZone(rs.getString("owner_tz"), rs.getString("country_code"));
+            Timestamp d = rs.getTimestamp("deadline_at");
+            return new PublicPolicy(auditionId, d == null ? null : d.toInstant().atZone(zone).toLocalDate().toString(),
+                    zone.getId(), properties.isWithdrawalRefundUntilDeadline());
+        }, auditionId);
+        if (rows.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "AUDITION_NOT_FOUND");
+        return rows.get(0);
+    }
+
     private Row load(UUID applicationId, boolean lock) {
         List<Row> rows = jdbc.query("""
                 SELECT a.id, a.audition_id, a.applicant_id, a.status, au.deadline_at, au.status AS audition_status,

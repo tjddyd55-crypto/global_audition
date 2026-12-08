@@ -179,6 +179,10 @@ class ActivityPointsIT {
         var a2=applications.submitApplication(request(late,100));
         jdbc.update("UPDATE auditions SET deadline_at=? WHERE id=?",java.sql.Timestamp.from(seoulNow.minusDays(1).toInstant()),late);
         assertEquals(0,wallets.read(member).balance());
+        var pub=withdrawals.publicPolicy(onTime);
+        assertEquals(seoulNow.toLocalDate().toString(),pub.deadlineDate());
+        assertEquals("Asia/Seoul",pub.auditionZone());
+        assertTrue(pub.refundUntilDeadline());
         var preview=withdrawals.preview(a1.getId());
         assertTrue(preview.refundEligible());
         assertEquals("POINT",preview.rail());
