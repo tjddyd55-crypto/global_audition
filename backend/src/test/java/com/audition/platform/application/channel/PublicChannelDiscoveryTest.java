@@ -30,6 +30,13 @@ class PublicChannelDiscoveryTest {
     }
 
     @Test
+    void residenceFiltersEvenWhenNotShownButIsNotExposed() {
+        Row hiddenRes = row("e", "MN", "KR", new String[]{"INTRO"}, 0, 0, Instant.EPOCH);
+        assertTrue(PublicChannelDiscoveryService.countryMatches(hiddenRes, "KR"), "거주 국가는 비공개여도 필터에 사용");
+        assertFalse(PublicChannelDiscoveryService.countryMatches(hiddenRes, "MN"), "국적 비공개는 필터 안 함");
+    }
+
+    @Test
     void sortsUseRealCounts() {
         Row old = row("old", "KR", null, null, 5, 10, Instant.parse("2026-01-01T00:00:00Z"));
         Row fresh = row("fresh", "KR", null, null, 0, 500, Instant.parse("2026-11-01T00:00:00Z"));

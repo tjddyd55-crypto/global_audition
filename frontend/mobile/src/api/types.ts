@@ -431,6 +431,7 @@ export type MyChannelVideoItem = {
   thumbnailUrl?: string | null
   visibility: string
   viewCount: number
+  createdAt?: string | null
   youtubeVideoId?: string | null
   embedStatus?: string | null
   shorts?: boolean

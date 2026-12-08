@@ -11,7 +11,7 @@
  * - CACHE_VERSION을 올리면 구 캐시가 activate 단계에서 일괄 삭제된다.
  */
 
-const CACHE_VERSION = 'v1'
+const CACHE_VERSION = 'v2'
 const APP_SHELL_CACHE = `audition-shell-${CACHE_VERSION}`
 const RUNTIME_CACHE = `audition-runtime-${CACHE_VERSION}`
 

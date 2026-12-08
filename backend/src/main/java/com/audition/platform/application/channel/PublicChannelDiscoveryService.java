@@ -151,7 +151,8 @@ public class PublicChannelDiscoveryService {
 
     static boolean countryMatches(Row r, String wanted) {
         String nat = r.visible(ChannelShownFields.NATIONALITY) ? up(r.nationality()) : null;
-        String res = r.visible(ChannelShownFields.RESIDENCE) ? up(r.residence()) : null;
+        // 거주 국가는 공개 여부와 무관하게 필터에만 쓴다(값 자체는 응답에 노출하지 않음).
+        String res = up(r.residence());
         if ("OTHER".equals(wanted)) {
             return (nat != null && !NARROW_COUNTRIES.contains(nat)) || (res != null && !NARROW_COUNTRIES.contains(res));
         }

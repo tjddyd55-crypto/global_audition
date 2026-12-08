@@ -8,6 +8,7 @@ import { uploadAuditionImage } from '@/shared/api/uploads'
 import { COUNTRY_CODES, timezones } from '@/shared/utils/countries'
 import { nationalityOptionValues } from '@/shared/i18n/nationalityOptions'
 import { INPUT_BASE, TEXT_SUB, TITLE_PAGE } from '@/shared/ui/specClasses'
+import { invalidatePublicChannelQueries } from '@/shared/channel/publicChannelCache'
 
 const NATIONALITIES = nationalityOptionValues()
 
@@ -95,6 +96,7 @@ export default function StudioProfilePage() {
       setMessage(t('saved'))
       await queryClient.invalidateQueries({ queryKey: ['studio', 'profile'] })
       await queryClient.invalidateQueries({ queryKey: ['studio', 'channel'] })
+      await invalidatePublicChannelQueries(queryClient)
     },
     onError: () => setMessage(t('saveFailed')),
   })

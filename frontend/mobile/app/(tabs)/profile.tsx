@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useRouter } from 'expo-router'
 import { useEffect, useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
@@ -16,11 +16,13 @@ import { accountRoleLabel } from '../../src/domain/statusLabels'
 import { colors, radius } from '../../src/theme/tokens'
 import { useTranslation } from 'react-i18next'
 import { formatNum } from '../../src/i18n/format'
+import { invalidatePublicChannelQueries } from '../../../web/src/shared/channel/publicChannelCache'
 
 export default function ProfileScreen() {
   const { t } = useTranslation()
   const router = useRouter()
   const { isAuthenticated, ready, session, logout } = useAuth()
+  const queryClient = useQueryClient()
   const query = useQuery({ queryKey: queryKeys.profile, queryFn: profileApi.get, enabled: isAuthenticated })
   const points = useQuery({queryKey:['points','quote',session?.userId],queryFn:pointsApi.quote,enabled:isAuthenticated,retry:false})
   const [name, setName] = useState('')
@@ -130,6 +132,7 @@ export default function ProfileScreen() {
                   .filter((line) => line.length > 0),
               })
               await query.refetch()
+              void invalidatePublicChannelQueries(queryClient)
               setSaveNote({ ok: true, text: t('studio.saved') })
             } catch (err) {
               setSaveNote({ ok: false, text: err instanceof ApiError && err.message ? err.message : t('studio.saveFailed') })

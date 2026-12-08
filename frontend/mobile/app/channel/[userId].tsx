@@ -17,8 +17,10 @@ import { Screen } from '../../src/ui/Screen'
 import { colors, radius } from '../../src/theme/tokens'
 import { CAREER_CATEGORIES, formatCareerPeriod } from '../../../web/src/shared/channel/discovery'
 import { toRecruitFieldCode } from '../../../web/src/shared/audition/recruitFields'
+import { publicChannelQueryOptions } from '../../../web/src/shared/channel/publicChannelCache'
+import { relativeAgo } from '../../../web/src/shared/time/relativeAgo'
 
-type Tab = 'videos' | 'profile' | 'career'
+type Tab = 'home' | 'videos' | 'about'
 
 function thumbOf(v: MyChannelVideoItem): string | null {
   if (v.thumbnailUrl && /^https?:\/\//.test(v.thumbnailUrl)) return v.thumbnailUrl
@@ -36,13 +38,14 @@ export default function ChannelScreen() {
   const { session, isAuthenticated } = useAuth()
   const { userId } = useLocalSearchParams<{ userId: string }>()
   const id = String(userId ?? '')
-  const [tab, setTab] = useState<Tab>('videos')
+  const [tab, setTab] = useState<Tab>('home')
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [playing, setPlaying] = useState(false)
   const [views, setViews] = useState<Record<string, number>>({})
 
   const query = useQuery({
     queryKey: ['public-channel', id, isAuthenticated],
+    ...publicChannelQueryOptions,
     queryFn: () => publicPlatformApi.channel(id),
     enabled: Boolean(id),
     retry: false,
@@ -92,28 +95,52 @@ export default function ChannelScreen() {
   }
   const viewsOf = (v: MyChannelVideoItem) => views[v.videoId] ?? Number(v.viewCount ?? 0)
 
+  const intro = data?.shortBio?.trim() || data?.channelDescription?.trim() || data?.introText?.trim() || ''
+  const featured = featuredId ? videos.find((v) => v.videoId === featuredId) ?? videos[0] ?? null : videos[0] ?? null
+  const current = selected && selectedId ? selected : featured
+  const agoText = (v: MyChannelVideoItem) => {
+    const a = relativeAgo(v.createdAt)
+    return a ? t(`channel.ago.${a.unit}`, { n: a.n }) : ''
+  }
+  const metaOf = (v: MyChannelVideoItem) => {
+    const ago = agoText(v)
+    return ago ? t('channel.videoMeta', { views: formatCount(viewsOf(v), i18n.language), ago }) : t('channel.videoViews', { count: formatCount(viewsOf(v), i18n.language) })
+  }
+  const openVideo = (v: MyChannelVideoItem) => {
+    setTab('home')
+    play(v)
+  }
+
   return (
     <Screen loading={query.isLoading} padded={false} refreshing={query.isRefetching} onRefresh={() => void query.refetch()}>
-      <View style={styles.banner}>
-        {data?.bannerImageUrl && /^https?:\/\//.test(data.bannerImageUrl) ? (
+      {data?.bannerImageUrl && /^https?:\/\//.test(data.bannerImageUrl) ? (
+        <View style={styles.banner}>
           <Image source={{ uri: data.bannerImageUrl }} style={StyleSheet.absoluteFill} resizeMode="cover" />
-        ) : null}
-      </View>
+        </View>
+      ) : null}
       <View style={styles.header}>
-        {data?.profileImageUrl && /^https?:\/\//.test(data.profileImageUrl) ? (
-          <Image source={{ uri: data.profileImageUrl }} style={styles.avatar} />
-        ) : (
-          <View style={[styles.avatar, styles.avatarPh]}>
-            <Text style={styles.avatarInitial}>{Array.from(name)[0]?.toUpperCase() ?? '?'}</Text>
+        <View style={styles.headRow}>
+          {data?.profileImageUrl && /^https?:\/\//.test(data.profileImageUrl) ? (
+            <Image source={{ uri: data.profileImageUrl }} style={styles.avatar} />
+          ) : (
+            <View style={[styles.avatar, styles.avatarPh]}>
+              <Text style={styles.avatarInitial}>{Array.from(name)[0]?.toUpperCase() ?? '?'}</Text>
+            </View>
+          )}
+          <View style={styles.headText}>
+            <Text style={styles.name} numberOfLines={2}>{name}</Text>
+            <Text style={styles.stats} testID="channel-meta-line">
+              {t('channel.metaLine', { followers: formatCount(data?.subscriberCount ?? 0, i18n.language), videos: formatCount(data?.videoCount ?? 0, i18n.language) })}
+            </Text>
+            <ChannelMetaLine nationality={data?.nationality ?? data?.country} residence={data?.residenceCountry} mainField={data?.mainField} />
           </View>
-        )}
-        <Text style={styles.name}>{name}</Text>
-        <ChannelMetaLine nationality={data?.nationality ?? data?.country} residence={data?.residenceCountry} mainField={data?.mainField} />
-        {data?.shortBio?.trim() ? <Text style={styles.shortBio}>{data.shortBio.trim()}</Text> : null}
-        <Text style={styles.stats}>
-          {t('channel.statVideos')} {formatCount(data?.videoCount ?? 0, i18n.language)} · {t('channel.statFollowers')}{' '}
-          {formatCount(data?.subscriberCount ?? 0, i18n.language)} · {t('channel.statViews')} {formatCount(data?.viewCount ?? 0, i18n.language)}
-        </Text>
+        </View>
+        {intro ? (
+          <Pressable onPress={() => setTab('about')} accessibilityRole="button" style={styles.introRow}>
+            <Text style={styles.shortBio} numberOfLines={1}>{intro}</Text>
+            <Text style={styles.more}>{t('channel.more')}</Text>
+          </Pressable>
+        ) : null}
         <View style={styles.actions}>
           {own ? (
             <View style={styles.flex}>
@@ -129,10 +156,13 @@ export default function ChannelScreen() {
               />
             </View>
           )}
+        </View>
+        <View style={styles.actions}>
           {!own && data?.canSendCastingOffer ? (
             <View style={styles.flex}>
               <Button
                 label={t('channel.sendCastingOffer')}
+                variant="secondary"
                 onPress={() => router.push({ pathname: '/web', params: { path: `/ko/my/casting/new?talent=${id}` } })}
               />
             </View>
@@ -148,72 +178,91 @@ export default function ChannelScreen() {
       </View>
 
       <View style={styles.tabs} accessibilityRole="tablist">
-        {(['videos', 'profile', 'career'] as const).map((k) => (
+        {(['home', 'videos', 'about'] as const).map((k) => (
           <Pressable
             key={k}
             accessibilityRole="tab"
             accessibilityState={{ selected: tab === k }}
             onPress={() => setTab(k)}
             style={[styles.tab, tab === k && styles.tabOn]}
+            testID={`channel-tab-${k}`}
           >
             <Text style={[styles.tabText, tab === k && styles.tabTextOn]} numberOfLines={1}>
-              {k === 'videos' ? t('channel.tabVideos') : k === 'profile' ? t('channel.tabProfile') : t('channel.tabCareer')}
+              {k === 'home' ? t('channel.tabHome') : k === 'videos' ? t('channel.tabVideoList') : t('channel.tabAbout')}
             </Text>
           </Pressable>
         ))}
       </View>
 
       <View style={styles.body}>
-        {tab === 'videos' ? (
-          selected ? (
-            <View>
-              {selected.embedStatus === 'NOT_FOUND' || selected.embedStatus === 'RESTRICTED' ? (
-                <View style={styles.blocked}>
-                  <Text style={styles.blockedText}>
-                    {selected.embedStatus === 'NOT_FOUND' ? t('channel.embedNotFound') : t('channel.embedRestricted')}
-                  </Text>
-                </View>
-              ) : playing ? (
-                <NativeVideoPlayer key={selected.videoId} videoUrl={selected.videoUrl} autoplay portrait={isShorts(selected)} />
-              ) : (
-                <Pressable style={styles.poster} onPress={() => play(selected)} accessibilityRole="button" accessibilityLabel={selected.title}>
-                  {thumbOf(selected) ? <Image source={{ uri: thumbOf(selected) ?? '' }} style={StyleSheet.absoluteFill} /> : null}
-                  <View style={styles.playBtn}>
-                    <Text style={styles.playIcon}>▶</Text>
+        {tab === 'home' ? (
+          <View>
+            {current ? (
+              <View>
+                {current.embedStatus === 'NOT_FOUND' || current.embedStatus === 'RESTRICTED' ? (
+                  <View style={styles.blocked}>
+                    <Text style={styles.blockedText}>
+                      {current.embedStatus === 'NOT_FOUND' ? t('channel.embedNotFound') : t('channel.embedRestricted')}
+                    </Text>
                   </View>
-                </Pressable>
-              )}
-              <Text style={styles.videoTitle}>{selected.title}</Text>
-              <Text style={styles.muted}>{t('channel.videoViews', { count: formatCount(viewsOf(selected), i18n.language) })}</Text>
-              <Text style={styles.hint}>{t('channel.viewsInternalHint')}</Text>
-              {videos.length > 1 ? <Text style={styles.section}>{t('channel.allVideos')}</Text> : null}
-              <View style={styles.grid}>
-                {videos.length > 1
-                  ? videos.map((v) => (
-                      <Pressable key={v.videoId} style={styles.cell} onPress={() => play(v)} accessibilityRole="button" accessibilityLabel={v.title}>
-                        <View style={[styles.cellThumb, v.videoId === selected.videoId && styles.cellOn]}>
-                          {thumbOf(v) ? <Image source={{ uri: thumbOf(v) ?? '' }} style={StyleSheet.absoluteFill} /> : null}
-                          {isShorts(v) ? <Text style={styles.shorts}>{t('channel.shortsBadge')}</Text> : null}
-                        </View>
-                        <Text style={styles.cellTitle} numberOfLines={2}>
-                          {v.title}
-                        </Text>
-                        <Text style={styles.cellMeta}>{t('channel.videoViews', { count: formatCount(viewsOf(v), i18n.language) })}</Text>
-                      </Pressable>
-                    ))
-                  : null}
+                ) : playing && selectedId === current.videoId ? (
+                  <NativeVideoPlayer key={current.videoId} videoUrl={current.videoUrl} autoplay portrait={isShorts(current)} />
+                ) : (
+                  <Pressable style={styles.poster} onPress={() => play(current)} accessibilityRole="button" accessibilityLabel={current.title}>
+                    {thumbOf(current) ? <Image source={{ uri: thumbOf(current) ?? '' }} style={StyleSheet.absoluteFill} /> : null}
+                    <View style={styles.playBtn}>
+                      <Text style={styles.playIcon}>▶</Text>
+                    </View>
+                  </Pressable>
+                )}
+                <Text style={styles.videoTitle}>{current.title}</Text>
+                <Text style={styles.muted}>{metaOf(current)}</Text>
               </View>
+            ) : videosQuery.isLoading ? null : (
+              <View style={styles.noFeatured} testID="channel-no-featured">
+                <Text style={styles.placeholderIcon}>▶</Text>
+                <Text style={styles.placeholderText}>{t('channel.noFeaturedVideo')}</Text>
+              </View>
+            )}
+            {videos.length > 0 ? <Text style={styles.section}>{t('channel.latestVideos')}</Text> : null}
+            {videos.slice(0, 4).map((v) => (
+              <VideoRow key={v.videoId} v={v} thumb={thumbOf(v)} meta={metaOf(v)} shortsLabel={isShorts(v) ? t('channel.shortsBadge') : null} onPress={() => openVideo(v)} compact />
+            ))}
+          </View>
+        ) : tab === 'videos' ? (
+          videos.length ? (
+            <View style={styles.gap}>
+              {videos.map((v) => (
+                <VideoRow key={v.videoId} v={v} thumb={thumbOf(v)} meta={metaOf(v)} shortsLabel={isShorts(v) ? t('channel.shortsBadge') : null} onPress={() => openVideo(v)} />
+              ))}
             </View>
           ) : videosQuery.isLoading ? null : (
-            <EmptyState title={t('channel.emptyVideos')} />
+            <EmptyState title={t('channel.noVideos')} />
           )
-        ) : tab === 'profile' ? (
-          <ProfileTab data={data} />
         ) : (
-          <CareerTab careers={data?.careers ?? []} legacy={data?.careerText ?? ''} />
+          <View style={styles.gap}>
+            <ProfileTab data={data} />
+            <CareerTab careers={data?.careers ?? []} legacy={data?.careerText ?? ''} />
+          </View>
         )}
       </View>
     </Screen>
+  )
+}
+
+/** 유튜브식 영상 행: 16:9 썸네일 + 제목 + '조회수 N회 · 3일 전'. compact 는 썸네일 왼쪽 작은 크기. */
+function VideoRow({ v, thumb, meta, shortsLabel, onPress, compact = false }: { v: MyChannelVideoItem; thumb: string | null; meta: string; shortsLabel: string | null; onPress: () => void; compact?: boolean }) {
+  return (
+    <Pressable style={compact ? styles.rowCompact : styles.rowFull} onPress={onPress} accessibilityRole="button" accessibilityLabel={v.title} testID="channel-video-row">
+      <View style={compact ? styles.rowThumbCompact : styles.rowThumb}>
+        {thumb ? <Image source={{ uri: thumb }} style={StyleSheet.absoluteFill} /> : null}
+        {shortsLabel ? <Text style={styles.shorts}>{shortsLabel}</Text> : null}
+      </View>
+      <View style={compact ? styles.rowTextCompact : styles.rowText}>
+        <Text style={styles.cellTitle} numberOfLines={2}>{v.title}</Text>
+        <Text style={styles.cellMeta} numberOfLines={1}>{meta}</Text>
+      </View>
+    </Pressable>
   )
 }
 
@@ -300,13 +349,26 @@ function CareerTab({ careers, legacy }: { careers: ChannelCareerRow[]; legacy: s
 }
 
 const styles = StyleSheet.create({
-  banner: { height: 112, backgroundColor: '#ece6ff', overflow: 'hidden' },
-  header: { paddingHorizontal: 16, gap: 4 },
-  avatar: { width: 80, height: 80, borderRadius: 40, borderWidth: 4, borderColor: '#fff', marginTop: -40, backgroundColor: '#eee' },
+  banner: { width: '100%', aspectRatio: 4, backgroundColor: '#ece6ff', overflow: 'hidden' },
+  header: { paddingHorizontal: 16, paddingTop: 16, gap: 6 },
+  headRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  headText: { flex: 1, minWidth: 0, gap: 2 },
+  introRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 },
+  more: { fontSize: 13, fontWeight: '700', color: colors.purple },
+  noFeatured: { width: '100%', aspectRatio: 16 / 9, borderRadius: radius.card, backgroundColor: colors.heroStart, alignItems: 'center', justifyContent: 'center', gap: 4, marginBottom: 12 },
+  placeholderIcon: { fontSize: 22, color: '#9ca3af' },
+  placeholderText: { fontSize: 14, fontWeight: '600', color: '#6b7280' },
+  rowFull: { gap: 6 },
+  rowThumb: { width: '100%', aspectRatio: 16 / 9, borderRadius: 10, overflow: 'hidden', backgroundColor: '#eee' },
+  rowText: { paddingHorizontal: 2 },
+  rowCompact: { flexDirection: 'row', gap: 10, marginBottom: 10 },
+  rowThumbCompact: { width: 160, aspectRatio: 16 / 9, borderRadius: 8, overflow: 'hidden', backgroundColor: '#eee' },
+  rowTextCompact: { flex: 1, minWidth: 0 },
+  avatar: { width: 72, height: 72, borderRadius: 36, backgroundColor: '#eee' },
   avatarPh: { alignItems: 'center', justifyContent: 'center', backgroundColor: colors.heroStart },
   avatarInitial: { fontSize: 28, fontWeight: '800', color: colors.purple },
   name: { fontSize: 22, fontWeight: '800', color: colors.text, marginTop: 4 },
-  shortBio: { fontSize: 14, color: colors.text },
+  shortBio: { flexShrink: 1, fontSize: 14, color: colors.text },
   stats: { fontSize: 13, color: colors.muted, marginTop: 2 },
   actions: { flexDirection: 'row', gap: 8, marginTop: 10 },
   flex: { flex: 1 },

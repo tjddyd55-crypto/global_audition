@@ -1,23 +1,23 @@
 import { useEffect, useState } from 'react'
 import { useInfiniteQuery } from '@tanstack/react-query'
 import { useRouter } from 'expo-router'
-import { Image, Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native'
+import { StyleSheet, TextInput, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { publicPlatformApi } from '../src/api/endpoints'
-import { channelCardView, type ChannelCardView, type PublicChannelRow } from '../src/domain/channelCard'
+import { channelCardView, type PublicChannelRow } from '../src/domain/channelCard'
 import { AUDIENCE_FILTER_OPTIONS } from '../src/domain/audience'
-import { formatCount } from '../src/i18n/format'
 import { Button } from '../src/ui/Button'
-import { ChannelMetaLine } from '../src/ui/ChannelMetaLine'
 import { EmptyState, ErrorState } from '../src/ui/EmptyState'
 import { Screen } from '../src/ui/Screen'
 import { ScrollChipRow } from '../src/ui/ScrollChipRow'
 import { colors, radius } from '../src/theme/tokens'
 import { CHANNEL_FIELD_FILTERS, CHANNEL_PAGE_SIZE, CHANNEL_SORTS } from '../../web/src/shared/channel/discovery'
+import { publicChannelQueryOptions } from '../../web/src/shared/channel/publicChannelCache'
+import { ChannelVideoCard } from '../src/ui/ChannelVideoCard'
 
 /** 채널 탭: 검색 + 국가/분야 가로 칩(선택 칩 자동 스크롤) + 정렬 칩 + 1열 목록. 지표는 실제 값만. */
 export default function ChannelsScreen() {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const router = useRouter()
   const [stageName, setStageName] = useState('')
   const [q, setQ] = useState('')
@@ -32,6 +32,7 @@ export default function ChannelsScreen() {
 
   const query = useInfiniteQuery({
     queryKey: ['public-channels', q, country, field, sort],
+    ...publicChannelQueryOptions,
     initialPageParam: 0,
     queryFn: async ({ pageParam }) => {
       const data = await publicPlatformApi.channels({
@@ -91,9 +92,11 @@ export default function ChannelsScreen() {
       {!query.isLoading && !query.isError && cards.length === 0 ? (
         <EmptyState title={filtered ? t('channel.noResults') : t('channel.listEmpty')} />
       ) : null}
-      {cards.map((card) => (
-        <ChannelRow key={card.userId} card={card} language={i18n.language} onOpen={() => router.push(`/channel/${card.userId}`)} />
-      ))}
+      <View style={styles.cardList}>
+        {rows.filter((row) => row.userId).map((row) => (
+          <ChannelVideoCard key={String(row.userId)} row={row} onOpen={() => router.push(`/channel/${row.userId}`)} />
+        ))}
+      </View>
       {query.hasNextPage ? (
         <Button label={t('channel.loadMore')} variant="secondary" loading={query.isFetchingNextPage} onPress={() => void query.fetchNextPage()} />
       ) : null}
@@ -101,38 +104,8 @@ export default function ChannelsScreen() {
   )
 }
 
-function ChannelRow({ card, onOpen, language }: { card: ChannelCardView; onOpen: () => void; language: string }) {
-  const { t } = useTranslation()
-  const [avatarFailed, setAvatarFailed] = useState(false)
-  const { width } = useWindowDimensions()
-  const showAvatar = Boolean(card.avatarUri) && !avatarFailed
-  return (
-    <Pressable style={styles.card} onPress={onOpen} accessibilityRole="button" accessibilityLabel={card.name} testID="channel-card">
-      {showAvatar ? (
-        <Image source={{ uri: card.avatarUri ?? '' }} style={styles.avatar} onError={() => setAvatarFailed(true)} />
-      ) : (
-        <View style={[styles.avatar, styles.avatarPlaceholder]}>
-          <Text style={styles.avatarInitial}>{card.initial}</Text>
-        </View>
-      )}
-      <View style={styles.text}>
-        <Text style={styles.name} numberOfLines={1}>
-          {card.name}
-        </Text>
-        <ChannelMetaLine nationality={card.nationality} residence={card.residence} mainField={card.mainField} />
-        <Text style={[styles.intro, !card.hasIntro && styles.introHint]} numberOfLines={1}>
-          {card.intro}
-        </Text>
-        <Text style={styles.meta} numberOfLines={1}>
-          {t('channel.cardStats', { followers: formatCount(card.subscribers, language), videos: formatCount(card.videos, language) })}
-        </Text>
-      </View>
-      {card.thumbUri && width >= 360 ? <Image source={{ uri: card.thumbUri }} style={styles.thumb} /> : null}
-    </Pressable>
-  )
-}
-
 const styles = StyleSheet.create({
+  cardList: { gap: 12 },
   search: { borderWidth: 1, borderColor: '#ddd', borderRadius: 8, padding: 10, marginTop: 12, marginBottom: 8 },
   filters: { gap: 8, marginBottom: 12 },
   card: {
