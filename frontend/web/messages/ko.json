@@ -986,6 +986,7 @@
     "resultSubmitted": "지원서가 접수되었습니다. 결과가 나오면 이 화면에서 확인할 수 있습니다.",
     "agencyOnly": "기획사 계정만 사용할 수 있습니다",
     "stats": "전체 {total} · 대기 {submitted} · 검토 {reviewing} · 합격 {accepted} · 불합격 {rejected}",
+    "withdrawnByApplicant": "지원자가 철회한 지원서예요. 상태를 바꿀 수 없어요.",
     "loadFailed": "지원자 목록을 불러오지 못했습니다.",
     "empty": "지원자가 없습니다",
     "ageRoundVotes": "{age}세 · 라운드 {round} · 표 {votes}",
@@ -2347,5 +2348,18 @@
     "signupDocumentLabel": "사업자등록증 사진(선택)",
     "signupDocumentPicked": "사진을 골랐습니다. 가입 후 함께 제출됩니다.",
     "profileEntry": "기획사 신청 상태 보기"
+  },
+  "withdraw": {
+    "action": "지원 철회",
+    "confirmTitle": "지원을 철회할까요?",
+    "confirmRefund": "모집 마감일({deadline})까지 철회하면 지원비 {amount}이 결제한 수단 그대로 전액 돌아와요. 철회한 지원은 되돌릴 수 없어요.",
+    "confirmNoRefund": "모집 마감일({deadline})이 지나 지금 철회하면 지원비는 돌려받을 수 없어요. 철회한 지원은 되돌릴 수 없어요.",
+    "confirm": "철회하기",
+    "cancel": "닫기",
+    "doneRefund": "지원을 철회했어요. {amount}이 돌아왔어요.",
+    "doneNoRefund": "지원을 철회했어요. 모집 마감일이 지나 환불되지 않았어요.",
+    "failed": "철회하지 못했어요. 잠시 후 다시 시도해 주세요.",
+    "withdrawnNote": "철회한 지원이에요.",
+    "result": "지원을 철회했어요."
   }
 }

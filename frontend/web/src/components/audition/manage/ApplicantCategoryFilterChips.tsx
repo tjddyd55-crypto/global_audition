@@ -28,10 +28,10 @@ export default function ApplicantCategoryFilterChips({
 
   return (
     <div>
-      <p className={`${TEXT_SUB} mb-2 flex items-center gap-2 whitespace-normal break-words font-medium text-gray-900`}>
+      <p className={`${TEXT_SUB} mb-1 flex items-center gap-2 whitespace-normal break-words font-medium text-gray-900`}>
         {t('categoryField')}
       </p>
-      <div className="flex flex-wrap gap-2">
+      <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:gap-2 sm:overflow-visible" data-testid="category-chips">
         {categories.map((c) => {
           const isAll = isAllCategoryName(c.name)
           const active = (isAll && selectedCategory === null) || (!isAll && selectedCategory === c.name)
@@ -42,8 +42,8 @@ export default function ApplicantCategoryFilterChips({
               onClick={() => onChange(isAll ? null : c.name)}
               className={
                 active
-                  ? 'min-h-11 whitespace-normal break-words rounded-full bg-violet-600 px-3 py-1.5 text-sm font-semibold text-white shadow-sm'
-                  : 'min-h-11 whitespace-normal break-words rounded-full border border-gray-200 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50'
+                  ? 'min-h-9 shrink-0 whitespace-nowrap rounded-full bg-violet-600 px-2.5 py-1 text-xs font-semibold text-white shadow-sm sm:min-h-11 sm:px-3 sm:py-1.5 sm:text-sm'
+                  : 'min-h-9 shrink-0 whitespace-nowrap rounded-full border border-gray-200 bg-white px-2.5 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50 sm:min-h-11 sm:px-3 sm:py-1.5 sm:text-sm'
               }
             >
               {isAll ? t('all') : `${recruitFieldLabel(c.name, tField)} (${formatCount(c.count)})`}

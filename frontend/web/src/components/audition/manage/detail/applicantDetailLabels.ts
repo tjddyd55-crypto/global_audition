@@ -1,11 +1,12 @@
 import { isNationalityCode, type NationalityCode } from '@/shared/i18n/nationalityOptions'
 ﻿import type { AgencyBoardStatus } from '@/shared/api/auditions'
 
-const STATUS_KEYS: Record<AgencyBoardStatus, 'underReview' | 'accepted' | 'rejected' | 'pending'> = {
+const STATUS_KEYS: Record<AgencyBoardStatus, 'underReview' | 'accepted' | 'rejected' | 'pending' | 'withdrawn'> = {
   REVIEWING: 'underReview',
   APPROVED: 'accepted',
   REJECTED: 'rejected',
   PENDING: 'pending',
+  WITHDRAWN: 'withdrawn',
 }
 
 export function nationalityCatalogKey(code?: string | null): NationalityCode | 'unspecified' {
@@ -37,6 +38,7 @@ export function applicantCurrentStatusEmphasisClass(status: AgencyBoardStatus) {
 }
 
 export function applicantStatusBadgeClass(status: AgencyBoardStatus) {
+  if (status === 'WITHDRAWN') return 'bg-gray-100 text-gray-500'
   if (status === 'REVIEWING') return 'bg-blue-50 text-blue-700'
   if (status === 'APPROVED') return 'bg-green-50 text-green-700'
   if (status === 'REJECTED') return 'bg-red-50 text-red-700'

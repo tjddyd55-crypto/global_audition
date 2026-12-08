@@ -986,6 +986,7 @@
     "resultSubmitted": "Application received. Results will appear here.",
     "agencyOnly": "Agency accounts only",
     "stats": "All {total} · Pending {submitted} · Review {reviewing} · Pass {accepted} · Reject {rejected}",
+    "withdrawnByApplicant": "The applicant withdrew this application. Its status can’t be changed.",
     "loadFailed": "Could not load applicants.",
     "empty": "No applicants",
     "ageRoundVotes": "{age} yrs · Round {round} · {votes} votes",
@@ -2347,5 +2348,18 @@
     "signupDocumentLabel": "Business registration photo (optional)",
     "signupDocumentPicked": "Photo selected. It will be sent after sign-up.",
     "profileEntry": "View agency application"
+  },
+  "withdraw": {
+    "action": "Withdraw application",
+    "confirmTitle": "Withdraw this application?",
+    "confirmRefund": "If you withdraw by the deadline ({deadline}), your {amount} fee is fully returned the way you paid. A withdrawal can’t be undone.",
+    "confirmNoRefund": "The deadline ({deadline}) has passed, so the fee can’t be returned if you withdraw now. A withdrawal can’t be undone.",
+    "confirm": "Withdraw",
+    "cancel": "Close",
+    "doneRefund": "Application withdrawn. {amount} has been returned.",
+    "doneNoRefund": "Application withdrawn. No refund because the deadline has passed.",
+    "failed": "Couldn’t withdraw. Please try again shortly.",
+    "withdrawnNote": "You withdrew this application.",
+    "result": "You withdrew this application."
   }
 }

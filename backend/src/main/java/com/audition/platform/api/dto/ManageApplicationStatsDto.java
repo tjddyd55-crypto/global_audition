@@ -7,6 +7,8 @@ public class ManageApplicationStatsDto {
     private long reviewing;
     private long accepted;
     private long rejected;
+    /** 지원자 본인 철회 수 */
+    private long withdrawn;
 
     public long getTotal() {
         return total;
@@ -46,5 +48,12 @@ public class ManageApplicationStatsDto {
 
     public void setRejected(long rejected) {
         this.rejected = rejected;
+    }
+    public long getWithdrawn() {
+        return withdrawn;
+    }
+
+    public void setWithdrawn(long withdrawn) {
+        this.withdrawn = withdrawn;
     }
 }

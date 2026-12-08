@@ -9,6 +9,7 @@ type ApplicantStatsGridProps = {
     reviewing: number
     accepted: number
     rejected: number
+    withdrawn?: number
   }
 }
 
@@ -22,6 +23,7 @@ export default function ApplicantStatsGrid({ stats }: ApplicantStatsGridProps) {
     { label: tStatus('underReview'), value: stats.reviewing, color: 'text-blue-700' },
     { label: tStatus('accepted'), value: stats.accepted, color: 'text-green-700' },
     { label: tStatus('rejected'), value: stats.rejected, color: 'text-red-700' },
+    ...(stats.withdrawn ? [{ label: tStatus('withdrawn'), value: stats.withdrawn, color: 'text-gray-500' }] : []),
   ]
   return (
     <dl

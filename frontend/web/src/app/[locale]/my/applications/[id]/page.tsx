@@ -24,6 +24,7 @@ import { IntroSection } from '@/components/my-application/IntroSection'
 import { applicationStatusMessageKey } from '@/shared/i18n/applicationStatusKey'
 import { intlTagForUiLocale } from '@/shared/i18n/uiLocales'
 import { MyVoteShareButton } from '@/components/vote/MyVoteShareButton'
+import { WithdrawApplicationPanel } from '@/components/my-application/WithdrawApplicationPanel'
 
 function statusBadgeClass(status: string) {
   if (status === 'REVIEWING' || status === 'REVIEWED') return 'rounded-full bg-blue-50 px-3 py-1 text-sm text-blue-700'
@@ -70,7 +71,7 @@ export default function MyApplicationDetailPage() {
   const currentRoundId = roundIdForRoundNumber(roundSummaries, applicantRound)
 
   const videos = app.videos ?? []
-  const canEditVideos = app.status !== 'ACCEPTED' && app.status !== 'REJECTED'
+  const canEditVideos = app.status !== 'ACCEPTED' && app.status !== 'REJECTED' && app.status !== 'WITHDRAWN'
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -116,6 +117,7 @@ export default function MyApplicationDetailPage() {
             ) : (
               <p className="max-w-[220px] text-right text-xs text-neutral-500">{tMy('lockedHint')}</p>
             )}
+            {app.auditionStatus !== 'CANCELLED' ? <WithdrawApplicationPanel applicationId={app.id ?? id} status={app.status} /> : null}
           </div>
         </section>
 
