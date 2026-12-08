@@ -25,10 +25,13 @@ import { colors, radius } from '../../../src/theme/tokens'
 import { useTranslation } from 'react-i18next'
 import { AGE_NOT_ELIGIBLE, eligibilityRangeText, isIneligible, useApplyEligibility } from '../../../src/features/apply/applyEligibility'
 import { formatNum } from '../../../src/i18n/format'
+import { WithdrawalPolicyNotice, useWithdrawalPolicy } from '../../../src/features/apply/WithdrawalPolicyNotice'
+import { withdrawalPolicyNotice } from '../../../src/features/apply/withdrawCopy'
 
 export default function ApplyScreen() {
   const { t } = useTranslation()
   const { id } = useLocalSearchParams<{ id: string }>()
+  const withdrawalPolicy = useWithdrawalPolicy(id)
   const router = useRouter()
   const { isAuthenticated, session } = useAuth()
   const cache = useQueryClient()
@@ -179,7 +182,7 @@ export default function ApplyScreen() {
     >
       <ConfirmDialog
         visible={confirmOpen}
-        message={method==='POINT' ? t('points.pointConfirm',{n:formatNum(quote?.pointCost ?? 0)}) : t('apply.creditConfirm', { usd, credits: formatNum(credits), balance: formatNum(balance) })}
+        message={[method==='POINT' ? t('points.pointConfirm',{n:formatNum(quote?.pointCost ?? 0)}) : t('apply.creditConfirm', { usd, credits: formatNum(credits), balance: formatNum(balance) }), withdrawalPolicyNotice(withdrawalPolicy.data, t as never)].filter(Boolean).join('\n\n')}
         confirmLabel={t('apply.title')}
         loading={loading}
         onCancel={() => setConfirmOpen(false)}
@@ -192,6 +195,7 @@ export default function ApplyScreen() {
           </View>
         ) : null}
         <Text style={styles.lead}>{t('apply.urlOnlyHint')}</Text>
+        <WithdrawalPolicyNotice auditionId={id} />
         {choosing && quote ? <View style={styles.warn}>
           <Text style={styles.label}>{t('points.choose')}</Text>
           <Text style={styles.meta}>{t('points.credit')} {formatNum(quote.creditBalance)} C · {t('points.balance')} {formatNum(quote.pointBalance)} P</Text>

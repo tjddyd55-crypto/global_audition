@@ -2350,6 +2350,9 @@
     "profileEntry": "查看机构申请"
   },
   "withdraw": {
+    "policyTitle": "撤回与退还说明",
+    "policyNotice": "在招募截止日（{deadline}）前（含当天）撤回可全额退还（积分退回积分，点数退回点数）。截止后仍可撤回，但不予退还。",
+    "policyNoticeNoDeadline": "在招募截止前撤回可全额退还（积分退回积分，点数退回点数）。截止后仍可撤回，但不予退还。",
     "action": "撤回报名",
     "confirmTitle": "要撤回报名吗？",
     "confirmRefund": "在报名截止日（{deadline}）当天及之前撤回，报名费 {amount} 将按原支付方式全额退回。撤回后无法恢复。",

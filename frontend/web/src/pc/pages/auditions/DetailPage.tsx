@@ -31,6 +31,7 @@ import {
   normalizeAuditionImages,
 } from '@/shared/types/audition'
 import { roundStatusLabel } from '@/shared/audition/roundStatusLabel'
+import { WithdrawalPolicyNotice } from '@/components/application/WithdrawalPolicyNotice'
 
 export default function PcAuditionDetailPage() {
   const params = useParams()
@@ -239,6 +240,7 @@ export default function PcAuditionDetailPage() {
           applyPolicyError={applyPolicyError}
         />
       </DetailContentShell>
+      <div className="mx-auto w-full max-w-5xl px-4 pb-8"><WithdrawalPolicyNotice auditionId={id} /></div>
 
     </PageSurface>
   )

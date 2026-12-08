@@ -18,6 +18,7 @@ import ApplyPageGuardState from '@/components/application/ApplyPageGuardState'
 import ApplyPageHeader from '@/components/application/ApplyPageHeader'
 import { ApplyPaymentChoice, useApplyPayment } from '@/components/application/ApplyPaymentChoice'
 import ApplyCreditNotice from '@/components/application/ApplyCreditNotice'
+import { WithdrawalPolicyNotice } from '@/components/application/WithdrawalPolicyNotice'
 
 export default function PcAuditionApplyPage() {
   const params = useParams()
@@ -145,6 +146,8 @@ export default function PcAuditionApplyPage() {
         creditGateReady={creditGateReady}
         hasEnoughCredits={hasEnoughCredits}
       />}
+
+      <WithdrawalPolicyNotice auditionId={auditionId} className="my-3" />
 
       <AuditionApplyForm
         auditionId={auditionId}

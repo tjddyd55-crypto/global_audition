@@ -21,6 +21,7 @@ import { displayAuditionTag } from '../../../../web/src/shared/audition/audition
 import { NativeVideoPlayer } from '../../../src/features/media/NativeVideoPlayer'
 import { getRuntimeLocale } from '../../../src/i18n/runtime'
 import { eligibilityRangeText, isIneligible, useApplyEligibility } from '../../../src/features/apply/applyEligibility'
+import { WithdrawalPolicyNotice } from '../../../src/features/apply/WithdrawalPolicyNotice'
 
 export default function AuditionDetailScreen() {
   const { t } = useTranslation()
@@ -159,6 +160,7 @@ export default function AuditionDetailScreen() {
                 }}
               />
             </View>
+            <WithdrawalPolicyNotice auditionId={String(Array.isArray(id) ? id[0] : id)} />
           </View>
         </View>
       ) : null}
