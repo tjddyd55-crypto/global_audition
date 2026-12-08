@@ -9,12 +9,17 @@ import { resolveVideoThumbnailUrl } from '@/shared/audition/videoThumbnail'
 import { formatCount } from '@/shared/money/currency'
 import { BilibiliOriginalLink } from '@/components/video/BilibiliOriginalLink'
 import { getVideoEmbedSrc, isYoutubeShortsLikeUrl } from '@/shared/utils/videoEmbed'
+import { relativeAgo } from '@/shared/time/relativeAgo'
 
 type Props = {
   videos: MyChannelVideoRow[]
   featuredId?: string | null
   loading?: boolean
   error?: boolean
+  /** 동영상 탭 등에서 고른 영상을 재생 */
+  pickId?: string | null
+  /** 아래 목록 최대 개수(홈 탭은 최신 몇 개만) */
+  listLimit?: number
 }
 
 function blockedMessageKey(v: MyChannelVideoRow): 'embedNotFound' | 'embedRestricted' | null {
@@ -28,7 +33,7 @@ function blockedMessageKey(v: MyChannelVideoRow): 'embedNotFound' | 'embedRestri
  * 플레이어는 썸네일 포스터로 시작해 탭하면 YouTube 임베드를 자동재생한다(전체화면 허용).
  * 조회수는 GLOBAL AUDITION 내부 재생 수이며 YouTube 조회수가 아니다.
  */
-export function ChannelVideoTheater({ videos, featuredId, loading, error }: Props) {
+export function ChannelVideoTheater({ videos, featuredId, loading, error, pickId, listLimit }: Props) {
   const t = useTranslations('channel')
   const locale = useLocale()
   const ordered = useMemo(() => {
@@ -46,13 +51,27 @@ export function ChannelVideoTheater({ videos, featuredId, loading, error }: Prop
     setPlaying(false)
   }, [featuredId])
 
+  useEffect(() => {
+    if (pickId) {
+      setSelectedId(pickId)
+      setPlaying(true)
+    }
+  }, [pickId])
+
   if (loading && ordered.length === 0) return <p className="px-3 py-10 text-sm text-neutral-600">{t('loadingVideos')}</p>
   if (error && ordered.length === 0) return <p className="px-3 py-8 text-sm text-red-600">{t('videosLoadFailed')}</p>
   if (!selected) {
     return (
-      <div className="px-3 py-10">
-        <p className="text-sm font-medium text-neutral-900">{t('emptyVideos')}</p>
-        <p className="mt-1 text-xs text-neutral-600">{t('emptyVideosHint')}</p>
+      <div className="px-3 py-3">
+        <div
+          className="flex aspect-video w-full flex-col items-center justify-center gap-1 rounded-xl bg-neutral-100 text-neutral-500"
+          data-testid="channel-no-featured"
+        >
+          <span className="text-2xl" aria-hidden>
+            ▶
+          </span>
+          <span className="text-sm font-semibold">{t('noFeaturedVideo')}</span>
+        </div>
       </div>
     )
   }
@@ -68,6 +87,7 @@ export function ChannelVideoTheater({ videos, featuredId, loading, error }: Prop
     }
   }
 
+  const latest = [...videos].sort((a, b) => Date.parse(b.createdAt ?? '') - Date.parse(a.createdAt ?? '') || 0)
   const viewsOf = (v: MyChannelVideoRow) => counts[v.videoId] ?? Number(v.viewCount ?? 0)
   const shorts = selected.shorts === true || isYoutubeShortsLikeUrl(selected.videoUrl)
   const blocked = blockedMessageKey(selected)
@@ -124,11 +144,11 @@ export function ChannelVideoTheater({ videos, featuredId, loading, error }: Prop
           </div>
         </div>
       </div>
-      {ordered.length > 1 ? (
+      {ordered.length > 0 ? (
         <div className="border-t border-neutral-100 px-3 pt-3">
-          <h3 className="mb-2 text-sm font-semibold text-neutral-800">{t('allVideos')}</h3>
+          <h3 className="mb-2 text-sm font-semibold text-neutral-800">{t('latestVideos')}</h3>
           <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4" data-testid="channel-video-grid">
-            {ordered.map((v) => {
+            {(listLimit ? latest.slice(0, listLimit) : latest).map((v) => {
               const active = v.videoId === selected.videoId
               const vThumb = resolveVideoThumbnailUrl(v.videoUrl ?? '', v.thumbnailUrl)
               const vShorts = v.shorts === true || isYoutubeShortsLikeUrl(v.videoUrl)
@@ -148,7 +168,7 @@ export function ChannelVideoTheater({ videos, featuredId, loading, error }: Prop
                       ) : null}
                     </span>
                     <span className="mt-1 line-clamp-2 break-words text-[13px] font-medium leading-snug text-neutral-900">{v.title}</span>
-                    <span className="block text-[11px] text-neutral-500">{t('videoViews', { count: formatCount(viewsOf(v), locale) })}</span>
+                    <span className="block text-[11px] text-neutral-500">{videoMetaText(t, viewsOf(v), v.createdAt, locale)}</span>
                   </button>
                 </li>
               )
@@ -158,4 +178,16 @@ export function ChannelVideoTheater({ videos, featuredId, loading, error }: Prop
       ) : null}
     </div>
   )
+}
+
+/** '조회수 N회 · 3일 전' (날짜 없으면 조회수만). */
+export function videoMetaText(
+  t: (key: string, values?: Record<string, string | number>) => string,
+  views: number,
+  createdAt: string | null | undefined,
+  locale: string,
+): string {
+  const a = relativeAgo(createdAt)
+  const count = formatCount(views, locale)
+  return a ? t('videoMeta', { views: count, ago: t(`ago.${a.unit}`, { n: a.n }) }) : t('videoViews', { count })
 }
