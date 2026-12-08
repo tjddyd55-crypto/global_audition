@@ -9,6 +9,7 @@ import { useAuthStore } from '@/shared/auth/authStore'
 import type { PublicChannelListItem } from '@/shared/api/channel'
 import type { AuditionDto } from '@/shared/types/audition'
 import type { RecommendedAuditionItem } from '@/shared/api/auditionRecommendations'
+import { publicChannelQueryOptions } from '@/shared/channel/publicChannelCache'
 
 const HOME_LIMIT = 6
 
@@ -46,6 +47,7 @@ export function useHomeFeed(): HomeFeed {
   const latestQuery = useAuditionsListQuery(country)
   const channels = useQuery({
     queryKey: ['home-channels', country],
+    ...publicChannelQueryOptions,
     queryFn: () =>
       channelApi.listPublic({
         country: countryParam,

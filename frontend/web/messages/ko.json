@@ -1397,6 +1397,7 @@
     "statVideos": "영상",
     "statViews": "누적 조회",
     "cardStats": "팔로워 {followers} · 영상 {videos}",
+    "noFeaturedVideo": "대표 영상이 없습니다",
     "viewsInternalHint": "GLOBAL AUDITION 안에서 재생된 횟수입니다. YouTube 조회수와 다릅니다.",
     "follow": "팔로우",
     "following": "팔로잉",

@@ -17,6 +17,7 @@ import { Screen } from '../../src/ui/Screen'
 import { colors, radius } from '../../src/theme/tokens'
 import { CAREER_CATEGORIES, formatCareerPeriod } from '../../../web/src/shared/channel/discovery'
 import { toRecruitFieldCode } from '../../../web/src/shared/audition/recruitFields'
+import { publicChannelQueryOptions } from '../../../web/src/shared/channel/publicChannelCache'
 
 type Tab = 'videos' | 'profile' | 'career'
 
@@ -43,6 +44,7 @@ export default function ChannelScreen() {
 
   const query = useQuery({
     queryKey: ['public-channel', id, isAuthenticated],
+    ...publicChannelQueryOptions,
     queryFn: () => publicPlatformApi.channel(id),
     enabled: Boolean(id),
     retry: false,

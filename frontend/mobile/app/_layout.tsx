@@ -1,7 +1,8 @@
 import 'react-native-gesture-handler'
 import { Stack, useGlobalSearchParams } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { QueryClient, QueryClientProvider, focusManager } from '@tanstack/react-query'
+import { AppState } from 'react-native'
 import { useEffect, useState } from 'react'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { AuthProvider } from '../src/auth/AuthProvider'
@@ -12,6 +13,12 @@ import { useOtaWatcher } from '../src/services/updates'
 import { colors } from '../src/theme/tokens'
 import { LanguageMenu } from '../src/i18n/LanguageMenu'
 import { AndroidPushListener } from '../src/features/notifications/AndroidPushListener'
+
+// RN 에는 창 포커스가 없으므로 앱이 다시 활성화될 때를 react-query 포커스로 알린다(refetchOnWindowFocus 동작).
+focusManager.setEventListener((setFocused) => {
+  const sub = AppState.addEventListener('change', (state) => setFocused(state === 'active'))
+  return () => sub.remove()
+})
 
 export default function RootLayout() {
   useOtaWatcher()

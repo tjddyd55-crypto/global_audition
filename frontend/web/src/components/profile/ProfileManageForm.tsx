@@ -11,6 +11,7 @@ import { calculateAge } from '@/shared/audition/calculateAge'
 import { NATIONALITY_CODES, nationalityOptionValues, normalizeNationalityCode, type NationalityCode } from '@/shared/i18n/nationalityOptions'
 import { COUNTRY_CODES, timezones } from '@/shared/utils/countries'
 import { CARD_BASE, BTN_PRIMARY, TEXT_SUB } from '@/shared/ui/specClasses'
+import { invalidatePublicChannelQueries } from '@/shared/channel/publicChannelCache'
 
 const SNS_PLATFORM_VALUES = ['instagram', 'tiktok', 'youtube', 'twitter', 'facebook', 'other'] as const
 
@@ -164,6 +165,7 @@ export function ProfileManageForm() {
       setFormError(null)
       setSaveOk(tChannel('saved'))
       await queryClient.invalidateQueries({ queryKey: ['me-profile-manage'] })
+      await invalidatePublicChannelQueries(queryClient)
       await queryClient.invalidateQueries({ queryKey: ['me-profile', 'apply-prefill'] })
       await queryClient.invalidateQueries({ queryKey: ['currentUser'] })
       await queryClient.invalidateQueries({ queryKey: ['profile-page-auth-me'] })

@@ -1397,6 +1397,7 @@
     "statVideos": "Videos",
     "statViews": "Total views",
     "cardStats": "{followers} followers · {videos} videos",
+    "noFeaturedVideo": "No featured video",
     "viewsInternalHint": "Plays counted on GLOBAL AUDITION. This is not the YouTube view count.",
     "follow": "Follow",
     "following": "Following",

@@ -101,9 +101,12 @@ export default function MobileHomePage() {
               {t('seeAll')} ›
             </Link>
           </div>
-          <div className={`flex flex-col ${M_CARD_GAP}`}>
+          {/* 가로 캐러셀: 1장이면 꽉 채우고, 여러 장이면 다음 카드가 살짝 보이게. */}
+          <div data-testid="home-channel-carousel" className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1">
             {feed.channels.map((channel: PublicChannelListItem) => (
-              <HomeChannelCard key={channel.userId} channel={channel} />
+              <div key={channel.userId} className={`${feed.channels.length > 1 ? 'w-[85%]' : 'w-full'} shrink-0 snap-start`}>
+                <HomeChannelCard channel={channel} />
+              </div>
             ))}
           </div>
         </section>

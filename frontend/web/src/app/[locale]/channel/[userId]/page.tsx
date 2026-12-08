@@ -19,6 +19,7 @@ import { userApi } from '@/shared/api/user'
 import { authApi } from '@/shared/api/auth'
 import { DEFAULT_IMAGES } from '@/shared/constants/fallbacks'
 import { TranslationNotice, translatedText, useContentTranslation } from '@/components/i18n/TranslatedField'
+import { publicChannelQueryOptions } from '@/shared/channel/publicChannelCache'
 
 type TabId = 'videos' | 'profile' | 'career'
 
@@ -56,6 +57,7 @@ export default function ChannelByUserIdPage() {
 
   const { data, isLoading, isError, error } = useQuery({
     queryKey: ['public-channel', userId],
+    ...publicChannelQueryOptions,
     queryFn: () => channelApi.getPublic(userId),
     enabled: userId.length > 0,
     retry: false,

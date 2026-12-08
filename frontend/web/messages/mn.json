@@ -1397,6 +1397,7 @@
     "statVideos": "Видео",
     "statViews": "Нийт үзэлт",
     "cardStats": "Дагагч {followers} · Видео {videos}",
+    "noFeaturedVideo": "Онцлох видео алга",
     "viewsInternalHint": "GLOBAL AUDITION дээр тоглуулсан тоо. YouTube-ийн үзэлтийн тоо биш.",
     "follow": "Дагах",
     "following": "Дагаж байна",

@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl'
 import { Link } from '@/i18n.config'
 import { channelApi } from '@/shared/api/channel'
 import { invalidateAfterChannelVideoMutation } from '@/shared/query/channelVideoQuery'
+import { invalidatePublicChannelQueries } from '@/shared/channel/publicChannelCache'
 
 const SECTION = 'w-full border-b border-neutral-200 py-4'
 const BTN_SAVE =
@@ -65,6 +66,7 @@ export function ChannelSettingsPanel() {
     mutationFn: (next: boolean) => channelApi.patchMine({ isChannelPublic: next }),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['me-channel-meta'] })
+      await invalidatePublicChannelQueries(queryClient)
       await invalidateAfterChannelVideoMutation(queryClient)
       setDirty(false)
     },

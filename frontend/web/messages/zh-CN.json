@@ -1397,6 +1397,7 @@
     "statVideos": "视频",
     "statViews": "意见共计",
     "cardStats": "{followers} 追随者 ; {videos} 视频",
+    "noFeaturedVideo": "暂无代表视频",
     "viewsInternalHint": "游戏在Global Aviation上进行计算,这不是YouTube的收视数 。",
     "follow": "关注",
     "following": "已关注",

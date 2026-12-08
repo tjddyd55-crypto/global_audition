@@ -14,6 +14,7 @@ import { NATIONALITY_CODES } from '@/shared/i18n/nationalityOptions'
 import { initialShownSelection, PROFILE_SHOWN_FIELDS, type ProfileShownField } from '@/shared/studio/shownFields'
 import { INPUT_BASE, TEXT_SUB, TITLE_PAGE } from '@/shared/ui/specClasses'
 import { ChannelCareerEditor } from '@/components/studio/ChannelCareerEditor'
+import { invalidatePublicChannelQueries } from '@/shared/channel/publicChannelCache'
 
 const FIELD_LABEL: Record<ProfileShownField, string> = {
   NAME: 'fieldName',
@@ -94,6 +95,7 @@ export default function StudioChannelPage() {
     onSuccess: async () => {
       setMessage(t('saved'))
       await queryClient.invalidateQueries({ queryKey: ['studio', 'channel'] })
+      await invalidatePublicChannelQueries(queryClient)
     },
     onError: (e) => {
       const key = ERROR_KEY[apiErrorCode(e)]

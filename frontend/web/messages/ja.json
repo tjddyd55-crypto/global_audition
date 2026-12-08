@@ -1397,6 +1397,7 @@
     "statVideos": "ビデオ",
     "statViews": "トータルビューイング",
     "cardStats": "{followers} フォロワー・ {videos} ビデオ",
+    "noFeaturedVideo": "代表動画がありません",
     "viewsInternalHint": "GLOBAL AUDITIONでカウントされた再生。これはYouTubeビューカウントではありません。",
     "follow": "フォローする",
     "following": "フォロー",

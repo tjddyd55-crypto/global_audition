@@ -24,6 +24,7 @@ import {
   type PrivacySettings,
   type PrivacyToggle,
 } from '../../web/src/shared/privacy/model'
+import { invalidatePublicChannelQueries } from '../../web/src/shared/channel/publicChannelCache'
 
 const EXPOSURE: PrivacyToggle[] = ['channelPublic', 'talentSearchVisible', 'castingOffersEnabled']
 const FIELDS: PrivacyToggle[] = ['showAge', 'showGender', 'showNationality', 'showResidence', 'showBio', 'showCareer', 'showSns']
@@ -116,6 +117,7 @@ export default function PrivacyScreen() {
                 const body: Record<string, unknown> = { gender: s.gender ?? '' }
                 for (const k of [...EXPOSURE, ...FIELDS]) body[k] = s[k]
                 apply(await privacyApi.save(body))
+                void invalidatePublicChannelQueries(qc)
                 setNote(t('privacy.saved'))
               } catch (e) {
                 setNote(errorText(e))
