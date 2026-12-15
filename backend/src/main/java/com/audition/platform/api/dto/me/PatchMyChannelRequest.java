@@ -32,7 +32,7 @@ public class PatchMyChannelRequest {
     private Boolean isChannelPublic;
 
     /** 화면 채널 이름(닉네임 정책과 동일). 미전송 시 닉네임 미변경 */
-    @Size(max = 50, message = "채널 이름(닉네임)은 50자 이하여야 합니다.")
+    @Size(max = 20, message = "닉네임은 2~20자여야 합니다.")
     private String nickname;
 
     @Size(max = 4000, message = "채널 소개는 4000자 이하여야 합니다.")
@@ -45,7 +45,7 @@ public class PatchMyChannelRequest {
     @Size(max = 16)
     private String country;
 
-    @Size(max = 30)
+    @Size(max = 30, message = "한 줄 소개는 30자 이하여야 합니다.")
     private String shortBio;
 
     @Size(max = 8000)

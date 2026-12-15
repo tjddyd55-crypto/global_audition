@@ -88,15 +88,7 @@ public class MeProfileService {
         UUID userId = requireUserId();
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "사용자를 찾을 수 없습니다."));
-        if (req.getNickname() != null && !req.getNickname().isBlank()) {
-            String next = userNicknameService.prepareNicknameOrThrow(req.getNickname(), userId);
-            user.setNickname(next);
-            channelRepository.findByOwnerId(userId).ifPresent(ch -> {
-                ch.setName(next);
-                ch.setUpdatedAt(Instant.now());
-                channelRepository.save(ch);
-            });
-        }
+        userNicknameService.applyNicknameChange(user, req.getNickname(), channelRepository);
         if (req.getName() != null) {
             user.setName(req.getName().trim().isEmpty() ? null : req.getName().trim());
         }
