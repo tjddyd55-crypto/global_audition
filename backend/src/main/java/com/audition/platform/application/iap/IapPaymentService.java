@@ -101,6 +101,9 @@ public class IapPaymentService {
         body.put("testCheckoutAllowed", iapEnvironmentGuard.testCheckoutAllowed() || appleSandboxCheckout);
         body.put("liveCheckoutAllowed", iapEnvironmentGuard.liveCheckoutAllowed());
         body.put("appleSandboxCheckoutAllowed", appleSandboxCheckout);
+        // Per-channel checkout availability so clients do not read another channel's sandbox state.
+        body.put("googlePlayCheckoutAllowed", googlePlayCheckoutReady());
+        body.put("appleCheckoutAllowed", appleCheckoutReady());
         body.put("googleConfigured", googleVerifier.configured());
         body.put("appleConfigured", appleVerifier.configured());
         return body;
@@ -112,6 +115,24 @@ public class IapPaymentService {
         }
         PaymentCatalogStore.ProviderRow provider = catalog.provider(IapChannel.APPLE_IAP.name()).orElse(null);
         return provider != null && provider.enabled();
+    }
+
+    private boolean providerEnabled(IapChannel channel) {
+        PaymentCatalogStore.ProviderRow provider = catalog.provider(channel.name()).orElse(null);
+        return provider != null && provider.enabled();
+    }
+
+    private boolean googlePlayCheckoutReady() {
+        return providerEnabled(IapChannel.GOOGLE_PLAY)
+                && googleVerifier.configured()
+                && (iapEnvironmentGuard.liveCheckoutAllowed() || iapEnvironmentGuard.testCheckoutAllowed());
+    }
+
+    private boolean appleCheckoutReady() {
+        if (!providerEnabled(IapChannel.APPLE_IAP) || !appleVerifier.configured()) {
+            return false;
+        }
+        return iapEnvironmentGuard.checkoutAllowed(IapChannel.APPLE_IAP);
     }
 
     private boolean verifierConfigured(IapChannel channel) {

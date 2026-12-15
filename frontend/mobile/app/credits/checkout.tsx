@@ -13,6 +13,7 @@ import { queryKeys } from '../../src/api/queryKeys'
 import { formatCount } from '../../src/i18n/format'
 import { displayPriceForSku, storePurchaseBlocked } from '../../src/features/payments/storePrice'
 import { iapApi, iapChannel, type IapOrder } from '../../src/features/payments/iapApi'
+import { channelCheckoutState } from '../../src/features/payments/iapChannelCheckout'
 import {
   buildCheckoutNotices,
   purchaseFailureCopy,
@@ -44,7 +45,7 @@ export default function CreditCheckoutScreen() {
   const catalog = useQuery({
     queryKey: ['iap', 'catalog', channel],
     queryFn: () => iapApi.catalog(channel),
-    enabled: Boolean(runtime.data?.testCheckoutAllowed || runtime.data?.liveCheckoutAllowed),
+    enabled: channelCheckoutState(runtime.data, channel).checkoutAllowed,
   })
   const pkg = useMemo(
     () => (packages.data ?? []).find((row) => row.id === packageId),
@@ -69,7 +70,8 @@ export default function CreditCheckoutScreen() {
   const [orderEnvironment, setOrderEnvironment] = useState<'TEST' | 'LIVE' | null>(null)
   const [recoveryOffer, setRecoveryOffer] = useState(false)
 
-  const checkoutAllowed = Boolean(runtime.data?.testCheckoutAllowed || runtime.data?.liveCheckoutAllowed)
+  const channelCheckout = channelCheckoutState(runtime.data, channel)
+  const checkoutAllowed = channelCheckout.checkoutAllowed
   const channelConfigured = channel === 'APPLE_IAP'
     ? Boolean(runtime.data?.appleConfigured)
     : Boolean(runtime.data?.googleConfigured)
@@ -99,8 +101,8 @@ export default function CreditCheckoutScreen() {
     channel,
     runtimeLoaded: runtime.isSuccess,
     runtimeFailed: runtime.isError,
-    testCheckoutAllowed: Boolean(runtime.data?.testCheckoutAllowed),
-    liveCheckoutAllowed: Boolean(runtime.data?.liveCheckoutAllowed),
+    testCheckoutAllowed: channelCheckout.testCheckoutAllowed,
+    liveCheckoutAllowed: channelCheckout.liveCheckoutAllowed,
     channelConfigured,
     catalogLoading: catalog.isLoading,
     catalogFailed: catalog.isError,
