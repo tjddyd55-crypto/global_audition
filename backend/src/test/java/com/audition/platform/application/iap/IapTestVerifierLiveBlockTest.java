@@ -23,7 +23,7 @@ class IapTestVerifierLiveBlockTest {
                 .withProperty("app.payment.mock.allowed", "true")
                 .withProperty("RAILWAY_ENVIRONMENT_NAME", "development");
         PaymentEnvironmentGuard paymentGuard = new PaymentEnvironmentGuard(env);
-        IapEnvironmentGuard iapGuard = new IapEnvironmentGuard(paymentGuard, true, true);
+        IapEnvironmentGuard iapGuard = new IapEnvironmentGuard(paymentGuard, true, false);
         IapTestPurchaseVerifier verifier =
                 new IapTestPurchaseVerifier(properties, iapGuard, paymentGuard, new ObjectMapper());
         assertTrue(verifier.permitsTestVerifier());
