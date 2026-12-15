@@ -18,6 +18,10 @@ export type IapRuntime = {
   liveCheckoutAllowed: boolean
   googleConfigured: boolean
   appleConfigured: boolean
+  /** Present on servers that report per-channel checkout availability. */
+  appleSandboxCheckoutAllowed?: boolean
+  googlePlayCheckoutAllowed?: boolean
+  appleCheckoutAllowed?: boolean
 }
 
 export type IapOrder = {
