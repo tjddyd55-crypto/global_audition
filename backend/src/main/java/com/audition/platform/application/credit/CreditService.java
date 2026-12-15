@@ -11,6 +11,8 @@ import com.audition.platform.domain.credit.CreditTransactionRepository;
 import com.audition.platform.domain.credit.UserCredit;
 import com.audition.platform.domain.credit.UserCreditRepository;
 import com.audition.platform.application.payment.MockPaymentDisabledException;
+import com.audition.platform.application.iap.IapChannel;
+import com.audition.platform.application.iap.IapEnvironmentGuard;
 import com.audition.platform.application.payment.PaymentEnvironmentGuard;
 import com.audition.platform.domain.payment.PaymentOrder;
 import com.audition.platform.domain.payment.PaymentOrderStatus;
@@ -50,6 +52,7 @@ public class CreditService {
     private final CreditPolicyPublicSnapshotCache creditPolicyPublicSnapshotCache;
     private final GlobalApplicationFeeService globalApplicationFeeService;
     private final PaymentEnvironmentGuard paymentEnvironmentGuard;
+    private IapEnvironmentGuard iapEnvironmentGuard;
 
     public CreditService(
             CreditPolicyRepository creditPolicyRepository,
@@ -306,7 +309,8 @@ public class CreditService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "PAID 주문만 크레딧 지급이 가능합니다.");
         }
         // 최종 방어선: MOCK·TEST(운영) 등 허용되지 않은 PG 환경 주문에는 크레딧을 지급하지 않는다.
-        if (!paymentEnvironmentGuard.paidCreditGrantAllowed(order.getProvider(), order.getEnvironment())) {
+        if (!paymentEnvironmentGuard.paidCreditGrantAllowed(order.getProvider(), order.getEnvironment())
+                && !appleSandboxGrantAllowed(order)) {
             log.warn(
                     "[payment] Credit grant refused for order outside paid-credit policy. orderNo={} provider={} env={}",
                     order.getOrderNo(),
@@ -331,7 +335,8 @@ public class CreditService {
         wallet.setBalance(after);
         wallet.setUpdatedAt(Instant.now());
         userCreditRepository.save(wallet);
-        String note = "payment_order packageId=" + order.getPackageId() + " provider=" + order.getProvider();
+        String note = "payment_order packageId=" + order.getPackageId() + " provider=" + order.getProvider()
+                + " env=" + order.getEnvironment();
         persistCreditTransaction(
                 userId,
                 total,
@@ -343,6 +348,22 @@ public class CreditService {
                 before,
                 after);
         return after;
+    }
+
+    /**
+     * Apple sandbox purchases (App Review / TestFlight) are verified with Apple and recorded as TEST orders.
+     * They may grant credits in production only while Apple sandbox acceptance is enabled.
+     */
+    private boolean appleSandboxGrantAllowed(PaymentOrder order) {
+        return iapEnvironmentGuard != null
+                && "APPLE_IAP".equals(order.getProvider())
+                && IapEnvironmentGuard.ENV_TEST.equals(order.getEnvironment())
+                && iapEnvironmentGuard.storeEnvironmentAccepted(IapChannel.APPLE_IAP, order.getEnvironment());
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setIapEnvironmentGuard(IapEnvironmentGuard iapEnvironmentGuard) {
+        this.iapEnvironmentGuard = iapEnvironmentGuard;
     }
 
     @Transactional

@@ -34,6 +34,9 @@ import java.util.UUID;
 @Service
 public class IapPaymentService {
 
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(IapPaymentService.class);
+
+
     private final IapStoreProductRepository productRepository;
     private final IapStoreReceiptRepository receiptRepository;
     private final PaymentOrderRepository orderRepository;
@@ -92,11 +95,30 @@ public class IapPaymentService {
     @Transactional(readOnly = true)
     public Map<String, Object> publicRuntime() {
         Map<String, Object> body = new LinkedHashMap<>();
-        body.put("testCheckoutAllowed", iapEnvironmentGuard.testCheckoutAllowed());
+        boolean appleSandboxCheckout = appleSandboxCheckoutReady();
+        // Shipped clients enable checkout on testCheckoutAllowed || liveCheckoutAllowed. Apple sandbox checkout
+        // (App Review / TestFlight) is TEST money, so it is reported through testCheckoutAllowed.
+        body.put("testCheckoutAllowed", iapEnvironmentGuard.testCheckoutAllowed() || appleSandboxCheckout);
         body.put("liveCheckoutAllowed", iapEnvironmentGuard.liveCheckoutAllowed());
+        body.put("appleSandboxCheckoutAllowed", appleSandboxCheckout);
         body.put("googleConfigured", googleVerifier.configured());
         body.put("appleConfigured", appleVerifier.configured());
         return body;
+    }
+
+    private boolean appleSandboxCheckoutReady() {
+        if (!iapEnvironmentGuard.appleSandboxAllowed() || !appleVerifier.configured()) {
+            return false;
+        }
+        PaymentCatalogStore.ProviderRow provider = catalog.provider(IapChannel.APPLE_IAP.name()).orElse(null);
+        return provider != null && provider.enabled();
+    }
+
+    private boolean verifierConfigured(IapChannel channel) {
+        return switch (channel) {
+            case GOOGLE_PLAY -> googleVerifier.configured();
+            case APPLE_IAP -> appleVerifier.configured();
+        };
     }
 
     @Transactional(readOnly = true)
@@ -140,9 +162,12 @@ public class IapPaymentService {
             minorPaymentGuard.require(userId);
         }
         requireChannelEnabled(channel);
-        String environment = iapEnvironmentGuard.resolveOrderEnvironment(false);
+        String environment = iapEnvironmentGuard.resolveOrderEnvironment(channel);
         if (environment == null) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "IAP_CHECKOUT_DISABLED");
+        }
+        if (!iapEnvironmentGuard.testCheckoutAllowed() && !verifierConfigured(channel)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "IAP_VERIFIER_NOT_CONFIGURED");
         }
         IapStoreProduct mapping = productRepository.findByCreditPackageId(packageId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "IAP 상품 매핑이 없습니다."));
@@ -253,6 +278,19 @@ public class IapPaymentService {
         if (txId == null || txId.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "STORE_TX_MISSING");
         }
+        String storeEnvironment = verification.environment();
+        if (!iapEnvironmentGuard.storeEnvironmentAccepted(channel, storeEnvironment)) {
+            // Keep the order READY: the store transaction stays unfinished on the device and can be
+            // re-verified once the operator enables the matching environment. No credits are granted.
+            log.warn("[iap] store environment not accepted channel={} env={} order={}",
+                    channel, storeEnvironment, order.getOrderNo());
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                    IapEnvironmentGuard.ENV_LIVE.equals(storeEnvironment) ? "IAP_LIVE_DISABLED" : "IAP_ENVIRONMENT_NOT_ACCEPTED");
+        }
+        if (!storeEnvironment.equals(order.getEnvironment())) {
+            // Ledger tag follows the store-verified environment (e.g. App Review sandbox purchase → TEST).
+            order.setEnvironment(storeEnvironment);
+        }
         IapStoreReceipt existing = receiptRepository.findByChannelAndStoreTransactionId(channel.name(), txId).orElse(null);
         if (existing != null) {
             if (existing.getPaymentOrderId() != null && existing.getPaymentOrderId().equals(order.getId())) {
@@ -323,7 +361,9 @@ public class IapPaymentService {
         if (order.getStatus() == PaymentOrderStatus.PAID) {
             return;
         }
-        if (!paymentEnvironmentGuard.paidCreditGrantAllowed(order.getProvider(), order.getEnvironment())) {
+        IapChannel grantChannel = IapChannel.parse(order.getProvider());
+        if (!iapEnvironmentGuard.storeEnvironmentAccepted(grantChannel, order.getEnvironment())
+                || !paymentEnvironmentGuard.permits(order.getProvider(), order.getEnvironment())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "IAP_CREDIT_GRANT_BLOCKED");
         }
         Instant now = Instant.now();
