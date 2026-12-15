@@ -71,6 +71,8 @@ export default function StudioChannelScreen() {
   const query = useQuery({ queryKey: queryKeys.channel, queryFn: channelApi.mine })
   const videos = useQuery({ queryKey: ['studio', 'native-videos'], queryFn: channelApi.videos })
   const [description, setDescription] = useState('')
+  const [nickname, setNickname] = useState('')
+  const [shortBio, setShortBio] = useState('')
   const [banner, setBanner] = useState('')
   const [uploading, setUploading] = useState(false)
   const [isPublic, setIsPublic] = useState(false)
@@ -87,6 +89,8 @@ export default function StudioChannelScreen() {
     const data = query.data
     if (!data) return
     setDescription(data.channelDescription ?? '')
+    setNickname(data.nickname ?? '')
+    setShortBio(data.shortBio ?? '')
     setBanner(data.bannerImageUrl ?? '')
     setIsPublic(Boolean(data.channelPublic ?? data.isPublic))
     setShown(initialShownSelection(data.shownFields, Boolean(data.selectionCustomized)))
@@ -111,6 +115,8 @@ export default function StudioChannelScreen() {
       {data?.userId ? <Button label={t('studio.viewChannel')} variant="secondary" onPress={() => router.push(`/channel/${data.userId}`)} /> : null}
       <Text style={styles.hint}>{t('studio.identityHint')}</Text>
       {!data?.selectionCustomized ? <Text style={styles.hint}>{t('studio.legacyPublic')}</Text> : null}
+      <TextField label={t('studio.nickname')} value={nickname} onChangeText={setNickname} />
+      <TextField label={t('studio.fieldShortBio')} value={shortBio} onChangeText={setShortBio} />
       <Text style={styles.label}>{t('studio.cover')}</Text>
       <View style={styles.bannerBox}>
         {banner && /^https?:\/\//.test(banner) ? <Image source={{ uri: banner }} style={StyleSheet.absoluteFill} resizeMode="cover" /> : null}
@@ -210,6 +216,8 @@ export default function StudioChannelScreen() {
           setNote(null)
           try {
             await channelApi.patch({
+              ...(nickname.trim() ? { nickname: nickname.trim() } : {}),
+              shortBio: shortBio.trim(),
               channelDescription: description,
               bannerImageUrl: banner.trim() === '' ? null : banner.trim(),
               isChannelPublic: isPublic,

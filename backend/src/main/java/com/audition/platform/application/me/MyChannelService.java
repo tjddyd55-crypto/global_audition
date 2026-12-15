@@ -55,6 +55,7 @@ public class MyChannelService {
     private final com.audition.platform.application.consent.PrivacySettingsService privacySettings;
     private final com.audition.platform.application.consent.MinorPolicyService minorPolicy;
     private final VideoLinkValidation videoLinks;
+    private final com.audition.platform.application.user.UserNicknameService nicknameService;
 
     public MyChannelService(ChannelRepository channelRepository,
                             ChannelVideoRepository channelVideoRepository,
@@ -69,7 +70,8 @@ public class MyChannelService {
                             com.audition.platform.application.consent.PrivacySettingsService privacySettings,
                             com.audition.platform.application.consent.MinorPolicyService minorPolicy,
             PointRewards pointRewards,
-            VideoLinkValidation videoLinks) {
+            VideoLinkValidation videoLinks,
+            com.audition.platform.application.user.UserNicknameService nicknameService) {
         this.pointRewards = pointRewards;
         this.videoLinks = videoLinks;
         this.privacySettings = privacySettings;
@@ -79,6 +81,7 @@ public class MyChannelService {
         this.embedChecker = embedChecker;
         this.castingEligibility = castingEligibility;
         this.videoEvents = videoEvents;
+        this.nicknameService = nicknameService;
         this.channelRepository = channelRepository;
         this.channelVideoRepository = channelVideoRepository;
         this.userRepository = userRepository;
@@ -312,7 +315,10 @@ public class MyChannelService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "사용자를 찾을 수 없습니다."));
         Channel ch = getOrCreateChannel(ownerId);
 
-        // 닉네임·소개·국적·분야·SNS·프로필 이미지는 프로필 API 원본이다. 채널 패치는 무시한다.
+        // 국적·분야·SNS·프로필 이미지는 프로필 API 원본이다. 채널 패치는 무시한다.
+        // 닉네임·한 줄 소개는 프로필 API 와 같은 공용 로직으로 저장한다.
+        nicknameService.applyNicknameChange(user, req.getNickname(), channelRepository);
+        UserChannelProfilePatchSupport.applyShortBio(user, req.getShortBio());
         if (req.getChannelDescription() != null) {
             ch.setDescription(req.getChannelDescription().trim());
         }
