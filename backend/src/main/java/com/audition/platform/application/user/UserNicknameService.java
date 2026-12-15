@@ -92,4 +92,23 @@ public class UserNicknameService {
         }
         return cleaned;
     }
+
+    /**
+     * 닉네임 변경의 단일 경로(프로필 API·채널 API 공용): 검증·중복 검사 후 users.nickname 과 channels.name 을 함께 바꾼다.
+     * 비어 있으면 변경하지 않는다.
+     */
+    @org.springframework.transaction.annotation.Transactional
+    public void applyNicknameChange(com.audition.platform.domain.user.User user, String raw,
+                                    com.audition.platform.domain.channel.ChannelRepository channelRepository) {
+        if (raw == null || raw.isBlank()) {
+            return;
+        }
+        String next = prepareNicknameOrThrow(raw, user.getId());
+        user.setNickname(next);
+        channelRepository.findByOwnerId(user.getId()).ifPresent(ch -> {
+            ch.setName(next);
+            ch.setUpdatedAt(java.time.Instant.now());
+            channelRepository.save(ch);
+        });
+    }
 }

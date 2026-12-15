@@ -50,6 +50,8 @@ export default function StudioChannelPage() {
   const channel = useQuery({ queryKey: ['studio', 'channel'], queryFn: channelApi.getMine })
   const videos = useQuery({ queryKey: ['studio', 'videos'], queryFn: videoApi.getMyChannelVideos })
   const [description, setDescription] = useState('')
+  const [nickname, setNickname] = useState('')
+  const [shortBio, setShortBio] = useState('')
   const [banner, setBanner] = useState('')
   const [isPublic, setIsPublic] = useState(false)
   const [featured, setFeatured] = useState('')
@@ -67,6 +69,8 @@ export default function StudioChannelPage() {
     const data = channel.data
     if (!data) return
     setDescription(data.channelDescription ?? '')
+    setNickname(data.nickname ?? '')
+    setShortBio(data.shortBio ?? '')
     setBanner(data.bannerImageUrl ?? '')
     setIsPublic(Boolean(data.channelPublic ?? data.isPublic))
     setFeatured(data.featuredVideoId ?? '')
@@ -81,6 +85,8 @@ export default function StudioChannelPage() {
   const save = useMutation({
     mutationFn: () =>
       channelApi.patchMine({
+        ...(nickname.trim() ? { nickname: nickname.trim() } : {}),
+        shortBio: shortBio.trim(),
         channelDescription: description,
         bannerImageUrl: banner.trim() === '' ? null : banner.trim(),
         isChannelPublic: isPublic,
@@ -168,6 +174,15 @@ export default function StudioChannelPage() {
           </Link>
         </p>
         {!data.selectionCustomized ? <p className={TEXT_SUB}>{t('legacyPublic')}</p> : null}
+
+        <label className="flex flex-col gap-1 text-sm font-medium">
+          {t('nickname')}
+          <input className={INPUT_BASE} value={nickname} maxLength={20} onChange={(e) => setNickname(e.target.value)} data-testid="channel-nickname" />
+        </label>
+        <label className="flex flex-col gap-1 text-sm font-medium">
+          {t('fieldShortBio')}
+          <input className={INPUT_BASE} value={shortBio} maxLength={30} onChange={(e) => setShortBio(e.target.value)} data-testid="channel-short-bio" />
+        </label>
 
         <section className="flex flex-col gap-2">
           <span className="text-sm font-medium">{t('cover')}</span>

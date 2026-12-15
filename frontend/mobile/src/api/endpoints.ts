@@ -210,6 +210,8 @@ export const profileApi = {
 export const channelApi = {
   mine: async (): Promise<MyChannelMine> => unwrapData(await apiRequest<unknown>('/me/channel')) as MyChannelMine,
   patch: async (body: {
+    nickname?: string
+    shortBio?: string
     channelDescription?: string
     bannerImageUrl?: string | null
     isChannelPublic?: boolean
