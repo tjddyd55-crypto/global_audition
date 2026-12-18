@@ -1,0 +1,17 @@
+name: Android public translations stable 275
+on:
+  push:
+    branches: ['ota/android-275-stable']
+jobs:
+  android:
+    type: update
+    environment: production
+    env:
+      EAS_BUILD_PROFILE: local
+      EXPO_PUBLIC_WEB_URL: "https://frontend-production-8613a.up.railway.app"
+      EXPO_PUBLIC_API_URL: "https://frontend-production-8613a.up.railway.app/api"
+      EXPO_PUBLIC_ALLOWED_HOSTS: "frontend-production-8613a.up.railway.app"
+    params:
+      platform: android
+      branch: android-275-stable
+      message: "Android posting and profile translations 275 on stable 4698a2b8"
