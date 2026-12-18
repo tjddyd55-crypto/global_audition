@@ -1,0 +1,36 @@
+name: Verify Android translation bundle 275
+on:
+  push:
+    branches: [verify/android-translation-275]
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend/mobile
+    env:
+      EAS_BUILD_PROFILE: production
+      EXPO_PUBLIC_WEB_URL: "https://frontend-production-8613a.up.railway.app"
+      EXPO_PUBLIC_API_URL: "https://frontend-production-8613a.up.railway.app/api"
+      EXPO_PUBLIC_ALLOWED_HOSTS: "frontend-production-8613a.up.railway.app"
+      EXPO_PUBLIC_APP_LINK_HOST: "frontend-production-8613a.up.railway.app"
+      EXPO_PUBLIC_APP_LINK_AUTO_VERIFY: "true"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: 1a9f2b5528c696ed91e3f956bf90e533916ae0a0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check deployment availability
+        env:
+          AVAILABLE: ${{ secrets.EXPO_TOKEN != '' }}
+        run: echo "Expo authentication configured=$AVAILABLE"
+      - run: npm ci --legacy-peer-deps
+      - run: npm run typecheck
+      - run: npm test -- --runInBand
+      - run: npx expo export --platform android --output-dir dist
