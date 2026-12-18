@@ -37,6 +37,7 @@ public class AuditionPostingSource implements ContentTranslationSource {
                         "title", audition.getTitle(),
                         "description", audition.getDescription(),
                         "recruitFields", ContentTexts.lines(audition.getRecruitFields()),
+                        "location", audition.getLocation(),
                         "qualifications", ContentTexts.lines(audition.getQualifications()),
                         "schedules", ContentTexts.lines(audition.getSchedules()),
                         "benefits", ContentTexts.lines(audition.getBenefits())),

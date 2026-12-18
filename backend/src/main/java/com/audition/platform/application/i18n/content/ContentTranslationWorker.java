@@ -142,6 +142,9 @@ public class ContentTranslationWorker {
                 resultFields = PartialTranslationPlanner.mergeContentFields(
                         PartialTranslationPlanner.parseStoredContentFields(existing.bodyJson()),
                         draft.fields());
+                if (ContentTypes.USER_INTRO.equals(snapshot.contentType())) {
+                    resultFields.keySet().retainAll(snapshot.fields().keySet());
+                }
             }
             if (plan.partial()) {
                 TranslationDraftValidator.validateFields(plan.requestFields(), draft.fields());

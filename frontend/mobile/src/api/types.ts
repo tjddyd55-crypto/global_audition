@@ -438,6 +438,7 @@ export type MyChannelVideoItem = {
 }
 
 export type PublicChannelDetail = {
+  channelId?: string | null
   userId: string
   displayName?: string
   nickname?: string | null
