@@ -1,6 +1,7 @@
 package com.audition.platform.application.i18n.content;
 
 import com.audition.platform.application.i18n.content.ContentTranslationRows.ContentSnapshot;
+import com.audition.platform.application.me.ChannelShownFields;
 import com.audition.platform.domain.user.User;
 import com.audition.platform.domain.user.UserRepository;
 import org.springframework.stereotype.Component;
@@ -33,9 +34,17 @@ public class UserIntroSource implements ContentTranslationSource {
                 ContentTexts.proseFields(
                         "introText", user.getIntroText(),
                         "shortBio", user.getShortBio(),
-                        "bio", user.getBio()),
+                        "bio", user.getBio(),
+                        "careerText", published(user, ChannelShownFields.CAREER) ? user.getCareerText() : null,
+                        "talents", published(user, ChannelShownFields.TALENTS) ? user.getTalents() : null),
                 user.getId(),
                 null));
+    }
+
+    private static boolean published(User user, String field) {
+        return user.isChannelPublic() && !user.isChannelModerationHidden()
+                && (user.getAccountStatus() == null || "ACTIVE".equals(user.getAccountStatus()))
+                && ChannelShownFields.visible(user.getChannelShownFields(), field);
     }
 
     @Override

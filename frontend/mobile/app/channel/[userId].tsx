@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useLocalSearchParams, useRouter } from 'expo-router'
-import { Image, Linking, Pressable, Share, StyleSheet, Text, View } from 'react-native'
+import { useChannelFields } from '../../src/i18n/usePublicFields'
+import { Platform, Image, Linking, Pressable, Share, StyleSheet, Text, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { publicPlatformApi } from '../../src/api/endpoints'
 import { ApiError } from '../../src/api/http'
@@ -44,7 +45,7 @@ export default function ChannelScreen() {
   const [views, setViews] = useState<Record<string, number>>({})
 
   const query = useQuery({
-    queryKey: ['public-channel', id, isAuthenticated],
+    queryKey: Platform.OS === 'android' ? ['public-channel', id, isAuthenticated, i18n.language, session?.userId] : ['public-channel', id, isAuthenticated],
     ...publicChannelQueryOptions,
     queryFn: () => publicPlatformApi.channel(id),
     enabled: Boolean(id),
@@ -60,7 +61,7 @@ export default function ChannelScreen() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['public-channel', id] }),
   })
 
-  const data = query.data
+  const data = useChannelFields(query.data, i18n.language, tab === 'about', session?.userId)
   const featuredId = data?.featuredVideo?.videoId ?? data?.featuredVideoId ?? null
   const videos = useMemo(() => {
     const list = videosQuery.data ?? []

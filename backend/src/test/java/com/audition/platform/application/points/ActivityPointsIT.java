@@ -274,6 +274,8 @@ class ActivityPointsIT {
 
     @Test
     void theFirstProfileRewardUsesTheCountrySavedInTheSameRequest() {
+        // Profile edits require a registered country even when this IT runs before signup tests.
+        com.audition.platform.application.user.SignupCountries.ensureRegistered(jdbc, "MN");
         UUID member=user("KR","APPLICANT");
         configure(Activity.PROFILE,1,10,false);
         policies.updateSettings(new Settings(true,true,false,false,100));
