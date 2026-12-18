@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { StyleSheet, Text, View } from 'react-native'
+import { usePostingFields } from '../../../src/i18n/usePublicFields'
 import { auditionApi } from '../../../src/api/endpoints'
 import { queryKeys } from '../../../src/api/queryKeys'
 import { useAuth } from '../../../src/auth/AuthProvider'
@@ -27,14 +28,14 @@ export default function AuditionDetailScreen() {
   const { t } = useTranslation()
   const { id } = useLocalSearchParams<{ id: string }>()
   const router = useRouter()
-  const { isAuthenticated } = useAuth()
+  const { isAuthenticated, session } = useAuth()
   const locale = getRuntimeLocale()
   const query = useQuery({
     queryKey: queryKeys.audition(id, locale),
     queryFn: () => auditionApi.getById(id),
     enabled: Boolean(id),
   })
-  const audition = query.data
+  const audition = usePostingFields(query.data, id, locale, session?.userId)
 
   const alreadyApplied = audition?.hasApplied === true
   const eligibility = useApplyEligibility(

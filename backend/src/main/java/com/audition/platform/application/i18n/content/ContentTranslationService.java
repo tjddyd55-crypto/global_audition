@@ -332,9 +332,15 @@ public class ContentTranslationService {
         boolean stale = hasBaseline
                 ? SourceFieldHashes.differs(row.sourceFieldHashes(), fieldHashes, row.sourceHash(), hash)
                 : row.stale();
+        Map<String, String> fields = readJson(row.bodyJson());
+        // A previously translated profile can outlive the owner's visibility selection.
+        if (ContentTypes.USER_INTRO.equals(snapshot.contentType())) {
+            fields = new LinkedHashMap<>(fields);
+            fields.keySet().retainAll(snapshot.fields().keySet());
+        }
         return new ContentTranslationView(
                 snapshot.contentType(), snapshot.contentId(), snapshot.sourceLocale(), requested, requested,
-                false, false, stale, row.status(), row.origin(), row.errorCode(), readJson(row.bodyJson()), jobId);
+                false, false, stale, row.status(), row.origin(), row.errorCode(), fields, jobId);
     }
 
     private String writeJson(Map<String, String> fields) {
