@@ -11,9 +11,9 @@ function options(type: string, id: string | undefined, locale: string, viewer?: 
     queryFn: async (): Promise<PublicView | null> => contentTranslationApi.view(type, id!, locale, false),
     retry: false,
     staleTime: 15000,
-    refetchInterval: (query: { state: { data?: PublicView | null; dataUpdateCount: number; status: string } }) => {
+    refetchInterval: (query: { state: { data?: PublicView | null; dataUpdateCount: number; status: string } }): number | false => {
       const { data, dataUpdateCount, status } = query.state
-      return status === 'success' && data?.jobId && !data.errorCode && dataUpdateCount < 5 ? 3000 : false as const
+      return status === 'success' && data?.jobId && !data.errorCode && dataUpdateCount < 5 ? 3000 : false
     },
   }
 }
@@ -27,7 +27,7 @@ export function usePostingFields(source: AuditionDto | undefined, id: string, lo
 export function useChannelFields(source: PublicChannelDetail | undefined, locale: string, about: boolean, viewer?: string) {
   const hasIntro = source && (source.shortBio || source.bio || source.introText || source.talents || source.careerText)
   const intro = useQuery(options('USER_INTRO', hasIntro ? source?.userId : undefined, locale, viewer))
-  const channel = useQuery(options('CHANNEL_DESCRIPTION', source?.channelDescription ? source.channelId : undefined, locale, viewer))
+  const channel = useQuery(options('CHANNEL_DESCRIPTION', source?.channelDescription ? source.channelId ?? undefined : undefined, locale, viewer))
   const rows = about && Platform.OS === 'android' ? source?.careers ?? [] : []
   const careers = useQueries({ queries: rows.map(row => options('CHANNEL_CAREER', row.id, locale, viewer)) })
   if (!source || Platform.OS !== 'android') return source
