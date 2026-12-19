@@ -18,6 +18,10 @@ function options(type: string, id: string | undefined, locale: string, viewer?: 
   }
 }
 
+export function useCardIntro(userId: string | undefined, locale: string, viewer?: string) {
+  return useQuery(options('USER_INTRO', userId, locale, viewer)).data
+}
+
 export function usePostingFields(source: AuditionDto | undefined, id: string, locale: string, viewer?: string) {
   const enabled = source && source.translationOrigin !== 'MANUAL' && ['OPEN', 'CLOSED'].includes(source.status)
   const view = useQuery(options('AUDITION_POSTING', enabled ? id : undefined, locale, viewer))
