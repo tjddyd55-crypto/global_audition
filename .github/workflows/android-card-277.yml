@@ -1,0 +1,30 @@
+name: Verify Android translation bundle 277
+on:
+  push:
+    branches: [verify/android-translation-277]
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend/mobile
+    env:
+      EAS_BUILD_PROFILE: local
+      EXPO_PUBLIC_WEB_URL: "https://frontend-production-8613a.up.railway.app"
+      EXPO_PUBLIC_API_URL: "https://frontend-production-8613a.up.railway.app/api"
+      EXPO_PUBLIC_ALLOWED_HOSTS: "frontend-production-8613a.up.railway.app"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: 3ba1acc057b16c800d6ca5721a2e039a8380adb2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci --legacy-peer-deps
+      - run: npm run typecheck
+      - run: npm test -- --runInBand
+      - run: npx expo export --platform android --output-dir dist
