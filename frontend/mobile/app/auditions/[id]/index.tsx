@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useLocalSearchParams, useRouter } from 'expo-router'
-import { StyleSheet, Text, View } from 'react-native'
+import { Platform, StyleSheet, Text, View } from 'react-native'
 import { usePostingFields } from '../../../src/i18n/usePublicFields'
 import { auditionApi } from '../../../src/api/endpoints'
 import { queryKeys } from '../../../src/api/queryKeys'
@@ -67,7 +67,7 @@ export default function AuditionDetailScreen() {
           </View>
           <View style={styles.body}>
             <StatusPill
-              label={auditionStatusLabel(audition.status, audition.recruitmentRoundLabel)}
+              label={auditionStatusLabel(audition.status, audition.recruitmentRoundLabel, Platform.OS === 'android' ? locale : undefined)}
               tone={toneForApplicationStatus(audition.status)}
             />
             <Text style={styles.title}>{auditionHeadlineTitle(audition)}</Text>

@@ -1,3 +1,4 @@
+import { translatedFields, type PublicView } from '../i18n/publicFields'
 import { isRenderablePosterUri } from './auditionImages'
 
 export type PublicChannelRow = {
@@ -33,9 +34,13 @@ export type ChannelCardView = {
 export function channelCardView(
   row: PublicChannelRow,
   fallbacks: { name: string; intro: string },
+  translation?: PublicView | null,
 ): ChannelCardView {
   const name = row.nickname?.trim() || fallbacks.name
-  const introRaw = row.shortBio?.trim() || row.introText?.trim() || ''
+  const key = row.shortBio?.trim() ? 'shortBio' : 'introText'
+  const source = row[key]?.trim()
+  const translated = translatedFields(translation)[key]
+  const introRaw = source && typeof translated === 'string' ? translated.trim() || source : source || ''
   const thumb = row.featuredThumbnailUrl?.trim() ?? ''
   const avatar = row.profileImage?.trim() ?? ''
   return {

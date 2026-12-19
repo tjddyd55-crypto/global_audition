@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Pressable, Platform, StyleSheet, Text, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import type { AuditionDto } from '../api/types'
 import { recruitFieldLabels } from '../../../web/src/shared/audition/recruitFields'
@@ -22,7 +22,7 @@ type Props = {
 export function AuditionCard({ audition, onPress, variant = 'list', reasons = [], eligibility }: Props) {
   const { t, i18n } = useTranslation()
   const title = auditionHeadlineTitle(audition)
-  const label = auditionStatusLabel(audition.status, audition.recruitmentRoundLabel)
+  const label = auditionStatusLabel(audition.status, audition.recruitmentRoundLabel, Platform.OS === 'android' ? i18n.language : undefined)
   const fields = recruitFieldLabels(audition.recruitFields, (k) => t(`recruitField.${k}`)).join(' · ')
   const countryCode = audition.countryCode?.trim()
   const country = countryCode ? t(`country.${countryCode}`, { defaultValue: countryCode }) : ''
