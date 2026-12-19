@@ -12,7 +12,18 @@ function t(key: string): string {
   return i18n.t(key)
 }
 
-export function auditionStatusLabel(status: string, recruitmentRoundLabel?: string): string {
+export function auditionStatusLabel(status: string, recruitmentRoundLabel?: string, locale?: string): string {
+  if (status === 'OPEN' && locale && locale !== 'ko') {
+    const round = recruitmentRoundLabel?.trim().match(/^(\d+)차\s*모집\s*중$/)?.[1]
+    if (round) {
+      const labels: Record<string, string> = {
+        ja: `第${round}次募集中`, en: `Round ${round} open`, uz: `${round}-bosqichga qabul ochiq`,
+        mn: `${round}-р шатны бүртгэл нээлттэй`, km: `កំពុងទទួលពាក្យជុំទី ${round}`,
+        'zh-CN': `第${round}轮招募中`, 'zh-TW': `第${round}輪招募中`,
+      }
+      return labels[locale] ?? t('status.open')
+    }
+  }
   if (status === 'OPEN' && recruitmentRoundLabel?.trim()) return recruitmentRoundLabel.trim()
   if (status === 'OPEN') return t('status.open')
   if (status === 'CLOSED') return t('status.closed')

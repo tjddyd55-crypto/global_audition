@@ -1,3 +1,5 @@
+import { useAuth } from '../auth/AuthProvider'
+import { useCardIntro } from '../i18n/usePublicFields'
 import { useState } from 'react'
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
@@ -13,7 +15,10 @@ export function ChannelVideoCard({ row, onOpen, testID = 'channel-card' }: { row
   const { t, i18n } = useTranslation()
   const [thumbFailed, setThumbFailed] = useState(false)
   const [avatarFailed, setAvatarFailed] = useState(false)
-  const card = channelCardView(row, { name: t('channel.nameFallback'), intro: t('channel.descFallback') })
+  const { session } = useAuth()
+  const hasIntro = row.shortBio?.trim() || row.introText?.trim()
+  const translation = useCardIntro(hasIntro ? row.userId : undefined, i18n.language, session?.userId)
+  const card = channelCardView(row, { name: t('channel.nameFallback'), intro: t('channel.descFallback') }, translation)
   const showThumb = Boolean(card.thumbUri) && !thumbFailed
   const showAvatar = Boolean(card.avatarUri) && !avatarFailed
   return (
