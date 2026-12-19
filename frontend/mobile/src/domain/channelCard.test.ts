@@ -3,6 +3,16 @@ import { channelCardView } from './channelCard'
 const fb = { name: 'Untitled channel', intro: 'No description' }
 
 describe('channelCardView', () => {
+  it('uses only the visible intro field and keeps the nickname', () => {
+    const row = { userId: 'abc', nickname: '박성용', shortBio: '보컬', introText: '노래' }
+    const view = { showingOriginal: false, fields: { shortBio: 'ボーカル', introText: '歌' } }
+    expect(channelCardView(row, fb, view)).toMatchObject({ name: '박성용', intro: 'ボーカル' })
+    expect(channelCardView({ introText: '노래' }, fb, view).intro).toBe('歌')
+    expect(channelCardView({}, fb, view).hasIntro).toBe(false)
+    expect(channelCardView(row, fb, { ...view, stale: true }).intro).toBe('보컬')
+    expect(channelCardView(row, fb, { ...view, fields: { introText: '歌' } }).intro).toBe('보컬')
+  })
+
   it('uses avatar, intro and counts from the public channel row', () => {
     const v = channelCardView(
       { userId: 'u1', nickname: 'nova', introText: '  Hello  ', profileImage: 'https://cdn.example.com/a.jpg', subscriberCount: 3, videoCount: 2 },

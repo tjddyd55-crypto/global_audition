@@ -31,6 +31,8 @@ describe('statusLabels — 백엔드 문자열만 매핑', () => {
     expect(auditionStatusLabel('OPEN')).toBe('모집중')
     expect(auditionStatusLabel('CLOSED')).toBe('마감')
     expect(auditionStatusLabel('DRAFT')).toBe('초안')
+    expect(auditionStatusLabel('OPEN', '1차 모집 중', 'ja')).toBe('第1次募集中')
+    expect(auditionStatusLabel('OPEN', '2차 모집 중', 'en')).toBe('Round 2 open')
     expect(auditionStatusLabel('OPEN', '2차 모집 중')).toBe('2차 모집 중')
   })
 
