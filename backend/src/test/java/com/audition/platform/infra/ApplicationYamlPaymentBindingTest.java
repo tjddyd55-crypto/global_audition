@@ -29,6 +29,7 @@ class ApplicationYamlPaymentBindingTest {
 
         Map<String, Object> iapGoogle = nested(current, "app", "iap", "google");
         assertEquals("${APP_IAP_GOOGLE_TEST_CHECKOUT_ENABLED:false}", nestedValue(iapGoogle, "test-checkout", "enabled"));
+        assertEquals("${APP_IAP_GOOGLE_TEST_CHECKOUT_USER_IDS:}", nestedValue(iapGoogle, "test-checkout", "user-ids"));
         assertNull(iapGoogle.get("mode"));
         assertNull(iapGoogle.get("api-base"));
         assertNull(iapGoogle.get("webhook-id"));

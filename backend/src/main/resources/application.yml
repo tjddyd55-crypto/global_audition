@@ -158,6 +158,8 @@ app:
     google:
       test-checkout:
         enabled: ${APP_IAP_GOOGLE_TEST_CHECKOUT_ENABLED:false}
+        # Comma-separated app user UUIDs. Empty keeps production tester checkout closed.
+        user-ids: ${APP_IAP_GOOGLE_TEST_CHECKOUT_USER_IDS:}
 
 spring:
   application:
