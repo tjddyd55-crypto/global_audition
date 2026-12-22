@@ -142,6 +142,11 @@ app:
     paypal:
       live:
         enabled: ${APP_PAYMENT_PAYPAL_LIVE_ENABLED:false}
+      # sandbox | live — resolves default API host when APP_PAYMENT_PAYPAL_API_BASE is empty
+      mode: ${APP_PAYMENT_PAYPAL_MODE:sandbox}
+      api-base: ${APP_PAYMENT_PAYPAL_API_BASE:}
+      # PayPal webhook id for verify-webhook-signature (admin merchant_id or env override)
+      webhook-id: ${PAYPAL_WEBHOOK_ID:}
   iap:
     test:
       enabled: ${APP_IAP_TEST_ENABLED:true}
@@ -153,11 +158,6 @@ app:
     google:
       test-checkout:
         enabled: ${APP_IAP_GOOGLE_TEST_CHECKOUT_ENABLED:false}
-      # sandbox | live — resolves default API host when APP_PAYMENT_PAYPAL_API_BASE is empty
-      mode: ${APP_PAYMENT_PAYPAL_MODE:sandbox}
-      api-base: ${APP_PAYMENT_PAYPAL_API_BASE:}
-      # PayPal webhook id for verify-webhook-signature (admin merchant_id or env override)
-      webhook-id: ${PAYPAL_WEBHOOK_ID:}
 
 spring:
   application:
