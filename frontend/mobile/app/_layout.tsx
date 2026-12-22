@@ -13,6 +13,7 @@ import { useOtaWatcher } from '../src/services/updates'
 import { colors } from '../src/theme/tokens'
 import { LanguageMenu } from '../src/i18n/LanguageMenu'
 import { AndroidPushListener } from '../src/features/notifications/AndroidPushListener'
+import { AppErrorBoundary } from '../src/components/AppErrorBoundary'
 
 // RN 에는 창 포커스가 없으므로 앱이 다시 활성화될 때를 react-query 포커스로 알린다(refetchOnWindowFocus 동작).
 focusManager.setEventListener((setFocused) => {
@@ -40,7 +41,9 @@ export default function RootLayout() {
         <AuthProvider>
           <LocaleProvider>
             <AudienceCountryProvider>
-              <LocalizedStack />
+              <AppErrorBoundary>
+                <LocalizedStack />
+              </AppErrorBoundary>
               <AndroidPushListener />
               <OtaUpdatePrompt />
             </AudienceCountryProvider>

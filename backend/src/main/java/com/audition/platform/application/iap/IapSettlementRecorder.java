@@ -11,13 +11,19 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.util.List;
 import java.util.UUID;
 
+/**
+ * Records per-order IAP settlement snapshots. Partner shares follow the active country contract
+ * {@code revenue_share_bps}. TEST orders keep charge facts for operations but never receive HQ/country shares.
+ */
 @Service
 public class IapSettlementRecorder {
 
-    private static final long HQ_SHARE_BPS = 6000;
-    private static final long COUNTRY_SHARE_BPS = 4000;
+    private static final int BPS_DENOMINATOR = 10_000;
 
     private final IapSettlementFactRepository facts;
     private final JdbcTemplate jdbc;
@@ -53,7 +59,7 @@ public class IapSettlementRecorder {
         row.setStoreCountry(order.getPaymentCountry());
         row.setSettlementCountry(firstNonBlank(order.getPaymentCountry(), userCountry(order.getUserId())));
         row.setAgencyCountry(null);
-        recalcShares(row);
+        recalcShares(row, order.getEnvironment());
         row.setPhase("EXPECTED");
         row.setFeeSource(row.getStoreFeeMinor() == null ? null : "PROVIDER_PENDING");
         row.setUpdatedAt(Instant.now());
@@ -71,12 +77,12 @@ public class IapSettlementRecorder {
         if (taxMinor != null) {
             row.setTaxMinor(taxMinor);
         }
-        recalcShares(row);
+        recalcShares(row, orderEnvironment(paymentOrderId));
         row.setUpdatedAt(Instant.now());
         facts.save(row);
     }
 
-    private void recalcShares(IapSettlementFact row) {
+    private void recalcShares(IapSettlementFact row, String environment) {
         if (row.getChargeAmountMinor() == null) {
             return;
         }
@@ -88,8 +94,59 @@ public class IapSettlementRecorder {
             net -= row.getTaxMinor();
         }
         row.setNetProceedsMinor(net);
-        row.setHqShareMinor(net * HQ_SHARE_BPS / 10_000);
-        row.setCountryShareMinor(net * COUNTRY_SHARE_BPS / 10_000);
+        if (!IapEnvironmentGuard.ENV_LIVE.equals(environment)) {
+            row.setHqShareMinor(null);
+            row.setCountryShareMinor(null);
+            return;
+        }
+        Integer countryShareBps = countryShareBps(row.getSettlementCountry());
+        if (countryShareBps == null) {
+            row.setHqShareMinor(null);
+            row.setCountryShareMinor(null);
+            return;
+        }
+        long countryShare = net * countryShareBps / BPS_DENOMINATOR;
+        row.setCountryShareMinor(countryShare);
+        row.setHqShareMinor(net - countryShare);
+    }
+
+    Integer countryShareBps(String countryCode) {
+        if (countryCode == null || countryCode.isBlank()) {
+            return null;
+        }
+        LocalDate today = LocalDate.now(ZoneOffset.UTC);
+        List<Integer> rates = jdbc.query("""
+                SELECT cv.revenue_share_bps
+                FROM contracts c
+                JOIN contract_versions cv ON cv.contract_id = c.id
+                WHERE c.country_code = ?
+                  AND c.status = 'ACTIVE'
+                  AND cv.version_no = (
+                      SELECT MAX(inner_cv.version_no)
+                      FROM contract_versions inner_cv
+                      WHERE inner_cv.contract_id = c.id
+                        AND inner_cv.start_date <= ?
+                        AND (inner_cv.end_date IS NULL OR inner_cv.end_date >= ?)
+                  )
+                """, (rs, n) -> (Integer) rs.getObject("revenue_share_bps"),
+                countryCode.trim().toUpperCase(), today, today);
+        if (rates.size() != 1) {
+            return null;
+        }
+        Integer rate = rates.get(0);
+        if (rate == null || rate < 0 || rate > BPS_DENOMINATOR) {
+            return null;
+        }
+        return rate;
+    }
+
+    private String orderEnvironment(UUID paymentOrderId) {
+        try {
+            return jdbc.queryForObject(
+                    "SELECT environment FROM payment_orders WHERE id = ?", String.class, paymentOrderId);
+        } catch (Exception ex) {
+            return null;
+        }
     }
 
     private String userCountry(UUID userId) {

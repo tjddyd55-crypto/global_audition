@@ -21,6 +21,7 @@ export type IapRuntime = {
   /** Present on servers that report per-channel checkout availability. */
   appleSandboxCheckoutAllowed?: boolean
   googlePlayCheckoutAllowed?: boolean
+  googlePlayTestCheckoutAllowed?: boolean
   appleCheckoutAllowed?: boolean
 }
 

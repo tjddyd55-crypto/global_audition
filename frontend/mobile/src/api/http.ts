@@ -47,6 +47,26 @@ function isPublicAuthPath(path: string): boolean {
   )
 }
 
+const REQUEST_TIMEOUT_MS = 20_000
+
+async function fetchWithTimeout(url: string, init: RequestInit): Promise<Response> {
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS)
+  try {
+    return await fetch(url, { ...init, signal: controller.signal })
+  } catch (error) {
+    if (error instanceof Error && error.name === 'AbortError') {
+      const message = getRuntimeLocale() === 'ko'
+        ? '네트워크 응답이 지연되어 요청을 중단했습니다.'
+        : 'The request timed out. Check the network and try again.'
+      throw new ApiError(0, message, null)
+    }
+    throw error
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const headers: Record<string, string> = {
     Accept: 'application/json',
@@ -65,7 +85,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     body = JSON.stringify(options.body)
   }
 
-  const response = await fetch(buildUrl(path, options.query), {
+  const response = await fetchWithTimeout(buildUrl(path, options.query), {
     method: options.method ?? 'GET',
     headers,
     body,

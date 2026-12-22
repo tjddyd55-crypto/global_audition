@@ -103,6 +103,7 @@ public class IapPaymentService {
         body.put("appleSandboxCheckoutAllowed", appleSandboxCheckout);
         // Per-channel checkout availability so clients do not read another channel's sandbox state.
         body.put("googlePlayCheckoutAllowed", googlePlayCheckoutReady());
+        body.put("googlePlayTestCheckoutAllowed", googlePlayTestCheckoutReady());
         body.put("appleCheckoutAllowed", appleCheckoutReady());
         body.put("googleConfigured", googleVerifier.configured());
         body.put("appleConfigured", appleVerifier.configured());
@@ -125,7 +126,13 @@ public class IapPaymentService {
     private boolean googlePlayCheckoutReady() {
         return providerEnabled(IapChannel.GOOGLE_PLAY)
                 && googleVerifier.configured()
-                && (iapEnvironmentGuard.liveCheckoutAllowed() || iapEnvironmentGuard.testCheckoutAllowed());
+                && iapEnvironmentGuard.checkoutAllowed(IapChannel.GOOGLE_PLAY);
+    }
+
+    private boolean googlePlayTestCheckoutReady() {
+        return googlePlayCheckoutReady()
+                && !iapEnvironmentGuard.liveCheckoutAllowed()
+                && (iapEnvironmentGuard.testCheckoutAllowed() || iapEnvironmentGuard.googleTestCheckoutAllowed());
     }
 
     private boolean appleCheckoutReady() {

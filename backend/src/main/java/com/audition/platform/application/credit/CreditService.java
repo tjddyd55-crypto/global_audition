@@ -310,7 +310,8 @@ public class CreditService {
         }
         // 최종 방어선: MOCK·TEST(운영) 등 허용되지 않은 PG 환경 주문에는 크레딧을 지급하지 않는다.
         if (!paymentEnvironmentGuard.paidCreditGrantAllowed(order.getProvider(), order.getEnvironment())
-                && !appleSandboxGrantAllowed(order)) {
+                && !appleSandboxGrantAllowed(order)
+                && !googlePlayTestGrantAllowed(order)) {
             log.warn(
                     "[payment] Credit grant refused for order outside paid-credit policy. orderNo={} provider={} env={}",
                     order.getOrderNo(),
@@ -359,6 +360,17 @@ public class CreditService {
                 && "APPLE_IAP".equals(order.getProvider())
                 && IapEnvironmentGuard.ENV_TEST.equals(order.getEnvironment())
                 && iapEnvironmentGuard.storeEnvironmentAccepted(IapChannel.APPLE_IAP, order.getEnvironment());
+    }
+
+    /**
+     * Google Play license-tester purchases are verified with Play and recorded as TEST.
+     * Production grants them only while Google test checkout or live IAP acceptance allows TEST grants.
+     */
+    private boolean googlePlayTestGrantAllowed(PaymentOrder order) {
+        return iapEnvironmentGuard != null
+                && "GOOGLE_PLAY".equals(order.getProvider())
+                && IapEnvironmentGuard.ENV_TEST.equals(order.getEnvironment())
+                && iapEnvironmentGuard.storeEnvironmentAccepted(IapChannel.GOOGLE_PLAY, order.getEnvironment());
     }
 
     @org.springframework.beans.factory.annotation.Autowired(required = false)

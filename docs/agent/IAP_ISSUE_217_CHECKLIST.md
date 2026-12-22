@@ -53,7 +53,7 @@ PR 브랜치 `cursor/iap-issue-217-8d05` 갭 분석·미완료분 구현용. **�
 | 스토어 가격 vs 내부 매핑 구분 | PASS | hub·`iap-products` 안내 문구 |
 | IAP 정산 팩트 조회 | PASS | `GET /admin/iap/settlement-facts` |
 | charge_amount_minor on IAP order | PASS | `IapPaymentService.createOrder` / `IapPaymentFlowIT` |
-| 60/40 분리 | PASS | `IapSettlementRecorder` (STORE_REPORT 수수료 입력 시) |
+| 계약 비율 분리 | 코드 수정 | `IapSettlementRecorder` 는 국가 계약 `revenue_share_bps` 를 사용한다. 60/40 고정값은 쓰지 않는다. |
 | 무료 POINT 제외 | PASS | `free_point_credits = 0` |
 
 ## BLOCKED / NOT TESTED (스토어·실기기)

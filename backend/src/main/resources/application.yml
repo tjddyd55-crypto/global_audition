@@ -142,6 +142,17 @@ app:
     paypal:
       live:
         enabled: ${APP_PAYMENT_PAYPAL_LIVE_ENABLED:false}
+  iap:
+    test:
+      enabled: ${APP_IAP_TEST_ENABLED:true}
+    live:
+      enabled: ${APP_IAP_LIVE_ENABLED:false}
+    apple:
+      sandbox:
+        enabled: ${APP_IAP_APPLE_SANDBOX_ENABLED:true}
+    google:
+      test-checkout:
+        enabled: ${APP_IAP_GOOGLE_TEST_CHECKOUT_ENABLED:false}
       # sandbox | live — resolves default API host when APP_PAYMENT_PAYPAL_API_BASE is empty
       mode: ${APP_PAYMENT_PAYPAL_MODE:sandbox}
       api-base: ${APP_PAYMENT_PAYPAL_API_BASE:}
