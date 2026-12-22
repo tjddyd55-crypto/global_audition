@@ -9,6 +9,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -136,6 +137,44 @@ class IapSettlementRecorderShareTest {
         assertEquals(1_500L, refunded.getCountryShareMinor());
         assertEquals(4_500L, refunded.getHqShareMinor());
         assertEquals(2500, refunded.getCountryShareBps());
+    }
+
+    @Test
+    void legacyRefundReconstructsShareRateFromPurchaseDateNotToday() {
+        AtomicReference<IapSettlementFact> stored = new AtomicReference<>();
+        IapSettlementFactRepository facts = mockFacts(stored);
+        JdbcTemplate jdbc = mock(JdbcTemplate.class);
+        when(jdbc.queryForObject(eq("SELECT environment FROM payment_orders WHERE id = ?"), eq(String.class), any()))
+                .thenReturn("LIVE");
+
+        UUID orderId = UUID.randomUUID();
+        IapSettlementFact legacy = new IapSettlementFact();
+        legacy.setId(UUID.randomUUID());
+        legacy.setPaymentOrderId(orderId);
+        legacy.setChargeAmountMinor(10_000L);
+        legacy.setSettlementCountry("MN");
+        legacy.setShareTermsCaptured(false);
+        legacy.setCreatedAt(Instant.parse("2026-03-10T08:00:00Z"));
+        stored.set(legacy);
+
+        LocalDate purchaseDate = LocalDate.of(2026, 3, 10);
+        UUID versionId = UUID.randomUUID();
+        when(jdbc.query(anyString(), any(RowMapper.class), eq("MN"), eq(purchaseDate), eq(purchaseDate)))
+                .thenReturn(List.of(new IapSettlementRecorder.ShareTerms(versionId, 2500)));
+        when(jdbc.query(anyString(), any(RowMapper.class), eq("MN"), eq(LocalDate.now(java.time.ZoneOffset.UTC)),
+                eq(LocalDate.now(java.time.ZoneOffset.UTC))))
+                .thenReturn(List.of(new IapSettlementRecorder.ShareTerms(UUID.randomUUID(), 4000)));
+
+        IapSettlementRecorder recorder = new IapSettlementRecorder(facts, jdbc, null);
+        recorder.applyRefundFinancials(orderId, 4_000, null, null);
+
+        IapSettlementFact refunded = stored.get();
+        assertEquals(6_000L, refunded.getNetProceedsMinor());
+        assertEquals(1_500L, refunded.getCountryShareMinor());
+        assertEquals(4_500L, refunded.getHqShareMinor());
+        assertEquals(2500, refunded.getCountryShareBps());
+        assertEquals(versionId, refunded.getContractVersionId());
+        assertTrue(refunded.isShareTermsCaptured());
     }
 
     @Test
