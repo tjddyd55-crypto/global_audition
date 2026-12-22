@@ -17,6 +17,9 @@ export default function Footer() {
         <Link href="/account-deletion" className="hover:text-neutral-900 underline-offset-2 hover:underline">
           {t('accountDeletion')}
         </Link>
+        <Link href="/support" className="hover:text-neutral-900 underline-offset-2 hover:underline">
+          {t('support')}
+        </Link>
         <span className="text-neutral-400">·</span>
         <span>© 2026 Global Audition. All rights reserved.</span>
       </div>

@@ -8,12 +8,15 @@ import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -30,17 +33,18 @@ class IapSettlementRecorderShareTest {
         when(facts.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
         when(jdbc.queryForObject(eq("SELECT country_code FROM users WHERE id = ?"), eq(String.class), any()))
                 .thenReturn("MN");
-        when(jdbc.query(anyString(), any(RowMapper.class), any(), any(), any())).thenReturn(List.of(2500));
+        stubShareLookup(jdbc, 2500);
 
         IapSettlementRecorder recorder = new IapSettlementRecorder(facts, jdbc, null);
         PaymentOrder order = liveOrder(10_000);
-        IapStoreReceipt receipt = receipt(order);
-        recorder.recordPurchase(order, receipt, IapChannel.GOOGLE_PLAY);
+        recorder.recordPurchase(order, receipt(order), IapChannel.GOOGLE_PLAY);
 
         IapSettlementFact saved = captureSaved(facts);
         assertEquals(10_000L, saved.getNetProceedsMinor());
         assertEquals(2_500L, saved.getCountryShareMinor());
         assertEquals(7_500L, saved.getHqShareMinor());
+        assertEquals(2500, saved.getCountryShareBps());
+        assertTrue(saved.isShareTermsCaptured());
     }
 
     @Test
@@ -74,11 +78,111 @@ class IapSettlementRecorderShareTest {
         when(jdbc.query(anyString(), any(RowMapper.class), any(), any(), any())).thenReturn(List.of());
 
         IapSettlementRecorder recorder = new IapSettlementRecorder(facts, jdbc, null);
-        recorder.recordPurchase(liveOrder(10_000), receipt(liveOrder(10_000)), IapChannel.GOOGLE_PLAY);
+        PaymentOrder order = liveOrder(10_000);
+        recorder.recordPurchase(order, receipt(order), IapChannel.GOOGLE_PLAY);
 
         IapSettlementFact saved = captureSaved(facts);
         assertNull(saved.getHqShareMinor());
         assertNull(saved.getCountryShareMinor());
+        assertTrue(saved.isShareTermsCaptured());
+        assertNull(saved.getCountryShareBps());
+    }
+
+    @Test
+    void refundKeepsOriginalShareRateAfterContractRateChanges() {
+        AtomicReference<IapSettlementFact> stored = new AtomicReference<>();
+        IapSettlementFactRepository facts = mockFacts(stored);
+        JdbcTemplate jdbc = mock(JdbcTemplate.class);
+        when(jdbc.queryForObject(eq("SELECT country_code FROM users WHERE id = ?"), eq(String.class), any()))
+                .thenReturn("MN");
+        when(jdbc.queryForObject(eq("SELECT environment FROM payment_orders WHERE id = ?"), eq(String.class), any()))
+                .thenReturn("LIVE");
+        stubShareLookup(jdbc, 2500);
+
+        IapSettlementRecorder recorder = new IapSettlementRecorder(facts, jdbc, null);
+        PaymentOrder order = liveOrder(10_000);
+        recorder.recordPurchase(order, receipt(order), IapChannel.GOOGLE_PLAY);
+
+        stubShareLookup(jdbc, 4000);
+        recorder.applyRefundFinancials(order.getId(), 4_000, null, null);
+
+        IapSettlementFact refunded = stored.get();
+        assertEquals(6_000L, refunded.getNetProceedsMinor());
+        assertEquals(1_500L, refunded.getCountryShareMinor());
+        assertEquals(4_500L, refunded.getHqShareMinor());
+        assertEquals(2500, refunded.getCountryShareBps());
+    }
+
+    @Test
+    void refundKeepsOriginalShareRateAfterContractEnds() {
+        AtomicReference<IapSettlementFact> stored = new AtomicReference<>();
+        IapSettlementFactRepository facts = mockFacts(stored);
+        JdbcTemplate jdbc = mock(JdbcTemplate.class);
+        when(jdbc.queryForObject(eq("SELECT country_code FROM users WHERE id = ?"), eq(String.class), any()))
+                .thenReturn("MN");
+        when(jdbc.queryForObject(eq("SELECT environment FROM payment_orders WHERE id = ?"), eq(String.class), any()))
+                .thenReturn("LIVE");
+        stubShareLookup(jdbc, 2500);
+
+        IapSettlementRecorder recorder = new IapSettlementRecorder(facts, jdbc, null);
+        PaymentOrder order = liveOrder(10_000);
+        recorder.recordPurchase(order, receipt(order), IapChannel.GOOGLE_PLAY);
+
+        when(jdbc.query(anyString(), any(RowMapper.class), any(), any(), any())).thenReturn(List.of());
+        recorder.applyRefundFinancials(order.getId(), 4_000, null, null);
+
+        IapSettlementFact refunded = stored.get();
+        assertEquals(6_000L, refunded.getNetProceedsMinor());
+        assertEquals(1_500L, refunded.getCountryShareMinor());
+        assertEquals(4_500L, refunded.getHqShareMinor());
+        assertEquals(2500, refunded.getCountryShareBps());
+    }
+
+    @Test
+    void refundDoesNotApplyLaterContractWhenPurchaseHadNoRate() {
+        AtomicReference<IapSettlementFact> stored = new AtomicReference<>();
+        IapSettlementFactRepository facts = mockFacts(stored);
+        JdbcTemplate jdbc = mock(JdbcTemplate.class);
+        when(jdbc.queryForObject(eq("SELECT country_code FROM users WHERE id = ?"), eq(String.class), any()))
+                .thenReturn("MN");
+        when(jdbc.queryForObject(eq("SELECT environment FROM payment_orders WHERE id = ?"), eq(String.class), any()))
+                .thenReturn("LIVE");
+        when(jdbc.query(anyString(), any(RowMapper.class), any(), any(), any())).thenReturn(List.of());
+
+        IapSettlementRecorder recorder = new IapSettlementRecorder(facts, jdbc, null);
+        PaymentOrder order = liveOrder(10_000);
+        recorder.recordPurchase(order, receipt(order), IapChannel.GOOGLE_PLAY);
+
+        stubShareLookup(jdbc, 4000);
+        recorder.applyRefundFinancials(order.getId(), 4_000, null, null);
+
+        IapSettlementFact refunded = stored.get();
+        assertEquals(6_000L, refunded.getNetProceedsMinor());
+        assertNull(refunded.getCountryShareMinor());
+        assertNull(refunded.getHqShareMinor());
+        assertNull(refunded.getCountryShareBps());
+    }
+
+    private static IapSettlementFactRepository mockFacts(AtomicReference<IapSettlementFact> stored) {
+        IapSettlementFactRepository facts = mock(IapSettlementFactRepository.class);
+        when(facts.findByPaymentOrderId(any())).thenAnswer(invocation -> Optional.ofNullable(stored.get()));
+        when(facts.save(any())).thenAnswer(invocation -> {
+            IapSettlementFact row = invocation.getArgument(0);
+            if (row.getId() == null) {
+                row.setId(UUID.randomUUID());
+            }
+            if (row.getCreatedAt() == null) {
+                row.setCreatedAt(Instant.now());
+            }
+            stored.set(row);
+            return row;
+        });
+        return facts;
+    }
+
+    private static void stubShareLookup(JdbcTemplate jdbc, int countryShareBps) {
+        when(jdbc.query(anyString(), any(RowMapper.class), any(), any(), any()))
+                .thenReturn(List.of(new IapSettlementRecorder.ShareTerms(UUID.randomUUID(), countryShareBps)));
     }
 
     private static PaymentOrder liveOrder(long chargeMinor) {

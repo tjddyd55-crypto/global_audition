@@ -148,7 +148,7 @@ App Store Connect 측(서버 env 아님): **appAppleId**(앱 숫자 ID), Consuma
 
 ## 정산 스냅샷
 
-- `iap_settlement_facts`: charge/refund/fee/tax/net, 국가 활성 계약 `revenue_share_bps` 기준 본사/국가 몫, applicant/store/settlement country, EXPECTED|CONFIRMED. 계약이 없거나 비율이 비어 있으면 몫을 비워 둔다. TEST 주문은 정산 몫을 기록하지 않는다.
+- `iap_settlement_facts`: charge/refund/fee/tax/net, 국가 활성 계약 `revenue_share_bps` 기준 본사/국가 몫, applicant/store/settlement country, EXPECTED|CONFIRMED. 계약이 없거나 비율이 비어 있으면 몫을 비워 둔다. TEST 주문은 정산 몫을 기록하지 않는다. 구매 시점의 `contract_version_id`와 `country_share_bps`를 저장하고, 이후 환불은 그 비율로 잔여 순수익을 다시 나눈다.
 - `revenue_attributions` REFUND: cash link 존재 시 `IapAttributionBridge` 자동 기록
 
 ## 관리자

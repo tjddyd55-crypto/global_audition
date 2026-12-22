@@ -17,8 +17,9 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Records per-order IAP settlement snapshots. Partner shares follow the active country contract
- * {@code revenue_share_bps}. TEST orders keep charge facts for operations but never receive HQ/country shares.
+ * Records per-order IAP settlement snapshots. Partner shares follow the country contract
+ * {@code revenue_share_bps} captured at purchase. TEST orders keep charge facts for operations
+ * but never receive HQ/country shares. Refunds reuse the captured rate.
  */
 @Service
 public class IapSettlementRecorder {
@@ -59,7 +60,7 @@ public class IapSettlementRecorder {
         row.setStoreCountry(order.getPaymentCountry());
         row.setSettlementCountry(firstNonBlank(order.getPaymentCountry(), userCountry(order.getUserId())));
         row.setAgencyCountry(null);
-        recalcShares(row, order.getEnvironment());
+        recalcShares(row, order.getEnvironment(), false);
         row.setPhase("EXPECTED");
         row.setFeeSource(row.getStoreFeeMinor() == null ? null : "PROVIDER_PENDING");
         row.setUpdatedAt(Instant.now());
@@ -77,32 +78,24 @@ public class IapSettlementRecorder {
         if (taxMinor != null) {
             row.setTaxMinor(taxMinor);
         }
-        recalcShares(row, orderEnvironment(paymentOrderId));
+        recalcShares(row, orderEnvironment(paymentOrderId), true);
         row.setUpdatedAt(Instant.now());
         facts.save(row);
     }
 
-    private void recalcShares(IapSettlementFact row, String environment) {
+    private void recalcShares(IapSettlementFact row, String environment, boolean historicalIfUncaptured) {
         if (row.getChargeAmountMinor() == null) {
             return;
         }
-        long net = row.getChargeAmountMinor() - row.getRefundMinor();
-        if (row.getStoreFeeMinor() != null) {
-            net -= row.getStoreFeeMinor();
-        }
-        if (row.getTaxMinor() != null) {
-            net -= row.getTaxMinor();
-        }
+        long net = remainingNet(row);
         row.setNetProceedsMinor(net);
         if (!IapEnvironmentGuard.ENV_LIVE.equals(environment)) {
-            row.setHqShareMinor(null);
-            row.setCountryShareMinor(null);
+            clearShares(row);
             return;
         }
-        Integer countryShareBps = countryShareBps(row.getSettlementCountry());
+        Integer countryShareBps = resolveCountryShareBps(row, historicalIfUncaptured);
         if (countryShareBps == null) {
-            row.setHqShareMinor(null);
-            row.setCountryShareMinor(null);
+            clearShares(row);
             return;
         }
         long countryShare = net * countryShareBps / BPS_DENOMINATOR;
@@ -110,17 +103,57 @@ public class IapSettlementRecorder {
         row.setHqShareMinor(net - countryShare);
     }
 
+    private Integer resolveCountryShareBps(IapSettlementFact row, boolean historicalIfUncaptured) {
+        if (row.isShareTermsCaptured()) {
+            return validBps(row.getCountryShareBps());
+        }
+        ShareTerms terms = lookupShareTerms(
+                row.getSettlementCountry(),
+                lookupDate(row, historicalIfUncaptured),
+                !historicalIfUncaptured);
+        captureShareTerms(row, terms);
+        return terms == null ? null : validBps(terms.countryShareBps());
+    }
+
+    private void captureShareTerms(IapSettlementFact row, ShareTerms terms) {
+        row.setShareTermsCaptured(true);
+        if (terms == null) {
+            row.setContractVersionId(null);
+            row.setCountryShareBps(null);
+            return;
+        }
+        row.setContractVersionId(terms.contractVersionId());
+        row.setCountryShareBps(validBps(terms.countryShareBps()));
+    }
+
     Integer countryShareBps(String countryCode) {
-        if (countryCode == null || countryCode.isBlank()) {
+        ShareTerms terms = lookupShareTerms(countryCode, LocalDate.now(ZoneOffset.UTC), true);
+        return terms == null ? null : validBps(terms.countryShareBps());
+    }
+
+    private ShareTerms lookupShareTerms(String countryCode, LocalDate asOf, boolean requireActive) {
+        if (countryCode == null || countryCode.isBlank() || asOf == null) {
             return null;
         }
-        LocalDate today = LocalDate.now(ZoneOffset.UTC);
-        List<Integer> rates = jdbc.query("""
-                SELECT cv.revenue_share_bps
+        List<ShareTerms> rates = jdbc.query(shareTermsSql(requireActive),
+                (rs, n) -> new ShareTerms(
+                        (UUID) rs.getObject("id"),
+                        (Integer) rs.getObject("revenue_share_bps")),
+                countryCode.trim().toUpperCase(), asOf, asOf);
+        if (rates.size() != 1) {
+            return null;
+        }
+        return rates.get(0);
+    }
+
+    private static String shareTermsSql(boolean requireActive) {
+        String statusFilter = requireActive ? " AND c.status = 'ACTIVE'" : "";
+        return """
+                SELECT cv.id, cv.revenue_share_bps
                 FROM contracts c
                 JOIN contract_versions cv ON cv.contract_id = c.id
                 WHERE c.country_code = ?
-                  AND c.status = 'ACTIVE'
+                """ + statusFilter + """
                   AND cv.version_no = (
                       SELECT MAX(inner_cv.version_no)
                       FROM contract_versions inner_cv
@@ -128,12 +161,33 @@ public class IapSettlementRecorder {
                         AND inner_cv.start_date <= ?
                         AND (inner_cv.end_date IS NULL OR inner_cv.end_date >= ?)
                   )
-                """, (rs, n) -> (Integer) rs.getObject("revenue_share_bps"),
-                countryCode.trim().toUpperCase(), today, today);
-        if (rates.size() != 1) {
-            return null;
+                """;
+    }
+
+    private static LocalDate lookupDate(IapSettlementFact row, boolean historicalIfUncaptured) {
+        if (historicalIfUncaptured && row.getCreatedAt() != null) {
+            return row.getCreatedAt().atZone(ZoneOffset.UTC).toLocalDate();
         }
-        Integer rate = rates.get(0);
+        return LocalDate.now(ZoneOffset.UTC);
+    }
+
+    private static long remainingNet(IapSettlementFact row) {
+        long net = row.getChargeAmountMinor() - row.getRefundMinor();
+        if (row.getStoreFeeMinor() != null) {
+            net -= row.getStoreFeeMinor();
+        }
+        if (row.getTaxMinor() != null) {
+            net -= row.getTaxMinor();
+        }
+        return net;
+    }
+
+    private static void clearShares(IapSettlementFact row) {
+        row.setHqShareMinor(null);
+        row.setCountryShareMinor(null);
+    }
+
+    private static Integer validBps(Integer rate) {
         if (rate == null || rate < 0 || rate > BPS_DENOMINATOR) {
             return null;
         }
@@ -168,5 +222,8 @@ public class IapSettlementRecorder {
             return b.trim().toUpperCase();
         }
         return null;
+    }
+
+    record ShareTerms(UUID contractVersionId, Integer countryShareBps) {
     }
 }
