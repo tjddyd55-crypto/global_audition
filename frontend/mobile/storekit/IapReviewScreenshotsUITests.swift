@@ -4,6 +4,8 @@ import XCTest
 /// App Review용 크레딧 상품 화면을 실제 시뮬레이터에서 캡처한다.
 /// 가격은 StoreKit Testing(.storekit)이 내려준 값만 사용한다.
 final class IapReviewScreenshotsUITests: XCTestCase {
+  private static let focusDelay: TimeInterval = 0.5
+  private static let keystrokeDelay: TimeInterval = 0.05
   private var storeKitSession: SKTestSession?
   private var app: XCUIApplication?
   private let products: [ReviewProduct] = [
@@ -172,6 +174,7 @@ final class IapReviewScreenshotsUITests: XCTestCase {
       fillSecureField(loginPasswordField(in: app), value: password)
     }
     XCTAssertTrue((loginEmailField(in: app).value as? String) == email, "Email field changed before login submit")
+    XCTAssertTrue(passwordFieldHasValue(loginPasswordField(in: app)), "Password field was empty before login submit")
     dismissKeyboard(in: app)
     firstExisting([
       app.descendants(matching: .any)["login-submit"],
@@ -305,30 +308,62 @@ final class IapReviewScreenshotsUITests: XCTestCase {
   private func redacted(_ text: String) -> String {
     var result = text
     for key in ["GA_REVIEWER_EMAIL", "GA_REVIEWER_PASSWORD"] {
-      if let value = ProcessInfo.processInfo.environment[key], !value.isEmpty {
-        result = result.replacingOccurrences(of: value, with: "[redacted]")
-      }
+      guard let value = ProcessInfo.processInfo.environment[key], !value.isEmpty else { continue }
+      result = result.replacingOccurrences(of: value, with: "[redacted]")
     }
     return result
   }
 
   private func fillField(_ field: XCUIElement, value: String) {
     XCTAssertTrue(field.waitForExistence(timeout: 10), "Expected text field was missing")
-    clearField(field)
-    field.typeText(value)
+    typeLosslessly(into: field, value: value)
+    if (field.value as? String) != value {
+      selectAllAndDelete(field)
+      typeLosslessly(into: field, value: value)
+    }
+    XCTAssertTrue((field.value as? String) == value, "Text field did not keep the typed value")
   }
 
   private func fillSecureField(_ field: XCUIElement, value: String) {
     XCTAssertTrue(field.waitForExistence(timeout: 10), "Expected password field was missing")
+    typeLosslessly(into: field, value: value)
+    XCTAssertTrue(passwordFieldHasValue(field), "Password field was empty after typing")
+  }
+
+  private func typeLosslessly(into field: XCUIElement, value: String) {
     clearField(field)
-    field.typeText(value)
+    focusField(field)
+    for character in value {
+      field.typeText(String(character))
+      RunLoop.current.run(until: Date().addingTimeInterval(Self.keystrokeDelay))
+    }
+  }
+
+  private func focusField(_ field: XCUIElement) {
+    field.tap()
+    RunLoop.current.run(until: Date().addingTimeInterval(Self.focusDelay))
   }
 
   private func clearField(_ field: XCUIElement) {
-    field.tap()
+    focusField(field)
     guard let current = field.value as? String, !current.isEmpty else { return }
     if current == field.placeholderValue { return }
     field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: current.count))
+  }
+
+  private func selectAllAndDelete(_ field: XCUIElement) {
+    focusField(field)
+    field.press(forDuration: 1.0)
+    let selectAll = field.menuItems["Select All"].exists ? field.menuItems["Select All"] : XCUIApplication().menuItems["Select All"]
+    if selectAll.waitForExistence(timeout: 2) {
+      selectAll.tap()
+    }
+    field.typeText(XCUIKeyboardKey.delete.rawValue)
+  }
+
+  private func passwordFieldHasValue(_ field: XCUIElement) -> Bool {
+    guard let current = field.value as? String else { return false }
+    return !current.isEmpty && current != field.placeholderValue
   }
 
   private func clearCredentialFields(in app: XCUIApplication) {

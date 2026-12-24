@@ -68,6 +68,12 @@ boot_simulator() {
   xcrun simctl bootstatus "$udid" -b >&2
   xcrun simctl spawn "$udid" defaults write .GlobalPreferences AppleLanguages -array en
   xcrun simctl spawn "$udid" defaults write .GlobalPreferences AppleLocale -string en_US
+  # 시뮬레이터 키보드가 긴 이메일·비밀번호를 고치거나 글자를 빼지 않게 한다.
+  xcrun simctl spawn "$udid" defaults write com.apple.Preferences KeyboardAutocorrection -bool NO
+  xcrun simctl spawn "$udid" defaults write com.apple.Preferences KeyboardAutocapitalization -bool NO
+  xcrun simctl spawn "$udid" defaults write com.apple.Preferences KeyboardCheckSpelling -bool NO
+  xcrun simctl spawn "$udid" defaults write com.apple.Preferences KeyboardPrediction -bool NO
+  xcrun simctl spawn "$udid" defaults write com.apple.Preferences KeyboardInlinePrediction -bool NO
   echo "$udid"
 }
 
