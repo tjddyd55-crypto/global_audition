@@ -37,6 +37,7 @@ export default function LoginScreen() {
           label={t('auth.email')}
           value={email}
           onChangeText={setEmail}
+          onCommitText={setEmail}
           keyboardType="email-address"
           autoComplete="off"
           autoCorrect={false}
@@ -47,6 +48,7 @@ export default function LoginScreen() {
           label={t('auth.password')}
           value={password}
           onChangeText={setPassword}
+          onCommitText={setPassword}
           secureTextEntry
           autoComplete="off"
           autoCorrect={false}

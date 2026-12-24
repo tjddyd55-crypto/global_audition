@@ -17,6 +17,8 @@ type Props = {
   autoComplete?: TextInputProps['autoComplete']
   textContentType?: TextInputProps['textContentType']
   autoCorrect?: boolean
+  /** 포커스가 빠질 때 네이티브 입력값을 그대로 넘긴다. 제어 컴포넌트 상태가 화면과 어긋날 때 제출 전에 맞춘다. */
+  onCommitText?: (value: string) => void
 }
 
 export function TextField({
@@ -34,6 +36,7 @@ export function TextField({
   autoComplete,
   textContentType,
   autoCorrect,
+  onCommitText,
 }: Props) {
   const input = useRef<TextInput>(null)
   const [focused, setFocused] = useState(false)
@@ -47,6 +50,7 @@ export function TextField({
           ref={input}
           onFocus={allowSwipeWhenBlurred ? () => setFocused(true) : undefined}
           onBlur={allowSwipeWhenBlurred ? () => setFocused(false) : undefined}
+          onEndEditing={onCommitText ? (event) => onCommitText(event.nativeEvent.text) : undefined}
           importantForAccessibility={tapToEdit ? 'no' : 'auto'}
           value={value}
           onChangeText={onChangeText}

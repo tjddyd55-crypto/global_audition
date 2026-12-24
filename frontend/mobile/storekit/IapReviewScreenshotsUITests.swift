@@ -1,5 +1,4 @@
 import StoreKitTest
-import UIKit
 import XCTest
 
 /// App Review용 크레딧 상품 화면을 실제 시뮬레이터에서 캡처한다.
@@ -168,25 +167,53 @@ final class IapReviewScreenshotsUITests: XCTestCase {
   private func submitReviewerCredentials(in app: XCUIApplication) {
     let email = requiredSecret("GA_REVIEWER_EMAIL")
     let password = requiredSecret("GA_REVIEWER_PASSWORD")
-    fillField(loginEmailField(in: app), value: email)
-    XCTAssertTrue((loginEmailField(in: app).value as? String) == email, "Email field did not keep the reviewer email")
-    fillSecureField(loginPasswordField(in: app), value: password)
-    if (loginEmailField(in: app).value as? String) != email {
-      fillField(loginEmailField(in: app), value: email)
-      fillSecureField(loginPasswordField(in: app), value: password)
+    enterReviewerCredentials(email: email, password: password, in: app)
+    if !visibleCredentialsMatch(email: email, password: password, in: app) {
+      enterReviewerCredentials(email: email, password: password, in: app)
     }
-    XCTAssertTrue((loginEmailField(in: app).value as? String) == email, "Email field changed before login submit")
-    XCTAssertTrue(passwordFieldMatchesLength(loginPasswordField(in: app), expected: password.count), "Password field length did not match")
-    dismissKeyboard(in: app)
-    // React Native controlled inputs need a beat after paste before submit reads state.
-    RunLoop.current.run(until: Date().addingTimeInterval(Self.focusDelay))
-    XCTAssertTrue((loginEmailField(in: app).value as? String) == email, "Email field changed after the keyboard closed")
+    XCTAssertTrue(
+      (loginEmailField(in: app).value as? String) == email,
+      "Email field changed after the keyboard closed"
+    )
+    XCTAssertTrue(
+      passwordLengthSurvivedBlur(expected: password.count, in: app),
+      "Password field changed after the keyboard closed"
+    )
+    XCTAssertTrue(
+      (loginEmailField(in: app).value as? String) == email,
+      "Email field changed before login submit"
+    )
     firstExisting([
       app.descendants(matching: .any)["login-submit"],
       app.buttons["Login"],
       app.buttons["로그인"],
     ]).tap()
     dismissSavePasswordIfNeeded(in: app)
+  }
+
+  private func enterReviewerCredentials(email: String, password: String, in app: XCUIApplication) {
+    fillField(loginEmailField(in: app), value: email)
+    fillSecureField(loginPasswordField(in: app), value: password)
+    dismissKeyboard(in: app)
+    settleInput()
+  }
+
+  private func visibleCredentialsMatch(email: String, password: String, in app: XCUIApplication) -> Bool {
+    (loginEmailField(in: app).value as? String) == email
+      && passwordLengthSurvivedBlur(expected: password.count, in: app)
+  }
+
+  /// 보안 칸은 포커스가 없을 때 접근성 값이 비어 보일 수 있어, 그때만 다시 포커스해 길이를 확인한다.
+  private func passwordLengthSurvivedBlur(expected: Int, in app: XCUIApplication) -> Bool {
+    let field = loginPasswordField(in: app)
+    if passwordFieldMatchesLength(field, expected: expected) {
+      return true
+    }
+    focusField(field)
+    let matched = passwordFieldMatchesLength(field, expected: expected)
+    dismissKeyboard(in: app)
+    settleInput()
+    return matched
   }
 
   private func loginEmailField(in app: XCUIApplication) -> XCUIElement {
@@ -321,9 +348,8 @@ final class IapReviewScreenshotsUITests: XCTestCase {
 
   private func fillField(_ field: XCUIElement, value: String) {
     XCTAssertTrue(field.waitForExistence(timeout: 10), "Expected text field was missing")
-    pasteOrType(into: field, value: value)
+    typeLosslessly(into: field, value: value)
     if (field.value as? String) != value {
-      selectAllAndDelete(field)
       typeLosslessly(into: field, value: value)
     }
     XCTAssertTrue((field.value as? String) == value, "Text field did not keep the typed value")
@@ -331,47 +357,15 @@ final class IapReviewScreenshotsUITests: XCTestCase {
 
   private func fillSecureField(_ field: XCUIElement, value: String) {
     XCTAssertTrue(field.waitForExistence(timeout: 10), "Expected password field was missing")
-    pasteOrType(into: field, value: value)
+    typeLosslessly(into: field, value: value)
     if !passwordFieldMatchesLength(field, expected: value.count) {
-      selectAllAndDelete(field)
       typeLosslessly(into: field, value: value)
     }
     XCTAssertTrue(passwordFieldMatchesLength(field, expected: value.count), "Password field length did not match")
   }
 
-  private func pasteOrType(into field: XCUIElement, value: String) {
-    clearField(field)
-    focusField(field)
-    UIPasteboard.general.string = value
-    field.press(forDuration: 1.0)
-    let paste = XCUIApplication().menuItems["Paste"]
-    if paste.waitForExistence(timeout: 2) {
-      paste.tap()
-      allowPasteIfNeeded()
-      RunLoop.current.run(until: Date().addingTimeInterval(Self.focusDelay))
-    }
-    UIPasteboard.general.string = ""
-    if fieldHasExpectedContent(field, value: value) {
-      return
-    }
-    typeLosslessly(into: field, value: value)
-  }
-
-  private func allowPasteIfNeeded() {
-    let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-    let allow = springboard.buttons["Allow Paste"]
-    if allow.waitForExistence(timeout: 2) {
-      allow.tap()
-    }
-  }
-
-  private func fieldHasExpectedContent(_ field: XCUIElement, value: String) -> Bool {
-    if field.elementType == .secureTextField {
-      return passwordFieldMatchesLength(field, expected: value.count)
-    }
-    return (field.value as? String) == value
-  }
-
+  /// 한 글자씩 입력해야 React Native `onChangeText`가 각 키 입력을 받는다.
+  /// 붙여넣기는 네이티브 칸만 바꾸고 제출 상태는 비워 둘 수 있다.
   private func typeLosslessly(into field: XCUIElement, value: String) {
     clearField(field)
     focusField(field)
@@ -379,6 +373,11 @@ final class IapReviewScreenshotsUITests: XCTestCase {
       field.typeText(String(character))
       RunLoop.current.run(until: Date().addingTimeInterval(Self.keystrokeDelay))
     }
+    settleInput()
+  }
+
+  private func settleInput() {
+    RunLoop.current.run(until: Date().addingTimeInterval(Self.focusDelay))
   }
 
   private func focusField(_ field: XCUIElement) {
@@ -393,16 +392,6 @@ final class IapReviewScreenshotsUITests: XCTestCase {
       if current == field.placeholderValue { return }
       field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: current.count + 2))
     }
-  }
-
-  private func selectAllAndDelete(_ field: XCUIElement) {
-    focusField(field)
-    field.press(forDuration: 1.0)
-    let selectAll = field.menuItems["Select All"].exists ? field.menuItems["Select All"] : XCUIApplication().menuItems["Select All"]
-    if selectAll.waitForExistence(timeout: 2) {
-      selectAll.tap()
-    }
-    field.typeText(XCUIKeyboardKey.delete.rawValue)
   }
 
   private func passwordFieldHasValue(_ field: XCUIElement) -> Bool {
