@@ -63,6 +63,9 @@ pick_runtime_id() {
 boot_simulator() {
   local runtime_id="$1"
   local udid
+  # 하드웨어 키보드가 연결되면 시뮬레이터 입력이 대문자와 기호를 빠뜨릴 수 있다.
+  defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
+  killall Simulator >/dev/null 2>&1 || true
   udid="$(xcrun simctl create "GA-IAP-Review" "$DEVICE_NAME" "$runtime_id")"
   xcrun simctl boot "$udid"
   xcrun simctl bootstatus "$udid" -b >&2

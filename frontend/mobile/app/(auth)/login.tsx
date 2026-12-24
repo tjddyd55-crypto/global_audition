@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { safeNextPath } from '../../../web/src/shared/auth/safeNext'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { KeyboardAvoidingView, StyleSheet, Text } from 'react-native'
 import { useAuth } from '../../src/auth/AuthProvider'
 import { AGENCY_APPLICATION_ROUTE, needsAgencyStatusScreen } from '../../src/features/agency/applicationStatus'
@@ -20,8 +20,19 @@ export default function LoginScreen() {
   const nextPath = safeNextPath(typeof next === 'string' ? next : null)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const emailRef = useRef('')
+  const passwordRef = useRef('')
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
+
+  const commitEmail = (value: string) => {
+    emailRef.current = value
+    setEmail(value)
+  }
+  const commitPassword = (value: string) => {
+    passwordRef.current = value
+    setPassword(value)
+  }
 
   return (
     <Screen>
@@ -36,8 +47,8 @@ export default function LoginScreen() {
           testID="login-email"
           label={t('auth.email')}
           value={email}
-          onChangeText={setEmail}
-          onCommitText={setEmail}
+          onChangeText={commitEmail}
+          onCommitText={commitEmail}
           keyboardType="email-address"
           autoComplete="off"
           autoCorrect={false}
@@ -47,8 +58,8 @@ export default function LoginScreen() {
           testID="login-password"
           label={t('auth.password')}
           value={password}
-          onChangeText={setPassword}
-          onCommitText={setPassword}
+          onChangeText={commitPassword}
+          onCommitText={commitPassword}
           secureTextEntry
           autoComplete="off"
           autoCorrect={false}
@@ -63,7 +74,7 @@ export default function LoginScreen() {
             setError(null)
             setLoading(true)
             try {
-              const me = await login(email.trim(), password)
+              const me = await login(emailRef.current.trim(), passwordRef.current)
               // 공유 링크 등에서 왔으면 같은 화면으로 돌아간다(자동 투표 없음).
               if (nextPath) router.replace(nextPath as never)
               else if (needsAgencyStatusScreen(me)) router.replace(AGENCY_APPLICATION_ROUTE as never)

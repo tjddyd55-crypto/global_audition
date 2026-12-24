@@ -192,8 +192,8 @@ final class IapReviewScreenshotsUITests: XCTestCase {
   }
 
   private func enterReviewerCredentials(email: String, password: String, in app: XCUIApplication) {
-    fillField(loginEmailField(in: app), value: email)
-    fillSecureField(loginPasswordField(in: app), value: password)
+    fillField(loginEmailField(in: app), value: email, in: app)
+    fillSecureField(loginPasswordField(in: app), value: password, in: app)
     dismissKeyboard(in: app)
     settleInput()
   }
@@ -346,34 +346,120 @@ final class IapReviewScreenshotsUITests: XCTestCase {
     return result
   }
 
-  private func fillField(_ field: XCUIElement, value: String) {
+  private func fillField(_ field: XCUIElement, value: String, in app: XCUIApplication) {
     XCTAssertTrue(field.waitForExistence(timeout: 10), "Expected text field was missing")
-    typeLosslessly(into: field, value: value)
+    typeOnSoftwareKeyboard(value, into: field, in: app)
     if (field.value as? String) != value {
-      typeLosslessly(into: field, value: value)
+      typeOnSoftwareKeyboard(value, into: field, in: app)
     }
     XCTAssertTrue((field.value as? String) == value, "Text field did not keep the typed value")
   }
 
-  private func fillSecureField(_ field: XCUIElement, value: String) {
+  private func fillSecureField(_ field: XCUIElement, value: String, in app: XCUIApplication) {
     XCTAssertTrue(field.waitForExistence(timeout: 10), "Expected password field was missing")
-    typeLosslessly(into: field, value: value)
+    typeOnSoftwareKeyboard(value, into: field, in: app)
     if !passwordFieldMatchesLength(field, expected: value.count) {
-      typeLosslessly(into: field, value: value)
+      typeOnSoftwareKeyboard(value, into: field, in: app)
     }
     XCTAssertTrue(passwordFieldMatchesLength(field, expected: value.count), "Password field length did not match")
   }
 
-  /// 한 글자씩 입력해야 React Native `onChangeText`가 각 키 입력을 받는다.
-  /// 붙여넣기는 네이티브 칸만 바꾸고 제출 상태는 비워 둘 수 있다.
-  private func typeLosslessly(into field: XCUIElement, value: String) {
+  /// 소프트웨어 키보드를 직접 눌러야 대문자와 기호가 그대로 들어가고, React Native `onChangeText`도 키 입력을 받는다.
+  private func typeOnSoftwareKeyboard(_ value: String, into field: XCUIElement, in app: XCUIApplication) {
     clearField(field)
     focusField(field)
+    XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), "Software keyboard was not shown")
     for character in value {
-      field.typeText(String(character))
+      enterKeyboardCharacter(character, in: app)
       RunLoop.current.run(until: Date().addingTimeInterval(Self.keystrokeDelay))
     }
     settleInput()
+  }
+
+  private func enterKeyboardCharacter(_ character: Character, in app: XCUIApplication) {
+    if character == " " {
+      XCTAssertTrue(tapKeyboardKey(" ", identifier: "space", in: app), "Software keyboard did not contain a required login character")
+      return
+    }
+    if character.isLetter {
+      showLetterKeyboard(in: app)
+      if character.isUppercase {
+        tapShift(in: app)
+      }
+      if tapKeyboardKey(String(character).lowercased(), in: app) || tapKeyboardKey(String(character), in: app) {
+        return
+      }
+    } else if tapKeyboardKey(String(character), in: app) {
+      return
+    } else {
+      showNumbersKeyboard(in: app)
+      if tapKeyboardKey(String(character), in: app) {
+        return
+      }
+      showSymbolsKeyboard(in: app)
+      if tapKeyboardKey(String(character), in: app) {
+        showLetterKeyboard(in: app)
+        return
+      }
+    }
+    XCTFail("Software keyboard did not contain a required login character")
+  }
+
+  private func showLetterKeyboard(in app: XCUIApplication) {
+    if app.keyboards.keys["q"].exists || app.keyboards.buttons["shift"].exists {
+      return
+    }
+    _ = tapKeyboardKey("letters", identifier: "more", in: app) || tapKeyboardKey("letters", in: app)
+  }
+
+  private func showNumbersKeyboard(in app: XCUIApplication) {
+    if app.keyboards.keys["1"].exists {
+      return
+    }
+    _ = tapKeyboardKey("numbers", identifier: "more", in: app) || tapKeyboardKey("numbers", in: app)
+  }
+
+  private func showSymbolsKeyboard(in app: XCUIApplication) {
+    showNumbersKeyboard(in: app)
+    _ = tapKeyboardKey("#+=", identifier: "more", in: app)
+      || tapKeyboardKey("symbols", in: app)
+      || tapKeyboardKey("#+=", in: app)
+  }
+
+  private func tapShift(in app: XCUIApplication) {
+    let shift = app.keyboards.buttons["shift"]
+    if shift.exists {
+      shift.tap()
+      return
+    }
+    _ = tapKeyboardKey("shift", identifier: "shift", in: app)
+  }
+
+  private func tapKeyboardKey(_ label: String, identifier: String? = nil, in app: XCUIApplication) -> Bool {
+    let keyboard = app.keyboards.firstMatch
+    if let identifier {
+      let button = keyboard.buttons[identifier]
+      if button.exists {
+        button.tap()
+        return true
+      }
+      let identifiedKey = keyboard.keys[identifier]
+      if identifiedKey.exists {
+        identifiedKey.tap()
+        return true
+      }
+    }
+    let key = keyboard.keys[label]
+    if key.exists {
+      key.tap()
+      return true
+    }
+    let button = keyboard.buttons[label]
+    if button.exists {
+      button.tap()
+      return true
+    }
+    return false
   }
 
   private func settleInput() {
@@ -401,7 +487,8 @@ final class IapReviewScreenshotsUITests: XCTestCase {
 
   private func passwordFieldMatchesLength(_ field: XCUIElement, expected: Int) -> Bool {
     guard passwordFieldHasValue(field), let current = field.value as? String else { return false }
-    return current.count == expected
+    let bullets = current.filter { $0 == "\u{2022}" || $0 == "\u{25CF}" }.count
+    return (bullets > 0 ? bullets : current.count) == expected
   }
 
   private func clearCredentialFields(in app: XCUIApplication) {
