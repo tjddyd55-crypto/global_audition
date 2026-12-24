@@ -73,7 +73,13 @@ boot_simulator() {
 
 prebuild_ios() {
   cd "$ROOT"
-  npx expo prebuild --platform ios --non-interactive
+  CI=1 npx expo prebuild --platform ios --non-interactive
+  # Debug 시뮬레이터 빌드는 Metro가 없으면 JS 번들을 건너뛴다.
+  # .xcode.env.local 은 SKIP_BUNDLING=1 지정 뒤에 다시 읽히므로 CI에서 번들을 넣는다.
+  cat > "$IOS_DIR/.xcode.env.local" <<'EOF'
+export FORCE_BUNDLING=1
+unset SKIP_BUNDLING
+EOF
 }
 
 prepare_storekit_project() {
@@ -105,6 +111,7 @@ run_ui_tests() {
   export TEST_RUNNER_GA_REVIEWER_PASSWORD="${GA_REVIEWER_PASSWORD}"
   export TEST_RUNNER_IAP_DIAGNOSTICS_DIR="$DIAG_DIR"
   export FORCE_BUNDLING=1
+  unset SKIP_BUNDLING || true
   if ! xcodebuild test \
     -workspace "$IOS_DIR/${scheme}.xcworkspace" \
     -scheme "$scheme" \

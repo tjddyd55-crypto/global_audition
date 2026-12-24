@@ -37,6 +37,7 @@ final class IapReviewScreenshotsUITests: XCTestCase {
     launched.launch()
     app = launched
     XCTAssertTrue(launched.wait(for: .runningForeground, timeout: 30), "App did not become active")
+    assertJavaScriptBundleLoaded(in: launched)
     dismissOptionalPrompts(in: launched)
     signInFromProfileIfNeeded(in: launched)
     openCreditsStore(in: launched)
@@ -287,6 +288,13 @@ final class IapReviewScreenshotsUITests: XCTestCase {
     XCTAssertTrue(field.waitForExistence(timeout: 10), "Expected password field was missing")
     field.tap()
     field.typeText(value)
+  }
+
+  private func assertJavaScriptBundleLoaded(in app: XCUIApplication) {
+    let redbox = app.descendants(matching: .any)["redbox-error"]
+    if redbox.waitForExistence(timeout: 3) {
+      XCTFail("JavaScript bundle was not embedded: \(redbox.label)")
+    }
   }
 
   private func dismissOptionalPrompts(in app: XCUIApplication) {
