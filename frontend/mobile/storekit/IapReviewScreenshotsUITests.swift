@@ -77,6 +77,10 @@ final class IapReviewScreenshotsUITests: XCTestCase {
     }
     openLogin(in: app)
     submitReviewerCredentials(in: app)
+    if app.staticTexts["Invalid email or password"].waitForExistence(timeout: 3) {
+      XCTFail("Reviewer login was rejected")
+      return
+    }
     XCTAssertTrue(waitForProfileTab(in: app, timeout: 30), "Login did not return to the main tabs")
     profileTab(in: app).tap()
     XCTAssertTrue(creditsEntry(in: app).waitForExistence(timeout: 20), "Login did not reach the signed-in profile")
@@ -158,8 +162,17 @@ final class IapReviewScreenshotsUITests: XCTestCase {
   }
 
   private func submitReviewerCredentials(in app: XCUIApplication) {
-    fillField(loginEmailField(in: app), value: requiredSecret("GA_REVIEWER_EMAIL"))
-    fillSecureField(loginPasswordField(in: app), value: requiredSecret("GA_REVIEWER_PASSWORD"))
+    let email = requiredSecret("GA_REVIEWER_EMAIL")
+    let password = requiredSecret("GA_REVIEWER_PASSWORD")
+    fillField(loginEmailField(in: app), value: email)
+    XCTAssertTrue((loginEmailField(in: app).value as? String) == email, "Email field did not keep the reviewer email")
+    fillSecureField(loginPasswordField(in: app), value: password)
+    if (loginEmailField(in: app).value as? String) != email {
+      fillField(loginEmailField(in: app), value: email)
+      fillSecureField(loginPasswordField(in: app), value: password)
+    }
+    XCTAssertTrue((loginEmailField(in: app).value as? String) == email, "Email field changed before login submit")
+    dismissKeyboard(in: app)
     firstExisting([
       app.descendants(matching: .any)["login-submit"],
       app.buttons["Login"],
@@ -270,6 +283,7 @@ final class IapReviewScreenshotsUITests: XCTestCase {
 
   private func saveFailureDiagnostics() {
     let launched = app ?? XCUIApplication()
+    clearCredentialFields(in: launched)
     let description = redacted(launched.debugDescription)
     print("UI test failure hierarchy:\n\(description)")
     let screenshot = XCUIScreen.main.screenshot()
@@ -300,14 +314,39 @@ final class IapReviewScreenshotsUITests: XCTestCase {
 
   private func fillField(_ field: XCUIElement, value: String) {
     XCTAssertTrue(field.waitForExistence(timeout: 10), "Expected text field was missing")
-    field.tap()
+    clearField(field)
     field.typeText(value)
   }
 
   private func fillSecureField(_ field: XCUIElement, value: String) {
     XCTAssertTrue(field.waitForExistence(timeout: 10), "Expected password field was missing")
-    field.tap()
+    clearField(field)
     field.typeText(value)
+  }
+
+  private func clearField(_ field: XCUIElement) {
+    field.tap()
+    guard let current = field.value as? String, !current.isEmpty else { return }
+    if current == field.placeholderValue { return }
+    field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: current.count))
+  }
+
+  private func clearCredentialFields(in app: XCUIApplication) {
+    let email = loginEmailField(in: app)
+    if email.exists {
+      clearField(email)
+    }
+    let password = loginPasswordField(in: app)
+    if password.exists {
+      clearField(password)
+    }
+  }
+
+  private func dismissKeyboard(in app: XCUIApplication) {
+    let title = app.staticTexts["Login"]
+    if title.exists {
+      title.tap()
+    }
   }
 
   private func assertJavaScriptBundleLoaded(in app: XCUIApplication) {

@@ -14,6 +14,9 @@ type Props = {
   error?: string
   allowSwipeWhenBlurred?: boolean
   testID?: string
+  autoComplete?: TextInputProps['autoComplete']
+  textContentType?: TextInputProps['textContentType']
+  autoCorrect?: boolean
 }
 
 export function TextField({
@@ -28,6 +31,9 @@ export function TextField({
   error,
   allowSwipeWhenBlurred,
   testID,
+  autoComplete,
+  textContentType,
+  autoCorrect,
 }: Props) {
   const input = useRef<TextInput>(null)
   const [focused, setFocused] = useState(false)
@@ -48,6 +54,9 @@ export function TextField({
           placeholderTextColor={colors.faint}
           secureTextEntry={secureTextEntry}
           autoCapitalize={autoCapitalize}
+          autoComplete={autoComplete}
+          autoCorrect={autoCorrect}
+          textContentType={textContentType}
           keyboardType={keyboardType}
           multiline={multiline}
           style={[styles.input, multiline && styles.multiline, error ? styles.invalid : null]}
