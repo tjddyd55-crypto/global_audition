@@ -74,12 +74,6 @@ boot_simulator() {
 prebuild_ios() {
   cd "$ROOT"
   CI=1 npx expo prebuild --platform ios --non-interactive
-  # Debug 시뮬레이터 빌드는 Metro가 없으면 JS 번들을 건너뛴다.
-  # .xcode.env.local 은 SKIP_BUNDLING=1 지정 뒤에 다시 읽히므로 CI에서 번들을 넣는다.
-  cat > "$IOS_DIR/.xcode.env.local" <<'EOF'
-export FORCE_BUNDLING=1
-unset SKIP_BUNDLING
-EOF
 }
 
 prepare_storekit_project() {
@@ -110,12 +104,12 @@ run_ui_tests() {
   export TEST_RUNNER_GA_REVIEWER_EMAIL="${GA_REVIEWER_EMAIL}"
   export TEST_RUNNER_GA_REVIEWER_PASSWORD="${GA_REVIEWER_PASSWORD}"
   export TEST_RUNNER_IAP_DIAGNOSTICS_DIR="$DIAG_DIR"
-  export FORCE_BUNDLING=1
-  unset SKIP_BUNDLING || true
+  # Release는 시뮬레이터에서도 JS를 자동으로 넣고 DEV=false 프로덕션 번들을 만든다.
+  # Debug + FORCE_BUNDLING은 DEV=true 번들이 되어 embedded 환경에서 DevTools 연결로 실패한다.
   if ! xcodebuild test \
     -workspace "$IOS_DIR/${scheme}.xcworkspace" \
     -scheme "$scheme" \
-    -configuration Debug \
+    -configuration Release \
     -destination "id=${udid}" \
     -derivedDataPath "$DERIVED_DATA" \
     -resultBundlePath "$RESULT_BUNDLE" \

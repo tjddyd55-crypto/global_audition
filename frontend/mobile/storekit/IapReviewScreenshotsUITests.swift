@@ -293,7 +293,7 @@ final class IapReviewScreenshotsUITests: XCTestCase {
   private func assertJavaScriptBundleLoaded(in app: XCUIApplication) {
     let redbox = app.descendants(matching: .any)["redbox-error"]
     if redbox.waitForExistence(timeout: 3) {
-      XCTFail("JavaScript bundle was not embedded: \(redbox.label)")
+      XCTFail("App showed a React Native error: \(redbox.label)")
     }
   }
 

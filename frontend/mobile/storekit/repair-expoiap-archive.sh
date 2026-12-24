@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # libExpoIap.a 안에 OpenIAP.o가 두 번 들어가면 앱 링크가 duplicate symbol로 실패한다.
 # 같은 멤버가 반복되면 첫 번째만 남겨 정적 라이브러리를 다시 만든다.
+# 경로는 Debug/Release와 simulator SDK에 묶이지 않고 BUILT_PRODUCTS_DIR를 따른다.
 set -euo pipefail
 
 LIB="${1:-}"
