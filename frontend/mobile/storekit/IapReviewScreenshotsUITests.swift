@@ -25,7 +25,9 @@ final class IapReviewScreenshotsUITests: XCTestCase {
 
   func testCaptureConsumableCheckoutScreenshots() throws {
     let app = XCUIApplication()
+    app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
     app.launch()
+    XCTAssertTrue(app.wait(for: .runningForeground, timeout: 30), "App did not become active")
     dismissOptionalPrompts(in: app)
     signInFromProfileIfNeeded(in: app)
     openCreditsStore(in: app)
@@ -53,40 +55,82 @@ final class IapReviewScreenshotsUITests: XCTestCase {
   }
 
   private func signInFromProfileIfNeeded(in app: XCUIApplication) {
-    XCTAssertTrue(app.tabBars.buttons["Profile"].waitForExistence(timeout: 20), "Profile tab was not shown")
-    app.tabBars.buttons["Profile"].tap()
-    if app.buttons["Credits"].waitForExistence(timeout: 6) {
+    guard waitForProfileTab(in: app, timeout: 60) else {
+      attachScreenshot(named: "launch-diagnostics.png")
+      XCTFail("Profile tab was not shown. Visible buttons: \(visibleButtonLabels(in: app))")
+      return
+    }
+    profileTab(in: app).tap()
+    if app.buttons["Credits"].waitForExistence(timeout: 6) || app.buttons["크레딧"].waitForExistence(timeout: 2) {
       return
     }
     openLogin(in: app)
     submitReviewerCredentials(in: app)
-    XCTAssertTrue(app.tabBars.buttons["Profile"].waitForExistence(timeout: 30), "Login did not return to the main tabs")
-    app.tabBars.buttons["Profile"].tap()
-    XCTAssertTrue(app.buttons["Credits"].waitForExistence(timeout: 20), "Login did not reach the signed-in profile")
+    XCTAssertTrue(waitForProfileTab(in: app, timeout: 30), "Login did not return to the main tabs")
+    profileTab(in: app).tap()
+    XCTAssertTrue(
+      app.buttons["Credits"].waitForExistence(timeout: 20) || app.buttons["크레딧"].exists,
+      "Login did not reach the signed-in profile"
+    )
+  }
+
+  private func profileTab(in app: XCUIApplication) -> XCUIElement {
+    for label in ["Profile", "프로필"] {
+      let tabButton = app.tabBars.buttons[label]
+      if tabButton.exists {
+        return tabButton
+      }
+      let button = app.buttons[label]
+      if button.exists {
+        return button
+      }
+    }
+    return app.buttons["Profile"]
+  }
+
+  private func waitForProfileTab(in app: XCUIApplication, timeout: TimeInterval) -> Bool {
+    let deadline = Date().addingTimeInterval(timeout)
+    while Date() < deadline {
+      if profileTab(in: app).exists {
+        return true
+      }
+      RunLoop.current.run(until: Date().addingTimeInterval(0.5))
+    }
+    return profileTab(in: app).exists
+  }
+
+  private func visibleButtonLabels(in app: XCUIApplication) -> String {
+    app.buttons.allElementsBoundByIndex.prefix(24).map(\.label).filter { !$0.isEmpty }.joined(separator: " | ")
   }
 
   private func openLogin(in app: XCUIApplication) {
     if app.textFields["Email"].waitForExistence(timeout: 3) {
       return
     }
-    let login = app.buttons["Login"]
+    let login = app.buttons["Login"].exists ? app.buttons["Login"] : app.buttons["로그인"]
     XCTAssertTrue(login.waitForExistence(timeout: 10), "Login button was not shown")
     login.tap()
-    XCTAssertTrue(app.textFields["Email"].waitForExistence(timeout: 15), "Login form was not shown")
+    XCTAssertTrue(
+      app.textFields["Email"].waitForExistence(timeout: 15) || app.textFields["이메일"].waitForExistence(timeout: 2),
+      "Login form was not shown"
+    )
   }
 
   private func submitReviewerCredentials(in app: XCUIApplication) {
-    fillField(app.textFields["Email"], value: requiredSecret("GA_REVIEWER_EMAIL"))
-    fillSecureField(app.secureTextFields["Password"], value: requiredSecret("GA_REVIEWER_PASSWORD"))
-    app.buttons["Login"].tap()
+    let emailField = app.textFields["Email"].exists ? app.textFields["Email"] : app.textFields["이메일"]
+    let passwordField = app.secureTextFields["Password"].exists ? app.secureTextFields["Password"] : app.secureTextFields["비밀번호"]
+    fillField(emailField, value: requiredSecret("GA_REVIEWER_EMAIL"))
+    fillSecureField(passwordField, value: requiredSecret("GA_REVIEWER_PASSWORD"))
+    let login = app.buttons["Login"].exists ? app.buttons["Login"] : app.buttons["로그인"]
+    login.tap()
     dismissSavePasswordIfNeeded(in: app)
   }
 
   private func openCreditsStore(in app: XCUIApplication) {
-    if !app.buttons["Credits"].exists {
-      app.tabBars.buttons["Profile"].tap()
+    if !app.buttons["Credits"].exists && !app.buttons["크레딧"].exists {
+      profileTab(in: app).tap()
     }
-    let credits = app.buttons["Credits"]
+    let credits = app.buttons["Credits"].exists ? app.buttons["Credits"] : app.buttons["크레딧"]
     scrollUntilHittable(credits, in: app)
     credits.tap()
     XCTAssertTrue(app.staticTexts["Credit packs"].waitForExistence(timeout: 25), "Credits store did not open")

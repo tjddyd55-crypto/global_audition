@@ -65,6 +65,8 @@ boot_simulator() {
   udid="$(xcrun simctl create "GA-IAP-Review" "$DEVICE_NAME" "$runtime_id")"
   xcrun simctl boot "$udid"
   xcrun simctl bootstatus "$udid" -b >&2
+  xcrun simctl spawn "$udid" defaults write .GlobalPreferences AppleLanguages -array en
+  xcrun simctl spawn "$udid" defaults write .GlobalPreferences AppleLocale -string en_US
   echo "$udid"
 }
 
