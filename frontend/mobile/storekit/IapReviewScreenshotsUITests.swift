@@ -1,4 +1,5 @@
 import StoreKitTest
+import UIKit
 import XCTest
 
 /// App Review용 크레딧 상품 화면을 실제 시뮬레이터에서 캡처한다.
@@ -174,8 +175,10 @@ final class IapReviewScreenshotsUITests: XCTestCase {
       fillSecureField(loginPasswordField(in: app), value: password)
     }
     XCTAssertTrue((loginEmailField(in: app).value as? String) == email, "Email field changed before login submit")
-    XCTAssertTrue(passwordFieldHasValue(loginPasswordField(in: app)), "Password field was empty before login submit")
+    XCTAssertTrue(passwordFieldMatchesLength(loginPasswordField(in: app), expected: password.count), "Password field length did not match")
     dismissKeyboard(in: app)
+    // React Native controlled inputs need a beat after paste before submit reads state.
+    RunLoop.current.run(until: Date().addingTimeInterval(Self.focusDelay))
     firstExisting([
       app.descendants(matching: .any)["login-submit"],
       app.buttons["Login"],
@@ -316,7 +319,7 @@ final class IapReviewScreenshotsUITests: XCTestCase {
 
   private func fillField(_ field: XCUIElement, value: String) {
     XCTAssertTrue(field.waitForExistence(timeout: 10), "Expected text field was missing")
-    typeLosslessly(into: field, value: value)
+    pasteOrType(into: field, value: value)
     if (field.value as? String) != value {
       selectAllAndDelete(field)
       typeLosslessly(into: field, value: value)
@@ -326,8 +329,45 @@ final class IapReviewScreenshotsUITests: XCTestCase {
 
   private func fillSecureField(_ field: XCUIElement, value: String) {
     XCTAssertTrue(field.waitForExistence(timeout: 10), "Expected password field was missing")
+    pasteOrType(into: field, value: value)
+    if !passwordFieldMatchesLength(field, expected: value.count) {
+      selectAllAndDelete(field)
+      typeLosslessly(into: field, value: value)
+    }
+    XCTAssertTrue(passwordFieldMatchesLength(field, expected: value.count), "Password field length did not match")
+  }
+
+  private func pasteOrType(into field: XCUIElement, value: String) {
+    clearField(field)
+    focusField(field)
+    UIPasteboard.general.string = value
+    field.press(forDuration: 1.0)
+    let paste = XCUIApplication().menuItems["Paste"]
+    if paste.waitForExistence(timeout: 2) {
+      paste.tap()
+      allowPasteIfNeeded()
+      RunLoop.current.run(until: Date().addingTimeInterval(Self.focusDelay))
+    }
+    UIPasteboard.general.string = ""
+    if fieldHasExpectedContent(field, value: value) {
+      return
+    }
     typeLosslessly(into: field, value: value)
-    XCTAssertTrue(passwordFieldHasValue(field), "Password field was empty after typing")
+  }
+
+  private func allowPasteIfNeeded() {
+    let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+    let allow = springboard.buttons["Allow Paste"]
+    if allow.waitForExistence(timeout: 2) {
+      allow.tap()
+    }
+  }
+
+  private func fieldHasExpectedContent(_ field: XCUIElement, value: String) -> Bool {
+    if field.elementType == .secureTextField {
+      return passwordFieldMatchesLength(field, expected: value.count)
+    }
+    return (field.value as? String) == value
   }
 
   private func typeLosslessly(into field: XCUIElement, value: String) {
@@ -366,6 +406,11 @@ final class IapReviewScreenshotsUITests: XCTestCase {
   private func passwordFieldHasValue(_ field: XCUIElement) -> Bool {
     guard let current = field.value as? String else { return false }
     return !current.isEmpty && current != field.placeholderValue
+  }
+
+  private func passwordFieldMatchesLength(_ field: XCUIElement, expected: Int) -> Bool {
+    guard passwordFieldHasValue(field), let current = field.value as? String else { return false }
+    return current.count == expected
   }
 
   private func clearCredentialFields(in app: XCUIApplication) {
