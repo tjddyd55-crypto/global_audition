@@ -52,6 +52,7 @@ public class CreditService {
     private final CreditPolicyPublicSnapshotCache creditPolicyPublicSnapshotCache;
     private final GlobalApplicationFeeService globalApplicationFeeService;
     private final PaymentEnvironmentGuard paymentEnvironmentGuard;
+    private final ProductionCreditSpendPolicy productionCreditSpendPolicy;
     private IapEnvironmentGuard iapEnvironmentGuard;
 
     public CreditService(
@@ -60,18 +61,32 @@ public class CreditService {
             CreditTransactionRepository creditTransactionRepository,
             CreditPolicyPublicSnapshotCache creditPolicyPublicSnapshotCache,
             GlobalApplicationFeeService globalApplicationFeeService,
-            PaymentEnvironmentGuard paymentEnvironmentGuard) {
+            PaymentEnvironmentGuard paymentEnvironmentGuard,
+            ProductionCreditSpendPolicy productionCreditSpendPolicy) {
         this.creditPolicyRepository = creditPolicyRepository;
         this.userCreditRepository = userCreditRepository;
         this.creditTransactionRepository = creditTransactionRepository;
         this.creditPolicyPublicSnapshotCache = creditPolicyPublicSnapshotCache;
         this.globalApplicationFeeService = globalApplicationFeeService;
         this.paymentEnvironmentGuard = paymentEnvironmentGuard;
+        this.productionCreditSpendPolicy = productionCreditSpendPolicy;
     }
 
     @Transactional(readOnly = true)
     public long getBalance(UUID userId) {
         return userCreditRepository.findById(userId).map(UserCredit::getBalance).orElse(0L);
+    }
+
+    @Transactional(readOnly = true)
+    public long getTestBalance(UUID userId) {
+        return userCreditRepository.findById(userId).map(UserCredit::getTestBalance).orElse(0L);
+    }
+
+    @Transactional(readOnly = true)
+    public long getSpendableBalance(UUID userId) {
+        UserCredit wallet = userCreditRepository.findById(userId).orElse(null);
+        boolean testSpendable = productionCreditSpendPolicy.testCreditsSpendable(userId);
+        return TestCreditWallet.spendable(wallet, testSpendable);
     }
 
     /**
@@ -144,6 +159,36 @@ public class CreditService {
             long afterBalance,
             Long appliedFeeUsd,
             Long appliedCreditQuantity) {
+        persistCreditTransaction(
+                userId,
+                amount,
+                type,
+                reason,
+                referenceId,
+                grantedBy,
+                note,
+                beforeBalance,
+                afterBalance,
+                appliedFeeUsd,
+                appliedCreditQuantity,
+                null,
+                0);
+    }
+
+    private void persistCreditTransaction(
+            UUID userId,
+            long amount,
+            String type,
+            String reason,
+            String referenceId,
+            UUID grantedBy,
+            String note,
+            long beforeBalance,
+            long afterBalance,
+            Long appliedFeeUsd,
+            Long appliedCreditQuantity,
+            String ledgerEnvironment,
+            long testCreditAmount) {
         CreditTransaction tx = new CreditTransaction();
         tx.setUserId(userId);
         tx.setAmount(amount);
@@ -156,6 +201,8 @@ public class CreditService {
         tx.setAfterBalance(afterBalance);
         tx.setAppliedFeeUsd(appliedFeeUsd);
         tx.setAppliedCreditQuantity(appliedCreditQuantity);
+        tx.setLedgerEnvironment(TestCreditEnvironment.normalize(ledgerEnvironment));
+        tx.setTestCreditAmount(testCreditAmount);
         creditTransactionRepository.save(tx);
     }
 
@@ -221,14 +268,10 @@ public class CreditService {
         }
 
         userCreditRepository.ensureWalletRow(userId);
-        UserCredit wallet = userCreditRepository.findByUserIdForUpdate(userId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "크레딧 지갑을 준비할 수 없습니다."));
-        if (wallet.getBalance() < cost) {
-            throw new InsufficientCreditsException(cost, wallet.getBalance());
-        }
+        UserCredit wallet = lockWallet(userId);
+        boolean testSpendable = productionCreditSpendPolicy.testCreditsSpendable(userId);
         long before = wallet.getBalance();
-        long after = before - cost;
-        wallet.setBalance(after);
+        long fromTest = TestCreditWallet.consume(wallet, cost, testSpendable);
         wallet.setUpdatedAt(Instant.now());
         userCreditRepository.save(wallet);
         persistCreditTransaction(
@@ -240,9 +283,16 @@ public class CreditService {
                 null,
                 "policy_use ref=" + referenceId,
                 before,
-                after,
+                wallet.getBalance(),
                 appliedFeeUsd,
-                appliedFeeUsd == null ? null : cost);
+                appliedFeeUsd == null ? null : cost,
+                null,
+                -fromTest);
+    }
+
+    private UserCredit lockWallet(UUID userId) {
+        return userCreditRepository.findByUserIdForUpdate(userId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "크레딧 지갑을 준비할 수 없습니다."));
     }
 
     /**
@@ -283,8 +333,7 @@ public class CreditService {
         if (before < deduct) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "차감할 크레딧이 잔액보다 큽니다.");
         }
-        long after = before - deduct;
-        wallet.setBalance(after);
+        long fromTest = TestCreditWallet.consume(wallet, deduct, true);
         wallet.setUpdatedAt(now);
         userCreditRepository.save(wallet);
         persistCreditTransaction(
@@ -296,8 +345,12 @@ public class CreditService {
                 grantedBy,
                 noteResolved,
                 before,
-                after);
-        return after;
+                wallet.getBalance(),
+                null,
+                null,
+                null,
+                -fromTest);
+        return wallet.getBalance();
     }
 
     /**
@@ -334,6 +387,7 @@ public class CreditService {
         long before = wallet.getBalance();
         long after = before + total;
         wallet.setBalance(after);
+        TestCreditWallet.grantPayment(wallet, order.getEnvironment(), total);
         wallet.setUpdatedAt(Instant.now());
         userCreditRepository.save(wallet);
         String note = "payment_order packageId=" + order.getPackageId() + " provider=" + order.getProvider()
@@ -347,7 +401,11 @@ public class CreditService {
                 null,
                 note,
                 before,
-                after);
+                after,
+                null,
+                null,
+                order.getEnvironment(),
+                TestCreditEnvironment.restricted(order.getEnvironment()) ? total : 0);
         return after;
     }
 
@@ -476,6 +534,7 @@ public class CreditService {
         long before = wallet.getBalance();
         long after = before - total;
         wallet.setBalance(after);
+        TestCreditWallet.refundPayment(wallet, order.getEnvironment(), total);
         wallet.setUpdatedAt(Instant.now());
         userCreditRepository.save(wallet);
         persistCreditTransaction(
@@ -487,7 +546,11 @@ public class CreditService {
                 null,
                 note != null && !note.isBlank() ? note.trim() : "payment_refund",
                 before,
-                after);
+                after,
+                null,
+                null,
+                order.getEnvironment(),
+                TestCreditEnvironment.restricted(order.getEnvironment()) ? -total : 0);
         return after;
     }
 
@@ -496,6 +559,12 @@ public class CreditService {
      */
     @Transactional
     public long refundLinkedCredits(UUID userId, long credits, String referenceId, String note) {
+        return refundLinkedCredits(userId, credits, referenceId, note, null);
+    }
+
+    @Transactional
+    public long refundLinkedCredits(
+            UUID userId, long credits, String referenceId, String note, String ledgerEnvironment) {
         if (credits < 1) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "REFUND_CREDITS_INVALID");
         }
@@ -507,14 +576,14 @@ public class CreditService {
             return getBalance(userId);
         }
         userCreditRepository.ensureWalletRow(userId);
-        UserCredit wallet = userCreditRepository.findByUserIdForUpdate(userId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "크레딧 지갑을 준비할 수 없습니다."));
+        UserCredit wallet = lockWallet(userId);
         if (wallet.getBalance() < credits) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "이미 사용한 크레딧이 있어 환불할 수 없습니다.");
         }
         long before = wallet.getBalance();
         long after = before - credits;
         wallet.setBalance(after);
+        TestCreditWallet.refundPayment(wallet, ledgerEnvironment, credits);
         wallet.setUpdatedAt(Instant.now());
         userCreditRepository.save(wallet);
         persistCreditTransaction(
@@ -526,7 +595,11 @@ public class CreditService {
                 null,
                 note != null && !note.isBlank() ? note.trim() : "payment_partial_refund",
                 before,
-                after);
+                after,
+                null,
+                null,
+                ledgerEnvironment,
+                TestCreditEnvironment.restricted(ledgerEnvironment) ? -credits : 0);
         return after;
     }
 
@@ -536,6 +609,17 @@ public class CreditService {
     @Transactional
     public UUID refundAuditionApplicationFee(
             UUID userId, UUID applicationId, long credits, Long appliedFeeUsd, UUID grantedBy) {
+        return refundAuditionApplicationFee(userId, applicationId, credits, appliedFeeUsd, grantedBy, 0);
+    }
+
+    @Transactional
+    public UUID refundAuditionApplicationFee(
+            UUID userId,
+            UUID applicationId,
+            long credits,
+            Long appliedFeeUsd,
+            UUID grantedBy,
+            long testCreditsRestored) {
         if (credits < 1) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "REFUND_CREDITS_INVALID");
         }
@@ -546,11 +630,12 @@ public class CreditService {
             return existing.get().getId();
         }
         userCreditRepository.ensureWalletRow(userId);
-        UserCredit wallet = userCreditRepository.findByUserIdForUpdate(userId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "크레딧 지갑을 준비할 수 없습니다."));
+        UserCredit wallet = lockWallet(userId);
         long before = wallet.getBalance();
         long after = before + credits;
+        long restoredTest = Math.max(0, Math.min(credits, testCreditsRestored));
         wallet.setBalance(after);
+        TestCreditWallet.restore(wallet, restoredTest);
         wallet.setUpdatedAt(Instant.now());
         userCreditRepository.save(wallet);
         persistCreditTransaction(
@@ -564,7 +649,9 @@ public class CreditService {
                 before,
                 after,
                 appliedFeeUsd,
-                credits);
+                credits,
+                restoredTest > 0 ? TestCreditEnvironment.TEST : null,
+                restoredTest);
         return creditTransactionRepository
                 .findFirstByUserIdAndTypeAndReasonAndReferenceId(
                         userId, CreditTransactionType.CHARGE, REASON_AUDITION_CANCEL_REFUND, ref)

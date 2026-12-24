@@ -1137,7 +1137,8 @@
     "TOSS_CHANNEL_DISABLED": "Bu mahsulot uchun Toss oʻchirilgan.",
     "PAYPAL_CHANNEL_DISABLED": "Bu mahsulot uchun PayPal oʻchirilgan.",
     "PACKAGE_INACTIVE": "Bu mahsulot sotuvda emas.",
-    "PAID_PURCHASE_ADULT_VERIFICATION_REQUIRED": "Pullik kredit sotib olish uchun tugʻilgan sana va mamlakat profilda kerak."
+    "PAID_PURCHASE_ADULT_VERIFICATION_REQUIRED": "Pullik kredit sotib olish uchun tugʻilgan sana va mamlakat profilda kerak.",
+    "TEST_CREDITS_NOT_SPENDABLE": "Sinov toʻlovidan berilgan kreditlarni ishlab chiqarish xizmatlarida ishlatib boʻlmaydi"
   },
   "application": {
     "detailLoadFailed": "Arizani yuklab boʻlmadi.",

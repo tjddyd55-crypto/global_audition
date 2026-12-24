@@ -160,6 +160,10 @@ app:
         enabled: ${APP_IAP_GOOGLE_TEST_CHECKOUT_ENABLED:false}
         # Comma-separated app user UUIDs. Empty keeps production tester checkout closed.
         user-ids: ${APP_IAP_GOOGLE_TEST_CHECKOUT_USER_IDS:}
+    test-credit-spend:
+      # Comma-separated app user UUIDs allowed to spend TEST/MOCK credits in production.
+      # Empty keeps production service consumption closed for sandbox/license-tester grants.
+      user-ids: ${APP_IAP_TEST_CREDIT_SPEND_USER_IDS:}
 
 spring:
   application:

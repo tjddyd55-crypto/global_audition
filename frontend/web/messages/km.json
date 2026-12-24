@@ -1137,7 +1137,8 @@
     "TOSS_CHANNEL_DISABLED": "Toss ត្រូវបានបិទសម្រាប់ទំនិញនេះ។",
     "PAYPAL_CHANNEL_DISABLED": "PayPal ត្រូវបានបិទសម្រាប់ទំនិញនេះ។",
     "PACKAGE_INACTIVE": "ទំនិញនេះមិនដាក់លក់ទេ។",
-    "PAID_PURCHASE_ADULT_VERIFICATION_REQUIRED": "ការទិញក្រេឌីតបង់ប្រាក់ត្រូវការថ្ងៃខែឆ្នាំកំណើត និងប្រទេសនៅក្នុងប្រវត្តិរូប។"
+    "PAID_PURCHASE_ADULT_VERIFICATION_REQUIRED": "ការទិញក្រេឌីតបង់ប្រាក់ត្រូវការថ្ងៃខែឆ្នាំកំណើត និងប្រទេសនៅក្នុងប្រវត្តិរូប។",
+    "TEST_CREDITS_NOT_SPENDABLE": "ក្រេឌីតពីការទូទាត់សាកល្បងមិនអាចប្រើសម្រាប់សេវាផលិតកម្មបានទេ"
   },
   "application": {
     "detailLoadFailed": "មិនអាចផ្ទុកពាក្យស្នើសុំបានទេ។",

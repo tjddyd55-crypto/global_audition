@@ -1137,7 +1137,8 @@
     "TOSS_CHANNEL_DISABLED": "この商品はToss決済がオフです。",
     "PAYPAL_CHANNEL_DISABLED": "この商品はPayPal決済がオフです。",
     "PACKAGE_INACTIVE": "販売中ではない商品です。",
-    "PAID_PURCHASE_ADULT_VERIFICATION_REQUIRED": "有料クレジットの購入にはプロフィールの生年月日と国の登録が必要です。"
+    "PAID_PURCHASE_ADULT_VERIFICATION_REQUIRED": "有料クレジットの購入にはプロフィールの生年月日と国の登録が必要です。",
+    "TEST_CREDITS_NOT_SPENDABLE": "テスト購入で付与されたクレジットは本番サービスに使えません"
   },
   "application": {
     "detailLoadFailed": "アプリケーションをロードできませんでした。",

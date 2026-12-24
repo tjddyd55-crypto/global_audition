@@ -19,6 +19,10 @@ public class UserCredit {
     @Column(nullable = false)
     private long balance = 0;
 
+    /** MOCK/TEST 결제 잔액. 운영 실서비스 소비에서는 제외한다. */
+    @Column(name = "test_balance", nullable = false)
+    private long testBalance = 0;
+
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt = Instant.now();
 
@@ -36,6 +40,14 @@ public class UserCredit {
 
     public void setBalance(long balance) {
         this.balance = balance;
+    }
+
+    public long getTestBalance() {
+        return testBalance;
+    }
+
+    public void setTestBalance(long testBalance) {
+        this.testBalance = testBalance;
     }
 
     public Instant getUpdatedAt() {

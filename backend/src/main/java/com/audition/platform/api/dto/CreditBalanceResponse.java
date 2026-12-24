@@ -3,6 +3,10 @@ package com.audition.platform.api.dto;
 public class CreditBalanceResponse {
 
     private long balance;
+    /** 운영에서 TEST/MOCK 를 제외한 실서비스 소비 가능 잔액. 비운영에서는 balance 와 같다. */
+    private long spendableBalance;
+    /** MOCK/TEST 결제 잔액. 심사자는 총잔액 증가를 이 값과 함께 확인할 수 있다. */
+    private long testCreditBalance;
     /** credit_lots FREE 잔량. 지갑 balance 와 더하거나 빼서 맞추지 않는다. */
     private long freeRemaining;
     private long paidRemaining;
@@ -28,6 +32,22 @@ public class CreditBalanceResponse {
 
     public void setBalance(long balance) {
         this.balance = balance;
+    }
+
+    public long getSpendableBalance() {
+        return spendableBalance;
+    }
+
+    public void setSpendableBalance(long spendableBalance) {
+        this.spendableBalance = spendableBalance;
+    }
+
+    public long getTestCreditBalance() {
+        return testCreditBalance;
+    }
+
+    public void setTestCreditBalance(long testCreditBalance) {
+        this.testCreditBalance = testCreditBalance;
     }
 
     public long getFreeRemaining() {

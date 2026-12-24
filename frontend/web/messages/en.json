@@ -1137,7 +1137,8 @@
     "TOSS_CHANNEL_DISABLED": "Toss is turned off for this product.",
     "PAYPAL_CHANNEL_DISABLED": "PayPal is turned off for this product.",
     "PACKAGE_INACTIVE": "This product is not on sale.",
-    "PAID_PURCHASE_ADULT_VERIFICATION_REQUIRED": "Paid credit purchases require a verified birth date and country on your profile."
+    "PAID_PURCHASE_ADULT_VERIFICATION_REQUIRED": "Paid credit purchases require a verified birth date and country on your profile.",
+    "TEST_CREDITS_NOT_SPENDABLE": "Credits from test purchases cannot be used for production services"
   },
   "application": {
     "detailLoadFailed": "Could not load the application.",

@@ -1137,7 +1137,8 @@
     "TOSS_CHANNEL_DISABLED": "此商品已關閉 Toss 付款。",
     "PAYPAL_CHANNEL_DISABLED": "此商品已關閉 PayPal 付款。",
     "PACKAGE_INACTIVE": "此商品未在售。",
-    "PAID_PURCHASE_ADULT_VERIFICATION_REQUIRED": "購買付費點數需要在個人資料中填寫出生日期和國家/地區。"
+    "PAID_PURCHASE_ADULT_VERIFICATION_REQUIRED": "購買付費點數需要在個人資料中填寫出生日期和國家/地區。",
+    "TEST_CREDITS_NOT_SPENDABLE": "測試購買發放的點數不能用於正式服務。"
   },
   "application": {
     "detailLoadFailed": "無法裝入應用程式 。",

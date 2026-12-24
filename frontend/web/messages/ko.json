@@ -1137,7 +1137,8 @@
     "TOSS_CHANNEL_DISABLED": "토스 결제가 꺼진 상품입니다.",
     "PAYPAL_CHANNEL_DISABLED": "PayPal 결제가 꺼진 상품입니다.",
     "PACKAGE_INACTIVE": "판매 중이 아닌 상품입니다.",
-    "PAID_PURCHASE_ADULT_VERIFICATION_REQUIRED": "유료 크레딧 구매를 위해 생년월일과 국가 정보가 필요합니다. 마이프로필에서 확인해 주세요."
+    "PAID_PURCHASE_ADULT_VERIFICATION_REQUIRED": "유료 크레딧 구매를 위해 생년월일과 국가 정보가 필요합니다. 마이프로필에서 확인해 주세요.",
+    "TEST_CREDITS_NOT_SPENDABLE": "테스트 결제로 지급된 크레딧은 운영 서비스에 사용할 수 없습니다"
   },
   "application": {
     "detailLoadFailed": "지원서를 불러오지 못했습니다.",

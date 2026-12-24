@@ -1137,7 +1137,8 @@
     "TOSS_CHANNEL_DISABLED": "Энэ бараанд Toss хаалттай.",
     "PAYPAL_CHANNEL_DISABLED": "Энэ бараанд PayPal хаалттай.",
     "PACKAGE_INACTIVE": "Энэ бараа худалдаанд байхгүй.",
-    "PAID_PURCHASE_ADULT_VERIFICATION_REQUIRED": "Төлбөртэй кредит худалдан авахын тулд профайлд төрсөн огноо, улс орны мэдээлэл шаардлагатай."
+    "PAID_PURCHASE_ADULT_VERIFICATION_REQUIRED": "Төлбөртэй кредит худалдан авахын тулд профайлд төрсөн огноо, улс орны мэдээлэл шаардлагатай.",
+    "TEST_CREDITS_NOT_SPENDABLE": "Туршилтын төлбөрөөр олгосон кредитийг үйлдвэрлэлийн үйлчилгээнд ашиглах боломжгүй"
   },
   "application": {
     "detailLoadFailed": "Өргөдлийг ачаалж чадсангүй.",

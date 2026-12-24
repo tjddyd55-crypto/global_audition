@@ -56,6 +56,8 @@ The six consumable products are:
 credits_005, credits_010, credits_030, credits_050, credits_100, credits_150.
 
 Sandbox / TestFlight purchases are verified with Apple and recorded as TEST.
+The reviewer can confirm that the credit balance increases after server verification.
+Those TEST credits stay visible, but production audition applications cannot spend them unless the review account is on `APP_IAP_TEST_CREDIT_SPEND_USER_IDS`.
 Live App Store charges stay disabled until a separate production approval.
 
 Account deletion: Profile → Account deletion, or https://frontend-production-8613a.up.railway.app/en/account-deletion
@@ -122,4 +124,5 @@ Support email: tjddyd55@gmail.com
 
 - 클라이언트 성공만으로 크레딧을 지급하지 않는다. 서버가 Apple 서명 거래와 App Store Server API로 검증한 뒤에만 지급한다.
 - Sandbox 거래는 TEST로 기록한다. Production 거래는 `APP_IAP_LIVE_ENABLED`가 켜지기 전에는 지급하지 않는다.
+- 심사자는 Sandbox 구매 후 잔액 증가를 확인할 수 있다. 운영에서 TEST 크레딧은 실서비스 지원에 쓰이지 않으며, 심사 계정이 지원까지 해야 하면 `APP_IAP_TEST_CREDIT_SPEND_USER_IDS`에만 넣는다.
 - 운영 런타임(2026-12-22): `liveCheckoutAllowed=false`, `appleSandboxCheckoutAllowed=true`, `appleCheckoutAllowed=true`, `googlePlayCheckoutAllowed=false`.
