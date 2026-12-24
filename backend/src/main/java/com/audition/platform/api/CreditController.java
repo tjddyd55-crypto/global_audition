@@ -73,6 +73,8 @@ public class CreditController {
     public CreditBalanceResponse getBalance() {
         UUID userId = requireUserId();
         CreditBalanceResponse response = new CreditBalanceResponse(creditService.getBalance(userId));
+        response.setSpendableBalance(creditService.getSpendableBalance(userId));
+        response.setTestCreditBalance(creditService.getTestBalance(userId));
         CreditLotRemainingQuery.Split split = creditLotRemainingQuery.forUser(userId);
         response.setFreeRemaining(split.freeRemaining());
         response.setPaidRemaining(split.paidRemaining());

@@ -64,6 +64,7 @@ public class CreditProductEconomicsService {
                        COALESCE(SUM(refunded_minor), 0) AS refund_minor
                 FROM payment_orders
                 WHERE package_id = ?
+                  AND (environment IS NULL OR environment = 'LIVE')
                 GROUP BY 1, 2
                 ORDER BY 1
                 """, (rs, row) -> {
@@ -101,6 +102,7 @@ public class CreditProductEconomicsService {
                 FROM iap_settlement_facts f
                 JOIN payment_orders o ON o.id = f.payment_order_id
                 WHERE o.package_id = ?
+                  AND o.environment = 'LIVE'
                 GROUP BY f.channel, f.phase, f.fee_source, f.charge_currency
                 ORDER BY f.channel, f.phase
                 """, (rs, row) -> {

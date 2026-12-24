@@ -37,6 +37,29 @@ describe('channelCheckoutState', () => {
     })
   })
 
+  it('Android stays closed when public runtime keeps Google checkout off', () => {
+    const runtime = {
+      ...prodAppleSandbox,
+      googlePlayCheckoutAllowed: false,
+      googlePlayTestCheckoutAllowed: true,
+    }
+    expect(channelCheckoutState(runtime, 'GOOGLE_PLAY').checkoutAllowed).toBe(false)
+  })
+
+  it('Android opens checkout only when the signed-in runtime allows Google Play', () => {
+    const runtime = {
+      ...prodAppleSandbox,
+      googlePlayCheckoutAllowed: true,
+      googlePlayTestCheckoutAllowed: true,
+      liveCheckoutAllowed: false,
+    }
+    expect(channelCheckoutState(runtime, 'GOOGLE_PLAY')).toEqual({
+      checkoutAllowed: true,
+      testCheckoutAllowed: true,
+      liveCheckoutAllowed: false,
+    })
+  })
+
   it('falls back to the legacy flags on servers without per-channel fields', () => {
     const legacy: IapRuntime = { testCheckoutAllowed: true, liveCheckoutAllowed: false, googleConfigured: true, appleConfigured: true }
     expect(channelCheckoutState(legacy, 'GOOGLE_PLAY').checkoutAllowed).toBe(true)

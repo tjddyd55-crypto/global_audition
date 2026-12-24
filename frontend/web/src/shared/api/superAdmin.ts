@@ -870,6 +870,7 @@ export type IapSettlementFactRow = {
   fee_source?: string | null
   settlement_country?: string | null
   order_no?: string | null
+  environment?: string | null
   updated_at?: string | null
 }
 

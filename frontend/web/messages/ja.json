@@ -1137,7 +1137,8 @@
     "TOSS_CHANNEL_DISABLED": "この商品はToss決済がオフです。",
     "PAYPAL_CHANNEL_DISABLED": "この商品はPayPal決済がオフです。",
     "PACKAGE_INACTIVE": "販売中ではない商品です。",
-    "PAID_PURCHASE_ADULT_VERIFICATION_REQUIRED": "有料クレジットの購入にはプロフィールの生年月日と国の登録が必要です。"
+    "PAID_PURCHASE_ADULT_VERIFICATION_REQUIRED": "有料クレジットの購入にはプロフィールの生年月日と国の登録が必要です。",
+    "TEST_CREDITS_NOT_SPENDABLE": "テスト購入で付与されたクレジットは本番サービスに使えません"
   },
   "application": {
     "detailLoadFailed": "アプリケーションをロードできませんでした。",
@@ -1406,7 +1407,15 @@
     "latestVideos": "最新の動画",
     "noVideos": "動画がありません",
     "videoMeta": "{views}回視聴 · {ago}",
-    "ago": {"justNow": "たった今", "minutes": "{n}分前", "hours": "{n}時間前", "days": "{n}日前", "weeks": "{n}週間前", "months": "{n}か月前", "years": "{n}年前"},
+    "ago": {
+      "justNow": "たった今",
+      "minutes": "{n}分前",
+      "hours": "{n}時間前",
+      "days": "{n}日前",
+      "weeks": "{n}週間前",
+      "months": "{n}か月前",
+      "years": "{n}年前"
+    },
     "viewsInternalHint": "GLOBAL AUDITIONでカウントされた再生。これはYouTubeビューカウントではありません。",
     "follow": "フォローする",
     "following": "フォロー",
@@ -2319,7 +2328,8 @@
   "footer": {
     "privacy": "プライバシー",
     "terms": "利用規約",
-    "accountDeletion": "アカウント削除"
+    "accountDeletion": "アカウント削除",
+    "support": "サポート"
   },
   "safety": {
     "report": "報告",
@@ -2374,5 +2384,26 @@
     "failed": "取り下げできませんでした。しばらくしてからもう一度お試しください。",
     "withdrawnNote": "この応募は取り下げ済みです。",
     "result": "この応募は取り下げ済みです。"
+  },
+  "support": {
+    "title": "サポート",
+    "intro": "GLOBAL AUDITION に関するお問い合わせは、以下の項目を確認のうえサポートメールへご連絡ください。ログインしなくてもこのページを閲覧できます。",
+    "serviceTitle": "サービス利用のお問い合わせ",
+    "serviceBody": "利用方法、画面エラー、通知、公開コンテンツについては、問題が起きた画面を添えてください。",
+    "accountTitle": "登録とログインのお問い合わせ",
+    "accountBody": "登録、ログイン、パスワード再設定、アカウントに入れない場合は、登録メールと発生時刻をお知らせください。",
+    "auditionTitle": "オーディション応募のお問い合わせ",
+    "auditionBody": "応募、動画提出、応募状況については、オーディション名と提出時刻をお知らせください。",
+    "creditsTitle": "クレジット購入と支払いのお問い合わせ",
+    "creditsBody": "クレジット購入と支払いについては、注文番号、支払い方法、ストアの領収情報をお知らせください。カード番号などの機密な支払い情報は送らないでください。",
+    "refundTitle": "返金のお問い合わせ",
+    "refundBody": "返金はストアまたは支払い方法の方針と適用法令に従います。注文番号と支払い日時をお知らせください。",
+    "deletionTitle": "アカウント削除の案内",
+    "deletionBody": "ログイン後に設定から削除するか、ログインできない場合はサポートメールで削除を依頼できます。",
+    "deletionLink": "アカウント削除の案内を見る",
+    "legalTitle": "規約とプライバシー",
+    "privacyLink": "プライバシーポリシー",
+    "termsLink": "利用規約",
+    "emailLabel": "サポートメール"
   }
 }

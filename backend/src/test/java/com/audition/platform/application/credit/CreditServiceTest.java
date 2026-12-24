@@ -1,5 +1,6 @@
 package com.audition.platform.application.credit;
 
+import com.audition.platform.application.iap.IapTestCreditSpendAllowlist;
 import com.audition.platform.application.payment.PaymentEnvironmentGuard;
 
 import com.audition.platform.api.dto.CreditPolicyPublicDto;
@@ -53,7 +54,13 @@ class CreditServiceTest {
         applicationFeeService = mock(GlobalApplicationFeeService.class);
         CreditPolicyPublicSnapshotCache cache = new CreditPolicyPublicSnapshotCache();
         creditService = new CreditService(
-                policyRepository, walletRepository, txRepository, cache, applicationFeeService, MOCK_ALLOWED_GUARD);
+                policyRepository,
+                walletRepository,
+                txRepository,
+                cache,
+                applicationFeeService,
+                MOCK_ALLOWED_GUARD,
+                spendPolicy(MOCK_ALLOWED_GUARD));
     }
 
     @Test
@@ -162,7 +169,8 @@ class CreditServiceTest {
                 txRepository,
                 new CreditPolicyPublicSnapshotCache(),
                 applicationFeeService,
-                MOCK_ALLOWED_GUARD);
+                MOCK_ALLOWED_GUARD,
+                spendPolicy(MOCK_ALLOWED_GUARD));
         CreditPolicyPublicDto paid = creditService.getPolicyPublicSnapshot(CreditPolicyKey.AUDITION_APPLY);
         assertEquals("CREDIT", paid.getApplicationPaymentMode());
         assertEquals(2, paid.getApplicationFeeUsd());
@@ -206,6 +214,10 @@ class CreditServiceTest {
         assertEquals(CreditService.MODE_CREDIT, CreditService.applyPaymentMode(policy(true, 2)));
         assertEquals(CreditService.MODE_FREE, CreditService.applyPaymentMode(policy(true, 0)));
         assertTrue(CreditService.MODE_FREE.equals(CreditService.applyPaymentMode(policy(false, 9))));
+    }
+
+    private static ProductionCreditSpendPolicy spendPolicy(PaymentEnvironmentGuard guard) {
+        return new ProductionCreditSpendPolicy(guard, new IapTestCreditSpendAllowlist(""));
     }
 
     private static CreditPolicy policy(boolean active, long cost) {

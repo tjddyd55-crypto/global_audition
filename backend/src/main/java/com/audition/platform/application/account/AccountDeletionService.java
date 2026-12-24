@@ -135,7 +135,7 @@ public class AccountDeletionService {
                 SELECT gen_random_uuid(), ?, ?, 'DEBIT', 'ACCOUNT_DELETION_FORFEIT', 'account-deletion', NOW(),
                        balance, 0 FROM user_credits WHERE user_id = ?
                 """, userId, -balance, userId);
-        jdbc.update("UPDATE user_credits SET balance = 0, updated_at = NOW() WHERE user_id = ?", userId);
+        jdbc.update("UPDATE user_credits SET balance = 0, test_balance = 0, updated_at = NOW() WHERE user_id = ?", userId);
         jdbc.update("UPDATE credit_lots SET remaining_credits = 0 WHERE user_id = ? AND remaining_credits > 0", userId);
     }
 

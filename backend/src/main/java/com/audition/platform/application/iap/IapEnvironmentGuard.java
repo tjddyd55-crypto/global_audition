@@ -14,6 +14,9 @@ import org.springframework.stereotype.Component;
  *   <li>Apple sandbox transactions (App Review, TestFlight, sandbox testers) are verified against Apple and
  *       recorded as TEST, even in production, unless {@code APP_IAP_APPLE_SANDBOX_ENABLED=false}. They never
  *       enable real-money checkout.</li>
+ *   <li>Google Play license-tester purchases are recorded as TEST from Play {@code purchaseType=0}. Production
+ *       checkout for those purchases stays off unless {@code APP_IAP_GOOGLE_TEST_CHECKOUT_ENABLED=true}.
+ *       Real-money Play purchases still require {@code APP_IAP_LIVE_ENABLED=true}.</li>
  * </ul>
  */
 @Component
@@ -26,9 +29,18 @@ public class IapEnvironmentGuard {
     private final boolean testEnabled;
     private final boolean liveEnabled;
     private final boolean appleSandboxEnabled;
+    private final boolean googleTestCheckoutEnabled;
 
     public IapEnvironmentGuard(PaymentEnvironmentGuard paymentGuard, boolean testEnabled, boolean liveEnabled) {
-        this(paymentGuard, testEnabled, liveEnabled, true);
+        this(paymentGuard, testEnabled, liveEnabled, true, false);
+    }
+
+    public IapEnvironmentGuard(
+            PaymentEnvironmentGuard paymentGuard,
+            boolean testEnabled,
+            boolean liveEnabled,
+            boolean appleSandboxEnabled) {
+        this(paymentGuard, testEnabled, liveEnabled, appleSandboxEnabled, false);
     }
 
     @org.springframework.beans.factory.annotation.Autowired
@@ -36,11 +48,13 @@ public class IapEnvironmentGuard {
             PaymentEnvironmentGuard paymentGuard,
             @Value("${app.iap.test.enabled:true}") boolean testEnabled,
             @Value("${app.iap.live.enabled:false}") boolean liveEnabled,
-            @Value("${app.iap.apple.sandbox.enabled:true}") boolean appleSandboxEnabled) {
+            @Value("${app.iap.apple.sandbox.enabled:true}") boolean appleSandboxEnabled,
+            @Value("${app.iap.google.test-checkout.enabled:false}") boolean googleTestCheckoutEnabled) {
         this.paymentGuard = paymentGuard;
         this.testEnabled = testEnabled;
         this.liveEnabled = liveEnabled;
         this.appleSandboxEnabled = appleSandboxEnabled;
+        this.googleTestCheckoutEnabled = googleTestCheckoutEnabled;
     }
 
     public boolean testCheckoutAllowed() {
@@ -58,6 +72,14 @@ public class IapEnvironmentGuard {
     /** Apple sandbox (App Review / TestFlight) transactions may be verified and recorded as TEST. */
     public boolean appleSandboxAllowed() {
         return appleSandboxEnabled;
+    }
+
+    /**
+     * Production Google Play checkout limited to license-tester purchases. Default false so general users
+     * never see Play Billing until live checkout is approved.
+     */
+    public boolean googleTestCheckoutAllowed() {
+        return googleTestCheckoutEnabled && !liveCheckoutAllowed();
     }
 
     /** True when a store checkout can start for the channel in any environment (TEST or LIVE). */
@@ -79,6 +101,9 @@ public class IapEnvironmentGuard {
         if (channel == IapChannel.APPLE_IAP && appleSandboxAllowed()) {
             return ENV_TEST;
         }
+        if (channel == IapChannel.GOOGLE_PLAY && googleTestCheckoutAllowed()) {
+            return ENV_TEST;
+        }
         return null;
     }
 
@@ -94,14 +119,22 @@ public class IapEnvironmentGuard {
 
     /**
      * Whether a verified store transaction in {@code storeEnvironment} (TEST/LIVE) may grant credits.
-     * LIVE always requires the explicit live flag; TEST requires test checkout or (Apple only) sandbox acceptance.
+     * LIVE always requires the explicit live flag. TEST requires non-production test checkout, Apple sandbox
+     * acceptance, or a Google Play license-tester purchase.
      */
     public boolean storeEnvironmentAccepted(IapChannel channel, String storeEnvironment) {
         if (ENV_LIVE.equals(storeEnvironment)) {
             return liveCheckoutAllowed();
         }
         if (ENV_TEST.equals(storeEnvironment)) {
-            return testCheckoutAllowed() || (channel == IapChannel.APPLE_IAP && appleSandboxAllowed());
+            if (testCheckoutAllowed()) {
+                return true;
+            }
+            if (channel == IapChannel.APPLE_IAP && appleSandboxAllowed()) {
+                return true;
+            }
+            // License-tester purchases stay TEST even after live checkout is enabled.
+            return channel == IapChannel.GOOGLE_PLAY && (googleTestCheckoutEnabled || liveCheckoutAllowed());
         }
         return false;
     }

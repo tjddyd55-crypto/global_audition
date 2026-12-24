@@ -1137,7 +1137,8 @@
     "TOSS_CHANNEL_DISABLED": "Bu mahsulot uchun Toss oʻchirilgan.",
     "PAYPAL_CHANNEL_DISABLED": "Bu mahsulot uchun PayPal oʻchirilgan.",
     "PACKAGE_INACTIVE": "Bu mahsulot sotuvda emas.",
-    "PAID_PURCHASE_ADULT_VERIFICATION_REQUIRED": "Pullik kredit sotib olish uchun tugʻilgan sana va mamlakat profilda kerak."
+    "PAID_PURCHASE_ADULT_VERIFICATION_REQUIRED": "Pullik kredit sotib olish uchun tugʻilgan sana va mamlakat profilda kerak.",
+    "TEST_CREDITS_NOT_SPENDABLE": "Sinov toʻlovidan berilgan kreditlarni ishlab chiqarish xizmatlarida ishlatib boʻlmaydi"
   },
   "application": {
     "detailLoadFailed": "Arizani yuklab boʻlmadi.",
@@ -1406,7 +1407,15 @@
     "latestVideos": "Soʻnggi videolar",
     "noVideos": "Video yoʻq",
     "videoMeta": "{views} marta koʻrilgan · {ago}",
-    "ago": {"justNow": "hozirgina", "minutes": "{n} daqiqa oldin", "hours": "{n} soat oldin", "days": "{n} kun oldin", "weeks": "{n} hafta oldin", "months": "{n} oy oldin", "years": "{n} yil oldin"},
+    "ago": {
+      "justNow": "hozirgina",
+      "minutes": "{n} daqiqa oldin",
+      "hours": "{n} soat oldin",
+      "days": "{n} kun oldin",
+      "weeks": "{n} hafta oldin",
+      "months": "{n} oy oldin",
+      "years": "{n} yil oldin"
+    },
     "viewsInternalHint": "GLOBAL AUDITION’da ijro etilgan soni. Bu YouTube koʻrishlar soni emas.",
     "follow": "Obuna boʻlish",
     "following": "Obunadasiz",
@@ -2319,7 +2328,8 @@
   "footer": {
     "privacy": "Maxfiylik",
     "terms": "Shartlar",
-    "accountDeletion": "Oʻchirish"
+    "accountDeletion": "Oʻchirish",
+    "support": "Yordam"
   },
   "safety": {
     "report": "Shikoyat",
@@ -2374,5 +2384,26 @@
     "failed": "Qaytarib olib boʻlmadi. Birozdan soʻng qayta urinib koʻring.",
     "withdrawnNote": "Siz bu arizani qaytarib oldingiz.",
     "result": "Siz bu arizani qaytarib oldingiz."
+  },
+  "support": {
+    "title": "Yordam",
+    "intro": "GLOBAL AUDITION boʻyicha savollar uchun quyidagi mavzularni koʻrib chiqing va yordam emailiga yozing. Bu sahifani tizimga kirmasdan ochish mumkin.",
+    "serviceTitle": "Xizmatdan foydalanish",
+    "serviceBody": "Foydalanish, ekran xatosi, bildirishnoma yoki ochiq kontent savollarida muammo chiqqan ekranni yozing.",
+    "accountTitle": "Roʻyxatdan oʻtish va kirish",
+    "accountBody": "Roʻyxatdan oʻtish, kirish, parolni tiklash yoki hisobga kirish muammolarida hisob emaili va vaqtni yozing.",
+    "auditionTitle": "Tanlovga ariza",
+    "auditionBody": "Ariza, video yuborish yoki ariza holati uchun tanlov nomi va yuborilgan vaqtni yozing.",
+    "creditsTitle": "Kredit toʻldirish va toʻlov",
+    "creditsBody": "Kredit va toʻlov savollarida buyurtma raqami, toʻlov usuli va doʻkon kvitansiyasini yozing. Karta raqami kabi maxfiy toʻlov maʼlumotlarini yubormang.",
+    "refundTitle": "Pulni qaytarish",
+    "refundBody": "Pulni qaytarish doʻkon yoki toʻlov usuli qoidalari va amaldagi qonunga muvofiq amalga oshiriladi. Buyurtma raqami va toʻlov vaqtini yozing.",
+    "deletionTitle": "Hisobni oʻchirish",
+    "deletionBody": "Kirgandan keyin sozlamalardan hisobni oʻchirish yoki kira olmasangiz yordam emailiga soʻrov yuborish mumkin.",
+    "deletionLink": "Hisobni oʻchirish yoʻriqnomasi",
+    "legalTitle": "Qoidalar",
+    "privacyLink": "Maxfiylik siyosati",
+    "termsLink": "Foydalanish shartlari",
+    "emailLabel": "Yordam emaili"
   }
 }

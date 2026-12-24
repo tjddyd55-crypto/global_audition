@@ -1137,7 +1137,8 @@
     "TOSS_CHANNEL_DISABLED": "Toss is turned off for this product.",
     "PAYPAL_CHANNEL_DISABLED": "PayPal is turned off for this product.",
     "PACKAGE_INACTIVE": "This product is not on sale.",
-    "PAID_PURCHASE_ADULT_VERIFICATION_REQUIRED": "Paid credit purchases require a verified birth date and country on your profile."
+    "PAID_PURCHASE_ADULT_VERIFICATION_REQUIRED": "Paid credit purchases require a verified birth date and country on your profile.",
+    "TEST_CREDITS_NOT_SPENDABLE": "Credits from test purchases cannot be used for production services"
   },
   "application": {
     "detailLoadFailed": "Could not load the application.",
@@ -1406,7 +1407,15 @@
     "latestVideos": "Latest videos",
     "noVideos": "No videos",
     "videoMeta": "{views} views · {ago}",
-    "ago": {"justNow": "just now", "minutes": "{n} min ago", "hours": "{n} hr ago", "days": "{n} days ago", "weeks": "{n} wk ago", "months": "{n} mo ago", "years": "{n} yr ago"},
+    "ago": {
+      "justNow": "just now",
+      "minutes": "{n} min ago",
+      "hours": "{n} hr ago",
+      "days": "{n} days ago",
+      "weeks": "{n} wk ago",
+      "months": "{n} mo ago",
+      "years": "{n} yr ago"
+    },
     "viewsInternalHint": "Plays counted on GLOBAL AUDITION. This is not the YouTube view count.",
     "follow": "Follow",
     "following": "Following",
@@ -2319,7 +2328,8 @@
   "footer": {
     "privacy": "Privacy",
     "terms": "Terms",
-    "accountDeletion": "Account deletion"
+    "accountDeletion": "Account deletion",
+    "support": "Support"
   },
   "safety": {
     "report": "Report",
@@ -2374,5 +2384,26 @@
     "failed": "Couldn’t withdraw. Please try again shortly.",
     "withdrawnNote": "You withdrew this application.",
     "result": "You withdrew this application."
+  },
+  "support": {
+    "title": "Support",
+    "intro": "For help with GLOBAL AUDITION, review the topics below and email support. This page is available without signing in.",
+    "serviceTitle": "Service usage",
+    "serviceBody": "For product questions, screen errors, notifications, or public content, include the screen where the issue occurred.",
+    "accountTitle": "Sign-up and login",
+    "accountBody": "For sign-up, login, password reset, or account access issues, include the account email and the time of the problem.",
+    "auditionTitle": "Audition applications",
+    "auditionBody": "For applications, video submission, or application status, include the audition name and submission time.",
+    "creditsTitle": "Credit top-up and payments",
+    "creditsBody": "For credit purchases and payments, include the order number, payment method, and store receipt details. Do not send card numbers or other sensitive payment data.",
+    "refundTitle": "Refunds",
+    "refundBody": "Refunds follow the store or payment-method policy and applicable law. Include the order number and payment time.",
+    "deletionTitle": "Account deletion",
+    "deletionBody": "You can delete the account in settings after signing in, or email support if you cannot sign in.",
+    "deletionLink": "View account deletion guidance",
+    "legalTitle": "Policies",
+    "privacyLink": "Privacy policy",
+    "termsLink": "Terms of use",
+    "emailLabel": "Support email"
   }
 }

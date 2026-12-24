@@ -67,8 +67,9 @@ export default function PaymentHubPage() {
       <section className="space-y-2">
         <h2 className="font-semibold">IAP 정산 팩트 (최근)</h2>
         <p className="text-xs text-slate-600">
-          총 결제(USD minor)·지급/사용 CREDIT·스토어 수수료/세금·환불·순수익·본사 60%/국가 40% 분리. 수수료율은 고정
-          15/30%가 아니라 스토어 정산 입력(STORE_REPORT) 시 반영됩니다.
+          총 결제(USD minor)·지급/사용 CREDIT·스토어 수수료/세금·환불·순수익을 표시합니다. 본사/국가 몫은 해당 국가의
+          활성 계약 비율을 따르며, 계약이 없거나 비율이 비어 있으면 비워 둡니다. TEST 주문은 운영 확인용으로만 남기고
+          실제 매출 합계에는 넣지 않습니다. 수수료율은 고정 15/30%가 아니라 스토어 정산 입력(STORE_REPORT) 시 반영됩니다.
         </p>
         {facts.isLoading ? <p className="text-sm">불러오는 중…</p> : null}
         <div className="overflow-x-auto">
@@ -77,6 +78,7 @@ export default function PaymentHubPage() {
               <tr className="border-b text-left">
                 <th className="py-1 pr-2">주문</th>
                 <th className="py-1 pr-2">채널</th>
+                <th className="py-1 pr-2">환경</th>
                 <th className="py-1 pr-2">결제액</th>
                 <th className="py-1 pr-2">지급/사용 C</th>
                 <th className="py-1 pr-2">수수료/세금</th>
@@ -90,6 +92,7 @@ export default function PaymentHubPage() {
                 <tr key={row.id} className="border-b align-top">
                   <td className="py-1 pr-2 font-mono">{row.order_no ?? '—'}</td>
                   <td className="py-1 pr-2">{row.channel}</td>
+                  <td className="py-1 pr-2">{envLabel(row.environment)}</td>
                   <td className="py-1 pr-2">{money(row.charge_amount_minor, row.charge_currency ?? 'USD')}</td>
                   <td className="py-1 pr-2">
                     {count(row.credits_issued)} / {count(row.credits_used)}

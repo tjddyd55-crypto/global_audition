@@ -314,7 +314,8 @@ public class PaymentService {
             throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "REFUND_REJECTED");
         }
         String ref = order.getOrderNo() + "#refund#" + idempotencyKey.trim();
-        credits.refundLinkedCredits(order.getUserId(), refundCredits, ref, "env=" + order.getEnvironment());
+        credits.refundLinkedCredits(
+                order.getUserId(), refundCredits, ref, "env=" + order.getEnvironment(), order.getEnvironment());
         catalog.insertRefund(order.getId(), idempotencyKey.trim(), refundMinor, refundCredits);
         order.setRefundedMinor(order.getRefundedMinor() + refundMinor);
         order.setRefundedCredits(order.getRefundedCredits() + refundCredits);

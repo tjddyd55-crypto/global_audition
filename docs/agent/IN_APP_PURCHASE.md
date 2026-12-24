@@ -43,6 +43,8 @@ Spring `app.iap.*` → 환경 변수는 `APP_IAP_*` (kebab는 `_`).
 |-----------|-----------|------|-----|------|
 | `APP_IAP_TEST_ENABLED` | `app.iap.test.enabled` | TEST 환경 IAP 주문 허용 | 권장 true (TEST 검증기·Dev) | **false** 권장 |
 | `APP_IAP_LIVE_ENABLED` | `app.iap.live.enabled` | LIVE 스토어 IAP (기본 false) | false | 승인 후에만 true |
+| `APP_IAP_GOOGLE_TEST_CHECKOUT_ENABLED` | `app.iap.google.test-checkout.enabled` | 운영에서 Google 라이선스 테스터 결제만 허용 (기본 false). 실구매는 계속 LIVE 플래그가 필요 | false | 테스터 트랙에서만 별도 승인 |
+| `APP_IAP_GOOGLE_TEST_CHECKOUT_USER_IDS` | `app.iap.google.test-checkout.user-ids` | 테스트 결제를 열 앱 사용자 UUID 목록. 비어 있으면 플래그가 켜져도 결제 화면이 열리지 않음 | 비움 | 테스터 계정 UUID만 |
 | `APP_IAP_TEST_VERIFIER_ENABLED` | `app.iap.test-verifier-enabled` | HMAC TEST-IAP 검증기 | true (CI/Dev) | **false** (fail-closed) |
 | `APP_IAP_TEST_SIGNING_SECRET` | `app.iap.test-signing-secret` | TEST 토큰 HMAC 시크릿 | CI/Dev secret | 설정 금지 |
 | `APP_IAP_ANDROID_PACKAGE` | `app.iap.android-package-name` | Play 패키지 검증 (`com.globalaudition.app`) | 동일 | 동일 |
@@ -147,7 +149,7 @@ App Store Connect 측(서버 env 아님): **appAppleId**(앱 숫자 ID), Consuma
 
 ## 정산 스냅샷
 
-- `iap_settlement_facts`: charge/refund/fee/tax/net, 60/40 split, applicant/store/settlement country, EXPECTED|CONFIRMED
+- `iap_settlement_facts`: charge/refund/fee/tax/net, 국가 활성 계약 `revenue_share_bps` 기준 본사/국가 몫, applicant/store/settlement country, EXPECTED|CONFIRMED. 계약이 없거나 비율이 비어 있으면 몫을 비워 둔다. TEST 주문은 정산 몫을 기록하지 않는다. 구매 시점의 `contract_version_id`와 `country_share_bps`를 저장하고, 이후 환불은 그 비율로 잔여 순수익을 다시 나눈다.
 - `revenue_attributions` REFUND: cash link 존재 시 `IapAttributionBridge` 자동 기록
 
 ## 관리자
