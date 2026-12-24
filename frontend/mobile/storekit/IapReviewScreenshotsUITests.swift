@@ -345,10 +345,12 @@ final class IapReviewScreenshotsUITests: XCTestCase {
   }
 
   private func clearField(_ field: XCUIElement) {
-    focusField(field)
-    guard let current = field.value as? String, !current.isEmpty else { return }
-    if current == field.placeholderValue { return }
-    field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: current.count))
+    for _ in 0..<3 {
+      focusField(field)
+      guard let current = field.value as? String, !current.isEmpty else { return }
+      if current == field.placeholderValue { return }
+      field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: current.count + 2))
+    }
   }
 
   private func selectAllAndDelete(_ field: XCUIElement) {
@@ -378,10 +380,12 @@ final class IapReviewScreenshotsUITests: XCTestCase {
   }
 
   private func dismissKeyboard(in app: XCUIApplication) {
-    let title = app.staticTexts["Login"]
-    if title.exists {
-      title.tap()
+    let navigationBar = app.navigationBars["Login"]
+    if navigationBar.exists {
+      navigationBar.tap()
+      return
     }
+    app.swipeDown()
   }
 
   private func assertJavaScriptBundleLoaded(in app: XCUIApplication) {
