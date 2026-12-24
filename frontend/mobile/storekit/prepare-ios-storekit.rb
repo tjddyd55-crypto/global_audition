@@ -135,6 +135,20 @@ def add_storekit_reference(xml, action_tag)
   )
 end
 
+def add_archive_repair_phase(app)
+  phase_name = 'Repair ExpoIap OpenIAP archive'
+  return if app.shell_script_build_phases.any? { |phase| phase.name == phase_name }
+
+  phase = app.new_shell_script_build_phase(phase_name)
+  phase.shell_script = <<~SCRIPT
+    bash "${SRCROOT}/../storekit/repair-expoiap-archive.sh" \\
+      "${BUILT_PRODUCTS_DIR}/ExpoIap/libExpoIap.a"
+  SCRIPT
+  app.build_phases.delete(phase)
+  frameworks_index = app.build_phases.index(app.frameworks_build_phase) || app.build_phases.length
+  app.build_phases.insert(frameworks_index, phase)
+end
+
 def wire_scheme(project, project_path, app, test_target)
   scheme_path = ensure_shared_scheme(project_path, app.name)
   scheme = Xcodeproj::XCScheme.new(scheme_path)
@@ -167,6 +181,7 @@ storekit_path = copy_storekit_into_ios
 test_dir = copy_ui_test_sources
 attach_storekit_file(project, storekit_path)
 test_target = add_ui_test_target(project, app, test_dir)
+add_archive_repair_phase(app)
 project.save
 scheme_path = wire_scheme(project, project_path, app, test_target)
 

@@ -12,7 +12,7 @@ RESULT_BUNDLE="$WORK_DIR/IapReviewScreenshots.xcresult"
 EXPORT_DIR="$WORK_DIR/xcresult-attachments"
 OUTPUT_DIR="$WORK_DIR/screenshots"
 DEVICE_NAME="iPhone 16 Pro Max"
-PREFERRED_RUNTIME_PREFIX="iOS 18.5"
+PREFERRED_RUNTIME_PREFIXES=("iOS 26.2" "iOS 26.1" "iOS 26.0" "iOS 18.6" "iOS 18.5")
 
 require_secret() {
   local name="$1"
@@ -24,34 +24,39 @@ require_secret() {
 }
 
 select_xcode() {
-  if [[ -d /Applications/Xcode_16.4.app ]]; then
-    sudo xcode-select -s /Applications/Xcode_16.4.app/Contents/Developer
-  fi
+  # Xcode 16.4 + static SPM은 ExpoIap가 OpenIAP.o를 두 번 아카이브하는 사례가 있다.
+  # macos-15에 있는 Xcode 26.x를 우선 사용한다.
+  local candidate
+  for candidate in \
+    /Applications/Xcode_26.3.app \
+    /Applications/Xcode_26.2.app \
+    /Applications/Xcode_26.1.1.app \
+    /Applications/Xcode_26.0.1.app
+  do
+    if [[ -d "$candidate" ]]; then
+      sudo xcode-select -s "$candidate/Contents/Developer"
+      break
+    fi
+  done
   xcodebuild -version
 }
 
 pick_runtime_id() {
-  local preferred fallback
-  preferred="$(xcrun simctl list runtimes available | awk -v prefix="$PREFERRED_RUNTIME_PREFIX" '
-    index($0, prefix) && $0 ~ /com.apple.CoreSimulator.SimRuntime/ {
-      print $NF
-      exit
-    }
-  ')"
-  if [[ -n "$preferred" ]]; then
-    echo "$preferred"
-    return
-  fi
-  fallback="$(xcrun simctl list runtimes available | awk '
-    $0 ~ /^iOS 18/ && $0 ~ /com.apple.CoreSimulator.SimRuntime/ {
-      print $NF
-    }
-  ' | tail -n 1)"
-  if [[ -z "$fallback" ]]; then
-    echo "No iOS 18 simulator runtime is available on this runner." >&2
-    exit 1
-  fi
-  echo "$fallback"
+  local prefix runtime_id
+  for prefix in "${PREFERRED_RUNTIME_PREFIXES[@]}"; do
+    runtime_id="$(xcrun simctl list runtimes available | awk -v prefix="$prefix" '
+      index($0, prefix) && $0 ~ /com.apple.CoreSimulator.SimRuntime/ {
+        print $NF
+        exit
+      }
+    ')"
+    if [[ -n "$runtime_id" ]]; then
+      echo "$runtime_id"
+      return
+    fi
+  done
+  echo "No supported iOS simulator runtime is available on this runner." >&2
+  exit 1
 }
 
 boot_simulator() {
@@ -77,6 +82,7 @@ prepare_storekit_project() {
     cd "$IOS_DIR"
     pod install
   )
+  ruby "$STOREKIT_DIR/dedupe-expoiap-spm.rb"
 }
 
 scheme_name() {
