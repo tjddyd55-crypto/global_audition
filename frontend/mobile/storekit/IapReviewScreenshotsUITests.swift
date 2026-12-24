@@ -71,7 +71,8 @@ final class IapReviewScreenshotsUITests: XCTestCase {
       return
     }
     profileTab(in: app).tap()
-    if creditsEntry(in: app).waitForExistence(timeout: 6) {
+    waitForSettledProfile(in: app)
+    if creditsEntry(in: app).exists {
       return
     }
     openLogin(in: app)
@@ -109,6 +110,25 @@ final class IapReviewScreenshotsUITests: XCTestCase {
       RunLoop.current.run(until: Date().addingTimeInterval(0.5))
     }
     return profileTab(in: app).exists
+  }
+
+  private func waitForSettledProfile(in app: XCUIApplication) {
+    let deadline = Date().addingTimeInterval(45)
+    while Date() < deadline {
+      if creditsEntry(in: app).exists || loginEntry(in: app).exists {
+        return
+      }
+      RunLoop.current.run(until: Date().addingTimeInterval(0.5))
+    }
+    XCTFail("Profile did not finish loading the signed-in or guest actions")
+  }
+
+  private func loginEntry(in app: XCUIApplication) -> XCUIElement {
+    firstExisting([
+      app.descendants(matching: .any)["profile-login"],
+      app.buttons["Login"],
+      app.buttons["로그인"],
+    ])
   }
 
   private func creditsEntry(in app: XCUIApplication) -> XCUIElement {
@@ -173,7 +193,7 @@ final class IapReviewScreenshotsUITests: XCTestCase {
     credits.tap()
     let store = app.descendants(matching: .any)["credits-store"]
     XCTAssertTrue(
-      store.waitForExistence(timeout: 25) || app.staticTexts["Credits"].waitForExistence(timeout: 5),
+      store.waitForExistence(timeout: 45) || app.staticTexts["Credits"].waitForExistence(timeout: 5),
       "Credits store did not open"
     )
   }

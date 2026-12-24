@@ -52,7 +52,11 @@ export default function ProfileScreen() {
     setGender((query.data.gender ?? '').toUpperCase())
   }, [query.data])
 
-  if (ready && !isAuthenticated) {
+  if (!ready) {
+    return <Screen topInset={false} loading />
+  }
+
+  if (!isAuthenticated) {
     return (
       <Screen topInset={false}>
         <View style={styles.guestActions}>

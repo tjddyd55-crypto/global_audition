@@ -51,27 +51,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<AuthMe | null>(null)
 
   const hydrate = useCallback(async () => {
-    const stored = await readSession()
-    if (!stored) {
-      setSession(null)
-      setReady(true)
-      return
-    }
     try {
-      const me = await authApi.me()
-      setSession(me)
-    } catch (error) {
-      if (error instanceof ApiError && error.status === 401) {
-        await clearSession()
+      const stored = await readSession()
+      if (!stored) {
         setSession(null)
-      } else {
-        setSession({
-          userId: stored.userId,
-          email: stored.email ?? '',
-          role: (stored.role || 'APPLICANT') as UserRole,
-          nickname: stored.nickname ?? null,
-        })
+        return
       }
+      try {
+        const me = await authApi.me()
+        setSession(me)
+      } catch (error) {
+        if (error instanceof ApiError && error.status === 401) {
+          await clearSession()
+          setSession(null)
+        } else {
+          setSession({
+            userId: stored.userId,
+            email: stored.email ?? '',
+            role: (stored.role || 'APPLICANT') as UserRole,
+            nickname: stored.nickname ?? null,
+          })
+        }
+      }
+    } catch {
+      // 세션 저장소를 읽지 못하면 로그아웃 상태로 두고, 화면이 준비 완료를 기다리게 한다.
+      setSession(null)
     } finally {
       setReady(true)
     }
