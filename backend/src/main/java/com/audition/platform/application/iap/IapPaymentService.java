@@ -53,6 +53,7 @@ public class IapPaymentService {
     private final IapGoogleServerConsumeService googleServerConsume;
     private final IapPaymentService self;
     private final CreditProductPolicy productPolicy;
+    private final IapGoogleTestCheckoutAllowlist googleTestCheckoutAllowlist;
 
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     private com.audition.platform.application.consent.MinorPaymentGuard minorPaymentGuard;
@@ -73,7 +74,8 @@ public class IapPaymentService {
             IapRefundService refundService,
             IapGoogleServerConsumeService googleServerConsume,
             @Lazy IapPaymentService self,
-            CreditProductPolicy productPolicy) {
+            CreditProductPolicy productPolicy,
+            IapGoogleTestCheckoutAllowlist googleTestCheckoutAllowlist) {
         this.productRepository = productRepository;
         this.receiptRepository = receiptRepository;
         this.orderRepository = orderRepository;
@@ -90,10 +92,22 @@ public class IapPaymentService {
         this.googleServerConsume = googleServerConsume;
         this.self = self;
         this.productPolicy = productPolicy;
+        this.googleTestCheckoutAllowlist = googleTestCheckoutAllowlist;
     }
 
     @Transactional(readOnly = true)
     public Map<String, Object> publicRuntime() {
+        return runtimeBody(googlePlayPublicCheckoutReady());
+    }
+
+    @Transactional(readOnly = true)
+    public Map<String, Object> runtimeForUser(UUID userId) {
+        boolean testerCheckout = googlePlayTestCheckoutReady()
+                && googleTestCheckoutAllowlist.allows(userId);
+        return runtimeBody(googlePlayPublicCheckoutReady() || testerCheckout);
+    }
+
+    private Map<String, Object> runtimeBody(boolean googlePlayCheckoutAllowed) {
         Map<String, Object> body = new LinkedHashMap<>();
         boolean appleSandboxCheckout = appleSandboxCheckoutReady();
         // Shipped clients enable checkout on testCheckoutAllowed || liveCheckoutAllowed. Apple sandbox checkout
@@ -101,8 +115,9 @@ public class IapPaymentService {
         body.put("testCheckoutAllowed", iapEnvironmentGuard.testCheckoutAllowed() || appleSandboxCheckout);
         body.put("liveCheckoutAllowed", iapEnvironmentGuard.liveCheckoutAllowed());
         body.put("appleSandboxCheckoutAllowed", appleSandboxCheckout);
-        // Per-channel checkout availability so clients do not read another channel's sandbox state.
-        body.put("googlePlayCheckoutAllowed", googlePlayCheckoutReady());
+        // Public callers never receive tester checkout. Signed-in allowlisted users do.
+        body.put("googlePlayCheckoutAllowed", googlePlayCheckoutAllowed);
+        body.put("googlePlayTestCheckoutAllowed", googlePlayTestCheckoutReady());
         body.put("appleCheckoutAllowed", appleCheckoutReady());
         body.put("googleConfigured", googleVerifier.configured());
         body.put("appleConfigured", appleVerifier.configured());
@@ -122,10 +137,17 @@ public class IapPaymentService {
         return provider != null && provider.enabled();
     }
 
-    private boolean googlePlayCheckoutReady() {
+    private boolean googlePlayPublicCheckoutReady() {
         return providerEnabled(IapChannel.GOOGLE_PLAY)
                 && googleVerifier.configured()
-                && (iapEnvironmentGuard.liveCheckoutAllowed() || iapEnvironmentGuard.testCheckoutAllowed());
+                && GooglePlayCheckoutAccess.publicCheckoutAllowed(iapEnvironmentGuard);
+    }
+
+    private boolean googlePlayTestCheckoutReady() {
+        return providerEnabled(IapChannel.GOOGLE_PLAY)
+                && googleVerifier.configured()
+                && !iapEnvironmentGuard.liveCheckoutAllowed()
+                && (iapEnvironmentGuard.testCheckoutAllowed() || iapEnvironmentGuard.googleTestCheckoutAllowed());
     }
 
     private boolean appleCheckoutReady() {
@@ -183,6 +205,7 @@ public class IapPaymentService {
             minorPaymentGuard.require(userId);
         }
         requireChannelEnabled(channel);
+        requireGoogleCheckoutUser(userId, channel);
         String environment = iapEnvironmentGuard.resolveOrderEnvironment(channel);
         if (environment == null) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "IAP_CHECKOUT_DISABLED");
@@ -453,6 +476,16 @@ public class IapPaymentService {
         boolean enabled = provider != null && provider.enabled();
         if (!iapEnvironmentGuard.channelEnabled(channel, enabled)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "IAP_CHANNEL_DISABLED");
+        }
+    }
+
+    private void requireGoogleCheckoutUser(UUID userId, IapChannel channel) {
+        if (channel != IapChannel.GOOGLE_PLAY) {
+            return;
+        }
+        if (!GooglePlayCheckoutAccess.userCheckoutAllowed(
+                iapEnvironmentGuard, googleTestCheckoutAllowlist, userId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "IAP_GOOGLE_TEST_CHECKOUT_RESTRICTED");
         }
     }
 

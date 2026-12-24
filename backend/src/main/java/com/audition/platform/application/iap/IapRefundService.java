@@ -78,7 +78,8 @@ public class IapRefundService {
         long revoked = 0;
         if (revocable > 0 && order.getStatus() == PaymentOrderStatus.PAID) {
             try {
-                credits.refundLinkedCredits(order.getUserId(), revocable, creditRef, command.eventType());
+                credits.refundLinkedCredits(
+                        order.getUserId(), revocable, creditRef, command.eventType(), order.getEnvironment());
                 revoked = revocable;
             } catch (ResponseStatusException ex) {
                 if (ex.getStatusCode() != HttpStatus.CONFLICT) {

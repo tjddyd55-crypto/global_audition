@@ -67,6 +67,14 @@ public class IapAdminDashboardService {
                 GROUP BY provider, environment
                 ORDER BY provider, environment
                 """));
+        body.put("liveRevenueByChannel", jdbc.queryForList("""
+                SELECT provider AS channel, COUNT(*) AS orders,
+                       COALESCE(SUM(amount), 0) AS usd_total
+                FROM payment_orders
+                WHERE provider IN ('GOOGLE_PLAY','APPLE_IAP') AND status = 'PAID' AND environment = 'LIVE'
+                GROUP BY provider
+                ORDER BY provider
+                """));
         body.put("recentErrors", catalog.recentErrors().stream()
                 .filter(e -> "GOOGLE_PLAY".equals(e.providerId()) || "APPLE_IAP".equals(e.providerId()))
                 .limit(30)
@@ -97,7 +105,7 @@ public class IapAdminDashboardService {
                 SELECT f.id, f.channel, f.phase, f.charge_currency, f.charge_amount_minor,
                        f.credits_issued, f.credits_used, f.store_fee_minor, f.tax_minor,
                        f.refund_minor, f.net_proceeds_minor, f.hq_share_minor, f.country_share_minor,
-                       f.fee_source, f.settlement_country, o.order_no, f.updated_at
+                       f.fee_source, f.settlement_country, o.order_no, o.environment, f.updated_at
                 FROM iap_settlement_facts f
                 JOIN payment_orders o ON o.id = f.payment_order_id
                 ORDER BY f.updated_at DESC

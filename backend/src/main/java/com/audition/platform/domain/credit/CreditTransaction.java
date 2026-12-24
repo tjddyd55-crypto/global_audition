@@ -55,6 +55,12 @@ public class CreditTransaction {
     @Column(name = "applied_credit_quantity")
     private Long appliedCreditQuantity;
 
+    @Column(name = "ledger_environment", length = 8)
+    private String ledgerEnvironment;
+
+    @Column(name = "test_credit_amount", nullable = false)
+    private long testCreditAmount = 0;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt = Instant.now();
 
@@ -152,6 +158,22 @@ public class CreditTransaction {
 
     public void setAppliedCreditQuantity(Long appliedCreditQuantity) {
         this.appliedCreditQuantity = appliedCreditQuantity;
+    }
+
+    public String getLedgerEnvironment() {
+        return ledgerEnvironment;
+    }
+
+    public void setLedgerEnvironment(String ledgerEnvironment) {
+        this.ledgerEnvironment = ledgerEnvironment;
+    }
+
+    public long getTestCreditAmount() {
+        return testCreditAmount;
+    }
+
+    public void setTestCreditAmount(long testCreditAmount) {
+        this.testCreditAmount = testCreditAmount;
     }
 
     public Instant getCreatedAt() {

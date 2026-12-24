@@ -31,6 +31,11 @@ public class IapPaymentController {
         return iapPaymentService.publicRuntime();
     }
 
+    @GetMapping("/runtime")
+    public Map<String, Object> signedInRuntime() {
+        return iapPaymentService.runtimeForUser(requireUser());
+    }
+
     @GetMapping("/catalog")
     public List<Map<String, Object>> catalog(@RequestParam String channel) {
         return iapPaymentService.catalog(IapChannel.parse(channel));

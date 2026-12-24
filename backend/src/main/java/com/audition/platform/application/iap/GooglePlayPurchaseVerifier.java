@@ -97,10 +97,13 @@ public class GooglePlayPurchaseVerifier implements StorePurchaseVerifier {
                 if (mappedUser == null) {
                     return StorePurchaseVerification.rejected("GOOGLE_ACCOUNT_MAPPING");
                 }
+                String ledgerEnvironment = ledgerEnvironmentFromPlay(json);
+                if (ledgerEnvironment == null) {
+                    return StorePurchaseVerification.rejected("GOOGLE_PURCHASE_TYPE_UNSUPPORTED");
+                }
                 String orderId = json.path("orderId").asText(token);
-                String env = command.environment() != null ? command.environment() : "TEST";
                 return new StorePurchaseVerification(
-                        true, orderId, token, mappedUser, productId, env, null, json);
+                        true, orderId, token, mappedUser, productId, ledgerEnvironment, null, json);
             }
         } catch (IOException ex) {
             log.warn("[iap] Google verify IO error", ex);
@@ -158,6 +161,21 @@ public class GooglePlayPurchaseVerifier implements StorePurchaseVerifier {
         boolean refundedOrCanceled() {
             return ok && purchaseState == 1;
         }
+    }
+
+    /**
+     * Play {@code purchaseType} is present only for non-standard flows. {@code 0} is a license-tester purchase
+     * and must be recorded as TEST so it never enters live settlement. A missing field is a real-money purchase.
+     */
+    static String ledgerEnvironmentFromPlay(JsonNode json) {
+        if (json == null || !json.has("purchaseType") || json.get("purchaseType").isNull()) {
+            return IapEnvironmentGuard.ENV_LIVE;
+        }
+        int purchaseType = json.path("purchaseType").asInt(-1);
+        if (purchaseType == 0) {
+            return IapEnvironmentGuard.ENV_TEST;
+        }
+        return null;
     }
 
     static String productPurchaseUrl(String packageName, String productId, String token) {

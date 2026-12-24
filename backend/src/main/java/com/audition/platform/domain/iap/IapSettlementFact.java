@@ -71,6 +71,15 @@ public class IapSettlementFact {
     @Column(name = "country_share_minor")
     private Long countryShareMinor;
 
+    @Column(name = "contract_version_id")
+    private UUID contractVersionId;
+
+    @Column(name = "country_share_bps")
+    private Integer countryShareBps;
+
+    @Column(name = "share_terms_captured", nullable = false)
+    private boolean shareTermsCaptured;
+
     @Column(nullable = false, length = 16)
     private String phase = "EXPECTED";
 
@@ -233,6 +242,30 @@ public class IapSettlementFact {
 
     public void setCountryShareMinor(Long countryShareMinor) {
         this.countryShareMinor = countryShareMinor;
+    }
+
+    public UUID getContractVersionId() {
+        return contractVersionId;
+    }
+
+    public void setContractVersionId(UUID contractVersionId) {
+        this.contractVersionId = contractVersionId;
+    }
+
+    public Integer getCountryShareBps() {
+        return countryShareBps;
+    }
+
+    public void setCountryShareBps(Integer countryShareBps) {
+        this.countryShareBps = countryShareBps;
+    }
+
+    public boolean isShareTermsCaptured() {
+        return shareTermsCaptured;
+    }
+
+    public void setShareTermsCaptured(boolean shareTermsCaptured) {
+        this.shareTermsCaptured = shareTermsCaptured;
     }
 
     public String getPhase() {

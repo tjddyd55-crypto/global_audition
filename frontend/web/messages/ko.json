@@ -1137,7 +1137,8 @@
     "TOSS_CHANNEL_DISABLED": "토스 결제가 꺼진 상품입니다.",
     "PAYPAL_CHANNEL_DISABLED": "PayPal 결제가 꺼진 상품입니다.",
     "PACKAGE_INACTIVE": "판매 중이 아닌 상품입니다.",
-    "PAID_PURCHASE_ADULT_VERIFICATION_REQUIRED": "유료 크레딧 구매를 위해 생년월일과 국가 정보가 필요합니다. 마이프로필에서 확인해 주세요."
+    "PAID_PURCHASE_ADULT_VERIFICATION_REQUIRED": "유료 크레딧 구매를 위해 생년월일과 국가 정보가 필요합니다. 마이프로필에서 확인해 주세요.",
+    "TEST_CREDITS_NOT_SPENDABLE": "테스트 결제로 지급된 크레딧은 운영 서비스에 사용할 수 없습니다"
   },
   "application": {
     "detailLoadFailed": "지원서를 불러오지 못했습니다.",
@@ -1406,7 +1407,15 @@
     "latestVideos": "최신 동영상",
     "noVideos": "영상이 없습니다",
     "videoMeta": "조회수 {views}회 · {ago}",
-    "ago": {"justNow": "방금 전", "minutes": "{n}분 전", "hours": "{n}시간 전", "days": "{n}일 전", "weeks": "{n}주 전", "months": "{n}개월 전", "years": "{n}년 전"},
+    "ago": {
+      "justNow": "방금 전",
+      "minutes": "{n}분 전",
+      "hours": "{n}시간 전",
+      "days": "{n}일 전",
+      "weeks": "{n}주 전",
+      "months": "{n}개월 전",
+      "years": "{n}년 전"
+    },
     "viewsInternalHint": "GLOBAL AUDITION 안에서 재생된 횟수입니다. YouTube 조회수와 다릅니다.",
     "follow": "팔로우",
     "following": "팔로잉",
@@ -2319,7 +2328,8 @@
   "footer": {
     "privacy": "개인정보처리방침",
     "terms": "이용약관",
-    "accountDeletion": "계정 삭제 안내"
+    "accountDeletion": "계정 삭제 안내",
+    "support": "고객지원"
   },
   "safety": {
     "report": "신고",
@@ -2374,5 +2384,26 @@
     "failed": "철회하지 못했어요. 잠시 후 다시 시도해 주세요.",
     "withdrawnNote": "철회한 지원이에요.",
     "result": "지원을 철회했어요."
+  },
+  "support": {
+    "title": "고객지원",
+    "intro": "GLOBAL AUDITION 이용 중 문의는 아래 항목을 확인한 뒤 고객지원 이메일로 보내 주세요. 로그인하지 않아도 이 페이지를 볼 수 있습니다.",
+    "serviceTitle": "서비스 이용 문의",
+    "serviceBody": "서비스 이용 방법, 화면 오류, 알림, 공개 콘텐츠 관련 문의는 발생 화면과 함께 보내 주세요.",
+    "accountTitle": "회원가입 및 로그인 문의",
+    "accountBody": "가입, 로그인, 비밀번호 재설정, 계정 접근 문제는 가입 이메일과 발생 시각을 알려 주세요.",
+    "auditionTitle": "오디션 지원 문의",
+    "auditionBody": "오디션 지원, 영상 제출, 지원 상태 문의는 오디션 이름과 지원 시각을 함께 보내 주세요.",
+    "creditsTitle": "크레딧 충전 및 결제 문의",
+    "creditsBody": "크레딧 충전과 결제 문의는 주문번호, 결제 수단, 스토어 영수증 정보를 함께 보내 주세요. 카드번호 등 민감 결제정보는 보내지 마세요.",
+    "refundTitle": "환불 문의",
+    "refundBody": "환불은 결제한 스토어 또는 결제 수단의 정책과 관련 법령을 따릅니다. 주문번호와 결제 일시를 알려 주세요.",
+    "deletionTitle": "계정 삭제 안내",
+    "deletionBody": "로그인한 뒤 설정에서 탈퇴하거나, 로그인이 어려우면 고객지원 이메일로 삭제를 요청할 수 있습니다.",
+    "deletionLink": "계정 삭제 안내 보기",
+    "legalTitle": "약관 및 개인정보",
+    "privacyLink": "개인정보처리방침",
+    "termsLink": "이용약관",
+    "emailLabel": "고객지원 이메일"
   }
 }

@@ -1137,7 +1137,8 @@
     "TOSS_CHANNEL_DISABLED": "此商品已關閉 Toss 付款。",
     "PAYPAL_CHANNEL_DISABLED": "此商品已關閉 PayPal 付款。",
     "PACKAGE_INACTIVE": "此商品未在售。",
-    "PAID_PURCHASE_ADULT_VERIFICATION_REQUIRED": "購買付費點數需要在個人資料中填寫出生日期和國家/地區。"
+    "PAID_PURCHASE_ADULT_VERIFICATION_REQUIRED": "購買付費點數需要在個人資料中填寫出生日期和國家/地區。",
+    "TEST_CREDITS_NOT_SPENDABLE": "測試購買發放的點數不能用於正式服務。"
   },
   "application": {
     "detailLoadFailed": "無法裝入應用程式 。",
@@ -1406,7 +1407,15 @@
     "latestVideos": "最新影片",
     "noVideos": "尚無影片",
     "videoMeta": "{views} 次觀看 · {ago}",
-    "ago": {"justNow": "剛剛", "minutes": "{n} 分鐘前", "hours": "{n} 小時前", "days": "{n} 天前", "weeks": "{n} 週前", "months": "{n} 個月前", "years": "{n} 年前"},
+    "ago": {
+      "justNow": "剛剛",
+      "minutes": "{n} 分鐘前",
+      "hours": "{n} 小時前",
+      "days": "{n} 天前",
+      "weeks": "{n} 週前",
+      "months": "{n} 個月前",
+      "years": "{n} 年前"
+    },
     "viewsInternalHint": "遊戲在Global Aviation上進行計算,這不是YouTube的收視數 。",
     "follow": "關注",
     "following": "已關注",
@@ -2319,7 +2328,8 @@
   "footer": {
     "privacy": "隱私權",
     "terms": "條款",
-    "accountDeletion": "帳號刪除"
+    "accountDeletion": "帳號刪除",
+    "support": "客戶支援"
   },
   "safety": {
     "report": "舉報",
@@ -2374,5 +2384,26 @@
     "failed": "撤回失敗，請稍後再試。",
     "withdrawnNote": "你已撤回此報名。",
     "result": "你已撤回此報名。"
+  },
+  "support": {
+    "title": "客戶支援",
+    "intro": "如需 GLOBAL AUDITION 協助，請先查看下列項目，再寄信至客戶支援。無需登入即可查看本頁。",
+    "serviceTitle": "服務使用詢問",
+    "serviceBody": "使用方式、畫面錯誤、通知或公開內容問題，請一併說明發生問題的畫面。",
+    "accountTitle": "註冊與登入詢問",
+    "accountBody": "註冊、登入、重設密碼或無法進入帳號時，請提供帳號電子郵件與發生時間。",
+    "auditionTitle": "試鏡申請詢問",
+    "auditionBody": "試鏡申請、影片提交或申請狀態問題，請提供試鏡名稱與提交時間。",
+    "creditsTitle": "點數儲值與付款詢問",
+    "creditsBody": "點數購買與付款問題，請提供訂單編號、付款方式與商店收據資訊。請勿傳送卡號等敏感付款資料。",
+    "refundTitle": "退款詢問",
+    "refundBody": "退款依商店或付款方式政策及適用法令辦理。請提供訂單編號與付款時間。",
+    "deletionTitle": "帳號刪除說明",
+    "deletionBody": "登入後可在設定中刪除帳號；若無法登入，可透過客戶支援電子郵件申請刪除。",
+    "deletionLink": "查看帳號刪除說明",
+    "legalTitle": "條款與隱私",
+    "privacyLink": "隱私權政策",
+    "termsLink": "使用條款",
+    "emailLabel": "客戶支援電子郵件"
   }
 }

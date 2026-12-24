@@ -1,5 +1,6 @@
 import { Platform } from 'react-native'
 import { apiRequest } from '../../api/http'
+import { getAccessToken } from '../../auth/secureSession'
 
 export type IapCatalogItem = {
   packageId: string
@@ -21,6 +22,7 @@ export type IapRuntime = {
   /** Present on servers that report per-channel checkout availability. */
   appleSandboxCheckoutAllowed?: boolean
   googlePlayCheckoutAllowed?: boolean
+  googlePlayTestCheckoutAllowed?: boolean
   appleCheckoutAllowed?: boolean
 }
 
@@ -40,7 +42,17 @@ export function iapChannel(): 'GOOGLE_PLAY' | 'APPLE_IAP' {
 }
 
 export const iapApi = {
-  runtime: () => apiRequest<IapRuntime>('/iap/public/runtime', { auth: false }),
+  runtime: async () => {
+    const token = await getAccessToken()
+    if (token) {
+      try {
+        return await apiRequest<IapRuntime>('/iap/runtime')
+      } catch (error) {
+        console.warn('[iap] signed-in runtime unavailable', error instanceof Error ? error.message : error)
+      }
+    }
+    return apiRequest<IapRuntime>('/iap/public/runtime', { auth: false })
+  },
   catalog: async (channel: string): Promise<IapCatalogItem[]> => {
     const rows = await apiRequest<IapCatalogItem[]>('/iap/catalog', { query: { channel } })
     return rows ?? []

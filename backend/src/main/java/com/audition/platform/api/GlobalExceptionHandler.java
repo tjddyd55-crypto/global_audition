@@ -3,7 +3,9 @@ package com.audition.platform.api;
 import com.audition.platform.api.dto.ApiFailResponse;
 import com.audition.platform.api.dto.ErrorResponse;
 import com.audition.platform.api.dto.InsufficientCreditsResponse;
+import com.audition.platform.api.dto.TestCreditsNotSpendableResponse;
 import com.audition.platform.application.credit.InsufficientCreditsException;
+import com.audition.platform.application.credit.TestCreditsNotSpendableException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -51,6 +53,17 @@ public class GlobalExceptionHandler {
                 ex.getMessage(),
                 ex.getRequiredCredits(),
                 ex.getCurrentCredits(),
+                ex.getShortfallCredits()));
+    }
+
+    @ExceptionHandler(TestCreditsNotSpendableException.class)
+    public ResponseEntity<TestCreditsNotSpendableResponse> handleTestCreditsNotSpendable(
+            TestCreditsNotSpendableException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new TestCreditsNotSpendableResponse(
+                ex.getMessage(),
+                ex.getRequiredCredits(),
+                ex.getSpendableCredits(),
+                ex.getTestCredits(),
                 ex.getShortfallCredits()));
     }
 

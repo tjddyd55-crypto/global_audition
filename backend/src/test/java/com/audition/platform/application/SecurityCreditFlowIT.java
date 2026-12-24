@@ -54,6 +54,11 @@ class SecurityCreditFlowIT {
     @Autowired
     private CreditService credits;
 
+    @org.junit.jupiter.api.BeforeEach
+    void allowSmallCreditPackages() {
+        jdbc.update("UPDATE platform_payment_settings SET min_credit_purchase = 1 WHERE id = 1");
+    }
+
     @Test
     void legacyChargeStaysClosedAndMockPaymentStillSettlesOnce() throws Exception {
         Integer versions = jdbc.queryForObject(

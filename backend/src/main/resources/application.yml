@@ -147,6 +147,23 @@ app:
       api-base: ${APP_PAYMENT_PAYPAL_API_BASE:}
       # PayPal webhook id for verify-webhook-signature (admin merchant_id or env override)
       webhook-id: ${PAYPAL_WEBHOOK_ID:}
+  iap:
+    test:
+      enabled: ${APP_IAP_TEST_ENABLED:true}
+    live:
+      enabled: ${APP_IAP_LIVE_ENABLED:false}
+    apple:
+      sandbox:
+        enabled: ${APP_IAP_APPLE_SANDBOX_ENABLED:true}
+    google:
+      test-checkout:
+        enabled: ${APP_IAP_GOOGLE_TEST_CHECKOUT_ENABLED:false}
+        # Comma-separated app user UUIDs. Empty keeps production tester checkout closed.
+        user-ids: ${APP_IAP_GOOGLE_TEST_CHECKOUT_USER_IDS:}
+    test-credit-spend:
+      # Comma-separated app user UUIDs allowed to spend TEST/MOCK credits in production.
+      # Empty keeps production service consumption closed for sandbox/license-tester grants.
+      user-ids: ${APP_IAP_TEST_CREDIT_SPEND_USER_IDS:}
 
 spring:
   application:

@@ -103,7 +103,7 @@ public class IapGoogleRtdnService {
             catalog.insertWebhook(
                     UUID.randomUUID(),
                     IapChannel.GOOGLE_PLAY.name(),
-                    "TEST",
+                    "UNKNOWN",
                     messageId,
                     null,
                     true,

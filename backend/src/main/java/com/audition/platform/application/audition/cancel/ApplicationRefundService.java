@@ -177,7 +177,12 @@ public class ApplicationRefundService {
             }
         }
         UUID creditTxId = credits.refundAuditionApplicationFee(
-                applicantId, applicationId, refundCredits, row.appliedFeeUsd(), initiatedBy);
+                applicantId,
+                applicationId,
+                refundCredits,
+                row.appliedFeeUsd(),
+                initiatedBy,
+                Math.max(0, -row.testCreditAmount()));
         recordSalesRefundIfNeeded(row.id(), applicationId, auditionId, row.appliedFeeUsd(), initiatedBy);
         lots.rebuild();
         return new RefundOutcome("CREDIT", creditTxId, null, paid, free, 0);
@@ -332,13 +337,15 @@ public class ApplicationRefundService {
 
     private Optional<UseRow> findCreditUse(UUID userId, UUID auditionId) {
         List<UseRow> rows = jdbc.query("""
-                SELECT id, COALESCE(applied_credit_quantity, ABS(amount)) AS credits, applied_fee_usd
+                SELECT id, COALESCE(applied_credit_quantity, ABS(amount)) AS credits, applied_fee_usd,
+                       COALESCE(test_credit_amount, 0) AS test_credit_amount
                 FROM credit_transactions
                 WHERE user_id = ? AND type = 'USE' AND reason = ? AND reference_id = ?
                 """, (rs, n) -> new UseRow(
                 rs.getObject("id", UUID.class),
                 rs.getLong("credits"),
-                (Long) rs.getObject("applied_fee_usd")),
+                (Long) rs.getObject("applied_fee_usd"),
+                rs.getLong("test_credit_amount")),
                 userId, CreditPolicyKey.AUDITION_APPLY, auditionId.toString());
         return rows.stream().findFirst();
     }
@@ -427,7 +434,7 @@ public class ApplicationRefundService {
     private record BucketSplit(long paid, long free, List<AllocRow> allocations) {}
 
     private record RefundRow(UUID id, String status) {}
-    private record UseRow(UUID id, long credits, Long appliedFeeUsd) {}
+    private record UseRow(UUID id, long credits, Long appliedFeeUsd, long testCreditAmount) {}
     private record AllocRow(String bucket, long credits, Long payableUsd, UUID paymentOrderId) {}
     private record RefundOutcome(
             String rail, UUID creditTxId, UUID pointEntryId, long paidCredits, long freeCredits, long points) {}

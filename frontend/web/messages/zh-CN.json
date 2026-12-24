@@ -1137,7 +1137,8 @@
     "TOSS_CHANNEL_DISABLED": "该商品已关闭 Toss 支付。",
     "PAYPAL_CHANNEL_DISABLED": "该商品已关闭 PayPal 支付。",
     "PACKAGE_INACTIVE": "该商品未在售。",
-    "PAID_PURCHASE_ADULT_VERIFICATION_REQUIRED": "购买付费积分需要在个人资料中填写出生日期和国家/地区。"
+    "PAID_PURCHASE_ADULT_VERIFICATION_REQUIRED": "购买付费积分需要在个人资料中填写出生日期和国家/地区。",
+    "TEST_CREDITS_NOT_SPENDABLE": "测试购买发放的点数不能用于正式服务。"
   },
   "application": {
     "detailLoadFailed": "无法装入应用程序 。",
@@ -1406,7 +1407,15 @@
     "latestVideos": "最新视频",
     "noVideos": "暂无视频",
     "videoMeta": "{views} 次观看 · {ago}",
-    "ago": {"justNow": "刚刚", "minutes": "{n} 分钟前", "hours": "{n} 小时前", "days": "{n} 天前", "weeks": "{n} 周前", "months": "{n} 个月前", "years": "{n} 年前"},
+    "ago": {
+      "justNow": "刚刚",
+      "minutes": "{n} 分钟前",
+      "hours": "{n} 小时前",
+      "days": "{n} 天前",
+      "weeks": "{n} 周前",
+      "months": "{n} 个月前",
+      "years": "{n} 年前"
+    },
     "viewsInternalHint": "游戏在Global Aviation上进行计算,这不是YouTube的收视数 。",
     "follow": "关注",
     "following": "已关注",
@@ -2319,7 +2328,8 @@
   "footer": {
     "privacy": "隐私政策",
     "terms": "条款",
-    "accountDeletion": "账号删除"
+    "accountDeletion": "账号删除",
+    "support": "客户支持"
   },
   "safety": {
     "report": "举报",
@@ -2374,5 +2384,26 @@
     "failed": "撤回失败，请稍后再试。",
     "withdrawnNote": "你已撤回此报名。",
     "result": "你已撤回此报名。"
+  },
+  "support": {
+    "title": "客户支持",
+    "intro": "如需 GLOBAL AUDITION 帮助，请先查看下列事项，再发送邮件至客户支持。无需登录即可查看本页。",
+    "serviceTitle": "服务使用咨询",
+    "serviceBody": "使用方法、页面错误、通知或公开内容问题，请一并说明出现问题的页面。",
+    "accountTitle": "注册与登录咨询",
+    "accountBody": "注册、登录、重置密码或无法访问账户时，请提供账户邮箱和发生时间。",
+    "auditionTitle": "试镜申请咨询",
+    "auditionBody": "试镜申请、视频提交或申请状态问题，请提供试镜名称和提交时间。",
+    "creditsTitle": "积分充值与支付咨询",
+    "creditsBody": "积分购买与支付问题，请提供订单号、支付方式和商店收据信息。请勿发送卡号等敏感支付信息。",
+    "refundTitle": "退款咨询",
+    "refundBody": "退款遵循商店或支付方式政策以及适用法律。请提供订单号和支付时间。",
+    "deletionTitle": "账号删除说明",
+    "deletionBody": "登录后可在设置中删除账号；如无法登录，可通过客户支持邮箱申请删除。",
+    "deletionLink": "查看账号删除说明",
+    "legalTitle": "条款与隐私",
+    "privacyLink": "隐私政策",
+    "termsLink": "使用条款",
+    "emailLabel": "客户支持邮箱"
   }
 }
