@@ -79,6 +79,7 @@ final class IapReviewScreenshotsUITests: XCTestCase {
       return
     }
     openLogin(in: app)
+    assertReviewerCredentialsAcceptedByApi()
     submitReviewerCredentials(in: app)
     if app.staticTexts["Invalid email or password"].waitForExistence(timeout: 3) {
       XCTFail("Reviewer login was rejected")
@@ -179,6 +180,7 @@ final class IapReviewScreenshotsUITests: XCTestCase {
     dismissKeyboard(in: app)
     // React Native controlled inputs need a beat after paste before submit reads state.
     RunLoop.current.run(until: Date().addingTimeInterval(Self.focusDelay))
+    XCTAssertTrue((loginEmailField(in: app).value as? String) == email, "Email field changed after the keyboard closed")
     firstExisting([
       app.descendants(matching: .any)["login-submit"],
       app.buttons["Login"],
@@ -470,6 +472,27 @@ final class IapReviewScreenshotsUITests: XCTestCase {
 
   private func firstExisting(_ elements: [XCUIElement]) -> XCUIElement {
     elements.first(where: \.exists) ?? elements[0]
+  }
+
+  private func assertReviewerCredentialsAcceptedByApi() {
+    let email = requiredSecret("GA_REVIEWER_EMAIL")
+    let password = requiredSecret("GA_REVIEWER_PASSWORD")
+    guard let url = URL(string: "https://frontend-production-8613a.up.railway.app/api/auth/login") else {
+      XCTFail("Login API URL was invalid")
+      return
+    }
+    var request = URLRequest(url: url)
+    request.httpMethod = "POST"
+    request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+    request.httpBody = try? JSONSerialization.data(withJSONObject: ["email": email, "password": password])
+    let finished = expectation(description: "reviewer login api")
+    var status = 0
+    URLSession.shared.dataTask(with: request) { _, response, _ in
+      status = (response as? HTTPURLResponse)?.statusCode ?? 0
+      finished.fulfill()
+    }.resume()
+    wait(for: [finished], timeout: 20)
+    XCTAssertTrue((200..<300).contains(status), "Reviewer credentials were rejected by the API")
   }
 
   private func requiredSecret(_ name: String) -> String {
