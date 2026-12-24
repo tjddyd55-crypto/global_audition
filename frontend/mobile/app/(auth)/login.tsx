@@ -32,10 +32,11 @@ export default function LoginScreen() {
             {t('auth.apiLoopbackWarn')} {API_BASE_URL}
           </Text>
         ) : null}
-        <TextField label={t('auth.email')} value={email} onChangeText={setEmail} keyboardType="email-address" />
-        <TextField label={t('auth.password')} value={password} onChangeText={setPassword} secureTextEntry />
+        <TextField testID="login-email" label={t('auth.email')} value={email} onChangeText={setEmail} keyboardType="email-address" />
+        <TextField testID="login-password" label={t('auth.password')} value={password} onChangeText={setPassword} secureTextEntry />
         {error ? <Text style={styles.error}>{error}</Text> : null}
         <Button
+          testID="login-submit"
           label={t('auth.loginButton')}
           loading={loading}
           onPress={async () => {

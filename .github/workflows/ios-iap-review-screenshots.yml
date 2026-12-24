@@ -62,3 +62,12 @@ jobs:
           path: ${{ steps.capture.outputs.screenshot_dir }}
           if-no-files-found: error
           retention-days: 14
+
+      - name: Upload failure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: apple-iap-review-diagnostics
+          path: ${{ runner.temp }}/ga-iap-screenshots/diagnostics
+          if-no-files-found: warn
+          retention-days: 7

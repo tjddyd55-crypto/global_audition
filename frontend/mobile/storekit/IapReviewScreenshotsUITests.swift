@@ -5,6 +5,7 @@ import XCTest
 /// 가격은 StoreKit Testing(.storekit)이 내려준 값만 사용한다.
 final class IapReviewScreenshotsUITests: XCTestCase {
   private var storeKitSession: SKTestSession?
+  private var app: XCUIApplication?
   private let products: [ReviewProduct] = [
     ReviewProduct(sku: "credits_005", displayPrice: "$5.89"),
     ReviewProduct(sku: "credits_010", displayPrice: "$11.90"),
@@ -23,30 +24,39 @@ final class IapReviewScreenshotsUITests: XCTestCase {
     storeKitSession = session
   }
 
+  override func tearDown() {
+    if let testRun, !testRun.hasSucceeded {
+      saveFailureDiagnostics()
+    }
+    super.tearDown()
+  }
+
   func testCaptureConsumableCheckoutScreenshots() throws {
-    let app = XCUIApplication()
-    app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
-    app.launch()
-    XCTAssertTrue(app.wait(for: .runningForeground, timeout: 30), "App did not become active")
-    dismissOptionalPrompts(in: app)
-    signInFromProfileIfNeeded(in: app)
-    openCreditsStore(in: app)
-    waitForStorePrices(in: app)
+    let launched = XCUIApplication()
+    launched.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    launched.launch()
+    app = launched
+    XCTAssertTrue(launched.wait(for: .runningForeground, timeout: 30), "App did not become active")
+    dismissOptionalPrompts(in: launched)
+    signInFromProfileIfNeeded(in: launched)
+    openCreditsStore(in: launched)
+    waitForStorePrices(in: launched)
 
     for product in products {
-      captureCheckout(for: product, in: app)
+      captureCheckout(for: product, in: launched)
     }
   }
 
   private func captureCheckout(for product: ReviewProduct, in app: XCUIApplication) {
     openCheckout(for: product, in: app)
+    let checkout = app.descendants(matching: .any)["credits-checkout"]
+    XCTAssertTrue(checkout.waitForExistence(timeout: 20), "Checkout screen was not shown for \(product.sku)")
     XCTAssertTrue(
-      app.staticTexts[product.displayPrice].waitForExistence(timeout: 20)
-        || app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", product.displayPrice)).firstMatch.exists,
+      elementContaining(product.displayPrice, in: app).waitForExistence(timeout: 20),
       "StoreKit price \(product.displayPrice) was not visible for \(product.sku)"
     )
     XCTAssertTrue(
-      app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", product.sku)).firstMatch.waitForExistence(timeout: 10),
+      elementContaining(product.sku, in: app).waitForExistence(timeout: 10),
       "Store product id \(product.sku) was not visible on checkout"
     )
     attachScreenshot(named: "\(product.sku).png")
@@ -56,36 +66,37 @@ final class IapReviewScreenshotsUITests: XCTestCase {
 
   private func signInFromProfileIfNeeded(in app: XCUIApplication) {
     guard waitForProfileTab(in: app, timeout: 60) else {
-      attachScreenshot(named: "launch-diagnostics.png")
-      XCTFail("Profile tab was not shown. Visible buttons: \(visibleButtonLabels(in: app))")
+      XCTFail("Profile tab was not shown")
       return
     }
     profileTab(in: app).tap()
-    if app.buttons["Credits"].waitForExistence(timeout: 6) || app.buttons["크레딧"].waitForExistence(timeout: 2) {
+    if creditsEntry(in: app).waitForExistence(timeout: 6) {
       return
     }
     openLogin(in: app)
     submitReviewerCredentials(in: app)
     XCTAssertTrue(waitForProfileTab(in: app, timeout: 30), "Login did not return to the main tabs")
     profileTab(in: app).tap()
-    XCTAssertTrue(
-      app.buttons["Credits"].waitForExistence(timeout: 20) || app.buttons["크레딧"].exists,
-      "Login did not reach the signed-in profile"
-    )
+    XCTAssertTrue(creditsEntry(in: app).waitForExistence(timeout: 20), "Login did not reach the signed-in profile")
   }
 
   private func profileTab(in app: XCUIApplication) -> XCUIElement {
+    let byId = app.descendants(matching: .any)["tab-profile"]
+    if byId.exists {
+      return byId
+    }
     for label in ["Profile", "프로필"] {
-      let tabButton = app.tabBars.buttons[label]
+      let predicate = NSPredicate(format: "label BEGINSWITH %@ OR identifier == %@", label, "tab-profile")
+      let tabButton = app.tabBars.buttons.matching(predicate).firstMatch
       if tabButton.exists {
         return tabButton
       }
-      let button = app.buttons[label]
+      let button = app.buttons.matching(predicate).firstMatch
       if button.exists {
         return button
       }
     }
-    return app.buttons["Profile"]
+    return byId
   }
 
   private func waitForProfileTab(in app: XCUIApplication, timeout: TimeInterval) -> Bool {
@@ -99,59 +110,103 @@ final class IapReviewScreenshotsUITests: XCTestCase {
     return profileTab(in: app).exists
   }
 
-  private func visibleButtonLabels(in app: XCUIApplication) -> String {
-    app.buttons.allElementsBoundByIndex.prefix(24).map(\.label).filter { !$0.isEmpty }.joined(separator: " | ")
+  private func creditsEntry(in app: XCUIApplication) -> XCUIElement {
+    let byId = app.descendants(matching: .any)["profile-credits"]
+    if byId.exists {
+      return byId
+    }
+    if app.buttons["Credits"].exists {
+      return app.buttons["Credits"]
+    }
+    return app.buttons["크레딧"]
   }
 
   private func openLogin(in app: XCUIApplication) {
-    if app.textFields["Email"].waitForExistence(timeout: 3) {
+    if loginEmailField(in: app).waitForExistence(timeout: 3) {
       return
     }
-    let login = app.buttons["Login"].exists ? app.buttons["Login"] : app.buttons["로그인"]
+    let login = firstExisting([
+      app.descendants(matching: .any)["profile-login"],
+      app.buttons["Login"],
+      app.buttons["로그인"],
+      app.buttons["Sign in"],
+    ])
     XCTAssertTrue(login.waitForExistence(timeout: 10), "Login button was not shown")
     login.tap()
-    XCTAssertTrue(
-      app.textFields["Email"].waitForExistence(timeout: 15) || app.textFields["이메일"].waitForExistence(timeout: 2),
-      "Login form was not shown"
-    )
+    XCTAssertTrue(loginEmailField(in: app).waitForExistence(timeout: 15), "Login form was not shown")
   }
 
   private func submitReviewerCredentials(in app: XCUIApplication) {
-    let emailField = app.textFields["Email"].exists ? app.textFields["Email"] : app.textFields["이메일"]
-    let passwordField = app.secureTextFields["Password"].exists ? app.secureTextFields["Password"] : app.secureTextFields["비밀번호"]
-    fillField(emailField, value: requiredSecret("GA_REVIEWER_EMAIL"))
-    fillSecureField(passwordField, value: requiredSecret("GA_REVIEWER_PASSWORD"))
-    let login = app.buttons["Login"].exists ? app.buttons["Login"] : app.buttons["로그인"]
-    login.tap()
+    fillField(loginEmailField(in: app), value: requiredSecret("GA_REVIEWER_EMAIL"))
+    fillSecureField(loginPasswordField(in: app), value: requiredSecret("GA_REVIEWER_PASSWORD"))
+    firstExisting([
+      app.descendants(matching: .any)["login-submit"],
+      app.buttons["Login"],
+      app.buttons["로그인"],
+    ]).tap()
     dismissSavePasswordIfNeeded(in: app)
   }
 
+  private func loginEmailField(in app: XCUIApplication) -> XCUIElement {
+    firstExisting([
+      app.descendants(matching: .any)["login-email"],
+      app.textFields["Email"],
+      app.textFields["이메일"],
+    ])
+  }
+
+  private func loginPasswordField(in app: XCUIApplication) -> XCUIElement {
+    firstExisting([
+      app.descendants(matching: .any)["login-password"],
+      app.secureTextFields["Password"],
+      app.secureTextFields["비밀번호"],
+    ])
+  }
+
   private func openCreditsStore(in app: XCUIApplication) {
-    if !app.buttons["Credits"].exists && !app.buttons["크레딧"].exists {
+    if !creditsEntry(in: app).exists {
       profileTab(in: app).tap()
     }
-    let credits = app.buttons["Credits"].exists ? app.buttons["Credits"] : app.buttons["크레딧"]
+    let credits = creditsEntry(in: app)
     scrollUntilHittable(credits, in: app)
     credits.tap()
-    XCTAssertTrue(app.staticTexts["Credit packs"].waitForExistence(timeout: 25), "Credits store did not open")
+    let store = app.descendants(matching: .any)["credits-store"]
+    XCTAssertTrue(
+      store.waitForExistence(timeout: 25) || app.staticTexts["Credits"].waitForExistence(timeout: 5),
+      "Credits store did not open"
+    )
   }
 
   private func waitForStorePrices(in app: XCUIApplication) {
-    let blocked = app.staticTexts["This product cannot be bought because the store price could not be loaded."]
-    let firstPrice = app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", products[0].displayPrice)).firstMatch
-    XCTAssertTrue(firstPrice.waitForExistence(timeout: 40), "StoreKit prices did not load on the credits screen")
+    let blocked = elementContaining("store price could not be loaded", in: app)
+    let firstBuy = app.descendants(matching: .any)["credits-buy-\(products[0].sku)"]
+    let firstPrice = elementContaining(products[0].displayPrice, in: app)
+    XCTAssertTrue(
+      firstBuy.waitForExistence(timeout: 40) || firstPrice.waitForExistence(timeout: 5),
+      "StoreKit prices did not load on the credits screen"
+    )
     XCTAssertFalse(blocked.exists, "Credits screen showed the missing store price message")
   }
 
   private func openCheckout(for product: ReviewProduct, in app: XCUIApplication) {
-    let priceLabel = app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", product.displayPrice)).firstMatch
-    scrollUntilHittable(priceLabel, in: app)
-    tapBuyCredits(near: priceLabel, in: app)
-    XCTAssertTrue(app.staticTexts["Credit checkout"].waitForExistence(timeout: 20), "Checkout did not open for \(product.sku)")
+    let buy = app.descendants(matching: .any)["credits-buy-\(product.sku)"]
+    if buy.waitForExistence(timeout: 8) {
+      scrollUntilHittable(buy, in: app)
+      buy.tap()
+    } else {
+      let priceLabel = elementContaining(product.displayPrice, in: app)
+      scrollUntilHittable(priceLabel, in: app)
+      tapBuyCredits(near: priceLabel, in: app)
+    }
+    XCTAssertTrue(
+      app.descendants(matching: .any)["credits-checkout"].waitForExistence(timeout: 20)
+        || app.staticTexts["Credit checkout"].waitForExistence(timeout: 5),
+      "Checkout did not open for \(product.sku)"
+    )
   }
 
   private func tapBuyCredits(near priceLabel: XCUIElement, in app: XCUIApplication) {
-    let buttons = app.buttons.matching(NSPredicate(format: "label == %@", "Buy credits"))
+    let buttons = app.buttons.matching(NSPredicate(format: "label == %@ OR label == %@", "Buy credits", "충전하기"))
     var chosen: XCUIElement?
     var bestDelta = CGFloat.greatestFiniteMagnitude
     for index in 0..<buttons.count {
@@ -171,10 +226,18 @@ final class IapReviewScreenshotsUITests: XCTestCase {
   }
 
   private func tapBackToPacks(in app: XCUIApplication) {
-    let back = app.buttons["Back to packs"]
+    let back = firstExisting([
+      app.descendants(matching: .any)["credits-checkout-back"],
+      app.buttons["Back to packs"],
+      app.buttons["상품으로"],
+    ])
     XCTAssertTrue(back.waitForExistence(timeout: 10), "Back to packs was missing")
     back.tap()
-    XCTAssertTrue(app.staticTexts["Credit packs"].waitForExistence(timeout: 15), "Did not return to credit packs")
+    XCTAssertTrue(
+      app.descendants(matching: .any)["credits-store"].waitForExistence(timeout: 15)
+        || app.staticTexts["Credits"].waitForExistence(timeout: 5),
+      "Did not return to credit packs"
+    )
   }
 
   private func attachScreenshot(named name: String) {
@@ -182,6 +245,36 @@ final class IapReviewScreenshotsUITests: XCTestCase {
     attachment.name = name
     attachment.lifetime = .keepAlways
     add(attachment)
+  }
+
+  private func saveFailureDiagnostics() {
+    let launched = app ?? XCUIApplication()
+    let description = redacted(launched.debugDescription)
+    print("UI test failure hierarchy:\n\(description)")
+    let screenshot = XCUIScreen.main.screenshot()
+    let attachment = XCTAttachment(screenshot: screenshot)
+    attachment.name = "failure-diagnostics.png"
+    attachment.lifetime = .keepAlways
+    add(attachment)
+    writeDiagnostics(description: description, screenshot: screenshot.pngRepresentation)
+  }
+
+  private func writeDiagnostics(description: String, screenshot: Data) {
+    let directory = ProcessInfo.processInfo.environment["IAP_DIAGNOSTICS_DIR"] ?? NSTemporaryDirectory()
+    let folder = URL(fileURLWithPath: directory, isDirectory: true)
+    try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    try? description.data(using: .utf8)?.write(to: folder.appendingPathComponent("ui-hierarchy.txt"))
+    try? screenshot.write(to: folder.appendingPathComponent("failure-diagnostics.png"))
+  }
+
+  private func redacted(_ text: String) -> String {
+    var result = text
+    for key in ["GA_REVIEWER_EMAIL", "GA_REVIEWER_PASSWORD"] {
+      if let value = ProcessInfo.processInfo.environment[key], !value.isEmpty {
+        result = result.replacingOccurrences(of: value, with: "[redacted]")
+      }
+    }
+    return result
   }
 
   private func fillField(_ field: XCUIElement, value: String) {
@@ -197,14 +290,14 @@ final class IapReviewScreenshotsUITests: XCTestCase {
   }
 
   private func dismissOptionalPrompts(in app: XCUIApplication) {
-    let later = app.buttons["Later"]
+    let later = firstExisting([app.buttons["Later"], app.buttons["나중에"]])
     if later.waitForExistence(timeout: 4) {
       later.tap()
     }
   }
 
   private func dismissSavePasswordIfNeeded(in app: XCUIApplication) {
-    let notNow = app.buttons["Not Now"]
+    let notNow = firstExisting([app.buttons["Not Now"], app.buttons["나중에"]])
     if notNow.waitForExistence(timeout: 3) {
       notNow.tap()
     }
@@ -218,6 +311,14 @@ final class IapReviewScreenshotsUITests: XCTestCase {
       app.swipeUp()
     }
     XCTAssertTrue(element.waitForExistence(timeout: 5), "Could not scroll the target element into view")
+  }
+
+  private func elementContaining(_ text: String, in app: XCUIApplication) -> XCUIElement {
+    app.descendants(matching: .any).containing(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
+  }
+
+  private func firstExisting(_ elements: [XCUIElement]) -> XCUIElement {
+    elements.first(where: \.exists) ?? elements[0]
   }
 
   private func requiredSecret(_ name: String) -> String {

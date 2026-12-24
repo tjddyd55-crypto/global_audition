@@ -11,6 +11,7 @@ DERIVED_DATA="$WORK_DIR/DerivedData"
 RESULT_BUNDLE="$WORK_DIR/IapReviewScreenshots.xcresult"
 EXPORT_DIR="$WORK_DIR/xcresult-attachments"
 OUTPUT_DIR="$WORK_DIR/screenshots"
+DIAG_DIR="$WORK_DIR/diagnostics"
 DEVICE_NAME="iPhone 16 Pro Max"
 PREFERRED_RUNTIME_PREFIXES=("iOS 26.2" "iOS 26.1" "iOS 26.0" "iOS 18.6" "iOS 18.5")
 
@@ -97,12 +98,14 @@ run_ui_tests() {
   local udid="$1"
   local scheme
   scheme="$(scheme_name)"
-  rm -rf "$RESULT_BUNDLE"
+  rm -rf "$RESULT_BUNDLE" "$DIAG_DIR"
+  mkdir -p "$DIAG_DIR"
   # TEST_RUNNER_* 는 xcodebuild가 테스트 프로세스에만 넘긴다. 값을 로그에 쓰지 않는다.
   export TEST_RUNNER_GA_REVIEWER_EMAIL="${GA_REVIEWER_EMAIL}"
   export TEST_RUNNER_GA_REVIEWER_PASSWORD="${GA_REVIEWER_PASSWORD}"
+  export TEST_RUNNER_IAP_DIAGNOSTICS_DIR="$DIAG_DIR"
   export FORCE_BUNDLING=1
-  xcodebuild test \
+  if ! xcodebuild test \
     -workspace "$IOS_DIR/${scheme}.xcworkspace" \
     -scheme "$scheme" \
     -configuration Debug \
@@ -113,6 +116,41 @@ run_ui_tests() {
     ONLY_ACTIVE_ARCH=YES \
     CODE_SIGNING_ALLOWED=NO \
     CODE_SIGNING_REQUIRED=NO
+  then
+    collect_failure_diagnostics "$udid"
+    return 1
+  fi
+}
+
+collect_failure_diagnostics() {
+  local udid="$1"
+  mkdir -p "$DIAG_DIR"
+  xcrun simctl io "$udid" screenshot "$DIAG_DIR/simulator-failure.png" || true
+  {
+    echo "IAP review screenshot workflow failed."
+    echo "See ui-hierarchy.txt and the PNG files in this artifact."
+    echo "Secrets are redacted from text diagnostics."
+  } > "$DIAG_DIR/summary.txt"
+  redact_diagnostics
+  if [[ -n "${GITHUB_OUTPUT:-}" ]]; then
+    echo "diagnostics_dir=$DIAG_DIR" >> "$GITHUB_OUTPUT"
+  fi
+}
+
+redact_diagnostics() {
+  python3 - "$DIAG_DIR" <<'PY'
+import os, pathlib, sys
+root = pathlib.Path(sys.argv[1])
+secrets = [os.environ.get("GA_REVIEWER_EMAIL", ""), os.environ.get("GA_REVIEWER_PASSWORD", "")]
+for path in root.rglob("*"):
+    if not path.is_file() or path.suffix.lower() not in {".txt", ".json", ".log"}:
+        continue
+    text = path.read_text(encoding="utf-8", errors="replace")
+    for secret in secrets:
+        if secret:
+            text = text.replace(secret, "[redacted]")
+    path.write_text(text, encoding="utf-8")
+PY
 }
 
 export_and_verify() {
@@ -126,6 +164,7 @@ export_and_verify() {
   echo "IAP_SCREENSHOT_DIR=$OUTPUT_DIR"
   if [[ -n "${GITHUB_OUTPUT:-}" ]]; then
     echo "screenshot_dir=$OUTPUT_DIR" >> "$GITHUB_OUTPUT"
+    echo "diagnostics_dir=$DIAG_DIR" >> "$GITHUB_OUTPUT"
   fi
 }
 

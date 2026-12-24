@@ -13,6 +13,7 @@ type Props = {
   multiline?: boolean
   error?: string
   allowSwipeWhenBlurred?: boolean
+  testID?: string
 }
 
 export function TextField({
@@ -26,6 +27,7 @@ export function TextField({
   multiline,
   error,
   allowSwipeWhenBlurred,
+  testID,
 }: Props) {
   const input = useRef<TextInput>(null)
   const [focused, setFocused] = useState(false)
@@ -50,6 +52,7 @@ export function TextField({
           multiline={multiline}
           style={[styles.input, multiline && styles.multiline, error ? styles.invalid : null]}
           accessibilityLabel={label}
+          testID={testID}
         />
         {tapToEdit ? (
           <Pressable style={StyleSheet.absoluteFill} accessibilityRole="button" accessibilityLabel={label}
