@@ -22,6 +22,7 @@ jobs:
       EXPO_PUBLIC_WEB_URL: https://frontend-production-8613a.up.railway.app
       EXPO_PUBLIC_API_URL: https://frontend-production-8613a.up.railway.app/api
       EXPO_PUBLIC_ALLOWED_HOSTS: frontend-production-8613a.up.railway.app
+      EXPO_PUBLIC_IAP_REVIEW_DIAGNOSTICS: "1"
       CI: "1"
     steps:
       - uses: actions/checkout@v4

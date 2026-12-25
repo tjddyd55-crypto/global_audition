@@ -80,12 +80,13 @@ final class IapReviewScreenshotsUITests: XCTestCase {
     openLogin(in: app)
     assertReviewerCredentialsAcceptedByApi()
     submitReviewerCredentials(in: app)
-    if app.staticTexts["Invalid email or password"].waitForExistence(timeout: 3) {
+    if loginFailureVisible(in: app) {
       let email = requiredSecret("GA_REVIEWER_EMAIL")
+      let password = requiredSecret("GA_REVIEWER_PASSWORD")
       let emailStillMatches = (loginEmailField(in: app).value as? String) == email
-      XCTFail(emailStillMatches
-        ? "Reviewer login was rejected"
-        : "Reviewer login was rejected after the email field changed")
+      let passwordLengthMatches = passwordFieldMatchesLength(loginPasswordField(in: app), expected: password.count)
+      let diagnostic = loginFailureDiagnostic(in: app)
+      XCTFail("Reviewer login failed \(diagnostic) emailMatch=\(emailStillMatches) passwordLengthMatch=\(passwordLengthMatches)")
       return
     }
     XCTAssertTrue(waitForProfileTab(in: app, timeout: 30), "Login did not return to the main tabs")
@@ -222,6 +223,23 @@ final class IapReviewScreenshotsUITests: XCTestCase {
     return matched
   }
 
+  private func loginFailureVisible(in app: XCUIApplication) -> Bool {
+    let diagnostic = app.descendants(matching: .any)["login-failure-diagnostic"]
+    if diagnostic.waitForExistence(timeout: 8) {
+      return true
+    }
+    return app.staticTexts["Invalid email or password"].exists
+      || app.staticTexts["Could not reach the server"].exists
+      || app.staticTexts["The request failed."].exists
+      || app.staticTexts["The login response was invalid. Please try again."].exists
+  }
+
+  private func loginFailureDiagnostic(in app: XCUIApplication) -> String {
+    let diagnostic = app.descendants(matching: .any)["login-failure-diagnostic"]
+    guard diagnostic.exists else { return "kind=missing" }
+    return diagnostic.label
+  }
+
   private func loginEmailField(in app: XCUIApplication) -> XCUIElement {
     firstExisting([
       app.descendants(matching: .any)["login-email"],
@@ -326,7 +344,6 @@ final class IapReviewScreenshotsUITests: XCTestCase {
     let launched = app ?? XCUIApplication()
     clearCredentialFields(in: launched)
     let description = redacted(launched.debugDescription)
-    print("UI test failure hierarchy:\n\(description)")
     let screenshot = XCUIScreen.main.screenshot()
     let attachment = XCTAttachment(screenshot: screenshot)
     attachment.name = "failure-diagnostics.png"

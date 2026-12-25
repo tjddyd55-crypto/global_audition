@@ -113,9 +113,13 @@ run_ui_tests() {
   export TEST_RUNNER_GA_REVIEWER_EMAIL="${GA_REVIEWER_EMAIL}"
   export TEST_RUNNER_GA_REVIEWER_PASSWORD="${GA_REVIEWER_PASSWORD}"
   export TEST_RUNNER_IAP_DIAGNOSTICS_DIR="$DIAG_DIR"
+  export EXPO_PUBLIC_IAP_REVIEW_DIAGNOSTICS=1
+  local log_file="$WORK_DIR/xcodebuild-test.log"
   # Release는 시뮬레이터에서도 JS를 자동으로 넣고 DEV=false 프로덕션 번들을 만든다.
   # Debug + FORCE_BUNDLING은 DEV=true 번들이 되어 embedded 환경에서 DevTools 연결로 실패한다.
-  if ! xcodebuild test \
+  # XCUITest 키 입력은 공개 로그에 남기지 않는다. 원본 로그는 업로드하지 않는 임시 파일에만 둔다.
+  set +e
+  xcodebuild test \
     -workspace "$IOS_DIR/${scheme}.xcworkspace" \
     -scheme "$scheme" \
     -configuration Release \
@@ -125,11 +129,38 @@ run_ui_tests() {
     -jobs 2 \
     ONLY_ACTIVE_ARCH=YES \
     CODE_SIGNING_ALLOWED=NO \
-    CODE_SIGNING_REQUIRED=NO
-  then
+    CODE_SIGNING_REQUIRED=NO \
+    >"$log_file" 2>&1
+  local status=$?
+  set -e
+  print_safe_xcodebuild_summary "$log_file"
+  if ! verify_bundle_api_host; then
     collect_failure_diagnostics "$udid"
     return 1
   fi
+  if [[ "$status" -ne 0 ]]; then
+    collect_failure_diagnostics "$udid"
+    return 1
+  fi
+}
+
+print_safe_xcodebuild_summary() {
+  local log_file="$1"
+  python3 "$STOREKIT_DIR/redact_xcodebuild_log.py" "$log_file"
+}
+
+verify_bundle_api_host() {
+  local bundle
+  bundle="$(find "$DERIVED_DATA" -name main.jsbundle -print -quit)"
+  if [[ -z "$bundle" ]]; then
+    echo "Release JS bundle was not found."
+    return 1
+  fi
+  if ! grep -Fq "frontend-production-8613a.up.railway.app/api" "$bundle"; then
+    echo "Release bundle does not contain the production API base URL."
+    return 1
+  fi
+  echo "Release bundle contains the production API base URL."
 }
 
 collect_failure_diagnostics() {
@@ -159,7 +190,12 @@ for path in root.rglob("*"):
     for secret in secrets:
         if secret:
             text = text.replace(secret, "[redacted]")
-    path.write_text(text, encoding="utf-8")
+    kept = []
+    for line in text.splitlines():
+        if 'Tap "' in line or "Type '" in line:
+            continue
+        kept.append(line)
+    path.write_text("\n".join(kept) + "\n", encoding="utf-8")
 PY
 }
 
@@ -181,6 +217,7 @@ export_and_verify() {
 main() {
   require_secret GA_REVIEWER_EMAIL
   require_secret GA_REVIEWER_PASSWORD
+  export EXPO_PUBLIC_IAP_REVIEW_DIAGNOSTICS=1
   mkdir -p "$WORK_DIR"
   select_xcode
   local runtime_id udid

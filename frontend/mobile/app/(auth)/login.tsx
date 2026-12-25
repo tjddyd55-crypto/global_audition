@@ -4,8 +4,8 @@ import { useRef, useState } from 'react'
 import { Keyboard, KeyboardAvoidingView, StyleSheet, Text } from 'react-native'
 import { useAuth } from '../../src/auth/AuthProvider'
 import { AGENCY_APPLICATION_ROUTE, needsAgencyStatusScreen } from '../../src/features/agency/applicationStatus'
-import { ApiError } from '../../src/api/http'
 import { API_BASE_URL, isCurrentApiLoopback } from '../../src/config/env'
+import { describeLoginFailure, iapReviewDiagnosticsEnabled, loginFailureMessageKey } from '../../src/features/auth/loginFailureDiagnostic'
 import { Button } from '../../src/ui/Button'
 import { Screen } from '../../src/ui/Screen'
 import { TextField } from '../../src/ui/TextField'
@@ -23,6 +23,7 @@ export default function LoginScreen() {
   const emailRef = useRef('')
   const passwordRef = useRef('')
   const [error, setError] = useState<string | null>(null)
+  const [failureDiagnostic, setFailureDiagnostic] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
 
   const commitEmail = (value: string) => {
@@ -38,6 +39,7 @@ export default function LoginScreen() {
     Keyboard.dismiss()
     await waitForCommittedInput()
     setError(null)
+    setFailureDiagnostic(null)
     setLoading(true)
     try {
       const me = await login(emailRef.current.trim(), passwordRef.current)
@@ -46,7 +48,8 @@ export default function LoginScreen() {
       else if (needsAgencyStatusScreen(me)) router.replace(AGENCY_APPLICATION_ROUTE as never)
       else router.replace('/(tabs)')
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : t('auth.loginError'))
+      setError(t(loginFailureMessageKey(err)))
+      if (iapReviewDiagnosticsEnabled()) setFailureDiagnostic(describeLoginFailure(err, API_BASE_URL))
     } finally {
       setLoading(false)
     }
@@ -84,6 +87,11 @@ export default function LoginScreen() {
           textContentType="none"
         />
         {error ? <Text style={styles.error}>{error}</Text> : null}
+        {failureDiagnostic ? (
+          <Text testID="login-failure-diagnostic" style={styles.diagnostic}>
+            {failureDiagnostic}
+          </Text>
+        ) : null}
         <Button
           testID="login-submit"
           label={t('auth.loginButton')}
@@ -111,5 +119,6 @@ const styles = StyleSheet.create({
   box: { gap: 12 },
   title: { fontSize: 24, fontWeight: '800', color: colors.text, marginBottom: 8 },
   error: { color: colors.dangerText },
+  diagnostic: { color: colors.muted, fontSize: 12 },
   warn: { color: colors.warnText, backgroundColor: colors.warnBg, padding: 10, borderRadius: 8, lineHeight: 20 },
 })

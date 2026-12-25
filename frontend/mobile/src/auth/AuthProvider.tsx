@@ -104,6 +104,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = useCallback(
     async (email: string, password: string) => {
       const response = await authApi.login(email, password)
+      if (!response?.token || !response.userId || !response.role) {
+        throw new Error('invalid login response')
+      }
       return persist(response)
     },
     [persist],
