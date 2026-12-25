@@ -79,9 +79,11 @@ def configure_test_target(test_target, app)
     settings['SWIFT_VERSION'] = '5.0'
     settings['IPHONEOS_DEPLOYMENT_TARGET'] = DEPLOYMENT_TARGET
     settings['TARGETED_DEVICE_FAMILY'] = '1'
-    settings['CODE_SIGNING_ALLOWED'] = 'NO'
+    settings['CODE_SIGNING_ALLOWED'] = 'YES'
     settings['CODE_SIGNING_REQUIRED'] = 'NO'
-    settings['CODE_SIGN_IDENTITY'] = ''
+    settings['CODE_SIGN_IDENTITY'] = '-'
+    settings['CODE_SIGN_STYLE'] = 'Manual'
+    settings['DEVELOPMENT_TEAM'] = ''
     settings['TEST_TARGET_NAME'] = app.name
     settings['LD_RUNPATH_SEARCH_PATHS'] = '$(inherited) @executable_path/Frameworks @loader_path/Frameworks'
     settings['SDKROOT'] = 'iphoneos'

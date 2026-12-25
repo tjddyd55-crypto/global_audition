@@ -232,6 +232,7 @@ final class IapReviewScreenshotsUITests: XCTestCase {
       || app.staticTexts["Could not reach the server"].exists
       || app.staticTexts["The request failed."].exists
       || app.staticTexts["The login response was invalid. Please try again."].exists
+      || app.staticTexts["Could not save the session. Please try again."].exists
   }
 
   private func loginFailureDiagnostic(in app: XCUIApplication) -> String {

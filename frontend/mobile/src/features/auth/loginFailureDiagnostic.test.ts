@@ -11,6 +11,7 @@ describe('loginFailureMessageKey', () => {
     expect(loginFailureMessageKey(apiError(500, 'server'))).toBe('auth.requestFailed')
     expect(loginFailureMessageKey(new TypeError('Network request failed'))).toBe('auth.requestFailed')
     expect(loginFailureMessageKey(new Error('invalid login response'))).toBe('auth.loginInvalidResponse')
+    expect(loginFailureMessageKey(new Error("Calling the 'setValueWithKeyAsync' function has failed"))).toBe('auth.tokenSaveFailed')
   })
 })
 
@@ -29,7 +30,7 @@ describe('describeLoginFailure', () => {
       new TypeError('password=secret'),
       'https://frontend-production-8613a.up.railway.app/api',
     )
-    expect(detail).toBe('kind=other name=TypeError host=frontend-production-8613a.up.railway.app path=/auth/login')
+    expect(detail).toBe('kind=other name=TypeError reason=unclassified host=frontend-production-8613a.up.railway.app path=/auth/login')
     expect(detail).not.toContain('secret')
   })
 })

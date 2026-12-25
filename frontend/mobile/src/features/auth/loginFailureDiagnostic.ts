@@ -11,6 +11,7 @@ export function loginFailureMessageKey(error: unknown): string {
   if (isApiFailure(error) && error.status === 0) return 'auth.serverUnreachable'
   if (isApiFailure(error)) return 'auth.requestFailed'
   if (error instanceof Error && error.message === 'invalid login response') return 'auth.loginInvalidResponse'
+  if (isSecureStoreFailure(error)) return 'auth.tokenSaveFailed'
   return 'auth.requestFailed'
 }
 
@@ -21,7 +22,23 @@ export function describeLoginFailure(error: unknown, apiBaseUrl: string): string
     return `kind=api status=${error.status} host=${host} path=${LOGIN_PATH}`
   }
   const name = error instanceof Error && error.name ? error.name : 'unknown'
-  return `kind=other name=${safeToken(name)} host=${host} path=${LOGIN_PATH}`
+  return `kind=other name=${safeToken(name)} reason=${loginFailureReason(error)} host=${host} path=${LOGIN_PATH}`
+}
+
+function loginFailureReason(error: unknown): string {
+  if (error instanceof Error && error.message === 'invalid login response') return 'invalid_response'
+  if (isSecureStoreFailure(error)) return 'secure_store'
+  return 'unclassified'
+}
+
+function isSecureStoreFailure(error: unknown): boolean {
+  if (!(error instanceof Error)) return false
+  const message = error.message.toLowerCase()
+  return message.includes('securestore')
+    || message.includes('keychain')
+    || message.includes('entitlement')
+    || message.includes('-34018')
+    || message.includes('setvaluewithkeyasync')
 }
 
 export function apiHost(apiBaseUrl: string): string {

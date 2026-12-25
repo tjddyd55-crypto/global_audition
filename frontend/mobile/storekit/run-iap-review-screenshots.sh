@@ -128,8 +128,11 @@ run_ui_tests() {
     -resultBundlePath "$RESULT_BUNDLE" \
     -jobs 2 \
     ONLY_ACTIVE_ARCH=YES \
-    CODE_SIGNING_ALLOWED=NO \
+    CODE_SIGNING_ALLOWED=YES \
     CODE_SIGNING_REQUIRED=NO \
+    CODE_SIGN_IDENTITY=- \
+    CODE_SIGN_STYLE=Manual \
+    DEVELOPMENT_TEAM= \
     >"$log_file" 2>&1
   local status=$?
   set -e
