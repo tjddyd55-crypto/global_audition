@@ -33,12 +33,22 @@ def attachment_name(record: dict) -> str:
     return Path(raw).name
 
 
+def expected_screenshot_name(attachment: str) -> str | None:
+    """xcresult는 credits_005.png 대신 credits_005_0_<id>.png 로 내보낼 수 있다."""
+    stem = Path(attachment).stem
+    for expected in EXPECTED_NAMES:
+        sku = expected.removesuffix(".png")
+        if stem == sku or stem.startswith(f"{sku}_") or expected in attachment:
+            return expected
+    return None
+
+
 def collect_named_pngs(export_dir: Path) -> dict[str, Path]:
     found: dict[str, Path] = {}
     for test_record in load_manifest(export_dir):
         for attachment in test_record.get("attachments") or []:
             name = attachment_name(attachment)
-            matched = next((expected for expected in EXPECTED_NAMES if expected in name), None)
+            matched = expected_screenshot_name(name)
             if not matched:
                 continue
             source = export_dir / str(attachment.get("exportedFileName") or "")
