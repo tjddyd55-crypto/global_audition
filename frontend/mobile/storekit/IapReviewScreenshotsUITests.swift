@@ -389,41 +389,74 @@ final class IapReviewScreenshotsUITests: XCTestCase {
       if tapKeyboardKey(String(character).lowercased(), in: app) || tapKeyboardKey(String(character), in: app) {
         return
       }
-    } else if tapKeyboardKey(String(character), in: app) {
+    } else if tapSymbol(character, in: app) {
       return
-    } else {
-      showNumbersKeyboard(in: app)
-      if tapKeyboardKey(String(character), in: app) {
-        return
-      }
-      showSymbolsKeyboard(in: app)
-      if tapKeyboardKey(String(character), in: app) {
-        showLetterKeyboard(in: app)
-        return
-      }
     }
-    XCTFail("Software keyboard did not contain a required login character")
+    XCTFail("Software keyboard did not contain a required login character. Visible keys: \(visibleKeyboardLabels(in: app))")
+  }
+
+  /// `@`와 `.`는 이메일 자판의 글자 면에 있고, 숫자 면에 머문 채로는 찾을 수 없다.
+  private func tapSymbol(_ character: Character, in app: XCUIApplication) -> Bool {
+    let label = String(character)
+    if tapKeyboardKey(label, in: app) {
+      return true
+    }
+    showLetterKeyboard(in: app)
+    if tapKeyboardKey(label, in: app) {
+      return true
+    }
+    showNumbersKeyboard(in: app)
+    if tapKeyboardKey(label, in: app) {
+      return true
+    }
+    showSymbolsKeyboard(in: app)
+    return tapKeyboardKey(label, in: app)
   }
 
   private func showLetterKeyboard(in app: XCUIApplication) {
-    if app.keyboards.keys["q"].exists || app.keyboards.buttons["shift"].exists {
+    if app.keyboards.keys["q"].exists {
       return
     }
-    _ = tapKeyboardKey("letters", identifier: "more", in: app) || tapKeyboardKey("letters", in: app)
+    if tapKeyboardKey("ABC", in: app) || tapKeyboardKey("letters", in: app) {
+      settleKeyboardPlane()
+      return
+    }
+    _ = tapKeyboardKey("123", in: app) || tapKeyboardKey("numbers", in: app)
+    settleKeyboardPlane()
+    _ = tapKeyboardKey("ABC", in: app) || tapKeyboardKey("letters", in: app)
+    settleKeyboardPlane()
   }
 
   private func showNumbersKeyboard(in app: XCUIApplication) {
     if app.keyboards.keys["1"].exists {
       return
     }
-    _ = tapKeyboardKey("numbers", identifier: "more", in: app) || tapKeyboardKey("numbers", in: app)
+    if tapKeyboardKey("123", in: app) || tapKeyboardKey("numbers", in: app) {
+      settleKeyboardPlane()
+      return
+    }
+    showLetterKeyboard(in: app)
+    _ = tapKeyboardKey("123", in: app) || tapKeyboardKey("numbers", in: app)
+    settleKeyboardPlane()
   }
 
   private func showSymbolsKeyboard(in app: XCUIApplication) {
     showNumbersKeyboard(in: app)
-    _ = tapKeyboardKey("#+=", identifier: "more", in: app)
-      || tapKeyboardKey("symbols", in: app)
-      || tapKeyboardKey("#+=", in: app)
+    _ = tapKeyboardKey("#+=", in: app) || tapKeyboardKey("symbols", in: app)
+    settleKeyboardPlane()
+  }
+
+  private func settleKeyboardPlane() {
+    RunLoop.current.run(until: Date().addingTimeInterval(0.2))
+  }
+
+  private func visibleKeyboardLabels(in app: XCUIApplication) -> String {
+    let keyboard = app.keyboards.firstMatch
+    let labels = keyboard.keys.allElementsBoundByIndex.compactMap { key -> String? in
+      let label = key.label
+      return label.isEmpty || label.hasPrefix("Padding") ? nil : label
+    }
+    return labels.joined(separator: " ")
   }
 
   private func tapShift(in app: XCUIApplication) {
