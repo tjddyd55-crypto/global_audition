@@ -258,7 +258,7 @@ export default function CreditCheckoutScreen() {
   return (
     <RequireAuth>
       <Screen loading={packages.isLoading || runtime.isLoading}>
-        <Text style={styles.title}>{t('payments.checkout')}</Text>
+        <Text style={styles.title} testID="credits-checkout">{t('payments.checkout')}</Text>
         <Text style={styles.body}>{t('payments.iapNotice')}</Text>
         <IapCheckoutStatus notices={notices} onRetry={onRetry} />
         {pkg ? (
@@ -268,14 +268,14 @@ export default function CreditCheckoutScreen() {
               {formatCount(pkg.credits + pkg.bonusCredits, 'en')} {t('credits.creditUnit')}
             </Text>
             {storePrice ? (
-              <Text style={styles.meta}>
+              <Text style={styles.meta} testID="credits-checkout-price">
                 {t('credits.chargedAmount')}: {storePrice}
               </Text>
             ) : (
               <Text style={styles.meta}>{t('credits.storePriceBlocked')}</Text>
             )}
             {mapping?.storeProductId ? (
-              <Text style={styles.muted}>
+              <Text style={styles.muted} testID="credits-checkout-sku">
                 {t('payments.iapStoreProduct')}: {mapping.storeProductId}
               </Text>
             ) : null}
@@ -291,7 +291,7 @@ export default function CreditCheckoutScreen() {
           disabled={busy || recoveryOffer || !checkoutAllowed || !mapping || !iap.nativeAvailable || storePriceBlocked}
           onPress={() => void onPurchase()}
         />
-        <Button label={t('payments.backToPackages')} variant="secondary" onPress={() => router.back()} />
+        <Button testID="credits-checkout-back" label={t('payments.backToPackages')} variant="secondary" onPress={() => router.back()} />
         <Text style={styles.footer}>{t('credits.supportHint')}</Text>
         <Text style={styles.footer}>{Platform.OS} · {channel}</Text>
       </Screen>

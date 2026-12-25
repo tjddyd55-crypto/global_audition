@@ -52,11 +52,15 @@ export default function ProfileScreen() {
     setGender((query.data.gender ?? '').toUpperCase())
   }, [query.data])
 
-  if (ready && !isAuthenticated) {
+  if (!ready) {
+    return <Screen topInset={false} loading />
+  }
+
+  if (!isAuthenticated) {
     return (
       <Screen topInset={false}>
         <View style={styles.guestActions}>
-          <Button label={t('common.login')} onPress={() => router.push('/(auth)/login')} />
+          <Button testID="profile-login" label={t('common.login')} onPress={() => router.push('/(auth)/login')} />
           <Button label={t('common.register')} variant="secondary" onPress={() => router.push('/(auth)/register')} />
         </View>
       </Screen>
@@ -174,7 +178,7 @@ export default function ProfileScreen() {
         {session?.agencyApplicationState ? (
           <Button label={t('agencyApplication.profileEntry')} variant="secondary" onPress={() => router.push('/agency/application')} />
         ) : null}
-        <Button label={t('nav.credits')} variant="secondary" onPress={() => router.push('/credits')} />
+        <Button testID="profile-credits" label={t('nav.credits')} variant="secondary" onPress={() => router.push('/credits')} />
         <Button label={t('profile.notifications')} variant="secondary" onPress={() => router.push('/notifications')} />
         {!isAgencyRole(session?.role) ? (
           <Button label={t('studio.castingOffers')} variant="secondary" onPress={() => router.push('/casting')} />

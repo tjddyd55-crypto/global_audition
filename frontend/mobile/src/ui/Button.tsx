@@ -10,9 +10,10 @@ type Props = {
   loading?: boolean
   variant?: 'primary' | 'secondary' | 'danger'
   accessibilityLabel?: string
+  testID?: string
 }
 
-export function Button({ label, onPress, disabled, loading, variant = 'primary', accessibilityLabel, fillHeight = false }: Props) {
+export function Button({ label, onPress, disabled, loading, variant = 'primary', accessibilityLabel, fillHeight = false, testID }: Props) {
   const isDisabled = disabled || loading
   if (variant === 'primary') {
     return (
@@ -21,6 +22,7 @@ export function Button({ label, onPress, disabled, loading, variant = 'primary',
         disabled={isDisabled}
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel ?? label}
+        testID={testID}
         style={({ pressed }) => [styles.base, fillHeight && styles.fill, isDisabled && styles.disabled, pressed && styles.pressed]}
       >
         <LinearGradient colors={[colors.purple, colors.pink]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[styles.gradient, fillHeight && styles.fill]}>
@@ -36,6 +38,7 @@ export function Button({ label, onPress, disabled, loading, variant = 'primary',
       disabled={isDisabled}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
+      testID={testID}
       style={({ pressed }) => [
         styles.base,
         fillHeight && styles.fill,
