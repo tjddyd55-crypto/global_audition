@@ -1,7 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { safeNextPath } from '../../../web/src/shared/auth/safeNext'
 import { useRef, useState } from 'react'
-import { KeyboardAvoidingView, StyleSheet, Text } from 'react-native'
+import { Keyboard, KeyboardAvoidingView, StyleSheet, Text } from 'react-native'
 import { useAuth } from '../../src/auth/AuthProvider'
 import { AGENCY_APPLICATION_ROUTE, needsAgencyStatusScreen } from '../../src/features/agency/applicationStatus'
 import { ApiError } from '../../src/api/http'
@@ -32,6 +32,24 @@ export default function LoginScreen() {
   const commitPassword = (value: string) => {
     passwordRef.current = value
     setPassword(value)
+  }
+
+  const submitLogin = async () => {
+    Keyboard.dismiss()
+    await waitForCommittedInput()
+    setError(null)
+    setLoading(true)
+    try {
+      const me = await login(emailRef.current.trim(), passwordRef.current)
+      // 공유 링크 등에서 왔으면 같은 화면으로 돌아간다(자동 투표 없음).
+      if (nextPath) router.replace(nextPath as never)
+      else if (needsAgencyStatusScreen(me)) router.replace(AGENCY_APPLICATION_ROUTE as never)
+      else router.replace('/(tabs)')
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : t('auth.loginError'))
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
@@ -70,20 +88,8 @@ export default function LoginScreen() {
           testID="login-submit"
           label={t('auth.loginButton')}
           loading={loading}
-          onPress={async () => {
-            setError(null)
-            setLoading(true)
-            try {
-              const me = await login(emailRef.current.trim(), passwordRef.current)
-              // 공유 링크 등에서 왔으면 같은 화면으로 돌아간다(자동 투표 없음).
-              if (nextPath) router.replace(nextPath as never)
-              else if (needsAgencyStatusScreen(me)) router.replace(AGENCY_APPLICATION_ROUTE as never)
-              else router.replace('/(tabs)')
-            } catch (err) {
-              setError(err instanceof ApiError ? err.message : t('auth.loginError'))
-            } finally {
-              setLoading(false)
-            }
+          onPress={() => {
+            void submitLogin()
           }}
         />
         <Button label={t('auth.registerButton')} variant="secondary" onPress={() => router.push({ pathname: '/(auth)/register', params: nextPath ? { next: nextPath } : {} })} />
@@ -91,6 +97,14 @@ export default function LoginScreen() {
       </KeyboardAvoidingView>
     </Screen>
   )
+}
+
+const LOGIN_COMMIT_DELAY_MS = 120
+
+function waitForCommittedInput(): Promise<void> {
+  return new Promise((resolve) => {
+    setTimeout(resolve, LOGIN_COMMIT_DELAY_MS)
+  })
 }
 
 const styles = StyleSheet.create({

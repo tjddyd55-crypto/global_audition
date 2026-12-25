@@ -81,7 +81,11 @@ final class IapReviewScreenshotsUITests: XCTestCase {
     assertReviewerCredentialsAcceptedByApi()
     submitReviewerCredentials(in: app)
     if app.staticTexts["Invalid email or password"].waitForExistence(timeout: 3) {
-      XCTFail("Reviewer login was rejected")
+      let email = requiredSecret("GA_REVIEWER_EMAIL")
+      let emailStillMatches = (loginEmailField(in: app).value as? String) == email
+      XCTFail(emailStillMatches
+        ? "Reviewer login was rejected"
+        : "Reviewer login was rejected after the email field changed")
       return
     }
     XCTAssertTrue(waitForProfileTab(in: app, timeout: 30), "Login did not return to the main tabs")
@@ -195,6 +199,8 @@ final class IapReviewScreenshotsUITests: XCTestCase {
     fillField(loginEmailField(in: app), value: email, in: app)
     fillSecureField(loginPasswordField(in: app), value: password, in: app)
     dismissKeyboard(in: app)
+    settleInput()
+    // 포커스가 빠진 뒤 제어 입력값이 다시 그려질 시간을 준다.
     settleInput()
   }
 

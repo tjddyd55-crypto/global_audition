@@ -52,8 +52,8 @@ export function TextField({
           onBlur={allowSwipeWhenBlurred ? () => setFocused(false) : undefined}
           onEndEditing={onCommitText ? (event) => {
             const next = event.nativeEvent.text
-            // iOS 보안 칸은 포커스가 빠질 때 빈 문자열을 줄 수 있다. 이미 입력된 비밀번호를 지우지 않는다.
-            if (secureTextEntry && next.length === 0) return
+            // iOS 보안 칸은 포커스가 빠질 때 빈 문자열이나 가림 문자만 줄 수 있다.
+            if (secureTextEntry && isUnusableSecureCommit(next)) return
             onCommitText(next)
           } : undefined}
           importantForAccessibility={tapToEdit ? 'no' : 'auto'}
@@ -80,6 +80,11 @@ export function TextField({
       {error ? <Text style={styles.error}>{error}</Text> : null}
     </View>
   )
+}
+
+function isUnusableSecureCommit(value: string): boolean {
+  if (value.length === 0) return true
+  return [...value].every((character) => character === '•' || character === '●')
 }
 
 const styles = StyleSheet.create({
