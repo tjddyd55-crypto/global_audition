@@ -89,9 +89,42 @@ final class IapReviewScreenshotsUITests: XCTestCase {
       XCTFail("Reviewer login failed \(diagnostic) emailMatch=\(emailStillMatches) passwordLengthMatch=\(passwordLengthMatches)")
       return
     }
-    XCTAssertTrue(waitForProfileTab(in: app, timeout: 30), "Login did not return to the main tabs")
-    profileTab(in: app).tap()
-    XCTAssertTrue(creditsEntry(in: app).waitForExistence(timeout: 20), "Login did not reach the signed-in profile")
+    XCTAssertTrue(waitForLoginToClose(in: app), "Login screen did not close")
+    XCTAssertTrue(openSignedInProfile(in: app), signedInProfileFailure(in: app))
+  }
+
+  private func waitForLoginToClose(in app: XCUIApplication) -> Bool {
+    let deadline = Date().addingTimeInterval(30)
+    while Date() < deadline {
+      if !loginEmailField(in: app).exists && profileTab(in: app).exists {
+        return true
+      }
+      RunLoop.current.run(until: Date().addingTimeInterval(0.5))
+    }
+    return false
+  }
+
+  private func openSignedInProfile(in app: XCUIApplication) -> Bool {
+    for _ in 0..<3 {
+      profileTab(in: app).tap()
+      if creditsEntry(in: app).waitForExistence(timeout: 8) {
+        return true
+      }
+      if loginEntry(in: app).exists {
+        return false
+      }
+    }
+    return creditsEntry(in: app).exists
+  }
+
+  private func signedInProfileFailure(in app: XCUIApplication) -> String {
+    if loginEntry(in: app).exists {
+      return "Login finished but the profile stayed signed out"
+    }
+    if app.descendants(matching: .any)["tab-home"].exists && !creditsEntry(in: app).exists {
+      return "Login finished but the signed-in profile did not open"
+    }
+    return "Login did not reach the signed-in profile"
   }
 
   private func profileTab(in app: XCUIApplication) -> XCUIElement {
