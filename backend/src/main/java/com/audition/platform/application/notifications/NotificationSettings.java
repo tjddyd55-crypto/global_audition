@@ -31,7 +31,7 @@ public record NotificationSettings(boolean savedDeadline, boolean newMatch, bool
             case "NEW_MATCHING_AUDITION" -> Category.NEW_MATCH;
             case "APPLICATION_RESULT", "PASS_NOTICE", "FAIL_NOTICE", "FINAL_NOTICE", "ROUND_OPEN",
                     "SINGLE_STAGE_PASS", "SINGLE_STAGE_FAIL", "AUDITION_CANCEL_REFUND" -> Category.RESULTS;
-            default -> type.startsWith("CASTING_OFFER_") ? Category.OFFERS : Category.OTHER;
+            default -> type.startsWith("CASTING_") ? Category.OFFERS : Category.OTHER;
         };
     }
 }

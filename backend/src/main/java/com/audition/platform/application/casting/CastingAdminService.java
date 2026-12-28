@@ -1,6 +1,7 @@
 package com.audition.platform.application.casting;
 
 import com.audition.platform.application.audit.AdminAuditLogService;
+import com.audition.platform.application.casting.CastingOfferStore.Offer;
 import com.audition.platform.application.org.OrgAccess;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -26,12 +27,17 @@ public class CastingAdminService {
     private final JdbcTemplate jdbc;
     private final CastingSafetyStore safety;
     private final AdminAuditLogService audit;
+    private final CastingOfferStore offers;
+    private final CastingThreadService threads;
 
-    public CastingAdminService(OrgAccess access, JdbcTemplate jdbc, CastingSafetyStore safety, AdminAuditLogService audit) {
+    public CastingAdminService(OrgAccess access, JdbcTemplate jdbc, CastingSafetyStore safety, AdminAuditLogService audit,
+                               CastingOfferStore offers, CastingThreadService threads) {
         this.access = access;
         this.jdbc = jdbc;
         this.safety = safety;
         this.audit = audit;
+        this.offers = offers;
+        this.threads = threads;
     }
 
     public record CountRow(String key, long count) {
@@ -239,6 +245,16 @@ public class CastingAdminService {
                 FROM channel_videos WHERE owner_id = ? ORDER BY created_at DESC LIMIT 100
                 """, (rs, i) -> new ModerationVideo(rs.getString("id"), rs.getString("title"), rs.getString("video_url"),
                 rs.getString("visibility"), rs.getBoolean("hidden"), rs.getString("embed_status"), rs.getLong("view_count")), userId);
+    }
+
+    /** 본사 읽기 전용. 메시지 읽음 시각은 바꾸지 않고, 조회 사실만 감사 로그에 남긴다. */
+    public CastingThreadViews.Conversation auditThread(UUID offerId) {
+        OrgAccess.Actor admin = access.requireHq();
+        Offer offer = offers.find(offerId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "OFFER_NOT_FOUND"));
+        audit.log(admin.id(), "CASTING_THREAD_AUDITED", "CASTING_OFFER", offerId.toString(), null,
+                Map.of("access", "read-only"));
+        return threads.audit(offerId, offer);
     }
 
     private Map<String, String> reasonMap(String reason) {

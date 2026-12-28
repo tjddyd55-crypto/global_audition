@@ -64,15 +64,19 @@ public class IosPushDelivery {
     }
 
     private void enqueue() {
-        jdbc.update("""
+        jdbc.update(ENQUEUE_SQL);
+    }
+
+    static String enqueueSql() {
+        return ENQUEUE_SQL;
+    }
+
+    private static final String ENQUEUE_SQL = """
                 WITH events AS (
                     SELECT id, user_id, notification_type AS kind, link, created_at
                       FROM user_notifications
                      WHERE created_at > NOW() - INTERVAL '1 day'
-                       AND notification_type IN ('APPLICATION_RESULT','CASTING_OFFER_NEW','CASTING_OFFER_ACCEPTED',
-                                                 'CASTING_OFFER_DECLINED','CASTING_OFFER_WITHDRAWN','SAVED_AUDITION_DEADLINE',
-                                                 'NEW_MATCHING_AUDITION','AGENCY_APPLICATION_NEW','AGENCY_APPLICATION_APPROVED',
-                                                 'AGENCY_APPLICATION_REJECTED','AGENCY_APPLICATION_SUPPLEMENT','AGENCY_APPLICATION_SUSPENDED')
+                       AND notification_type IN (/*USER_KINDS*/)
                     UNION ALL
                     SELECT n.id, a.applicant_id, n.notification_type, '/applications/' || a.id, n.created_at
                       FROM audition_round_notifications n JOIN applications a ON a.id = n.application_id
@@ -94,8 +98,7 @@ public class IosPushDelivery {
                  ORDER BY e.created_at
                  LIMIT 200
                 ON CONFLICT DO NOTHING
-                """);
-    }
+                """.replace("/*USER_KINDS*/", PushEventKinds.userNotificationInClause());
 
     private List<Delivery> claim() {
         return jdbc.query("""
