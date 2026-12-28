@@ -130,7 +130,9 @@ public class ReferralService {
         if (!policy.enabled() || !policy.milestone().equals(milestone)) return;
         Attribution row = lockAttribution(invitedUserId);
         if (row == null || row.rewardedAt() != null) return;
-        if (alreadyRewarded(invitedUserId) || overCap(row.inviter(), policy.perUserCap())) return;
+        lockInviter(row.inviter());
+        if (legacyReferralCompleted(invitedUserId) || alreadyRewarded(invitedUserId)) return;
+        if (overCap(row.inviter(), policy.perUserCap())) return;
         String reference = grant(row.inviter(), invitedUserId, policy);
         jdbc.update("""
                 INSERT INTO referral_reward_audit(id, inviter_user_id, invited_user_id, ledger, amount, milestone, ledger_reference)
@@ -167,6 +169,22 @@ public class ReferralService {
                 SELECT inviter_user_id, rewarded_at FROM referral_attributions WHERE invited_user_id=? FOR UPDATE
                 """, (rs, n) -> new Attribution(rs.getObject(1, UUID.class), rs.getTimestamp(2) == null
                 ? null : rs.getTimestamp(2).toInstant()), invitedUserId).stream().findFirst().orElse(null);
+    }
+
+    /** 추천인 단위로 잠가 동시 자격 충족이 1인 상한을 넘기지 않게 한다. */
+    private void lockInviter(UUID inviter) {
+        jdbc.query("SELECT id FROM users WHERE id=? FOR UPDATE", (rs, n) -> rs.getObject(1, UUID.class), inviter);
+    }
+
+    /**
+     * 레거시 포인트 추천이 이미 지급됐으면 신규 원장(포인트·크레딧)도 지급하지 않는다.
+     * 행을 잠가 confirmReferral 과 같은 초대의 이중 지급을 막는다.
+     */
+    private boolean legacyReferralCompleted(UUID invitedUserId) {
+        return jdbc.query("""
+                SELECT completed_at FROM point_referrals WHERE invited_user_id=? FOR UPDATE
+                """, (rs, n) -> rs.getTimestamp(1) != null, invitedUserId)
+                .stream().findFirst().orElse(false);
     }
 
     private boolean alreadyRewarded(UUID invitedUserId) {

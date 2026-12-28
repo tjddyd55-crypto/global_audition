@@ -75,11 +75,24 @@ public class SafePublicHttpClient {
 
     private String readBody(ResponseBody body) throws IOException {
         if (body == null) return "";
-        byte[] bytes = body.bytes();
-        if (bytes.length > maxBytes) {
+        byte[] bytes = readLimited(body.byteStream(), maxBytes);
+        return new String(bytes, java.nio.charset.StandardCharsets.UTF_8);
+    }
+
+    /** 최대 maxBytes+1 바이트만 읽고, 초과하면 나머지를 버퍼에 담지 않고 거부한다. */
+    static byte[] readLimited(java.io.InputStream in, int maxBytes) throws IOException {
+        int limit = maxBytes + 1;
+        byte[] buffer = new byte[limit];
+        int total = 0;
+        while (total < limit) {
+            int read = in.read(buffer, total, limit - total);
+            if (read < 0) break;
+            total += read;
+        }
+        if (total > maxBytes) {
             throw new IOException("response_too_large");
         }
-        return new String(bytes, java.nio.charset.StandardCharsets.UTF_8);
+        return java.util.Arrays.copyOf(buffer, total);
     }
 
     private static URI nextRedirect(URI current, String location, Set<String> allowedHosts) throws IOException {

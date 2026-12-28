@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
-import { Share, StyleSheet, Text, View } from 'react-native'
+import { Clipboard, Share, StyleSheet, Text, View } from 'react-native'
+import { copyInviteLink } from '../src/features/invite/copyInviteLink'
 import { useTranslation } from 'react-i18next'
 import { apiRequest } from '../src/api/http'
 import { RequireAuth } from '../src/auth/RequireAuth'
@@ -42,7 +43,16 @@ export default function InviteScreen() {
           <View style={styles.stack}>
             <Text>{t('invite.yourCode')}: {query.data.code}</Text>
             <Text selectable>{link}</Text>
-            <Button label={copied ? t('invite.copied') : t('invite.copy')} onPress={() => setCopied(true)} />
+            <Button
+              label={copied ? t('invite.copied') : t('invite.copy')}
+              onPress={() => {
+                void copyInviteLink(link, (value) => Clipboard.setString(value))
+                  .then((ok) => {
+                    if (ok) setCopied(true)
+                  })
+                  .catch(() => setCopied(false))
+              }}
+            />
             <Button variant="secondary" label={t('invite.share')} onPress={() => void Share.share({ message: link, title: t('invite.title') })} />
             <Button variant="secondary" label={t('invite.refreshCode')} loading={issue.isPending} onPress={() => issue.mutate()} />
             <Text>{t('invite.invitedCount', { n: query.data.invitedCount })}</Text>
