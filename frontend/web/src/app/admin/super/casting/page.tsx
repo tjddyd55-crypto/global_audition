@@ -7,12 +7,13 @@ import { adminCastingApi, type AgencyControl, type CastingReport } from '@/share
 import { koCountry, koField, koReportReason, koStatus } from '@/components/casting/agencyKo'
 import { formatCount } from '@/shared/money/currency'
 
-type Tab = 'stats' | 'reports' | 'agencies' | 'moderation'
+type Tab = 'stats' | 'reports' | 'agencies' | 'moderation' | 'thread'
 const TABS: [Tab, string][] = [
   ['stats', '통계'],
   ['reports', '신고 처리'],
   ['agencies', '기획사 제안 권한'],
   ['moderation', '채널·영상 숨김'],
+  ['thread', '스레드 감사'],
 ]
 
 export default function SuperAdminCastingPage() {
@@ -40,6 +41,7 @@ export default function SuperAdminCastingPage() {
       {tab === 'reports' ? <Reports /> : null}
       {tab === 'agencies' ? <Agencies /> : null}
       {tab === 'moderation' ? <Moderation /> : null}
+      {tab === 'thread' ? <ThreadAudit /> : null}
     </div>
   )
 }
@@ -354,6 +356,68 @@ function Moderation() {
           </li>
         ))}
       </ul>
+    </div>
+  )
+}
+
+function ThreadAudit() {
+  const [offerId, setOfferId] = useState('')
+  const [submitted, setSubmitted] = useState('')
+  const audit = useQuery({
+    queryKey: ['admin', 'casting-thread', submitted],
+    queryFn: () => adminCastingApi.auditThread(submitted),
+    enabled: submitted.length > 0,
+  })
+  return (
+    <div className="flex flex-col gap-3 rounded-lg border bg-white p-4">
+      <p className="text-sm text-gray-600">캐스팅 제안 ID로 1:1 메시지와 면접 일정을 읽기만 합니다. 조회는 감사 로그에 남고, 읽음 시각은 바꾸지 않습니다.</p>
+      <form
+        className="flex flex-wrap gap-2"
+        onSubmit={(event) => {
+          event.preventDefault()
+          setSubmitted(offerId.trim())
+        }}
+      >
+        <input className="min-w-[16rem] flex-1 rounded border px-2 py-1 text-sm" value={offerId} onChange={(e) => setOfferId(e.target.value)} placeholder="제안 ID" aria-label="제안 ID" />
+        <button type="submit" className="rounded bg-[#3B82F6] px-3 py-1 text-sm text-white">
+          조회
+        </button>
+      </form>
+      {audit.isError ? <p className="text-sm text-red-600">스레드를 불러오지 못했습니다.</p> : null}
+      {audit.data ? (
+        <div className="flex flex-col gap-2 text-sm">
+          <p>
+            상태 {audit.data.offerStatus}
+            {audit.data.minorApplicant ? ' · 미성년 지원자' : ''}
+            {audit.data.guardianNoticeRequired ? ' · 보호자 안내 필요' : ''}
+          </p>
+          <ol className="flex flex-col gap-1">
+            {audit.data.messages.map((message) => (
+              <li key={message.id} className="rounded border p-2">
+                {message.senderRole} · {message.createdAt ?? ''}
+                {message.readAt ? ' · 읽음' : ' · 안 읽음'}
+                <p className="whitespace-pre-wrap">{message.body}</p>
+                {message.materialUrl ? <p className="text-xs text-gray-500">{message.materialUrl}</p> : null}
+              </li>
+            ))}
+          </ol>
+          {audit.data.interviews.map((schedule) => (
+            <div key={schedule.id} className="rounded border p-2">
+              {schedule.status} · {schedule.mode} · {schedule.displayTimezone}
+              {schedule.meetingUrl ? <p>{schedule.meetingUrl}</p> : null}
+              {schedule.venueAddress ? <p>{schedule.venueAddress}</p> : null}
+              <ul>
+                {schedule.slots.map((slot) => (
+                  <li key={slot.id}>
+                    {slot.startsAt} – {slot.endsAt}
+                    {schedule.confirmedSlotId === slot.id ? ' · 확정' : ''}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      ) : null}
     </div>
   )
 }

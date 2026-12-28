@@ -25,6 +25,11 @@ class NotificationSettingsTest {
         assertFalse(off.allows("NEW_MATCHING_AUDITION"));
         assertFalse(off.allows("APPLICATION_RESULT"));
         assertFalse(off.allows("CASTING_OFFER_DEADLINE"));
+        assertFalse(off.allows("CASTING_THREAD_MESSAGE"));
+        assertFalse(off.allows("CASTING_INTERVIEW_PROPOSED"));
+        assertFalse(off.allows("CASTING_INTERVIEW_CONFIRMED"));
+        assertFalse(off.allows("CASTING_INTERVIEW_RESCHEDULE_REQUESTED"));
+        assertFalse(off.allows("CASTING_INTERVIEW_CANCELLED"));
         assertTrue(off.allows("CHANNEL_NEW_VIDEO"));
     }
 

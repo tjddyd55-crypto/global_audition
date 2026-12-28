@@ -1,6 +1,7 @@
 import { apiClient } from './client'
 import { unwrapData } from './unwrap'
 import { parseOffer, type CastingOffer, type CastingParty, type OfferDraft, draftBody } from '../casting/model'
+import { parseConversation, type CastingConversation } from '../casting/thread'
 
 export type TalentCard = {
   userId: string
@@ -114,6 +115,40 @@ export const agencyCastingApi = {
     const { data } = await apiClient.post<unknown>(`/agency/casting-offers/${id}/withdraw`, { note: note ?? null })
     return parseOffer(unwrapData(data))
   },
+  thread: async (id: string): Promise<CastingConversation> => {
+    const { data } = await apiClient.get<unknown>(`/agency/casting-offers/${id}/thread`)
+    return parseConversation(unwrapData(data))
+  },
+  postMessage: async (id: string, body: string, materialUrl: string | null, materialLabel: string | null): Promise<CastingConversation> => {
+    const { data } = await apiClient.post<unknown>(`/agency/casting-offers/${id}/thread/messages`, { body, materialUrl, materialLabel })
+    return parseConversation(unwrapData(data))
+  },
+  markRead: async (id: string): Promise<CastingConversation> => {
+    const { data } = await apiClient.post<unknown>(`/agency/casting-offers/${id}/thread/read`, {})
+    return parseConversation(unwrapData(data))
+  },
+  proposeInterview: async (id: string, body: InterviewDraft): Promise<CastingConversation> => {
+    const { data } = await apiClient.post<unknown>(`/agency/casting-offers/${id}/interviews`, body)
+    return parseConversation(unwrapData(data))
+  },
+  replaceSlots: async (id: string, scheduleId: string, slots: InterviewSlotDraft[]): Promise<CastingConversation> => {
+    const { data } = await apiClient.post<unknown>(`/agency/casting-offers/${id}/interviews/${scheduleId}/slots`, { slots })
+    return parseConversation(unwrapData(data))
+  },
+  cancelInterview: async (id: string, scheduleId: string): Promise<CastingConversation> => {
+    const { data } = await apiClient.post<unknown>(`/agency/casting-offers/${id}/interviews/${scheduleId}/cancel`, {})
+    return parseConversation(unwrapData(data))
+  },
+}
+
+export type InterviewSlotDraft = { startsAt: string; endsAt: string }
+export type InterviewDraft = {
+  mode: 'ONLINE' | 'OFFLINE'
+  displayTimezone: string
+  meetingUrl: string | null
+  venueAddress: string | null
+  notes: string | null
+  slots: InterviewSlotDraft[]
 }
 
 export const myCastingApi = {
@@ -145,6 +180,26 @@ export const myCastingApi = {
   },
   unblock: async (agencyUserId: string): Promise<void> => {
     await apiClient.delete(`/me/casting-blocks/${agencyUserId}`)
+  },
+  thread: async (id: string): Promise<CastingConversation> => {
+    const { data } = await apiClient.get<unknown>(`/me/casting-offers/${id}/thread`)
+    return parseConversation(unwrapData(data))
+  },
+  postMessage: async (id: string, body: string, materialUrl: string | null, materialLabel: string | null): Promise<CastingConversation> => {
+    const { data } = await apiClient.post<unknown>(`/me/casting-offers/${id}/thread/messages`, { body, materialUrl, materialLabel })
+    return parseConversation(unwrapData(data))
+  },
+  markRead: async (id: string): Promise<CastingConversation> => {
+    const { data } = await apiClient.post<unknown>(`/me/casting-offers/${id}/thread/read`, {})
+    return parseConversation(unwrapData(data))
+  },
+  confirmInterview: async (id: string, scheduleId: string, slotId: string): Promise<CastingConversation> => {
+    const { data } = await apiClient.post<unknown>(`/me/casting-offers/${id}/interviews/${scheduleId}/confirm`, { slotId })
+    return parseConversation(unwrapData(data))
+  },
+  requestReschedule: async (id: string, scheduleId: string): Promise<CastingConversation> => {
+    const { data } = await apiClient.post<unknown>(`/me/casting-offers/${id}/interviews/${scheduleId}/reschedule`, {})
+    return parseConversation(unwrapData(data))
   },
 }
 
@@ -251,5 +306,9 @@ export const adminCastingApi = {
   },
   moderateVideo: async (videoId: string, hidden: boolean, reason: string): Promise<void> => {
     await apiClient.post(`/admin/casting/videos/${videoId}/moderation`, { hidden, reason })
+  },
+  auditThread: async (offerId: string): Promise<CastingConversation> => {
+    const { data } = await apiClient.get<unknown>(`/admin/casting/offers/${offerId}/thread`)
+    return parseConversation(unwrapData(data))
   },
 }

@@ -9,7 +9,8 @@ import { isOpenOffer } from '@/shared/casting/model'
 import { apiErrorCode } from '@/shared/channel/apiErrorCode'
 import { AgencyCastingGate } from '@/components/casting/AgencyGate'
 import { AgencyOfferView } from '@/components/casting/AgencyOfferView'
-import { koActor, koDeclineReason, koError, koStatus } from '@/components/casting/agencyKo'
+import { CastingConversationPanel } from '@/components/casting/CastingConversation'
+import { koActor, koCasting, koDeclineReason, koError, koStatus } from '@/components/casting/agencyKo'
 
 export default function AgencyCastingDetailPage() {
   const params = useParams<{ id: string }>()
@@ -32,6 +33,13 @@ export default function AgencyCastingDetailPage() {
       {o ? (
         <div className="flex flex-col gap-4 rounded-xl border border-neutral-200 bg-white p-4">
           <AgencyOfferView offer={o} />
+          <CastingConversationPanel
+            offerId={id}
+            side="agency"
+            locale="ko-KR"
+            t={koCasting}
+            errorText={koError}
+          />
           {o.talent?.userId ? (
             <Link href={`/channel/${o.talent.userId}`} className="text-sm text-violet-700 underline">
               지원자 채널 보기

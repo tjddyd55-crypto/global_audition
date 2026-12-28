@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { apiErrorCodeOf, castingApi } from '../../src/api/endpoints'
 import { DECLINE_REASONS, REPORT_REASONS, daysLeft, displayStatus, isOpenOffer } from '../../../web/src/shared/casting/model'
 import { useOfferTranslation } from '../../src/features/casting/useOfferTranslation'
+import { CastingConversation } from '../../src/features/casting/CastingConversation'
 import { Button } from '../../src/ui/Button'
 import { ConfirmDialog } from '../../src/ui/ConfirmDialog'
 import { Screen } from '../../src/ui/Screen'
@@ -97,6 +98,7 @@ export default function CastingDetailScreen() {
           {o.contactRequested ? <Text style={styles.info}>{o.contactShared ? t('casting.contactShared') : t('casting.contactRequested')}</Text> : null}
           {o.status === 'WITHDRAWN' ? <Text style={styles.meta}>{t('casting.withdrawnNotice')}</Text> : null}
           <Text style={styles.meta}>{t('casting.intro')}</Text>
+          <CastingConversation offerId={id} />
           {flash ? <Text style={styles.ok}>{flash}</Text> : null}
           {error ? <Text style={styles.err}>{error}</Text> : null}
 

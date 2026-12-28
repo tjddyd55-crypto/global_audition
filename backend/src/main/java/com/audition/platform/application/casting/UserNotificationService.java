@@ -27,6 +27,11 @@ public class UserNotificationService {
     public static final String CASTING_OFFER_READ = "CASTING_OFFER_READ";
     public static final String CASTING_OFFER_ACCEPTED = "CASTING_OFFER_ACCEPTED";
     public static final String CASTING_OFFER_DECLINED = "CASTING_OFFER_DECLINED";
+    public static final String CASTING_THREAD_MESSAGE = "CASTING_THREAD_MESSAGE";
+    public static final String CASTING_INTERVIEW_PROPOSED = "CASTING_INTERVIEW_PROPOSED";
+    public static final String CASTING_INTERVIEW_CONFIRMED = "CASTING_INTERVIEW_CONFIRMED";
+    public static final String CASTING_INTERVIEW_RESCHEDULE_REQUESTED = "CASTING_INTERVIEW_RESCHEDULE_REQUESTED";
+    public static final String CASTING_INTERVIEW_CANCELLED = "CASTING_INTERVIEW_CANCELLED";
     public static final String CHANNEL_NEW_VIDEO = "CHANNEL_NEW_VIDEO";
 
     private final JdbcTemplate jdbc;

@@ -1,6 +1,8 @@
 package com.audition.platform.api;
 
 import com.audition.platform.application.casting.CastingService;
+import com.audition.platform.application.casting.CastingThreadService;
+import com.audition.platform.application.casting.CastingThreadViews;
 import com.audition.platform.application.casting.CastingViews;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,9 +22,11 @@ import java.util.UUID;
 public class MeCastingController {
 
     private final CastingService casting;
+    private final CastingThreadService threads;
 
-    public MeCastingController(CastingService casting) {
+    public MeCastingController(CastingService casting, CastingThreadService threads) {
         this.casting = casting;
+        this.threads = threads;
     }
 
     @GetMapping("/casting-offers")
@@ -75,5 +79,37 @@ public class MeCastingController {
     public Map<String, Boolean> unblock(@PathVariable UUID agencyUserId) {
         casting.unblockAgency(agencyUserId);
         return Map.of("ok", true);
+    }
+
+    @GetMapping("/casting-offers/{id}/thread")
+    public CastingThreadViews.Conversation thread(@PathVariable UUID id) {
+        return threads.conversation(id, CastingThreadService.APPLICANT);
+    }
+
+    public record MessageBody(String body, String materialUrl, String materialLabel) {
+    }
+
+    @PostMapping("/casting-offers/{id}/thread/messages")
+    public CastingThreadViews.Conversation post(@PathVariable UUID id, @RequestBody MessageBody body) {
+        return threads.post(id, CastingThreadService.APPLICANT, body.body(), body.materialUrl(), body.materialLabel());
+    }
+
+    @PostMapping("/casting-offers/{id}/thread/read")
+    public CastingThreadViews.Conversation read(@PathVariable UUID id) {
+        return threads.markRead(id, CastingThreadService.APPLICANT);
+    }
+
+    public record ConfirmBody(UUID slotId) {
+    }
+
+    @PostMapping("/casting-offers/{id}/interviews/{scheduleId}/confirm")
+    public CastingThreadViews.Conversation confirm(@PathVariable UUID id, @PathVariable UUID scheduleId,
+                                                   @RequestBody ConfirmBody body) {
+        return threads.confirm(id, scheduleId, body.slotId());
+    }
+
+    @PostMapping("/casting-offers/{id}/interviews/{scheduleId}/reschedule")
+    public CastingThreadViews.Conversation reschedule(@PathVariable UUID id, @PathVariable UUID scheduleId) {
+        return threads.requestReschedule(id, scheduleId);
     }
 }
