@@ -3,14 +3,13 @@ import { Button, ScrollView, StyleSheet, Text, TextInput, View } from 'react-nat
 import { useRouter } from 'expo-router'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import * as Google from 'expo-auth-session/providers/google'
 import { accountDeletionApi } from '../src/api/endpoints'
 import { useAuth } from '../src/auth/AuthProvider'
 import { ApiError } from '../src/api/http'
 import { formatNum } from '../src/i18n/format'
+import { GoogleDeletionReauth } from '../src/features/auth/SocialLoginButtons'
 import {
   appleSignInAvailable,
-  googleClientIds,
   googleSignInConfigured,
   requestAppleIdentity,
 } from '../src/features/auth/socialAuth'
@@ -30,12 +29,6 @@ export default function AccountDeletionScreen() {
   const [socialIdToken, setSocialIdToken] = useState('')
   const [socialNonce, setSocialNonce] = useState<string | undefined>()
   const [appleReady, setAppleReady] = useState(false)
-  const ids = googleClientIds()
-  const [, googleResponse, promptGoogle] = Google.useIdTokenAuthRequest({
-    webClientId: ids.web || undefined,
-    iosClientId: ids.ios || undefined,
-    androidClientId: ids.android || undefined,
-  })
   const balance = Number((eligibility.data as { creditBalance?: number } | undefined)?.creditBalance ?? 0)
   const needsForfeit = Boolean((eligibility.data as { creditForfeitRequired?: boolean } | undefined)?.creditForfeitRequired)
   const passwordRequired = (eligibility.data as { passwordRequired?: boolean } | undefined)?.passwordRequired !== false
@@ -43,13 +36,6 @@ export default function AccountDeletionScreen() {
   useEffect(() => {
     void appleSignInAvailable().then(setAppleReady)
   }, [])
-
-  useEffect(() => {
-    if (googleResponse?.type === 'success' && googleResponse.params.id_token) {
-      setSocialProvider('GOOGLE')
-      setSocialIdToken(googleResponse.params.id_token)
-    }
-  }, [googleResponse])
 
   return (
     <ScrollView contentContainerStyle={styles.wrap}>
@@ -66,7 +52,12 @@ export default function AccountDeletionScreen() {
         <View style={styles.gap}>
           <Text style={styles.body}>{t('socialReauthHint')}</Text>
           {googleSignInConfigured() ? (
-            <Button title={t('socialReauthGoogle')} onPress={() => { void promptGoogle() }} />
+            <GoogleDeletionReauth
+              onToken={(idToken) => {
+                setSocialProvider('GOOGLE')
+                setSocialIdToken(idToken)
+              }}
+            />
           ) : null}
           {appleReady ? (
             <Button

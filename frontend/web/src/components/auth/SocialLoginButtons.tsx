@@ -7,6 +7,7 @@ import { authApi } from '@/shared/api/auth'
 import {
   appleClientId,
   googleClientId,
+  loadSocialProviderScripts,
   saveSocialSignupDraft,
   type SocialProvider,
 } from '@/shared/auth/socialLogin'
@@ -43,8 +44,7 @@ export default function SocialLoginButtons({ nextPath }: { nextPath?: string | n
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
-    if (googleId) loadScript('https://accounts.google.com/gsi/client', 'google-gsi')
-    if (appleId) loadScript('https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/en_US/appleid.auth.js', 'apple-id')
+    void loadSocialProviderScripts()
   }, [googleId, appleId])
 
   if (!googleId && !appleId) return null
@@ -105,15 +105,6 @@ export default function SocialLoginButtons({ nextPath }: { nextPath?: string | n
       {error ? <p className="text-center text-xs text-red-600">{error}</p> : null}
     </div>
   )
-}
-
-function loadScript(src: string, id: string) {
-  if (document.getElementById(id)) return
-  const script = document.createElement('script')
-  script.id = id
-  script.src = src
-  script.async = true
-  document.head.appendChild(script)
 }
 
 function promptGoogle(clientId: string, onToken: (token: string) => void) {

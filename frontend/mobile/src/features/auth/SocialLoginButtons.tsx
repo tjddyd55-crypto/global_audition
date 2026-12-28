@@ -18,35 +18,19 @@ import {
 
 WebBrowser.maybeCompleteAuthSession()
 
-export function SocialLoginButtons({
-  onAuthenticated,
-}: {
-  onAuthenticated: (session: { token: string; role: string; userId: string; email?: string; nickname?: string }) => Promise<void>
-}) {
+type SessionHandler = (session: { token: string; role: string; userId: string; email?: string; nickname?: string }) => Promise<void>
+
+export function SocialLoginButtons({ onAuthenticated }: { onAuthenticated: SessionHandler }) {
   const { t } = useTranslation()
   const router = useRouter()
-  const ids = googleClientIds()
   const googleReady = googleSignInConfigured()
   const [appleReady, setAppleReady] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
-  const [, googleResponse, promptGoogle] = Google.useIdTokenAuthRequest({
-    webClientId: ids.web || undefined,
-    iosClientId: ids.ios || undefined,
-    androidClientId: ids.android || undefined,
-  })
 
   useEffect(() => {
     void appleSignInAvailable().then(setAppleReady)
   }, [])
-
-  useEffect(() => {
-    if (googleResponse?.type !== 'success') return
-    const idToken = googleResponse.params.id_token
-    if (idToken) void finish('GOOGLE', idToken)
-    // finish closes over latest session handlers; token arrival is the trigger.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [googleResponse])
 
   const finish = async (provider: SocialProvider, idToken: string, extra?: { nonce?: string; fullName?: string | null }) => {
     setBusy(true)
@@ -80,16 +64,7 @@ export function SocialLoginButtons({
 
   return (
     <>
-      {googleReady ? (
-        <Button
-          label={t('auth.continueWithGoogle')}
-          variant="secondary"
-          loading={busy}
-          onPress={() => {
-            void promptGoogle()
-          }}
-        />
-      ) : null}
+      {googleReady ? <GoogleSignInButton busy={busy} onToken={(idToken) => finish('GOOGLE', idToken)} /> : null}
       {appleReady ? (
         <Button
           label={t('auth.continueWithApple')}
@@ -105,4 +80,49 @@ export function SocialLoginButtons({
       {error ? <Text style={{ color: colors.dangerText }}>{error}</Text> : null}
     </>
   )
+}
+
+function GoogleSignInButton({ busy, onToken }: { busy: boolean; onToken: (idToken: string) => Promise<void> }) {
+  const { t } = useTranslation()
+  const ids = googleClientIds()
+  const [, googleResponse, promptGoogle] = Google.useIdTokenAuthRequest({
+    webClientId: ids.web || undefined,
+    iosClientId: ids.ios || undefined,
+    androidClientId: ids.android || undefined,
+  })
+
+  useEffect(() => {
+    if (googleResponse?.type !== 'success') return
+    const idToken = googleResponse.params.id_token
+    if (idToken) void onToken(idToken)
+  }, [googleResponse, onToken])
+
+  return (
+    <Button
+      label={t('auth.continueWithGoogle')}
+      variant="secondary"
+      loading={busy}
+      onPress={() => {
+        void promptGoogle()
+      }}
+    />
+  )
+}
+
+export function GoogleDeletionReauth({ onToken }: { onToken: (idToken: string) => void }) {
+  const { t } = useTranslation('accountDeletion')
+  const ids = googleClientIds()
+  const [, googleResponse, promptGoogle] = Google.useIdTokenAuthRequest({
+    webClientId: ids.web || undefined,
+    iosClientId: ids.ios || undefined,
+    androidClientId: ids.android || undefined,
+  })
+
+  useEffect(() => {
+    if (googleResponse?.type === 'success' && googleResponse.params.id_token) {
+      onToken(googleResponse.params.id_token)
+    }
+  }, [googleResponse, onToken])
+
+  return <Button label={t('socialReauthGoogle')} variant="secondary" onPress={() => { void promptGoogle() }} />
 }

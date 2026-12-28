@@ -8,7 +8,7 @@ import { accountDeletionApi } from '@/shared/api/accountDeletion'
 import { useAuthStore } from '@/shared/auth/authStore'
 import { CARD_BASE, INPUT_BASE, TEXT_SUB, TITLE_PAGE } from '@/shared/ui/specClasses'
 import { formatCount } from '@/shared/money/currency'
-import { appleClientId, googleClientId } from '@/shared/auth/socialLogin'
+import { appleClientId, ensureSocialProviderSdk, googleClientId, loadSocialProviderScripts } from '@/shared/auth/socialLogin'
 
 const CONFIRM_PHRASE = 'DELETE'
 
@@ -27,6 +27,10 @@ export default function AccountDeletionPage() {
   const [socialIdToken, setSocialIdToken] = React.useState('')
   const [socialProvider, setSocialProvider] = React.useState<'GOOGLE' | 'APPLE' | ''>('')
   const passwordRequired = eligibility.data?.passwordRequired !== false
+
+  React.useEffect(() => {
+    if (eligibility.data?.passwordRequired === false) void loadSocialProviderScripts()
+  }, [eligibility.data?.passwordRequired])
 
   const remove = useMutation({
     mutationFn: () =>
@@ -78,7 +82,7 @@ export default function AccountDeletionPage() {
         <div className="space-y-2 text-sm">
           <p>{t('socialReauthHint')}</p>
           {googleClientId() ? (
-            <button type="button" className="rounded border px-3 py-2" onClick={() => promptGoogleReauth(setSocialProvider, setSocialIdToken)}>
+            <button type="button" className="rounded border px-3 py-2" onClick={() => void promptGoogleReauth(setSocialProvider, setSocialIdToken)}>
               {t('socialReauthGoogle')}
             </button>
           ) : null}
@@ -119,35 +123,30 @@ export default function AccountDeletionPage() {
   )
 }
 
-function promptGoogleReauth(
+async function promptGoogleReauth(
   setProvider: (value: 'GOOGLE' | 'APPLE' | '') => void,
   setToken: (value: string) => void,
 ) {
-  const clientId = googleClientId()
-  const start = () => {
-    const google = (window as unknown as { google?: { accounts: { id: { initialize: (c: unknown) => void; prompt: () => void } } } }).google
-    if (!google?.accounts.id) {
-      window.setTimeout(start, 150)
-      return
-    }
-    google.accounts.id.initialize({
-      client_id: clientId,
-      callback: (response: { credential?: string }) => {
-        if (response.credential) {
-          setProvider('GOOGLE')
-          setToken(response.credential)
-        }
-      },
-    })
-    google.accounts.id.prompt()
-  }
-  start()
+  await ensureSocialProviderSdk('GOOGLE')
+  const google = (window as unknown as { google?: { accounts: { id: { initialize: (c: unknown) => void; prompt: () => void } } } }).google
+  if (!google?.accounts.id) return
+  google.accounts.id.initialize({
+    client_id: googleClientId(),
+    callback: (response: { credential?: string }) => {
+      if (response.credential) {
+        setProvider('GOOGLE')
+        setToken(response.credential)
+      }
+    },
+  })
+  google.accounts.id.prompt()
 }
 
 async function promptAppleReauth(
   setProvider: (value: 'GOOGLE' | 'APPLE' | '') => void,
   setToken: (value: string) => void,
 ) {
+  await ensureSocialProviderSdk('APPLE')
   const AppleID = (window as unknown as { AppleID?: { auth: { init: (c: unknown) => void; signIn: () => Promise<{ authorization?: { id_token?: string } }> } } }).AppleID
   if (!AppleID?.auth) return
   AppleID.auth.init({ clientId: appleClientId(), scope: 'name email', redirectURI: window.location.origin, usePopup: true })

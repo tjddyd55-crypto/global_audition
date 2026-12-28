@@ -11,6 +11,7 @@ import {
   readSocialSignupDraft,
   socialSignup,
 } from '../../src/features/auth/socialAuth'
+import { socialSignupPhase } from '../../src/features/auth/socialSignupPhase'
 import {
   EMPTY_SIGNUP_CONSENTS,
   signupConsentBody,
@@ -30,7 +31,7 @@ export default function SocialSignupScreen() {
   const { t } = useTranslation()
   const router = useRouter()
   const { acceptSession } = useAuth()
-  const draft = readSocialSignupDraft()
+  const [draft] = useState(() => readSocialSignupDraft())
   const [role, setRole] = useState<'APPLICANT' | 'AGENCY'>('APPLICANT')
   const [countryCode, setCountryCode] = useState('')
   const [companyName, setCompanyName] = useState('')
@@ -42,20 +43,22 @@ export default function SocialSignupScreen() {
   const [loading, setLoading] = useState(false)
   const [issuedCode, setIssuedCode] = useState<string | null>(null)
 
-  if (!draft) {
+  const phase = socialSignupPhase(issuedCode, draft)
+
+  if (phase === 'recovery' && issuedCode) {
+    return (
+      <Screen>
+        <RecoveryCodeNotice recoveryCode={issuedCode} onAcknowledged={() => router.replace('/(tabs)')} />
+      </Screen>
+    )
+  }
+
+  if (phase === 'expired' || !draft) {
     return (
       <Screen>
         <Text style={styles.title}>{t('auth.socialSignupTitle')}</Text>
         <Text>{t('auth.socialSignupExpired')}</Text>
         <Button label={t('auth.loginTitle')} onPress={() => router.replace('/(auth)/login')} />
-      </Screen>
-    )
-  }
-
-  if (issuedCode) {
-    return (
-      <Screen>
-        <RecoveryCodeNotice recoveryCode={issuedCode} onAcknowledged={() => router.replace('/(tabs)')} />
       </Screen>
     )
   }

@@ -3,6 +3,12 @@ import * as Crypto from 'expo-crypto'
 import { Platform } from 'react-native'
 import { apiRequest } from '../../api/http'
 import type { AuthResponse } from '../../api/types'
+import {
+  googleSignInConfigured as platformGoogleSignInConfigured,
+  readGoogleClientIds,
+} from './googleClientIds'
+
+export { googleClientIdForPlatform, readGoogleClientIds } from './googleClientIds'
 
 export type SocialProvider = 'GOOGLE' | 'APPLE'
 
@@ -40,18 +46,11 @@ export function clearSocialSignupDraft() {
 }
 
 export function googleClientIds() {
-  return {
-    web: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID?.trim() ?? '',
-    ios: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID?.trim() ?? '',
-    android: process.env.EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID?.trim() ?? '',
-  }
+  return readGoogleClientIds()
 }
 
 export function googleSignInConfigured(): boolean {
-  const ids = googleClientIds()
-  if (Platform.OS === 'ios') return Boolean(ids.ios || ids.web)
-  if (Platform.OS === 'android') return Boolean(ids.android || ids.web)
-  return Boolean(ids.web)
+  return platformGoogleSignInConfigured(Platform.OS)
 }
 
 export async function appleSignInAvailable(): Promise<boolean> {
