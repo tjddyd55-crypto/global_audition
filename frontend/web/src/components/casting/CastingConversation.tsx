@@ -5,9 +5,11 @@ import { useEffect, useState } from 'react'
 import { agencyCastingApi, myCastingApi, type InterviewSlotDraft } from '@/shared/api/casting'
 import {
   MAX_INTERVIEW_SLOTS,
+  editingTimeZone,
   formatInZone,
   isHttpsUrl,
   openInterview,
+  slotConfirmLabel,
   viewerTimeZone,
   zonedLocalToIso,
   type CastingConversation,
@@ -189,7 +191,15 @@ function InterviewSection(props: {
       </p>
       {current ? <ScheduleCard schedule={current} locale={props.locale} zone={zone} t={props.t} /> : <p className="mt-2 text-sm text-neutral-500">{props.t('thread.noSchedule')}</p>}
       {props.side === 'applicant' && current?.status === 'PROPOSED' && props.data.writable ? (
-        <ApplicantActions offerId={props.offerId} schedule={current} t={props.t} onDone={props.onDone} onError={props.onError} />
+        <ApplicantActions
+          offerId={props.offerId}
+          schedule={current}
+          locale={props.locale}
+          zone={zone}
+          t={props.t}
+          onDone={props.onDone}
+          onError={props.onError}
+        />
       ) : null}
       {props.side === 'agency' && props.data.writable ? (
         <AgencyScheduleForm offerId={props.offerId} current={current} t={props.t} onDone={props.onDone} onError={props.onError} />
@@ -239,12 +249,16 @@ function ScheduleCard({
 function ApplicantActions({
   offerId,
   schedule,
+  locale,
+  zone,
   t,
   onDone,
   onError,
 }: {
   offerId: string
   schedule: InterviewSchedule
+  locale: string
+  zone: string
   t: (key: string) => string
   onDone: (next: CastingConversation) => void
   onError: (e: unknown) => void
@@ -269,7 +283,7 @@ function ApplicantActions({
           disabled={confirm.isPending}
           onClick={() => confirm.mutate(slot.id)}
         >
-          {t('thread.confirmSlot')}
+          {slotConfirmLabel(t('thread.confirmSlot'), slot.startsAt, slot.endsAt, zone, locale)}
         </button>
       ))}
       <button type="button" className="self-start text-sm underline" disabled={reschedule.isPending} onClick={() => reschedule.mutate()}>
@@ -293,7 +307,10 @@ function AgencyScheduleForm({
   onError: (e: unknown) => void
 }) {
   const [mode, setMode] = useState<'ONLINE' | 'OFFLINE'>('ONLINE')
-  const [timezone, setTimezone] = useState(viewerTimeZone())
+  const [timezone, setTimezone] = useState(editingTimeZone(current?.displayTimezone, viewerTimeZone()))
+  useEffect(() => {
+    setTimezone(editingTimeZone(current?.displayTimezone, viewerTimeZone()))
+  }, [current?.displayTimezone])
   const [meetingUrl, setMeetingUrl] = useState('')
   const [venue, setVenue] = useState('')
   const [notes, setNotes] = useState('')
@@ -334,7 +351,12 @@ function AgencyScheduleForm({
       ) : null}
       {editing && (!current || current.status !== 'CONFIRMED') ? (
         <>
-          {!current ? <ModeFields mode={mode} setMode={setMode} meetingUrl={meetingUrl} setMeetingUrl={setMeetingUrl} venue={venue} setVenue={setVenue} notes={notes} setNotes={setNotes} timezone={timezone} setTimezone={setTimezone} t={t} /> : null}
+          {!current ? <ModeFields mode={mode} setMode={setMode} meetingUrl={meetingUrl} setMeetingUrl={setMeetingUrl} venue={venue} setVenue={setVenue} notes={notes} setNotes={setNotes} timezone={timezone} setTimezone={setTimezone} t={t} /> : (
+            <label className="text-sm">
+              {t('thread.timezone')}
+              <input className="mt-1 block w-full rounded-md border p-2" value={timezone} onChange={(e) => setTimezone(e.target.value)} aria-label={t('thread.timezone')} />
+            </label>
+          )}
           <SlotFields slots={slots} setSlots={setSlots} t={t} />
           <button type="button" className="self-start rounded-md bg-violet-700 px-3 py-1.5 text-sm text-white" disabled={save.isPending} onClick={() => save.mutate()}>
             {current ? t('thread.replaceSlots') : t('thread.propose')}

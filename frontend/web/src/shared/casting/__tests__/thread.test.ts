@@ -1,4 +1,4 @@
-import { formatInZone, isHttpsUrl, parseConversation, zonedLocalToIso } from '../thread'
+import { editingTimeZone, formatInZone, isHttpsUrl, parseConversation, slotConfirmLabel, zonedLocalToIso } from '../thread'
 
 describe('casting thread model', () => {
   it('keeps only https material links and drops unsafe schemes', () => {
@@ -18,5 +18,15 @@ describe('casting thread model', () => {
     expect(zonedLocalToIso('2027-06-01T18:00', 'Asia/Seoul')).toBe('2027-06-01T09:00:00.000Z')
     expect(zonedLocalToIso('bad', 'Asia/Seoul')).toBeNull()
     expect(formatInZone('2027-06-01T09:00:00Z', 'Asia/Seoul', 'en-US')).toContain('6:00')
+  })
+
+  it('puts the slot time on the confirm label and keeps the saved timezone while editing', () => {
+    const label = slotConfirmLabel('Confirm this time', '2027-06-01T09:00:00Z', '2027-06-01T10:00:00Z', 'Asia/Seoul', 'en-US')
+    expect(label).toContain('Confirm this time')
+    expect(label).toContain('6:00')
+    expect(label).toContain('7:00')
+    expect(editingTimeZone('Asia/Seoul', 'America/New_York')).toBe('Asia/Seoul')
+    expect(editingTimeZone('  ', 'America/New_York')).toBe('America/New_York')
+    expect(editingTimeZone(null, 'UTC')).toBe('UTC')
   })
 })

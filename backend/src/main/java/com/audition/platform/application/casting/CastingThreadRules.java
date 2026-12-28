@@ -60,7 +60,7 @@ public final class CastingThreadRules {
         if (url == null && label != null) {
             throw bad("MATERIAL_URL_REQUIRED");
         }
-        if (contactRestricted && (CastingRules.containsContact(text) || messenger(url))) {
+        if (contactRestricted && (CastingRules.containsContact(text) || CastingRules.containsContact(label) || messenger(url))) {
             throw bad("MINOR_CONTACT_TEXT");
         }
         return new CleanMessage(text, url, label);

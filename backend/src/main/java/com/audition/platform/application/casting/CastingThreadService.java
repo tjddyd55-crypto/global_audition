@@ -80,15 +80,18 @@ public class CastingThreadService {
     public Conversation propose(UUID offerId, String mode, String timezone, String meetingUrl, String venue,
                                 String notes, List<SlotInput> slots) {
         Participant party = require(offerId, AGENCY);
-        Guard guard = guardWrite(party.offer());
+        // 철회·거절이 먼저 커밋되면, 잠금 뒤에 다시 읽은 상태로 쓰기를 막는다.
         threads.lockOffer(offerId);
+        Offer locked = reload(offerId);
+        Guard guard = guardWrite(locked);
         if (threads.hasOpenSchedule(offerId)) {
             throw conflict("INTERVIEW_ALREADY_OPEN");
         }
         CleanSchedule clean = CastingThreadRules.schedule(mode, timezone, meetingUrl, venue, notes, slots, Instant.now(),
                 guard.contactRestricted());
         UUID scheduleId = threads.insertSchedule(offerId, party.userId(), clean);
-        notifyOther(party, UserNotificationService.CASTING_INTERVIEW_PROPOSED, "interview-proposed:" + scheduleId);
+        notifyOther(new Participant(party.userId(), locked, party.side()),
+                UserNotificationService.CASTING_INTERVIEW_PROPOSED, "interview-proposed:" + scheduleId);
         return present(reload(offerId), party.userId(), false);
     }
 

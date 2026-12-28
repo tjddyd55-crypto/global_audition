@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Linking, Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { apiErrorCodeOf, castingApi } from '../../api/endpoints'
-import { formatInZone, isHttpsUrl, openInterview, viewerTimeZone, type CastingConversation as ConversationModel, type InterviewSchedule, type InterviewSlot } from '../../../../web/src/shared/casting/thread'
+import { formatInZone, isHttpsUrl, openInterview, slotConfirmLabel, viewerTimeZone, type CastingConversation as ConversationModel, type InterviewSchedule, type InterviewSlot } from '../../../../web/src/shared/casting/thread'
 import { Button } from '../../ui/Button'
 import { colors, radius } from '../../theme/tokens'
 
@@ -63,7 +63,9 @@ export function CastingConversation({ offerId }: { offerId: string }) {
         {t('casting.thread.localTime')}: {zone}
       </Text>
       {schedule ? <ScheduleCard schedule={schedule} zone={zone} locale={i18n.language} /> : <Text style={styles.meta}>{t('casting.thread.noSchedule')}</Text>}
-      {data.writable && schedule?.status === 'PROPOSED' ? <ApplicantSlots offerId={offerId} schedule={schedule} onDone={done} onError={fail} /> : null}
+      {data.writable && schedule?.status === 'PROPOSED' ? (
+        <ApplicantSlots offerId={offerId} schedule={schedule} zone={zone} locale={i18n.language} onDone={done} onError={fail} />
+      ) : null}
       {error ? <Text style={styles.err}>{error}</Text> : null}
     </View>
   )
@@ -127,11 +129,15 @@ function ScheduleCard({ schedule, zone, locale }: { schedule: InterviewSchedule;
 function ApplicantSlots({
   offerId,
   schedule,
+  zone,
+  locale,
   onDone,
   onError,
 }: {
   offerId: string
   schedule: InterviewSchedule
+  zone: string
+  locale: string
   onDone: (next: ConversationModel) => void
   onError: (e: unknown) => void
 }) {
@@ -149,7 +155,12 @@ function ApplicantSlots({
   return (
     <View style={styles.gap}>
       {schedule.slots.map((slot: InterviewSlot) => (
-        <Button key={slot.id} label={t('casting.thread.confirmSlot')} loading={confirm.isPending} onPress={() => confirm.mutate(slot.id)} />
+        <Button
+          key={slot.id}
+          label={slotConfirmLabel(t('casting.thread.confirmSlot'), slot.startsAt, slot.endsAt, zone, locale)}
+          loading={confirm.isPending}
+          onPress={() => confirm.mutate(slot.id)}
+        />
       ))}
       <Button label={t('casting.thread.requestReschedule')} variant="secondary" loading={reschedule.isPending} onPress={() => reschedule.mutate()} />
     </View>

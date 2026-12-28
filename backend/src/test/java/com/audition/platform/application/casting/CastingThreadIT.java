@@ -136,6 +136,26 @@ class CastingThreadIT {
                 () -> threads.post(offerId, CastingThreadService.AGENCY, "카톡 teen@mail.com 으로", null, null)).getReason());
         var posted = threads.post(offerId, CastingThreadService.AGENCY, "플랫폼 안에서만 안내합니다", "https://example.com/guide", null);
         assertEquals(1, posted.messages().size());
+        assertEquals("MINOR_CONTACT_TEXT", assertThrows(ResponseStatusException.class,
+                () -> threads.post(offerId, CastingThreadService.AGENCY, "자료입니다", "https://example.com/guide", "메일 teen@mail.com")).getReason());
+    }
+
+    @Test
+    void proposeAfterWithdrawDoesNotOpenANewInterview() {
+        UUID agency = agency("thrAgW");
+        UUID adult = talent("thrTalW", "1990-06-01");
+        UUID offerId = send(agency, adult);
+        as(agency, "ROLE_AGENCY");
+        casting.withdraw(offerId, null);
+        Instant start = Instant.now().plus(Duration.ofDays(2));
+        assertEquals("THREAD_CLOSED", assertThrows(ResponseStatusException.class,
+                () -> threads.propose(offerId, "OFFLINE", "Asia/Seoul", null, "서울 연습실", null,
+                        List.of(new CastingThreadRules.SlotInput(start, start.plus(Duration.ofHours(1)))))).getReason());
+        Integer open = jdbc.queryForObject("""
+                SELECT COUNT(*) FROM casting_interview_schedules
+                 WHERE offer_id = ? AND status <> 'CANCELLED'
+                """, Integer.class, offerId);
+        assertEquals(0, open);
     }
 
     @Test

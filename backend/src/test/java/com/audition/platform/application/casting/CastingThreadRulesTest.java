@@ -28,6 +28,12 @@ class CastingThreadRulesTest {
         assertEquals("MINOR_CONTACT_TEXT", reason(() -> CastingThreadRules.message("mail me a@b.com", null, null, true)));
         assertEquals("MINOR_CONTACT_TEXT", reason(() ->
                 CastingThreadRules.message("자료", "https://t.me/secret", null, true)));
+        assertEquals("MINOR_CONTACT_TEXT", reason(() ->
+                CastingThreadRules.message("자료", "https://example.com/a", "연락 a@b.com", true)));
+        assertEquals("MINOR_CONTACT_TEXT", reason(() ->
+                CastingThreadRules.message("자료", "https://example.com/a", "010-1234-5678", true)));
+        var allowed = CastingThreadRules.message("자료", "https://example.com/a", "악보", true);
+        assertEquals("악보", allowed.materialLabel());
     }
 
     @Test

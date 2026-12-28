@@ -204,3 +204,15 @@ function zoneOffsetMs(timeZone: string, instantMs: number): number | null {
 export function openInterview(conversation: CastingConversation): InterviewSchedule | null {
   return conversation.interviews.find((item) => item.status !== 'CANCELLED') ?? null
 }
+
+/** 확정 버튼에 그 슬롯의 시각을 붙여, 여러 후보가 있어도 어느 시간인지 바로 알 수 있게 한다. */
+export function slotConfirmLabel(action: string, startsAt: string | null, endsAt: string | null, timeZone: string, locale: string): string {
+  const range = [formatInZone(startsAt, timeZone, locale), formatInZone(endsAt, timeZone, locale)].filter(Boolean).join(' – ')
+  return range ? `${action} · ${range}` : action
+}
+
+/** 기존 일정을 고칠 때는 저장해 둔 표시 시간대를 쓰고, 새 제안만 기기 시간대로 시작한다. */
+export function editingTimeZone(saved: string | null | undefined, fallback: string): string {
+  const zone = saved?.trim()
+  return zone ? zone : fallback
+}
