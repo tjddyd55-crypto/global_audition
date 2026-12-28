@@ -55,6 +55,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     `/${locale}/auditions/${uuidPattern}`,
     `/${locale}/auditions/${uuidPattern}/vote`,
     `/${locale}/channel/${uuidPattern}`,
+    `/${locale}/register`,
   ])
 
   return {

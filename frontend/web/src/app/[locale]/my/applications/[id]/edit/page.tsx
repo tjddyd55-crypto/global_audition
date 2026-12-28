@@ -17,6 +17,7 @@ import {
   TITLE_PAGE,
 } from '@/shared/ui/specClasses'
 import { BilibiliPreview } from '@/components/video/BilibiliPreview'
+import { VideoLinkPreview } from '@/components/video/VideoLinkPreview'
 import { VideoEmbedOverlay } from '@/components/video/VideoEmbedOverlay'
 import Image from 'next/image'
 import { resolveVideoThumbnailUrl } from '@/shared/audition/videoThumbnail'
@@ -110,6 +111,7 @@ export default function MyApplicationEditPage() {
                 </button>
               </div>
               <BilibiliPreview value={videoUrl} />
+              <VideoLinkPreview value={videoUrl} />
               {errorMessage && <p className="mt-2 text-sm text-red-600">{errorMessage}</p>}
             </>
           )}

@@ -39,6 +39,9 @@ public final class SocialVideoUrls {
             if ("instagram.com".equals(host)) {
                 return isInstagramVideoPath(u.getPath());
             }
+            if ("vimeo.com".equals(host) || "player.vimeo.com".equals(host)) {
+                return isVimeoPath(u.getPath());
+            }
         } catch (IllegalArgumentException ignored) {
             return false;
         }
@@ -69,5 +72,12 @@ public final class SocialVideoUrls {
                 || p.contains("/reels/")
                 || p.contains("/p/")
                 || p.contains("/tv/");
+    }
+
+    private static boolean isVimeoPath(String path) {
+        if (path == null) {
+            return false;
+        }
+        return path.matches("^/(?:video/)?[0-9]{6,12}(?:/.*)?$");
     }
 }

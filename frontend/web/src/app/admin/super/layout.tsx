@@ -36,6 +36,7 @@ const MENU = [
       { name: '크레딧 정책', path: 'credit-policies' },
       { name: '크레딧 패키지', path: 'credit-packages' },
       { name: '포인트 관리', path: 'points' },
+      { name: '추천 보상 정책', path: 'referral-policy' },
       { name: '오디션 지원비', path: 'application-fee' },
       { name: '대량 지급', path: 'bulk-grant' },
       { name: '크레딧 거래 내역', path: 'transactions' },

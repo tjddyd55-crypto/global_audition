@@ -1093,7 +1093,7 @@
   "errors": {
     "BILIBILI_SHORT_LINK_UNAVAILABLE": "无法解析短链接，请输入 Bilibili 原视频链接。",
     "EMBEDDABLE_VIDEO_URL_REQUIRED": "请输入 YouTube 或 Bilibili 视频链接。",
-    "VIDEO_URL_UNSUPPORTED": "请输入 YouTube、Bilibili、TikTok 或 Instagram 视频链接。",
+    "VIDEO_URL_UNSUPPORTED": "请输入 YouTube、Vimeo、Bilibili、TikTok 或 Instagram 视频链接。",
     "INSUFFICIENT_CREDITS": "付费点数不足。",
     "GENERIC": "操作失败，请重试。",
     "NETWORK": "网络连接异常。",
@@ -1146,7 +1146,8 @@
     "PAYPAL_CHANNEL_DISABLED": "该商品已关闭 PayPal 支付。",
     "PACKAGE_INACTIVE": "该商品未在售。",
     "PAID_PURCHASE_ADULT_VERIFICATION_REQUIRED": "购买付费积分需要在个人资料中填写出生日期和国家/地区。",
-    "TEST_CREDITS_NOT_SPENDABLE": "测试购买发放的点数不能用于正式服务。"
+    "TEST_CREDITS_NOT_SPENDABLE": "测试购买发放的点数不能用于正式服务。",
+    "VIDEO_UNAVAILABLE": "视频为私密或已删除，请重新输入公开链接。"
   },
   "application": {
     "detailLoadFailed": "无法装入应用程序 。",
@@ -1637,7 +1638,7 @@
     "retry": "重试",
     "shortUnavailable": "无法解析短链接，请输入 Bilibili 原视频链接。",
     "embeddableLinkRequired": "请输入 YouTube 或 Bilibili 视频链接。",
-    "supportedLink": "请输入 YouTube、Bilibili、TikTok 或 Instagram 视频链接。",
+    "supportedLink": "请输入 YouTube、Vimeo、Bilibili、TikTok 或 Instagram 视频链接。",
     "viewsCount": "{n} 视图",
     "notFound": "视频未找到 。",
     "loading": "正在装入...",
@@ -1671,7 +1672,14 @@
     "browseEmpty": "尚未上传任何公共视频",
     "newUpload": "新设",
     "invalidYoutubeUrl": "这不是一个有效的 YouTube URL",
-    "statsLine": "{views} 视图 · {likes} 喜欢"
+    "statsLine": "{views} 视图 · {likes} 喜欢",
+    "checkingLink": "正在检查视频链接…",
+    "linkVerified": "已确认为公开视频。",
+    "linkUnavailable": "视频为私密或已删除，请重新输入公开链接。",
+    "linkUnsupported": "不支持该视频地址。",
+    "linkUnverified": "暂时无法确认是否可播放，提交后可再次检查。",
+    "unavailableBadge": "视频不可用",
+    "recheckLink": "重新检查视频状态"
   },
   "agencies": {
     "title": "机构",
@@ -2316,7 +2324,8 @@
     "granted": "管理员发放",
     "deducted": "管理员扣除",
     "revoked": "收回奖励",
-    "welcome": "注册欢迎积分"
+    "welcome": "注册欢迎积分",
+    "inviteFriends": "邀请好友 / 分享赚取"
   },
   "accountDeletion": {
     "title": "注销账号",
@@ -2420,5 +2429,30 @@
     "privacyLink": "隐私政策",
     "termsLink": "使用条款",
     "emailLabel": "客户支持邮箱"
+  },
+  "share": {
+    "sharePage": "分享",
+    "copied": "链接已复制。",
+    "shareFailed": "分享失败。",
+    "auditionFallbackTitle": "GLOBAL AUDITION 试镜",
+    "auditionFallbackDescription": "查看在线试镜并报名。",
+    "channelFallbackTitle": "GLOBAL AUDITION 频道",
+    "channelFallbackDescription": "查看艺人频道。"
+  },
+  "invite": {
+    "title": "邀请好友 / 分享赚取",
+    "subtitle": "分享你的专属邀请链接。仅在运营政策开启时发放奖励。",
+    "yourCode": "我的邀请码",
+    "yourLink": "我的邀请链接",
+    "copy": "复制链接",
+    "copied": "已复制",
+    "share": "分享",
+    "refreshCode": "刷新邀请码",
+    "invitedCount": "已邀请 {n} 位好友",
+    "rewardedCount": "已发放 {n} 笔奖励",
+    "rewardsOn": "奖励发放中 · {ledger}",
+    "rewardsOff": "推荐奖励当前已关闭。",
+    "loadFailed": "无法加载邀请信息。",
+    "loading": "加载中…"
   }
 }

@@ -12,6 +12,8 @@ import com.audition.platform.application.channel.PublicChannelDiscoveryService;
 import com.audition.platform.application.channel.YoutubeEmbedChecker;
 import com.audition.platform.application.channel.YoutubeVideoRef;
 import com.audition.platform.application.media.VideoLinkValidation;
+import com.audition.platform.application.media.VideoMetadataService;
+import com.audition.platform.application.media.VideoMetadataWriter;
 import com.audition.platform.domain.channel.Channel;
 import com.audition.platform.domain.channel.ChannelRepository;
 import com.audition.platform.domain.channel.ChannelSubscriptionRepository;
@@ -55,6 +57,8 @@ public class MyChannelService {
     private final com.audition.platform.application.consent.PrivacySettingsService privacySettings;
     private final com.audition.platform.application.consent.MinorPolicyService minorPolicy;
     private final VideoLinkValidation videoLinks;
+    private final VideoMetadataService videoMetadata;
+    private final VideoMetadataWriter videoMetadataWriter;
     private final com.audition.platform.application.user.UserNicknameService nicknameService;
 
     public MyChannelService(ChannelRepository channelRepository,
@@ -71,9 +75,13 @@ public class MyChannelService {
                             com.audition.platform.application.consent.MinorPolicyService minorPolicy,
             PointRewards pointRewards,
             VideoLinkValidation videoLinks,
-            com.audition.platform.application.user.UserNicknameService nicknameService) {
+            com.audition.platform.application.user.UserNicknameService nicknameService,
+            VideoMetadataService videoMetadata,
+            VideoMetadataWriter videoMetadataWriter) {
         this.pointRewards = pointRewards;
         this.videoLinks = videoLinks;
+        this.videoMetadata = videoMetadata;
+        this.videoMetadataWriter = videoMetadataWriter;
         this.privacySettings = privacySettings;
         this.minorPolicy = minorPolicy;
         this.discovery = discovery;
@@ -390,6 +398,10 @@ public class MyChannelService {
         String yt = v.getYoutubeVideoId() != null ? v.getYoutubeVideoId() : YoutubeVideoRef.idOf(v.getVideoUrl());
         dto.setYoutubeVideoId(yt);
         dto.setEmbedStatus(v.getEmbedStatus());
+        dto.setValidationStatus(v.getValidationStatus());
+        dto.setValidationReason(v.getValidationReason());
+        dto.setProvider(v.getProvider());
+        dto.setDurationSeconds(v.getDurationSeconds());
         dto.setShorts(YoutubeVideoRef.isShorts(v.getVideoUrl()));
         if ((dto.getThumbnailUrl() == null || dto.getThumbnailUrl().isBlank()) && yt != null) {
             dto.setThumbnailUrl(YoutubeVideoRef.thumbnailUrl(yt));
@@ -503,6 +515,7 @@ public class MyChannelService {
         video.setYoutubeVideoId(ytId);
         video.setEmbedStatus(ytId == null ? "UNKNOWN" : embedChecker.check(ytId).status());
         video.setEmbedCheckedAt(ytId == null ? null : Instant.now());
+        videoMetadataWriter.apply(video, videoMetadata.validate(url));
     }
 
     @Transactional
@@ -527,13 +540,10 @@ public class MyChannelService {
         ChannelVideo v = channelVideoRepository.findByIdAndOwnerId(videoId, ownerId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "영상을 찾을 수 없습니다."));
         String ytId = v.getYoutubeVideoId() != null ? v.getYoutubeVideoId() : YoutubeVideoRef.idOf(v.getVideoUrl());
-        if (ytId == null) {
-            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "YOUTUBE_URL_REQUIRED");
-        }
-        if (v.getEmbedCheckedAt() == null || v.getEmbedCheckedAt().isBefore(Instant.now().minusSeconds(600))) {
-            v.setYoutubeVideoId(ytId);
-            v.setEmbedStatus(embedChecker.check(ytId).status());
-            v.setEmbedCheckedAt(Instant.now());
+        Instant last = v.getLastCheckedAt() != null ? v.getLastCheckedAt() : v.getEmbedCheckedAt();
+        if (last == null || last.isBefore(Instant.now().minusSeconds(600))) {
+            if (ytId != null) v.setYoutubeVideoId(ytId);
+            videoMetadataWriter.apply(v, videoMetadata.validate(v.getVideoUrl()));
             v = channelVideoRepository.save(v);
         }
         return toVideoDto(v);

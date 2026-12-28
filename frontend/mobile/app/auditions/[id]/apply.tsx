@@ -1,4 +1,5 @@
 import { BilibiliPreview } from '../../../src/features/media/BilibiliPreview'
+import { VideoLinkPreview } from '../../../src/features/media/VideoLinkPreview'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useEffect, useMemo, useState } from 'react'
@@ -235,6 +236,7 @@ export default function ApplyScreen() {
         <TextField label={t('apply.videoUrl')} value={videoUrl} onChangeText={setVideoUrl} keyboardType="url" placeholder="https://youtu.be/..." />
         <Text>{videoUrlHint()}</Text>
         <BilibiliPreview value={videoUrl} />
+        <VideoLinkPreview value={videoUrl} />
         <Button
           label={t('apply.pickLocal')}
           variant="secondary"

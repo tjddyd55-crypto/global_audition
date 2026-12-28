@@ -10,6 +10,8 @@ import com.audition.platform.application.me.MeApiMapping;
 import com.audition.platform.application.round.AuditionManageAccess;
 import com.audition.platform.domain.audition.Application;
 import com.audition.platform.domain.audition.ApplicationRepository;
+import com.audition.platform.domain.audition.ApplicationVideo;
+import com.audition.platform.domain.audition.ApplicationVideoRepository;
 import com.audition.platform.domain.audition.ApplicationRoundSubmissionRepository;
 import com.audition.platform.domain.audition.ApplicationSnsLink;
 import com.audition.platform.domain.audition.ApplicationSnsLinkRepository;
@@ -47,6 +49,7 @@ public class AgencyApplicationManageService {
     private final ApplicantCardMetricsLoader metricsLoader;
     private final ApplicationSnsLinkRepository applicationSnsLinkRepository;
     private final AuditionManageAccess auditionManageAccess;
+    private final ApplicationVideoRepository applicationVideoRepository;
 
     public AgencyApplicationManageService(
             ApplicationService applicationService,
@@ -58,7 +61,8 @@ public class AgencyApplicationManageService {
             ApplicantCardMetricsLoader metricsLoader,
             ApplicationSnsLinkRepository applicationSnsLinkRepository,
             AuditionManageAccess auditionManageAccess,
-            ApplicationEntryNumbers entryNumbers, ApplicationRoundSubmissionRepository roundSubmissions) {
+            ApplicationEntryNumbers entryNumbers, ApplicationRoundSubmissionRepository roundSubmissions,
+            ApplicationVideoRepository applicationVideoRepository) {
         this.roundSubmissions = roundSubmissions;
         this.entryNumbers = entryNumbers;
         this.applicationService = applicationService;
@@ -70,6 +74,7 @@ public class AgencyApplicationManageService {
         this.metricsLoader = metricsLoader;
         this.applicationSnsLinkRepository = applicationSnsLinkRepository;
         this.auditionManageAccess = auditionManageAccess;
+        this.applicationVideoRepository = applicationVideoRepository;
     }
 
     public AgencyApplicantsListDto listAgencyApplicants(UUID auditionId) {
@@ -127,6 +132,14 @@ public class AgencyApplicationManageService {
         dto.setNationality(app.getNationality());
         dto.setVideoUrl(metrics.videoUrl());
         dto.setThumbnailUrl(metrics.thumbnailUrl());
+        applicationVideoRepository.findFirstByApplicationIdOrderByCreatedAtDesc(app.getId()).ifPresent(video -> {
+            dto.setVideoValidationStatus(video.getValidationStatus());
+            dto.setVideoValidationReason(video.getValidationReason());
+            dto.setVideoProvider(video.getProvider());
+            if (video.getThumbnailUrl() != null && !video.getThumbnailUrl().isBlank()) {
+                dto.setThumbnailUrl(video.getThumbnailUrl());
+            }
+        });
         if (reviewRound != null && reviewRound > 0 && "MULTI_ROUND".equals(audition.getProcessMode())) {
             roundSubmissions.findByApplicationIdOrderByRoundNumberAsc(id).stream()
                     .filter(submission -> submission.getRoundNumber() == reviewRound)

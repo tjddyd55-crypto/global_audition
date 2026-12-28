@@ -72,6 +72,7 @@ export default function ProfileScreen() {
       {points.data ? <View style={styles.langRow}>
         <Text style={styles.meta}>{t('points.credit')} {formatNum(points.data.creditBalance)} C</Text>
         <Button variant="secondary" label={t('points.balance') + ' ' + formatNum(points.data.pointBalance) + ' P'} onPress={() => router.push('/points')} />
+        <Button variant="secondary" label={t('invite.title')} onPress={() => router.push('/invite')} />
       </View> : null}
       <Text style={styles.meta}>{session?.email}</Text>
       <Text style={styles.role}>{accountRoleLabel(session?.role)}</Text>

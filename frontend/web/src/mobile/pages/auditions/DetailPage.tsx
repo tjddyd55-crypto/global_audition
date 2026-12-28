@@ -11,6 +11,8 @@ import MobileAuditionDetailSummary from './components/MobileAuditionDetailSummar
 import MobileAuditionApplyBar from './components/MobileAuditionApplyBar'
 import { AuditionVoteRankingLinks } from '@/components/audition/AuditionVoteRankingLinks'
 import { WithdrawalPolicyNotice } from '@/components/application/WithdrawalPolicyNotice'
+import { SharePageButton } from '@/components/share/SharePageButton'
+import { auditionHeadlineTitle } from '@/shared/types/audition'
 
 export default function MobileAuditionDetailPage() {
   const params = useParams()
@@ -57,6 +59,7 @@ export default function MobileAuditionDetailPage() {
         alreadyApplied={alreadyApplied}
         applyBlocked={applyBlocked}
       />
+      {audition ? <SharePageButton title={auditionHeadlineTitle(audition)} /> : null}
       <div className="px-4 pb-6"><WithdrawalPolicyNotice auditionId={id} /></div>
     </PageSurface>
   )

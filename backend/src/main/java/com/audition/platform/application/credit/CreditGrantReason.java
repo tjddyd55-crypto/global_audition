@@ -13,8 +13,9 @@ public final class CreditGrantReason {
     public static final String ADMIN_GRANT = "ADMIN_GRANT";
     public static final String EVENT_REWARD = "EVENT_REWARD";
     public static final String PROMOTION = "PROMOTION";
+    public static final String REFERRAL_REWARD = "REFERRAL_REWARD";
 
-    private static final Set<String> ALLOWED = Set.of(ADMIN_GRANT, EVENT_REWARD, PROMOTION);
+    private static final Set<String> ALLOWED = Set.of(ADMIN_GRANT, EVENT_REWARD, PROMOTION, REFERRAL_REWARD);
 
     private CreditGrantReason() {
     }
@@ -27,7 +28,7 @@ public final class CreditGrantReason {
         if (!ALLOWED.contains(normalized)) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "reason은 ADMIN_GRANT, EVENT_REWARD, PROMOTION 중 하나여야 합니다.");
+                    "reason은 ADMIN_GRANT, EVENT_REWARD, PROMOTION, REFERRAL_REWARD 중 하나여야 합니다.");
         }
     }
 

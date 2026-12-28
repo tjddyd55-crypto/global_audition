@@ -25,6 +25,9 @@ public class ApplicationAgencyDetailDto {
     private String nationality;
     private String videoUrl;
     private String thumbnailUrl;
+    private String videoValidationStatus;
+    private String videoValidationReason;
+    private String videoProvider;
     private String introText;
     /** PENDING | REVIEWING | APPROVED | REJECTED */
     private String status;
@@ -96,6 +99,13 @@ public class ApplicationAgencyDetailDto {
     public void setThumbnailUrl(String thumbnailUrl) {
         this.thumbnailUrl = thumbnailUrl;
     }
+
+    public String getVideoValidationStatus() { return videoValidationStatus; }
+    public void setVideoValidationStatus(String videoValidationStatus) { this.videoValidationStatus = videoValidationStatus; }
+    public String getVideoValidationReason() { return videoValidationReason; }
+    public void setVideoValidationReason(String videoValidationReason) { this.videoValidationReason = videoValidationReason; }
+    public String getVideoProvider() { return videoProvider; }
+    public void setVideoProvider(String videoProvider) { this.videoProvider = videoProvider; }
 
     public String getIntroText() {
         return introText;

@@ -14,7 +14,8 @@ export function isValidAuditionVideoLink(raw: string): boolean {
     if (u.username || u.password || u.port || /[\\\s]/.test(value)) return false
     const host = u.hostname.replace(/^www\./, '')
     if (host === 'tiktok.com' || host.endsWith('.tiktok.com')) return u.pathname.replace(/^\/+/, '').length > 0
-    return host === 'instagram.com' && /\/(reel|reels|p|tv)\//i.test(u.pathname)
+    if (host === 'instagram.com' && /\/(reel|reels|p|tv)\//i.test(u.pathname)) return true
+    return (host === 'vimeo.com' || host === 'player.vimeo.com') && /^\/(?:video\/)?[0-9]{6,12}(?:\/.*)?$/.test(u.pathname)
   } catch {
     return false
   }

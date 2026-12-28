@@ -22,6 +22,7 @@ import { ChannelSettingsPanel } from '@/components/channel/ChannelSettingsPanel'
 import { invalidateAfterChannelVideoMutation } from '@/shared/query/channelVideoQuery'
 import { Link } from '@/i18n.config'
 import { BilibiliPreview } from '@/components/video/BilibiliPreview'
+import { VideoLinkPreview } from '@/components/video/VideoLinkPreview'
 import { isEmbeddableVideoLink } from '@/shared/audition/videoLinks'
 import { ChannelMyVideoList } from '@/components/channel/ChannelMyVideoList'
 
@@ -227,6 +228,7 @@ export default function MyChannelStudioPage() {
                 {errors.videoUrl && <p className="mt-1 text-sm text-red-600">{errors.videoUrl.message}</p>}
                 <p className={`${TEXT_SUB} mt-1`}>{tVideo('embeddableLinkRequired')}</p>
                 <BilibiliPreview value={watch('videoUrl') ?? ''} />
+                <VideoLinkPreview value={watch('videoUrl') ?? ''} purpose="CHANNEL" />
               </div>
               <div>
                 <label className="mb-2 block text-sm font-medium text-gray-900">{tCh('category')}</label>

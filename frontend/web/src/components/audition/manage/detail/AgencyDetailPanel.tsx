@@ -87,6 +87,8 @@ export default function AgencyDetailPanel({
                 videoUrl={detail.videoUrl}
                 embedUrl={embed}
                 thumbnailUrl={detailThumb}
+                validationStatus={detail.videoValidationStatus}
+                applicationId={applicationId}
               />
               <ApplicantDetailBasicInfo detail={detail} birthLabel={birth} />
               <ApplicantDetailSnsSection snsLinks={detail.snsLinks} />

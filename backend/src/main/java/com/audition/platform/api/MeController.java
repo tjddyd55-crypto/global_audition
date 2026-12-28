@@ -39,6 +39,7 @@ public class MeController {
     private final UserRepository userRepository;
     private final MeNotificationService meNotificationService;
     private final ChannelCareerService channelCareerService;
+    private final com.audition.platform.application.ApplicationVideoService applicationVideoService;
 
     public MeController(MeProfileService meProfileService,
                         MeDashboardService meDashboardService,
@@ -49,8 +50,10 @@ public class MeController {
                         AuthRecoveryService authRecoveryService,
                         UserRepository userRepository,
                         MeNotificationService meNotificationService,
-                        ChannelCareerService channelCareerService) {
+                        ChannelCareerService channelCareerService,
+                        com.audition.platform.application.ApplicationVideoService applicationVideoService) {
         this.channelCareerService = channelCareerService;
+        this.applicationVideoService = applicationVideoService;
         this.meProfileService = meProfileService;
         this.meDashboardService = meDashboardService;
         this.meApplicationService = meApplicationService;
@@ -150,6 +153,12 @@ public class MeController {
             @PathVariable UUID applicationId,
             @Valid @RequestBody CreateMeApplicationVideoRequest req) {
         return ApiEnvelope.ok(meApplicationService.addVideo(applicationId, req));
+    }
+
+    @PostMapping("/applications/{applicationId}/videos/recheck")
+    public ApiEnvelope<java.util.List<com.audition.platform.api.dto.ApplicationVideoResponse>> recheckApplicationVideos(
+            @PathVariable UUID applicationId) {
+        return ApiEnvelope.ok(applicationVideoService.recheck(applicationId));
     }
 
     @DeleteMapping("/applications/{applicationId}/videos/{videoId}")

@@ -1093,7 +1093,7 @@
   "errors": {
     "BILIBILI_SHORT_LINK_UNAVAILABLE": "The short link could not be resolved. Enter the original Bilibili video URL.",
     "EMBEDDABLE_VIDEO_URL_REQUIRED": "Enter a YouTube or Bilibili video link.",
-    "VIDEO_URL_UNSUPPORTED": "Enter a YouTube, Bilibili, TikTok or Instagram video link.",
+    "VIDEO_URL_UNSUPPORTED": "Enter a YouTube, Vimeo, Bilibili, TikTok or Instagram video link.",
     "INSUFFICIENT_CREDITS": "Not enough credits",
     "GENERIC": "The request could not be completed",
     "NETWORK": "A network error occurred",
@@ -1146,7 +1146,8 @@
     "PAYPAL_CHANNEL_DISABLED": "PayPal is turned off for this product.",
     "PACKAGE_INACTIVE": "This product is not on sale.",
     "PAID_PURCHASE_ADULT_VERIFICATION_REQUIRED": "Paid credit purchases require a verified birth date and country on your profile.",
-    "TEST_CREDITS_NOT_SPENDABLE": "Credits from test purchases cannot be used for production services"
+    "TEST_CREDITS_NOT_SPENDABLE": "Credits from test purchases cannot be used for production services",
+    "VIDEO_UNAVAILABLE": "This video is private or deleted. Enter a public link."
   },
   "application": {
     "detailLoadFailed": "Could not load the application.",
@@ -1637,7 +1638,7 @@
     "retry": "Try again",
     "shortUnavailable": "The short link could not be resolved. Enter the original Bilibili video URL.",
     "embeddableLinkRequired": "Enter a YouTube or Bilibili video link.",
-    "supportedLink": "Enter a YouTube, Bilibili, TikTok or Instagram video link.",
+    "supportedLink": "Enter a YouTube, Vimeo, Bilibili, TikTok or Instagram video link.",
     "viewsCount": "{n} views",
     "notFound": "Video not found.",
     "loading": "Loading…",
@@ -1671,7 +1672,14 @@
     "browseEmpty": "No public videos uploaded yet",
     "newUpload": "New",
     "invalidYoutubeUrl": "This is not a valid YouTube URL",
-    "statsLine": "{views} views · {likes} likes"
+    "statsLine": "{views} views · {likes} likes",
+    "checkingLink": "Checking the video link…",
+    "linkVerified": "This public video is available.",
+    "linkUnavailable": "This video is private or deleted. Enter a public link.",
+    "linkUnsupported": "This video address is not supported.",
+    "linkUnverified": "Availability could not be confirmed yet. You can recheck after submitting.",
+    "unavailableBadge": "Video unavailable",
+    "recheckLink": "Recheck video status"
   },
   "agencies": {
     "title": "Agencies",
@@ -2316,7 +2324,8 @@
     "granted": "Admin grant",
     "deducted": "Admin deduction",
     "revoked": "Reward reversal",
-    "welcome": "Welcome points"
+    "welcome": "Welcome points",
+    "inviteFriends": "Invite friends"
   },
   "accountDeletion": {
     "title": "Delete account",
@@ -2420,5 +2429,30 @@
     "privacyLink": "Privacy policy",
     "termsLink": "Terms of use",
     "emailLabel": "Support email"
+  },
+  "share": {
+    "sharePage": "Share",
+    "copied": "Link copied.",
+    "shareFailed": "Could not share.",
+    "auditionFallbackTitle": "GLOBAL AUDITION audition",
+    "auditionFallbackDescription": "View this online audition and apply.",
+    "channelFallbackTitle": "GLOBAL AUDITION channel",
+    "channelFallbackDescription": "View this artist channel."
+  },
+  "invite": {
+    "title": "Invite friends / Share and earn",
+    "subtitle": "Share your personal invite link. Rewards are granted only when the operator policy is enabled.",
+    "yourCode": "Your invite code",
+    "yourLink": "Your invite link",
+    "copy": "Copy link",
+    "copied": "Copied",
+    "share": "Share",
+    "refreshCode": "Refresh invite code",
+    "invitedCount": "{n} friends invited",
+    "rewardedCount": "{n} rewards granted",
+    "rewardsOn": "Rewards active · {ledger}",
+    "rewardsOff": "Referral rewards are currently off.",
+    "loadFailed": "Could not load invite details.",
+    "loading": "Loading…"
   }
 }

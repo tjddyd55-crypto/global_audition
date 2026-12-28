@@ -11,6 +11,7 @@ import { pickLibraryImage, type PickedMedia } from '../../src/features/media/pic
 import { ApiError } from '../../src/api/http'
 import { signupPasswordConfirmationError, validateSignupDraft } from '../../src/domain/signupRules'
 import { parseInviteCode } from '../../../web/src/shared/audition/points'
+import { rememberInviteCode } from '../../src/auth/inviteMemory'
 import { buildApplicantSignupPayload } from '../../../web/src/shared/auth/buildApplicantSignupPayload'
 import { Button } from '../../src/ui/Button'
 import { RecoveryCodeNotice } from '../../src/ui/RecoveryCodeNotice'
@@ -38,6 +39,7 @@ export default function RegisterScreen() {
   const { t } = useTranslation()
   const router = useRouter()
   const { next, invite } = useLocalSearchParams<{ next?: string; invite?: string }>()
+  rememberInviteCode(typeof invite === 'string' ? invite : undefined)
   const nextPath = safeNextPath(typeof next === 'string' ? next : null)
   const { signup, acceptSession } = useAuth()
   const [email, setEmail] = useState('')

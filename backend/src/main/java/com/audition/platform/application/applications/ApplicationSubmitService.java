@@ -1,6 +1,8 @@
 package com.audition.platform.application.applications;
 
+import com.audition.platform.application.media.ApplicationVideoValidation;
 import com.audition.platform.application.points.PointsService;
+import com.audition.platform.application.referral.ReferralService;
 import com.audition.platform.api.dto.ApplicationResponse;
 import com.audition.platform.api.dto.CreateApplicationRequest;
 import com.audition.platform.application.ApplicationService;
@@ -61,6 +63,8 @@ public class ApplicationSubmitService {
     private final AuditionSeriesEligibilityService auditionSeriesEligibilityService;
     private final ApplicationValidationService applicationValidationService;
     private final MinorPolicyService minorPolicy;
+    private final ApplicationVideoValidation videoValidation;
+    private final ReferralService referrals;
 
     public ApplicationSubmitService(
             ApplicationService applicationService,
@@ -75,7 +79,9 @@ public class ApplicationSubmitService {
             ApplicationValidationService applicationValidationService,
             MinorPolicyService minorPolicy,
             PointsService points,
-            ApplicationEligibilityService applicationEligibility) {
+            ApplicationEligibilityService applicationEligibility,
+            ApplicationVideoValidation videoValidation,
+            ReferralService referrals) {
         this.points = points;
         this.applicationEligibility = applicationEligibility;
         this.minorPolicy = minorPolicy;
@@ -89,6 +95,8 @@ public class ApplicationSubmitService {
         this.applicationRoundSubmissionService = applicationRoundSubmissionService;
         this.auditionSeriesEligibilityService = auditionSeriesEligibilityService;
         this.applicationValidationService = applicationValidationService;
+        this.videoValidation = videoValidation;
+        this.referrals = referrals;
     }
 
     public ApplicationResponse apply(UUID auditionId) {
@@ -178,7 +186,9 @@ public class ApplicationSubmitService {
         video.setApplicationId(app.getId());
         video.setVideoUrl(videoUrl);
         video.setUpdatedAt(Instant.now());
+        videoValidation.persist(video, videoUrl);
         applicationVideoRepository.save(video);
+        referrals.completeFirstApplication(applicantId);
 
         for (NormalizedSnsLink row : snsToSave) {
             ApplicationSnsLink link = new ApplicationSnsLink();
