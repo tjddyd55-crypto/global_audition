@@ -95,7 +95,7 @@ export const authApi = {
   },
 
   socialLogin: async (body: {
-    provider: 'GOOGLE' | 'APPLE'
+    provider: 'GOOGLE' | 'APPLE' | 'FACEBOOK'
     idToken: string
     nonce?: string
     fullName?: string | null
@@ -107,7 +107,7 @@ export const authApi = {
       email?: string | null
       name?: string | null
       privateRelay?: boolean
-      provider?: 'GOOGLE' | 'APPLE'
+      provider?: 'GOOGLE' | 'APPLE' | 'FACEBOOK'
     }>('/auth/social/login', body)
     if (data.status === 'AUTHENTICATED' && data.session) persistAuthToken(data.session)
     return data

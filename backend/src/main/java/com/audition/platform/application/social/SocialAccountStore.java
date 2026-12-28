@@ -53,6 +53,14 @@ public class SocialAccountStore {
         jdbc.update("DELETE FROM user_social_accounts WHERE user_id = ?", userId);
     }
 
+    /** 공급자 쪽 연결만 끊는다. 계정 행은 그대로 둔다. */
+    public void unlink(SocialProvider provider, String subject) {
+        jdbc.update("""
+                DELETE FROM user_social_accounts
+                 WHERE provider = ? AND provider_subject = ?
+                """, provider.name(), subject);
+    }
+
     public boolean linked(UUID userId, SocialProvider provider, String subject) {
         Integer count = jdbc.queryForObject("""
                 SELECT COUNT(*) FROM user_social_accounts

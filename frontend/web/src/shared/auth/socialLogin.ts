@@ -1,4 +1,4 @@
-export type SocialProvider = 'GOOGLE' | 'APPLE'
+export type SocialProvider = 'GOOGLE' | 'APPLE' | 'FACEBOOK'
 
 export type SocialLoginResult =
   | { status: 'AUTHENTICATED'; session: Record<string, unknown> }
@@ -12,6 +12,7 @@ export type SocialLoginResult =
     }
 
 export const SOCIAL_SIGNUP_STORAGE_KEY = 'ga.socialSignup'
+export const FACEBOOK_SDK_VERSION = 'v25.0'
 
 export type SocialSignupDraft = {
   signupTicket: string
@@ -29,6 +30,10 @@ export function appleClientId(): string {
   return (process.env.NEXT_PUBLIC_APPLE_CLIENT_ID ?? '').trim()
 }
 
+export function facebookAppId(): string {
+  return (process.env.NEXT_PUBLIC_FACEBOOK_APP_ID ?? '').trim()
+}
+
 export function loadSocialProviderScripts(): Promise<void> {
   if (typeof document === 'undefined') return Promise.resolve()
   const loads: Promise<void>[] = []
@@ -36,6 +41,7 @@ export function loadSocialProviderScripts(): Promise<void> {
   if (appleClientId()) {
     loads.push(loadScript('https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/en_US/appleid.auth.js', 'apple-id'))
   }
+  if (facebookAppId()) loads.push(loadFacebookSdk(facebookAppId()))
   return Promise.all(loads).then(() => undefined)
 }
 
@@ -49,7 +55,10 @@ function sdkReady(provider: SocialProvider): boolean {
   if (provider === 'GOOGLE') {
     return Boolean((window as unknown as { google?: { accounts?: { id?: unknown } } }).google?.accounts?.id)
   }
-  return Boolean((window as unknown as { AppleID?: { auth?: unknown } }).AppleID?.auth)
+  if (provider === 'APPLE') {
+    return Boolean((window as unknown as { AppleID?: { auth?: unknown } }).AppleID?.auth)
+  }
+  return Boolean((window as unknown as { FB?: unknown }).FB)
 }
 
 function waitFor(ready: () => boolean, timeoutMs: number): Promise<void> {
@@ -69,6 +78,29 @@ function waitFor(ready: () => boolean, timeoutMs: number): Promise<void> {
     }
     tick()
   })
+}
+
+function loadFacebookSdk(appId: string): Promise<void> {
+  initFacebookSdk(appId)
+  return loadScript('https://connect.facebook.net/en_US/sdk.js', 'facebook-jssdk').then(() => {
+    initFacebookSdk(appId)
+  })
+}
+
+function initFacebookSdk(appId: string): void {
+  const facebookWindow = window as unknown as {
+    fbAsyncInit?: () => void
+    FB?: { init: (config: Record<string, unknown>) => void }
+  }
+  facebookWindow.fbAsyncInit = () => {
+    facebookWindow.FB?.init({
+      appId,
+      cookie: false,
+      xfbml: false,
+      version: FACEBOOK_SDK_VERSION,
+    })
+  }
+  if (facebookWindow.FB) facebookWindow.fbAsyncInit()
 }
 
 function loadScript(src: string, id: string): Promise<void> {

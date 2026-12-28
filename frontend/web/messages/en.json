@@ -173,6 +173,7 @@
     "checking": "Checking...",
     "continueWithGoogle": "Continue with Google",
     "continueWithApple": "Continue with Apple",
+    "continueWithFacebook": "Continue with Facebook",
     "socialLoginFailed": "Social sign-in failed. Try again.",
     "socialSignupTitle": "Finish creating your account",
     "socialSignupHint": "Confirm your role and required profile details to finish signing up.",
@@ -2422,6 +2423,7 @@
     "socialReauthHint": "Confirm with the social account linked to this profile.",
     "socialReauthGoogle": "Confirm with Google",
     "socialReauthApple": "Confirm with Apple",
+    "socialReauthFacebook": "Confirm with Facebook",
     "socialReauthDone": "Social account confirmed."
   },
   "footer": {

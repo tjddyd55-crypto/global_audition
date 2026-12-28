@@ -173,6 +173,7 @@
     "checking": "確認中…",
     "continueWithGoogle": "Googleで続ける",
     "continueWithApple": "Appleで続ける",
+    "continueWithFacebook": "Facebookで続ける",
     "socialLoginFailed": "ソーシャルログインに失敗しました。もう一度お試しください。",
     "socialSignupTitle": "アカウント作成を完了",
     "socialSignupHint": "役割と必須プロフィールを確認して登録を完了します。",
@@ -2422,6 +2423,7 @@
     "socialReauthHint": "このアカウントに連携したソーシャルアカウントで本人確認してください。",
     "socialReauthGoogle": "Googleで確認",
     "socialReauthApple": "Appleで確認",
+    "socialReauthFacebook": "Facebookで確認",
     "socialReauthDone": "ソーシャルアカウントを確認しました。"
   },
   "footer": {

@@ -17,7 +17,7 @@ export const accountDeletionApi = {
     currentPassword?: string
     agreeCreditForfeit: boolean
     confirmPhrase: string
-    socialProvider?: 'GOOGLE' | 'APPLE'
+    socialProvider?: 'GOOGLE' | 'APPLE' | 'FACEBOOK'
     socialIdToken?: string
     socialNonce?: string
   }): Promise<void> => {

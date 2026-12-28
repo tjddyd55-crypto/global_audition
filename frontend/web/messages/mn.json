@@ -173,6 +173,7 @@
     "checking": "Шалгаж байна...",
     "continueWithGoogle": "Google-ээр үргэлжлүүлэх",
     "continueWithApple": "Apple-ээр үргэлжлүүлэх",
+    "continueWithFacebook": "Facebook-ээр үргэлжлүүлэх",
     "socialLoginFailed": "Сошиал нэвтрэлт амжилтгүй. Дахин оролдоно уу.",
     "socialSignupTitle": "Бүртгэлээ дуусгах",
     "socialSignupHint": "Үүрэг болон шаардлагатай мэдээллээ баталгаажуулаад бүртгүүлнэ.",
@@ -2422,6 +2423,7 @@
     "socialReauthHint": "Энэ бүртгэлтэй холбосон сошиал бүртгэлээр баталгаажуулна уу.",
     "socialReauthGoogle": "Google-ээр баталгаажуулах",
     "socialReauthApple": "Apple-ээр баталгаажуулах",
+    "socialReauthFacebook": "Facebook-ээр баталгаажуулах",
     "socialReauthDone": "Сошиал бүртгэл баталгаажлаа."
   },
   "footer": {

@@ -1,15 +1,19 @@
+import * as Facebook from 'expo-auth-session/providers/facebook'
 import * as Google from 'expo-auth-session/providers/google'
 import * as WebBrowser from 'expo-web-browser'
 import { useRouter } from 'expo-router'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Text } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { Button } from '../../ui/Button'
 import { colors } from '../../theme/tokens'
+import { takeFreshAuthResponse } from './consumeAuthResponse'
 import {
   appleSignInAvailable,
+  facebookSignInConfigured,
   googleClientIds,
   googleSignInConfigured,
+  readFacebookAppId,
   requestAppleIdentity,
   saveSocialSignupDraft,
   socialLogin,
@@ -19,11 +23,13 @@ import {
 WebBrowser.maybeCompleteAuthSession()
 
 type SessionHandler = (session: { token: string; role: string; userId: string; email?: string; nickname?: string }) => Promise<void>
+type AuthSessionResponse = { type?: string; params?: Record<string, string> }
 
 export function SocialLoginButtons({ onAuthenticated }: { onAuthenticated: SessionHandler }) {
   const { t } = useTranslation()
   const router = useRouter()
   const googleReady = googleSignInConfigured()
+  const facebookReady = facebookSignInConfigured()
   const [appleReady, setAppleReady] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -60,7 +66,7 @@ export function SocialLoginButtons({ onAuthenticated }: { onAuthenticated: Sessi
     }
   }
 
-  if (!googleReady && !appleReady) return null
+  if (!googleReady && !appleReady && !facebookReady) return null
 
   return (
     <>
@@ -77,6 +83,7 @@ export function SocialLoginButtons({ onAuthenticated }: { onAuthenticated: Sessi
           }}
         />
       ) : null}
+      {facebookReady ? <FacebookSignInButton busy={busy} onToken={(idToken) => finish('FACEBOOK', idToken)} /> : null}
       {error ? <Text style={{ color: colors.dangerText }}>{error}</Text> : null}
     </>
   )
@@ -85,6 +92,7 @@ export function SocialLoginButtons({ onAuthenticated }: { onAuthenticated: Sessi
 function GoogleSignInButton({ busy, onToken }: { busy: boolean; onToken: (idToken: string) => Promise<void> }) {
   const { t } = useTranslation()
   const ids = googleClientIds()
+  const consumed = useRef<AuthSessionResponse | null>(null)
   const [, googleResponse, promptGoogle] = Google.useIdTokenAuthRequest({
     webClientId: ids.web || undefined,
     iosClientId: ids.ios || undefined,
@@ -92,8 +100,9 @@ function GoogleSignInButton({ busy, onToken }: { busy: boolean; onToken: (idToke
   })
 
   useEffect(() => {
-    if (googleResponse?.type !== 'success') return
-    const idToken = googleResponse.params.id_token
+    const fresh = takeFreshAuthResponse(consumed, googleResponse)
+    if (fresh?.type !== 'success') return
+    const idToken = fresh.params?.id_token
     if (idToken) void onToken(idToken)
   }, [googleResponse, onToken])
 
@@ -109,9 +118,35 @@ function GoogleSignInButton({ busy, onToken }: { busy: boolean; onToken: (idToke
   )
 }
 
+function FacebookSignInButton({ busy, onToken }: { busy: boolean; onToken: (idToken: string) => Promise<void> }) {
+  const { t } = useTranslation()
+  const consumed = useRef<AuthSessionResponse | null>(null)
+  const [, facebookResponse, promptFacebook] = Facebook.useAuthRequest({
+    clientId: readFacebookAppId(),
+  })
+
+  useEffect(() => {
+    const fresh = takeFreshAuthResponse(consumed, facebookResponse)
+    const token = facebookToken(fresh)
+    if (token) void onToken(token)
+  }, [facebookResponse, onToken])
+
+  return (
+    <Button
+      label={t('auth.continueWithFacebook')}
+      variant="secondary"
+      loading={busy}
+      onPress={() => {
+        void promptFacebook()
+      }}
+    />
+  )
+}
+
 export function GoogleDeletionReauth({ onToken }: { onToken: (idToken: string) => void }) {
   const { t } = useTranslation('accountDeletion')
   const ids = googleClientIds()
+  const consumed = useRef<AuthSessionResponse | null>(null)
   const [, googleResponse, promptGoogle] = Google.useIdTokenAuthRequest({
     webClientId: ids.web || undefined,
     iosClientId: ids.ios || undefined,
@@ -119,10 +154,32 @@ export function GoogleDeletionReauth({ onToken }: { onToken: (idToken: string) =
   })
 
   useEffect(() => {
-    if (googleResponse?.type === 'success' && googleResponse.params.id_token) {
-      onToken(googleResponse.params.id_token)
+    const fresh = takeFreshAuthResponse(consumed, googleResponse)
+    if (fresh?.type === 'success' && fresh.params?.id_token) {
+      onToken(fresh.params.id_token)
     }
   }, [googleResponse, onToken])
 
   return <Button label={t('socialReauthGoogle')} variant="secondary" onPress={() => { void promptGoogle() }} />
+}
+
+export function FacebookDeletionReauth({ onToken }: { onToken: (idToken: string) => void }) {
+  const { t } = useTranslation('accountDeletion')
+  const consumed = useRef<AuthSessionResponse | null>(null)
+  const [, facebookResponse, promptFacebook] = Facebook.useAuthRequest({
+    clientId: readFacebookAppId(),
+  })
+
+  useEffect(() => {
+    const fresh = takeFreshAuthResponse(consumed, facebookResponse)
+    const token = facebookToken(fresh)
+    if (token) onToken(token)
+  }, [facebookResponse, onToken])
+
+  return <Button label={t('socialReauthFacebook')} variant="secondary" onPress={() => { void promptFacebook() }} />
+}
+
+function facebookToken(response: AuthSessionResponse | null): string | null {
+  if (response?.type !== 'success' || !response.params) return null
+  return response.params.access_token || response.params.id_token || null
 }

@@ -54,7 +54,7 @@ public class SocialIdTokenVerifier {
         if (provider == null || idToken == null || idToken.isBlank()) {
             throw unauthorized();
         }
-        if (properties.audiences(provider).isEmpty()) {
+        if (provider == SocialProvider.FACEBOOK || properties.audiences(provider).isEmpty()) {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "SOCIAL_LOGIN_NOT_CONFIGURED");
         }
         JWTClaimsSet claims = parse(provider, idToken);

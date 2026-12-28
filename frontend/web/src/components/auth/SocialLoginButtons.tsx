@@ -6,6 +6,7 @@ import { useRouter } from '@/i18n.config'
 import { authApi } from '@/shared/api/auth'
 import {
   appleClientId,
+  facebookAppId,
   googleClientId,
   loadSocialProviderScripts,
   saveSocialSignupDraft,
@@ -32,6 +33,15 @@ declare global {
         }>
       }
     }
+    FB?: {
+      init: (config: Record<string, unknown>) => void
+      login: (
+        callback: (response: {
+          authResponse?: { accessToken?: string; authenticationToken?: string }
+        }) => void,
+        options?: { scope?: string },
+      ) => void
+    }
   }
 }
 
@@ -40,14 +50,15 @@ export default function SocialLoginButtons({ nextPath }: { nextPath?: string | n
   const router = useRouter()
   const googleId = googleClientId()
   const appleId = appleClientId()
+  const facebookId = facebookAppId()
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
     void loadSocialProviderScripts()
-  }, [googleId, appleId])
+  }, [googleId, appleId, facebookId])
 
-  if (!googleId && !appleId) return null
+  if (!googleId && !appleId && !facebookId) return null
 
   const finish = async (provider: SocialProvider, idToken: string, extra?: { nonce?: string; fullName?: string | null }) => {
     setBusy(true)
@@ -102,6 +113,16 @@ export default function SocialLoginButtons({ nextPath }: { nextPath?: string | n
           {t('continueWithApple')}
         </button>
       ) : null}
+      {facebookId ? (
+        <button
+          type="button"
+          disabled={busy}
+          className="w-full rounded-md bg-[#1877F2] py-2 text-sm font-medium text-white disabled:opacity-60"
+          onClick={() => promptFacebook((token) => void finish('FACEBOOK', token))}
+        >
+          {t('continueWithFacebook')}
+        </button>
+      ) : null}
       {error ? <p className="text-center text-xs text-red-600">{error}</p> : null}
     </div>
   )
@@ -143,4 +164,18 @@ async function promptApple(clientId: string, onToken: (token: string, fullName: 
     onToken(token, fullName || null)
   }
   await start()
+}
+
+function promptFacebook(onToken: (token: string) => void) {
+  const start = () => {
+    if (!window.FB) {
+      window.setTimeout(start, 150)
+      return
+    }
+    window.FB.login((response) => {
+      const token = response.authResponse?.accessToken || response.authResponse?.authenticationToken
+      if (token) onToken(token)
+    }, { scope: 'email,public_profile' })
+  }
+  start()
 }

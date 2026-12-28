@@ -45,6 +45,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     (developmentLinks || productionProfile) ? process.env.GOOGLE_SERVICES_JSON?.trim() : undefined
   const appLinkHost = process.env.EXPO_PUBLIC_APP_LINK_HOST?.trim().toLowerCase()
   const appLinkAutoVerify = process.env.EXPO_PUBLIC_APP_LINK_AUTO_VERIFY === 'true'
+  const facebookAppId = process.env.EXPO_PUBLIC_FACEBOOK_APP_ID?.trim() || ''
   const iosAssociatedDomains = parseAssociatedDomains(
     process.env.IOS_ASSOCIATED_DOMAINS,
     appLinkHost,
@@ -62,7 +63,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     ...config,
     name: 'GLOBAL AUDITION',
     slug: 'global-audition',
-    scheme: 'globalaudition',
+    scheme: facebookAppId ? ['globalaudition', `fb${facebookAppId}`] : 'globalaudition',
     version: developmentLinks ? '1.2.0' : '1.0.0',
     orientation: 'portrait',
     icon: './assets/icon.png',
@@ -190,6 +191,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       googleWebClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID?.trim() || null,
       googleIosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID?.trim() || null,
       googleAndroidClientId: process.env.EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID?.trim() || null,
+      facebookAppId: facebookAppId || null,
       buildProfile: profile,
       appLinkHost: appLinkHost ?? null,
       appLinkAutoVerify,

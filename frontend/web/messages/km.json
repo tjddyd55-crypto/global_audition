@@ -173,6 +173,7 @@
     "checking": "កំពុងពិនិត្យ...",
     "continueWithGoogle": "បន្តជាមួយ Google",
     "continueWithApple": "បន្តជាមួយ Apple",
+    "continueWithFacebook": "បន្តជាមួយ Facebook",
     "socialLoginFailed": "ការចូលតាមបណ្តាញសង្គមបានបរាជ័យ។ សូមព្យាយាមម្ដងទៀត។",
     "socialSignupTitle": "បញ្ចប់ការបង្កើតគណនី",
     "socialSignupHint": "បញ្ជាក់តួនាទី និងព័ត៌មានចាំបាច់ ដើម្បីបញ្ចប់ការចុះឈ្មោះ។",
@@ -2422,6 +2423,7 @@
     "socialReauthHint": "សូមបញ្ជាក់ដោយគណនីសង្គមដែលបានភ្ជាប់ជាមួយគណនីនេះ។",
     "socialReauthGoogle": "បញ្ជាក់ជាមួយ Google",
     "socialReauthApple": "បញ្ជាក់ជាមួយ Apple",
+    "socialReauthFacebook": "បញ្ជាក់ជាមួយ Facebook",
     "socialReauthDone": "បានបញ្ជាក់គណនីសង្គម។"
   },
   "footer": {

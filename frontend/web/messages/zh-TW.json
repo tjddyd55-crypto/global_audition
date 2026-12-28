@@ -173,6 +173,7 @@
     "checking": "檢查中...",
     "continueWithGoogle": "使用 Google 繼續",
     "continueWithApple": "使用 Apple 繼續",
+    "continueWithFacebook": "使用 Facebook 繼續",
     "socialLoginFailed": "社群登入失敗，請再試一次。",
     "socialSignupTitle": "完成建立帳戶",
     "socialSignupHint": "確認角色與必填資料後完成註冊。",
@@ -2422,6 +2423,7 @@
     "socialReauthHint": "請使用與此帳戶連結的社群帳號確認身分。",
     "socialReauthGoogle": "使用 Google 確認",
     "socialReauthApple": "使用 Apple 確認",
+    "socialReauthFacebook": "使用 Facebook 確認",
     "socialReauthDone": "社群帳號已確認。"
   },
   "footer": {

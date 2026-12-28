@@ -7,9 +7,10 @@ import { accountDeletionApi } from '../src/api/endpoints'
 import { useAuth } from '../src/auth/AuthProvider'
 import { ApiError } from '../src/api/http'
 import { formatNum } from '../src/i18n/format'
-import { GoogleDeletionReauth } from '../src/features/auth/SocialLoginButtons'
+import { FacebookDeletionReauth, GoogleDeletionReauth } from '../src/features/auth/SocialLoginButtons'
 import {
   appleSignInAvailable,
+  facebookSignInConfigured,
   googleSignInConfigured,
   requestAppleIdentity,
 } from '../src/features/auth/socialAuth'
@@ -25,7 +26,7 @@ export default function AccountDeletionScreen() {
   const [confirm, setConfirm] = useState('')
   const [forfeit, setForfeit] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [socialProvider, setSocialProvider] = useState<'GOOGLE' | 'APPLE' | ''>('')
+  const [socialProvider, setSocialProvider] = useState<'GOOGLE' | 'APPLE' | 'FACEBOOK' | ''>('')
   const [socialIdToken, setSocialIdToken] = useState('')
   const [socialNonce, setSocialNonce] = useState<string | undefined>()
   const [appleReady, setAppleReady] = useState(false)
@@ -68,6 +69,14 @@ export default function AccountDeletionScreen() {
                   setSocialIdToken(apple.idToken)
                   setSocialNonce(apple.nonce)
                 }).catch(() => setError(t('failed')))
+              }}
+            />
+          ) : null}
+          {facebookSignInConfigured() ? (
+            <FacebookDeletionReauth
+              onToken={(idToken) => {
+                setSocialProvider('FACEBOOK')
+                setSocialIdToken(idToken)
               }}
             />
           ) : null}
