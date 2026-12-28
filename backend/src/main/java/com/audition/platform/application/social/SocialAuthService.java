@@ -18,14 +18,14 @@ import java.util.UUID;
 
 @Service
 public class SocialAuthService {
-    private final SocialIdTokenVerifier verifier;
+    private final SocialIdentityVerifier verifier;
     private final SocialAccountStore store;
     private final SocialSignupTickets tickets;
     private final UserRepository users;
     private final AuthService authService;
 
     public SocialAuthService(
-            SocialIdTokenVerifier verifier,
+            SocialIdentityVerifier verifier,
             SocialAccountStore store,
             SocialSignupTickets tickets,
             UserRepository users,

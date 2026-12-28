@@ -8,7 +8,7 @@ import { accountDeletionApi } from '@/shared/api/accountDeletion'
 import { useAuthStore } from '@/shared/auth/authStore'
 import { CARD_BASE, INPUT_BASE, TEXT_SUB, TITLE_PAGE } from '@/shared/ui/specClasses'
 import { formatCount } from '@/shared/money/currency'
-import { appleClientId, ensureSocialProviderSdk, googleClientId, loadSocialProviderScripts } from '@/shared/auth/socialLogin'
+import { appleClientId, ensureSocialProviderSdk, facebookAppId, googleClientId, loadSocialProviderScripts } from '@/shared/auth/socialLogin'
 
 const CONFIRM_PHRASE = 'DELETE'
 
@@ -25,7 +25,7 @@ export default function AccountDeletionPage() {
   const [confirm, setConfirm] = React.useState('')
   const [error, setError] = React.useState<string | null>(null)
   const [socialIdToken, setSocialIdToken] = React.useState('')
-  const [socialProvider, setSocialProvider] = React.useState<'GOOGLE' | 'APPLE' | ''>('')
+  const [socialProvider, setSocialProvider] = React.useState<'GOOGLE' | 'APPLE' | 'FACEBOOK' | ''>('')
   const passwordRequired = eligibility.data?.passwordRequired !== false
 
   React.useEffect(() => {
@@ -91,6 +91,11 @@ export default function AccountDeletionPage() {
               {t('socialReauthApple')}
             </button>
           ) : null}
+          {facebookAppId() ? (
+            <button type="button" className="rounded border px-3 py-2" onClick={() => void promptFacebookReauth(setSocialProvider, setSocialIdToken)}>
+              {t('socialReauthFacebook')}
+            </button>
+          ) : null}
           {socialIdToken ? <p>{t('socialReauthDone')}</p> : null}
         </div>
       )}
@@ -124,7 +129,7 @@ export default function AccountDeletionPage() {
 }
 
 async function promptGoogleReauth(
-  setProvider: (value: 'GOOGLE' | 'APPLE' | '') => void,
+  setProvider: (value: 'GOOGLE' | 'APPLE' | 'FACEBOOK' | '') => void,
   setToken: (value: string) => void,
 ) {
   await ensureSocialProviderSdk('GOOGLE')
@@ -143,7 +148,7 @@ async function promptGoogleReauth(
 }
 
 async function promptAppleReauth(
-  setProvider: (value: 'GOOGLE' | 'APPLE' | '') => void,
+  setProvider: (value: 'GOOGLE' | 'APPLE' | 'FACEBOOK' | '') => void,
   setToken: (value: string) => void,
 ) {
   await ensureSocialProviderSdk('APPLE')
@@ -155,4 +160,26 @@ async function promptAppleReauth(
     setProvider('APPLE')
     setToken(result.authorization.id_token)
   }
+}
+
+async function promptFacebookReauth(
+  setProvider: (value: 'GOOGLE' | 'APPLE' | 'FACEBOOK' | '') => void,
+  setToken: (value: string) => void,
+) {
+  await ensureSocialProviderSdk('FACEBOOK')
+  const FB = (window as unknown as {
+    FB?: {
+      login: (
+        callback: (response: { authResponse?: { accessToken?: string; authenticationToken?: string } }) => void,
+        options?: { scope?: string },
+      ) => void
+    }
+  }).FB
+  if (!FB) return
+  FB.login((response) => {
+    const token = response.authResponse?.accessToken || response.authResponse?.authenticationToken
+    if (!token) return
+    setProvider('FACEBOOK')
+    setToken(token)
+  }, { scope: 'email,public_profile' })
 }

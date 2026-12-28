@@ -173,6 +173,7 @@
     "checking": "检查中...",
     "continueWithGoogle": "使用 Google 继续",
     "continueWithApple": "使用 Apple 继续",
+    "continueWithFacebook": "使用 Facebook 继续",
     "socialLoginFailed": "社交登录失败，请重试。",
     "socialSignupTitle": "完成创建账户",
     "socialSignupHint": "确认角色和必填资料后完成注册。",
@@ -2422,6 +2423,7 @@
     "socialReauthHint": "请使用与此账户关联的社交账号确认身份。",
     "socialReauthGoogle": "使用 Google 确认",
     "socialReauthApple": "使用 Apple 确认",
+    "socialReauthFacebook": "使用 Facebook 确认",
     "socialReauthDone": "社交账号已确认。"
   },
   "footer": {

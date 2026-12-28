@@ -40,8 +40,10 @@ public class PublicPlatformConfigController {
         out.put("socialLogin", Map.of(
                 "googleEnabled", socialLogin.googleEnabled(),
                 "appleEnabled", socialLogin.appleEnabled(),
+                "facebookEnabled", socialLogin.facebookEnabled(),
                 "googleClientIds", socialLogin.googleClientIdList(),
-                "appleClientIds", socialLogin.appleClientIdList()));
+                "appleClientIds", socialLogin.appleClientIdList(),
+                "facebookAppId", socialLogin.facebookEnabled() ? socialLogin.facebookAppId() : ""));
         return out;
     }
 }

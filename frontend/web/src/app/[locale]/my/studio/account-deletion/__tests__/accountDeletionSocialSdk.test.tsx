@@ -36,21 +36,25 @@ function renderPage() {
 describe('account deletion social SDK loading', () => {
   const originalGoogle = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID
   const originalApple = process.env.NEXT_PUBLIC_APPLE_CLIENT_ID
+  const originalFacebook = process.env.NEXT_PUBLIC_FACEBOOK_APP_ID
 
   beforeEach(() => {
     process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID = 'google-web'
     process.env.NEXT_PUBLIC_APPLE_CLIENT_ID = 'apple-web'
+    process.env.NEXT_PUBLIC_FACEBOOK_APP_ID = 'facebook-web'
     eligibility.mockReset()
   })
 
   afterEach(() => {
     process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID = originalGoogle
     process.env.NEXT_PUBLIC_APPLE_CLIENT_ID = originalApple
+    process.env.NEXT_PUBLIC_FACEBOOK_APP_ID = originalFacebook
     document.getElementById('google-gsi')?.remove()
     document.getElementById('apple-id')?.remove()
+    document.getElementById('facebook-jssdk')?.remove()
   })
 
-  it('loads Google and Apple SDK scripts when a social-only account opens deletion directly', async () => {
+  it('loads Google, Apple, and Facebook SDK scripts when a social-only account opens deletion directly', async () => {
     eligibility.mockResolvedValue({
       allowed: true,
       blockers: [],
@@ -63,6 +67,7 @@ describe('account deletion social SDK loading', () => {
     await waitFor(() => {
       expect(document.getElementById('google-gsi')).not.toBeNull()
       expect(document.getElementById('apple-id')).not.toBeNull()
+      expect(document.getElementById('facebook-jssdk')).not.toBeNull()
     })
   })
 
@@ -79,5 +84,6 @@ describe('account deletion social SDK loading', () => {
     await waitFor(() => expect(eligibility).toHaveBeenCalled())
     expect(document.getElementById('google-gsi')).toBeNull()
     expect(document.getElementById('apple-id')).toBeNull()
+    expect(document.getElementById('facebook-jssdk')).toBeNull()
   })
 })

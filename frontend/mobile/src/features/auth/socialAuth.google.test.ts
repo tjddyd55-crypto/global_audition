@@ -37,5 +37,6 @@ describe('Google auth hook mount guard', () => {
     expect(deletion).not.toContain('useIdTokenAuthRequest')
     expect(deletion).toContain('googleSignInConfigured()')
     expect(deletion).toContain('<GoogleDeletionReauth')
+    expect(parent).not.toContain('Facebook.useAuthRequest')
   })
 })

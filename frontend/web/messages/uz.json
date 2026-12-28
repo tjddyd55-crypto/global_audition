@@ -173,6 +173,7 @@
     "checking": "Tekshirilmoqda...",
     "continueWithGoogle": "Google orqali davom etish",
     "continueWithApple": "Apple orqali davom etish",
+    "continueWithFacebook": "Facebook orqali davom etish",
     "socialLoginFailed": "Ijtimoiy kirish muvaffaqiyatsiz. Qayta urinib koʻring.",
     "socialSignupTitle": "Hisob yaratishni yakunlash",
     "socialSignupHint": "Rol va majburiy profil maʻlumotlarini tasdiqlab, roʻyxatdan oʻting.",
@@ -2422,6 +2423,7 @@
     "socialReauthHint": "Ushbu hisobga bogʻlangan ijtimoiy hisob bilan tasdiqlang.",
     "socialReauthGoogle": "Google bilan tasdiqlash",
     "socialReauthApple": "Apple bilan tasdiqlash",
+    "socialReauthFacebook": "Facebook bilan tasdiqlash",
     "socialReauthDone": "Ijtimoiy hisob tasdiqlandi."
   },
   "footer": {

@@ -7,10 +7,12 @@ import {
   googleSignInConfigured as platformGoogleSignInConfigured,
   readGoogleClientIds,
 } from './googleClientIds'
+import { facebookSignInConfigured as platformFacebookSignInConfigured } from './facebookAppId'
 
 export { googleClientIdForPlatform, readGoogleClientIds } from './googleClientIds'
+export { readFacebookAppId } from './facebookAppId'
 
-export type SocialProvider = 'GOOGLE' | 'APPLE'
+export type SocialProvider = 'GOOGLE' | 'APPLE' | 'FACEBOOK'
 
 export type SocialLoginResult =
   | { status: 'AUTHENTICATED'; session: AuthResponse }
@@ -51,6 +53,10 @@ export function googleClientIds() {
 
 export function googleSignInConfigured(): boolean {
   return platformGoogleSignInConfigured(Platform.OS)
+}
+
+export function facebookSignInConfigured(): boolean {
+  return platformFacebookSignInConfigured()
 }
 
 export async function appleSignInAvailable(): Promise<boolean> {

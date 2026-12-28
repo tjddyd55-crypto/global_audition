@@ -1,3 +1,4 @@
+import * as Facebook from 'expo-auth-session/providers/facebook'
 import * as Google from 'expo-auth-session/providers/google'
 import * as WebBrowser from 'expo-web-browser'
 import { useRouter } from 'expo-router'
@@ -8,8 +9,10 @@ import { Button } from '../../ui/Button'
 import { colors } from '../../theme/tokens'
 import {
   appleSignInAvailable,
+  facebookSignInConfigured,
   googleClientIds,
   googleSignInConfigured,
+  readFacebookAppId,
   requestAppleIdentity,
   saveSocialSignupDraft,
   socialLogin,
@@ -24,6 +27,7 @@ export function SocialLoginButtons({ onAuthenticated }: { onAuthenticated: Sessi
   const { t } = useTranslation()
   const router = useRouter()
   const googleReady = googleSignInConfigured()
+  const facebookReady = facebookSignInConfigured()
   const [appleReady, setAppleReady] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -60,7 +64,7 @@ export function SocialLoginButtons({ onAuthenticated }: { onAuthenticated: Sessi
     }
   }
 
-  if (!googleReady && !appleReady) return null
+  if (!googleReady && !appleReady && !facebookReady) return null
 
   return (
     <>
@@ -77,6 +81,7 @@ export function SocialLoginButtons({ onAuthenticated }: { onAuthenticated: Sessi
           }}
         />
       ) : null}
+      {facebookReady ? <FacebookSignInButton busy={busy} onToken={(idToken) => finish('FACEBOOK', idToken)} /> : null}
       {error ? <Text style={{ color: colors.dangerText }}>{error}</Text> : null}
     </>
   )
@@ -109,6 +114,29 @@ function GoogleSignInButton({ busy, onToken }: { busy: boolean; onToken: (idToke
   )
 }
 
+function FacebookSignInButton({ busy, onToken }: { busy: boolean; onToken: (idToken: string) => Promise<void> }) {
+  const { t } = useTranslation()
+  const [, facebookResponse, promptFacebook] = Facebook.useAuthRequest({
+    clientId: readFacebookAppId(),
+  })
+
+  useEffect(() => {
+    const token = facebookToken(facebookResponse)
+    if (token) void onToken(token)
+  }, [facebookResponse, onToken])
+
+  return (
+    <Button
+      label={t('auth.continueWithFacebook')}
+      variant="secondary"
+      loading={busy}
+      onPress={() => {
+        void promptFacebook()
+      }}
+    />
+  )
+}
+
 export function GoogleDeletionReauth({ onToken }: { onToken: (idToken: string) => void }) {
   const { t } = useTranslation('accountDeletion')
   const ids = googleClientIds()
@@ -125,4 +153,23 @@ export function GoogleDeletionReauth({ onToken }: { onToken: (idToken: string) =
   }, [googleResponse, onToken])
 
   return <Button label={t('socialReauthGoogle')} variant="secondary" onPress={() => { void promptGoogle() }} />
+}
+
+export function FacebookDeletionReauth({ onToken }: { onToken: (idToken: string) => void }) {
+  const { t } = useTranslation('accountDeletion')
+  const [, facebookResponse, promptFacebook] = Facebook.useAuthRequest({
+    clientId: readFacebookAppId(),
+  })
+
+  useEffect(() => {
+    const token = facebookToken(facebookResponse)
+    if (token) onToken(token)
+  }, [facebookResponse, onToken])
+
+  return <Button label={t('socialReauthFacebook')} variant="secondary" onPress={() => { void promptFacebook() }} />
+}
+
+function facebookToken(response: { type?: string; params?: Record<string, string> } | null): string | null {
+  if (response?.type !== 'success' || !response.params) return null
+  return response.params.access_token || response.params.id_token || null
 }
