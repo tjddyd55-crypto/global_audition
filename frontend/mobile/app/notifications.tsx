@@ -9,6 +9,7 @@ import { queryKeys } from '../src/api/queryKeys'
 import { notificationBadge, notificationCopy } from '../src/features/notifications/notificationCopy'
 import { nativeRouteForNotification } from '../src/features/notifications/notificationRoute'
 import { androidPushAvailable, disableAndroidPush, enableAndroidPush, pushEnabledFor } from '../src/features/notifications/androidPush'
+import { disableIosPush, enableIosPush, iosPushAvailable, iosPushEnabledFor } from '../src/features/notifications/iosPush'
 import { Screen } from '../src/ui/Screen'
 import { colors, radius } from '../src/theme/tokens'
 
@@ -18,16 +19,20 @@ export default function NotificationsScreen() {
   const queryClient = useQueryClient()
   const { session } = useAuth()
   const userId = session?.userId
-  const pushQueryKey = [...queryKeys.notifications, 'android-push', userId]
+  const pushAvailable = androidPushAvailable || iosPushAvailable
+  const pushQueryKey = [...queryKeys.notifications, 'mobile-push', userId]
   const push = useQuery({
     queryKey: pushQueryKey,
-    queryFn: () => pushEnabledFor(userId!),
-    enabled: androidPushAvailable && Boolean(userId),
+    queryFn: () => (iosPushAvailable ? iosPushEnabledFor(userId!) : pushEnabledFor(userId!)),
+    enabled: pushAvailable && Boolean(userId),
   })
   const setPush = useMutation({
     mutationFn: async (next: boolean) => {
       if (next && userId) {
-        if (!await enableAndroidPush(userId)) throw new Error('PUSH_PERMISSION_REQUIRED')
+        const enabled = iosPushAvailable ? await enableIosPush(userId) : await enableAndroidPush(userId)
+        if (!enabled) throw new Error('PUSH_PERMISSION_REQUIRED')
+      } else if (iosPushAvailable) {
+        await disableIosPush()
       } else {
         await disableAndroidPush()
       }
@@ -52,15 +57,15 @@ export default function NotificationsScreen() {
     <Screen loading={query.isLoading} onRefresh={() => query.refetch()}>
       <Text style={styles.title}>{t('notifications.title')}</Text>
       <Text style={styles.body}>{t('studio.notificationsHint')}</Text>
-      {androidPushAvailable && userId && (
+      {pushAvailable && userId && (
         <View style={styles.settings}>
           <View style={styles.settingRow}>
-            <Text style={styles.settingLabel}>{t('notifications.androidPushToggle')}</Text>
+            <Text style={styles.settingLabel}>{t(iosPushAvailable ? 'notifications.iosPushToggle' : 'notifications.androidPushToggle')}</Text>
             <Switch value={push.data === true} disabled={push.isLoading || setPush.isPending}
-              accessibilityLabel={t('notifications.androidPushToggle')} onValueChange={value => setPush.mutate(value)} />
+              accessibilityLabel={t(iosPushAvailable ? 'notifications.iosPushToggle' : 'notifications.androidPushToggle')} onValueChange={value => setPush.mutate(value)} />
           </View>
-          <Text style={styles.body}>{t('notifications.androidPushHint')}</Text>
-          {setPush.isError && <Text accessibilityRole="alert" style={styles.body}>{t('notifications.androidPushUnavailable')}</Text>}
+          <Text style={styles.body}>{t(iosPushAvailable ? 'notifications.iosPushHint' : 'notifications.androidPushHint')}</Text>
+          {setPush.isError && <Text accessibilityRole="alert" style={styles.body}>{t(iosPushAvailable ? 'notifications.iosPushUnavailable' : 'notifications.androidPushUnavailable')}</Text>}
         </View>
       )}
 

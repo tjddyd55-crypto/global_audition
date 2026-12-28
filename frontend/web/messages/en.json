@@ -170,7 +170,15 @@
     "identifyHint": "Use the recovery code from signup to see your account identifier (email). A name alone is not enough.",
     "accountIdentifierLine": "Account identifier: {id}",
     "recoveryCodeRequired": "Enter your recovery code",
-    "checking": "Checking..."
+    "checking": "Checking...",
+    "continueWithGoogle": "Continue with Google",
+    "continueWithApple": "Continue with Apple",
+    "socialLoginFailed": "Social sign-in failed. Try again.",
+    "socialSignupTitle": "Finish creating your account",
+    "socialSignupHint": "Confirm your role and required profile details to finish signing up.",
+    "socialSignupExpired": "This social sign-up session expired. Please start again.",
+    "socialPrivateRelayHint": "Apple hid your email. We will use the private relay address Apple provided.",
+    "completeSocialSignup": "Create account"
   },
   "register": {
     "pickGender": "Select gender",
@@ -1244,7 +1252,10 @@
     "agencyApplicationSupplementTitle": "More information needed",
     "agencyApplicationSupplementBody": "{agency} needs more information. Open your application status to see the request.",
     "agencyApplicationSuspendedTitle": "Agency suspended",
-    "agencyApplicationSuspendedBody": "Agency tools for {agency} were suspended. Please contact support."
+    "agencyApplicationSuspendedBody": "Agency tools for {agency} were suspended. Please contact support.",
+    "iosPushToggle": "iOS push notifications",
+    "iosPushHint": "The notification categories above also apply to push.",
+    "iosPushUnavailable": "Could not update push notifications. Check system permissions and try again."
   },
   "vault": {
     "title": "Creative vault",
@@ -2323,7 +2334,11 @@
     "stepLogin": "Sign in on web or app",
     "stepSettings": "My Studio → Delete account",
     "stepSupport": "Or email support to request deletion",
-    "supportEmail": "Support"
+    "supportEmail": "Support",
+    "socialReauthHint": "Confirm with the social account linked to this profile.",
+    "socialReauthGoogle": "Confirm with Google",
+    "socialReauthApple": "Confirm with Apple",
+    "socialReauthDone": "Social account confirmed."
   },
   "footer": {
     "privacy": "Privacy",

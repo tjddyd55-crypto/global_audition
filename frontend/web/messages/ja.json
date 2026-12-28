@@ -170,7 +170,15 @@
     "identifyHint": "登録時の復旧コードを使うと、アカウントのメールアドレスを確認できます。",
     "accountIdentifierLine": "アカウントID：{id}",
     "recoveryCodeRequired": "回復コードを入力してください",
-    "checking": "確認中…"
+    "checking": "確認中…",
+    "continueWithGoogle": "Googleで続ける",
+    "continueWithApple": "Appleで続ける",
+    "socialLoginFailed": "ソーシャルログインに失敗しました。もう一度お試しください。",
+    "socialSignupTitle": "アカウント作成を完了",
+    "socialSignupHint": "役割と必須プロフィールを確認して登録を完了します。",
+    "socialSignupExpired": "ソーシャル登録の有効期限が切れました。最初からやり直してください。",
+    "socialPrivateRelayHint": "Appleがメールを非公開にしました。Appleが提供したリレーアドレスを使います。",
+    "completeSocialSignup": "アカウントを作成"
   },
   "register": {
     "pickGender": "性別を選択",
@@ -1244,7 +1252,10 @@
     "agencyApplicationSupplementTitle": "事務所申請の補足依頼",
     "agencyApplicationSupplementBody": "{agency}の申請に補足が必要です。申請状況で依頼内容をご確認ください。",
     "agencyApplicationSuspendedTitle": "事務所の利用が停止されました",
-    "agencyApplicationSuspendedBody": "{agency}の事務所機能が停止されました。サポートにお問い合わせください。"
+    "agencyApplicationSuspendedBody": "{agency}の事務所機能が停止されました。サポートにお問い合わせください。",
+    "iosPushToggle": "iOSプッシュ通知",
+    "iosPushHint": "上の通知カテゴリ設定はプッシュにも適用されます。",
+    "iosPushUnavailable": "プッシュ設定を更新できませんでした。システムの通知許可を確認してください。"
   },
   "vault": {
     "title": "クリエイティブボルト",
@@ -2323,7 +2334,11 @@
     "stepLogin": "ログイン",
     "stepSettings": "スタジオ → 削除",
     "stepSupport": "...",
-    "supportEmail": "サポート"
+    "supportEmail": "サポート",
+    "socialReauthHint": "このアカウントに連携したソーシャルアカウントで本人確認してください。",
+    "socialReauthGoogle": "Googleで確認",
+    "socialReauthApple": "Appleで確認",
+    "socialReauthDone": "ソーシャルアカウントを確認しました。"
   },
   "footer": {
     "privacy": "プライバシー",

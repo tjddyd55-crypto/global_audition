@@ -15,6 +15,7 @@ export default function AuthLayout() {
       <Stack.Screen name="login" options={{ title: t('auth.loginTitle') }} />
       <Stack.Screen name="register" options={{ title: t('auth.registerTitle') }} />
       <Stack.Screen name="recover" options={{ title: t('auth.findAccount') }} />
+      <Stack.Screen name="social-signup" options={{ title: t('auth.socialSignupTitle') }} />
     </Stack>
   )
 }

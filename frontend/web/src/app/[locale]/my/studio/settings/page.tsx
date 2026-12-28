@@ -43,10 +43,12 @@ export default function StudioSettingsPage() {
           save.mutate()
         }}
       >
+        {profile.data?.passwordLoginEnabled !== false ? (
         <label className="text-sm font-medium">
           {t('currentPassword')}
           <input className={INPUT_BASE} type="password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} required />
         </label>
+        ) : null}
         <label className="text-sm font-medium">
           {t('newPassword')}
           <input className={INPUT_BASE} type="password" minLength={6} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} required />

@@ -6,6 +6,18 @@ app:
   android-push:
     enabled: ${APP_ANDROID_PUSH_ENABLED:false}
     access-token: ${APP_ANDROID_PUSH_ACCESS_TOKEN:}
+  ios-push:
+    enabled: ${APP_IOS_PUSH_ENABLED:false}
+    key-id: ${APP_APNS_KEY_ID:}
+    team-id: ${APP_APNS_TEAM_ID:}
+    bundle-id: ${APP_APNS_BUNDLE_ID:com.globalaudition.app}
+    private-key: ${APP_APNS_PRIVATE_KEY:}
+    production: ${APP_APNS_PRODUCTION:false}
+    poll-ms: ${APP_IOS_PUSH_POLL_MS:60000}
+  social-login:
+    google-client-ids: ${APP_SOCIAL_GOOGLE_CLIENT_IDS:}
+    apple-client-ids: ${APP_SOCIAL_APPLE_CLIENT_IDS:}
+    signup-ticket-ttl-seconds: ${APP_SOCIAL_SIGNUP_TICKET_TTL_SECONDS:900}
   version: 1.0.0-SNAPSHOT
   buildId: ""
   public-base-url: "http://localhost:8080"

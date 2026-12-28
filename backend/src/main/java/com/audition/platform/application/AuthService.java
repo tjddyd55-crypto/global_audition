@@ -73,6 +73,26 @@ public class AuthService {
 
     @Transactional
     public AuthResponse signup(SignupRequest req) {
+        return createAccount(req, req.getPassword(), true);
+    }
+
+    /**
+     * 소셜 가입. 비밀번호는 호출 측이 넘긴 임의 값으로 해시하고 비밀번호 로그인은 끈다.
+     * 역할·동의·미성년·기획사 신청 규칙은 이메일 가입과 같다.
+     */
+    @Transactional
+    public AuthResponse signupSocial(SignupRequest req, String unusablePassword) {
+        return createAccount(req, unusablePassword, false);
+    }
+
+    public AuthResponse issueSession(User user) {
+        if (!"ACTIVE".equals(user.getAccountStatus())) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "계정이 활성 상태가 아닙니다.");
+        }
+        return authResponse(createSessionToken(user), user);
+    }
+
+    private AuthResponse createAccount(SignupRequest req, String rawPassword, boolean passwordLoginEnabled) {
         String email = req.getEmail().trim().toLowerCase(Locale.ROOT);
         String requested = req.getRole().trim().toUpperCase(Locale.ROOT);
         if (!ALLOWED_ROLES.contains(requested)) {
@@ -102,7 +122,8 @@ public class AuthService {
         String accessRole = "AGENCY".equals(requested) ? "APPLICANT" : requested;
         User user = new User();
         user.setEmail(email);
-        user.setPasswordHash(passwordEncoder.encode(req.getPassword()));
+        user.setPasswordHash(passwordEncoder.encode(rawPassword));
+        user.setPasswordLoginEnabled(passwordLoginEnabled);
         user.setRole(accessRole);
         user.setSignupIntent(requested);
         user.setUpdatedAt(Instant.now());
@@ -158,7 +179,8 @@ public class AuthService {
     public AuthResponse login(LoginRequest req) {
         User user = userRepository.findByEmail(req.getEmail().trim().toLowerCase())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password"));
-        if (!passwordEncoder.matches(req.getPassword(), user.getPasswordHash())) {
+        if (!user.isPasswordLoginEnabled()
+                || !passwordEncoder.matches(req.getPassword(), user.getPasswordHash())) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password");
         }
         // PR #67: 비활성·삭제 계정은 로그인 불가.
@@ -217,6 +239,7 @@ public class AuthService {
         d.setCountryCode(user.getCountryCode());
         d.setTimezone(user.getTimezone());
         d.setSignupIntent(user.getSignupIntent());
+        d.setPasswordLoginEnabled(user.isPasswordLoginEnabled());
         agencyState(user.getId()).ifPresent(state -> {
             d.setAgencyApplicationState(state.approvalState());
             d.setAgencyCountryCode(state.countryCode());

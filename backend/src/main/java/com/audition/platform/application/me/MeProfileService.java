@@ -177,13 +177,16 @@ public class MeProfileService {
         UUID userId = requireUserId();
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "사용자를 찾을 수 없습니다."));
-        if (!passwordEncoder.matches(req.getCurrentPassword(), user.getPasswordHash())) {
-            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "현재 비밀번호가 일치하지 않습니다.");
-        }
-        if (req.getCurrentPassword().equals(req.getNewPassword())) {
-            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "새 비밀번호는 현재 비밀번호와 달라야 합니다.");
+        if (user.isPasswordLoginEnabled()) {
+            if (!passwordEncoder.matches(req.getCurrentPassword(), user.getPasswordHash())) {
+                throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "현재 비밀번호가 일치하지 않습니다.");
+            }
+            if (req.getCurrentPassword().equals(req.getNewPassword())) {
+                throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "새 비밀번호는 현재 비밀번호와 달라야 합니다.");
+            }
         }
         user.setPasswordHash(passwordEncoder.encode(req.getNewPassword()));
+        user.setPasswordLoginEnabled(true);
         user.setUpdatedAt(Instant.now());
         userRepository.save(user);
     }
@@ -219,6 +222,7 @@ public class MeProfileService {
         }).collect(Collectors.toList()));
         r.setCountryCode(user.getCountryCode());
         r.setTimezone(user.getTimezone());
+        r.setPasswordLoginEnabled(user.isPasswordLoginEnabled());
         return r;
     }
 

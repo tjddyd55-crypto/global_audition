@@ -3,6 +3,7 @@ import { safeNextPath } from '../../../web/src/shared/auth/safeNext'
 import { useRef, useState } from 'react'
 import { Keyboard, KeyboardAvoidingView, StyleSheet, Text } from 'react-native'
 import { useAuth } from '../../src/auth/AuthProvider'
+import { SocialLoginButtons } from '../../src/features/auth/SocialLoginButtons'
 import { AGENCY_APPLICATION_ROUTE, needsAgencyStatusScreen } from '../../src/features/agency/applicationStatus'
 import { API_BASE_URL, isCurrentApiLoopback } from '../../src/config/env'
 import { describeLoginFailure, iapReviewDiagnosticsEnabled, loginFailureMessageKey } from '../../src/features/auth/loginFailureDiagnostic'
@@ -15,7 +16,7 @@ import { useTranslation } from 'react-i18next'
 export default function LoginScreen() {
   const { t } = useTranslation()
   const router = useRouter()
-  const { login } = useAuth()
+  const { login, acceptSession } = useAuth()
   const { next } = useLocalSearchParams<{ next?: string }>()
   const nextPath = safeNextPath(typeof next === 'string' ? next : null)
   const [email, setEmail] = useState('')
@@ -98,6 +99,14 @@ export default function LoginScreen() {
           loading={loading}
           onPress={() => {
             void submitLogin()
+          }}
+        />
+        <SocialLoginButtons
+          onAuthenticated={async (session) => {
+            const me = await acceptSession(session as never)
+            if (nextPath) router.replace(nextPath as never)
+            else if (needsAgencyStatusScreen(me)) router.replace(AGENCY_APPLICATION_ROUTE as never)
+            else router.replace('/(tabs)')
           }}
         />
         <Button label={t('auth.registerButton')} variant="secondary" onPress={() => router.push({ pathname: '/(auth)/register', params: nextPath ? { next: nextPath } : {} })} />

@@ -42,6 +42,7 @@ function isPublicAuthPath(path: string): boolean {
   return (
     path.includes('/auth/login') ||
     path.includes('/auth/signup') ||
+    path.includes('/auth/social/') ||
     path.includes('/auth/recover/') ||
     path.includes('/auth/recovery-requests')
   )

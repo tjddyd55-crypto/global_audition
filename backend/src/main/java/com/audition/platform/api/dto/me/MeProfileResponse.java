@@ -31,6 +31,7 @@ public class MeProfileResponse {
     private String timezone;
     /** MALE | FEMALE | 기타 허용 코드. 가입 시 받은 값을 프로필에서 확인·수정한다. */
     private String gender;
+    private Boolean passwordLoginEnabled;
 
     public String getGender() {
         return gender;
@@ -204,4 +205,7 @@ public class MeProfileResponse {
     public void setTimezone(String timezone) {
         this.timezone = timezone;
     }
+
+    public Boolean getPasswordLoginEnabled() { return passwordLoginEnabled; }
+    public void setPasswordLoginEnabled(Boolean passwordLoginEnabled) { this.passwordLoginEnabled = passwordLoginEnabled; }
 }

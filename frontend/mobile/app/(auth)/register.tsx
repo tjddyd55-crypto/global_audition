@@ -4,6 +4,7 @@ import { useState, type ComponentProps } from 'react'
 import { deviceTimezone } from '../../src/domain/deviceTimezone'
 import { Keyboard, Pressable, StyleSheet, Text, View } from 'react-native'
 import { useAuth } from '../../src/auth/AuthProvider'
+import { SocialLoginButtons } from '../../src/features/auth/SocialLoginButtons'
 import { agencyApplicationApi } from '../../src/api/endpoints'
 import { AGENCY_APPLICATION_ROUTE, documentUploadPart } from '../../src/features/agency/applicationStatus'
 import { pickLibraryImage, type PickedMedia } from '../../src/features/media/pickMedia'
@@ -38,7 +39,7 @@ export default function RegisterScreen() {
   const router = useRouter()
   const { next, invite } = useLocalSearchParams<{ next?: string; invite?: string }>()
   const nextPath = safeNextPath(typeof next === 'string' ? next : null)
-  const { signup } = useAuth()
+  const { signup, acceptSession } = useAuth()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
@@ -81,6 +82,12 @@ export default function RegisterScreen() {
     <Screen bottomInset contentBottomPadding={12}>
       <View style={styles.box}>
         <Text style={styles.title}>{t('auth.registerTitle')}</Text>
+        <SocialLoginButtons
+          onAuthenticated={async (session) => {
+            await acceptSession(session as never)
+            router.replace((nextPath || '/(tabs)') as never)
+          }}
+        />
         <View style={styles.roles}>
           <RoleChip label={t('auth.applicant')} selected={role === 'APPLICANT'} onPress={() => changeRole('APPLICANT')} />
           <RoleChip label={t('auth.business')} selected={role === 'AGENCY'} onPress={() => changeRole('AGENCY')} />

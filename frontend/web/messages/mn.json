@@ -170,7 +170,15 @@
     "identifyHint": "Бүртгүүлэх үед авсан сэргээх кодоор бүртгэлийн тодорхойлогч (имэйл)-ийг шалгана. Нэр л хангалтгүй.",
     "accountIdentifierLine": "Бүртгэлийн тодорхойлогч: {id}",
     "recoveryCodeRequired": "Сэргээх кодоо оруулна уу",
-    "checking": "Шалгаж байна..."
+    "checking": "Шалгаж байна...",
+    "continueWithGoogle": "Google-ээр үргэлжлүүлэх",
+    "continueWithApple": "Apple-ээр үргэлжлүүлэх",
+    "socialLoginFailed": "Сошиал нэвтрэлт амжилтгүй. Дахин оролдоно уу.",
+    "socialSignupTitle": "Бүртгэлээ дуусгах",
+    "socialSignupHint": "Үүрэг болон шаардлагатай мэдээллээ баталгаажуулаад бүртгүүлнэ.",
+    "socialSignupExpired": "Сошиал бүртгэлийн хугацаа дууссан. Дахин эхлүүлнэ үү.",
+    "socialPrivateRelayHint": "Apple имэйлийг нуусан. Apple-ийн хувийн реле хаягийг ашиглана.",
+    "completeSocialSignup": "Бүртгэл үүсгэх"
   },
   "register": {
     "pickGender": "Хүйс сонгох",
@@ -1244,7 +1252,10 @@
     "agencyApplicationSupplementTitle": "Нэмэлт мэдээлэл шаардлагатай",
     "agencyApplicationSupplementBody": "{agency} хүсэлтэд нэмэлт мэдээлэл хэрэгтэй. Хүсэлтийн төлөвөөс шаардлагыг харна уу.",
     "agencyApplicationSuspendedTitle": "Агентлагийг түр зогсоолоо",
-    "agencyApplicationSuspendedBody": "{agency}-ийн агентлагийн хэрэгслийг зогсоолоо. Дэмжлэгтэй холбогдоно уу."
+    "agencyApplicationSuspendedBody": "{agency}-ийн агентлагийн хэрэгслийг зогсоолоо. Дэмжлэгтэй холбогдоно уу.",
+    "iosPushToggle": "iOS шуурхай мэдэгдэл",
+    "iosPushHint": "Дээрх мэдэгдлийн ангилал шуурхай мэдэгдэлд мөн хамаарна.",
+    "iosPushUnavailable": "Шуурхай мэдэгдлийн тохиргоог шинэчилж чадсангүй. Системийн зөвшөөрлийг шалгана уу."
   },
   "vault": {
     "title": "Бүтээлийн агуулах",
@@ -2323,7 +2334,11 @@
     "stepLogin": "Нэвтрэх",
     "stepSettings": "Тохиргоо",
     "stepSupport": "...",
-    "supportEmail": "Дэмжлэг"
+    "supportEmail": "Дэмжлэг",
+    "socialReauthHint": "Энэ бүртгэлтэй холбосон сошиал бүртгэлээр баталгаажуулна уу.",
+    "socialReauthGoogle": "Google-ээр баталгаажуулах",
+    "socialReauthApple": "Apple-ээр баталгаажуулах",
+    "socialReauthDone": "Сошиал бүртгэл баталгаажлаа."
   },
   "footer": {
     "privacy": "Нууцлал",
