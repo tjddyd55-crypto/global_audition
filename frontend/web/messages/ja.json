@@ -1093,7 +1093,7 @@
   "errors": {
     "BILIBILI_SHORT_LINK_UNAVAILABLE": "短縮リンクを確認できませんでした。Bilibiliの元の動画URLを入力してください。",
     "EMBEDDABLE_VIDEO_URL_REQUIRED": "YouTubeまたはBilibiliの動画リンクを入力してください。",
-    "VIDEO_URL_UNSUPPORTED": "YouTube、Bilibili、TikTok、Instagramの動画リンクを入力してください。",
+    "VIDEO_URL_UNSUPPORTED": "YouTube、Vimeo、Bilibili、TikTok、Instagram の動画リンクを入力してください。",
     "INSUFFICIENT_CREDITS": "十分なクレジットがない場合",
     "GENERIC": "リクエストが完了できません。",
     "NETWORK": "ネットワークエラーが発生しました",
@@ -1146,7 +1146,8 @@
     "PAYPAL_CHANNEL_DISABLED": "この商品はPayPal決済がオフです。",
     "PACKAGE_INACTIVE": "販売中ではない商品です。",
     "PAID_PURCHASE_ADULT_VERIFICATION_REQUIRED": "有料クレジットの購入にはプロフィールの生年月日と国の登録が必要です。",
-    "TEST_CREDITS_NOT_SPENDABLE": "テスト購入で付与されたクレジットは本番サービスに使えません"
+    "TEST_CREDITS_NOT_SPENDABLE": "テスト購入で付与されたクレジットは本番サービスに使えません",
+    "VIDEO_UNAVAILABLE": "非公開または削除されています。公開リンクを入力してください。"
   },
   "application": {
     "detailLoadFailed": "アプリケーションをロードできませんでした。",
@@ -1637,7 +1638,7 @@
     "retry": "再試行",
     "shortUnavailable": "短縮リンクを確認できませんでした。Bilibiliの元の動画URLを入力してください。",
     "embeddableLinkRequired": "YouTubeまたはBilibiliの動画リンクを入力してください。",
-    "supportedLink": "YouTube、Bilibili、TikTok、Instagramの動画リンクを入力してください。",
+    "supportedLink": "YouTube、Vimeo、Bilibili、TikTok、Instagram の動画リンクを入力してください。",
     "viewsCount": "{n} 新着情報",
     "notFound": "動画が見つかりません。",
     "loading": "ローディング...",
@@ -1671,7 +1672,14 @@
     "browseEmpty": "公開動画がまだアップロードされていません",
     "newUpload": "新着情報",
     "invalidYoutubeUrl": "これは有効なYouTube URLではありません",
-    "statsLine": "{views} 景色 · {likes} いいね!"
+    "statsLine": "{views} 景色 · {likes} いいね!",
+    "checkingLink": "動画リンクを確認しています…",
+    "linkVerified": "公開動画として確認できました。",
+    "linkUnavailable": "非公開または削除されています。公開リンクを入力してください。",
+    "linkUnsupported": "この動画アドレスはサポートされていません。",
+    "linkUnverified": "再生可否をまだ確認できません。提出後に再確認できます。",
+    "unavailableBadge": "動画を再生できません",
+    "recheckLink": "動画状態を再確認"
   },
   "agencies": {
     "title": "リソース",
@@ -2316,7 +2324,8 @@
     "granted": "付与",
     "deducted": "差し引き",
     "revoked": "取り消し",
-    "welcome": "新規登録ポイント"
+    "welcome": "新規登録ポイント",
+    "inviteFriends": "友達を招待 / シェアして受け取る"
   },
   "accountDeletion": {
     "title": "アカウント削除",
@@ -2420,5 +2429,30 @@
     "privacyLink": "プライバシーポリシー",
     "termsLink": "利用規約",
     "emailLabel": "サポートメール"
+  },
+  "share": {
+    "sharePage": "共有",
+    "copied": "リンクをコピーしました。",
+    "shareFailed": "共有できませんでした。",
+    "auditionFallbackTitle": "GLOBAL AUDITION オーディション",
+    "auditionFallbackDescription": "オンラインオーディションを確認して応募してください。",
+    "channelFallbackTitle": "GLOBAL AUDITION チャンネル",
+    "channelFallbackDescription": "アーティストチャンネルを確認してください。"
+  },
+  "invite": {
+    "title": "友達を招待 / シェアして受け取る",
+    "subtitle": "個人招待リンクを共有してください。報酬は運営ポリシーが有効なときだけ付与されます。",
+    "yourCode": "招待コード",
+    "yourLink": "招待リンク",
+    "copy": "リンクをコピー",
+    "copied": "コピーしました",
+    "share": "共有",
+    "refreshCode": "招待コードを更新",
+    "invitedCount": "招待した友達 {n}人",
+    "rewardedCount": "付与済み報酬 {n}件",
+    "rewardsOn": "報酬付与中 · {ledger}",
+    "rewardsOff": "紹介報酬は現在オフです。",
+    "loadFailed": "招待情報を読み込めませんでした。",
+    "loading": "読み込み中…"
   }
 }

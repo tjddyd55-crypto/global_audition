@@ -58,6 +58,9 @@ export default function AgencyApplicantDetailScreen() {
             {detail.numberHistory!.map((item) => <Text key={`${item.kind}-${item.roundNumber}`} style={styles.meta}>{agencyCopy(`agency.${numberHistoryLabelKey(item.kind)}`, { n: item.number, round: item.roundNumber })}</Text>)}
           </View> : null}
           {detail.introText ? <Text style={styles.body}>{detail.introText}</Text> : null}
+          {detail.videoValidationStatus === 'UNAVAILABLE' || detail.videoValidationStatus === 'UNSUPPORTED' ? (
+            <Text style={styles.meta}>{agencyCopy('video.unavailableBadge')}</Text>
+          ) : null}
           {detail.videoUrl ? (
             <NativeVideoPlayer videoUrl={detail.videoUrl} />
           ) : null}

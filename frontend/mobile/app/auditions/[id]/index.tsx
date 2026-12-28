@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useLocalSearchParams, useRouter } from 'expo-router'
-import { Platform, StyleSheet, Text, View } from 'react-native'
+import { Platform, Share, StyleSheet, Text, View } from 'react-native'
 import { usePostingFields } from '../../../src/i18n/usePublicFields'
 import { auditionApi } from '../../../src/api/endpoints'
 import { queryKeys } from '../../../src/api/queryKeys'
@@ -23,6 +23,7 @@ import { NativeVideoPlayer } from '../../../src/features/media/NativeVideoPlayer
 import { getRuntimeLocale } from '../../../src/i18n/runtime'
 import { eligibilityRangeText, isIneligible, useApplyEligibility } from '../../../src/features/apply/applyEligibility'
 import { WithdrawalPolicyNotice } from '../../../src/features/apply/WithdrawalPolicyNotice'
+import { WEB_URL } from '../../../src/config/env'
 
 export default function AuditionDetailScreen() {
   const { t } = useTranslation()
@@ -161,6 +162,15 @@ export default function AuditionDetailScreen() {
                 }}
               />
             </View>
+            <Button
+              variant="secondary"
+              label={t('share.sharePage')}
+              onPress={() => {
+                const auditionId = String(Array.isArray(id) ? id[0] : id)
+                const url = `${WEB_URL.replace(/\/+$/, '')}/${locale}/auditions/${auditionId}`
+                void Share.share({ message: url, title: auditionHeadlineTitle(audition) })
+              }}
+            />
             <WithdrawalPolicyNotice auditionId={String(Array.isArray(id) ? id[0] : id)} />
           </View>
         </View>

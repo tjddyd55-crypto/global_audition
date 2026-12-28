@@ -32,6 +32,7 @@ import {
 } from '@/shared/types/audition'
 import { roundStatusLabel } from '@/shared/audition/roundStatusLabel'
 import { WithdrawalPolicyNotice } from '@/components/application/WithdrawalPolicyNotice'
+import { SharePageButton } from '@/components/share/SharePageButton'
 
 export default function PcAuditionDetailPage() {
   const params = useParams()
@@ -240,6 +241,7 @@ export default function PcAuditionDetailPage() {
           applyPolicyError={applyPolicyError}
         />
       </DetailContentShell>
+      <SharePageButton title={auditionHeadlineTitle(audition)} />
       <div className="mx-auto w-full max-w-5xl px-4 pb-8"><WithdrawalPolicyNotice auditionId={id} /></div>
 
     </PageSurface>

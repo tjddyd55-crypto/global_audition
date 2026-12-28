@@ -10,6 +10,7 @@ import { z } from 'zod'
 import { authApi } from '@/shared/api/auth'
 import { buildAgencySignupPayload } from '@/shared/auth/buildAgencySignupPayload'
 import { parseInviteCode } from '@/shared/audition/points'
+import { rememberInviteCode } from '@/shared/auth/inviteStorage'
 import { buildApplicantSignupPayload } from '@/shared/auth/buildApplicantSignupPayload'
 import { EMPTY_SIGNUP_EXTRAS, SignupConsentFields, signupExtrasErrorKey, type SignupExtras } from '@/components/auth/SignupConsentFields'
 import { APPLICANT_SIGNUP_GENDERS } from '@/shared/privacy/model'
@@ -80,6 +81,7 @@ export default function MobileRegisterPage() {
   const [issuedRole, setIssuedRole] = useState<string>('APPLICANT')
   const searchParams = useSearchParams()
   const nextPath = safeNextPath(searchParams?.get('next'))
+  rememberInviteCode(searchParams?.get('invite'))
   const [extras, setExtras] = useState<SignupExtras>(EMPTY_SIGNUP_EXTRAS)
   const [guardianNext, setGuardianNext] = useState(false)
   const tConsent = useTranslations('consent')

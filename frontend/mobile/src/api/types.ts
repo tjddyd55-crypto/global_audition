@@ -278,6 +278,7 @@ export type ApplicationAgencyDetail = {
   nationality: string | null
   videoUrl: string
   thumbnailUrl: string | null
+  videoValidationStatus?: string | null
   introText: string | null
   status: AgencyBoardStatus
   round: number

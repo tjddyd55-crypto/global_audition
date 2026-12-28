@@ -1093,7 +1093,7 @@
   "errors": {
     "BILIBILI_SHORT_LINK_UNAVAILABLE": "មិនអាចពិនិត្យតំណខ្លីបាន។ សូមបញ្ចូលតំណវីដេអូដើមពី Bilibili។",
     "EMBEDDABLE_VIDEO_URL_REQUIRED": "សូមបញ្ចូលតំណវីដេអូ YouTube ឬ Bilibili។",
-    "VIDEO_URL_UNSUPPORTED": "សូមបញ្ចូលតំណវីដេអូ YouTube, Bilibili, TikTok ឬ Instagram។",
+    "VIDEO_URL_UNSUPPORTED": "សូមបញ្ចូលតំណ YouTube, Vimeo, Bilibili, TikTok ឬ Instagram។",
     "INSUFFICIENT_CREDITS": "ក្រេឌីតមិនគ្រប់គ្រាន់",
     "GENERIC": "មិនអាចបញ្ចប់សំណើបានទេ",
     "NETWORK": "មានបញ្ហាបណ្តាញ",
@@ -1146,7 +1146,8 @@
     "PAYPAL_CHANNEL_DISABLED": "PayPal ត្រូវបានបិទសម្រាប់ទំនិញនេះ។",
     "PACKAGE_INACTIVE": "ទំនិញនេះមិនដាក់លក់ទេ។",
     "PAID_PURCHASE_ADULT_VERIFICATION_REQUIRED": "ការទិញក្រេឌីតបង់ប្រាក់ត្រូវការថ្ងៃខែឆ្នាំកំណើត និងប្រទេសនៅក្នុងប្រវត្តិរូប។",
-    "TEST_CREDITS_NOT_SPENDABLE": "ក្រេឌីតពីការទូទាត់សាកល្បងមិនអាចប្រើសម្រាប់សេវាផលិតកម្មបានទេ"
+    "TEST_CREDITS_NOT_SPENDABLE": "ក្រេឌីតពីការទូទាត់សាកល្បងមិនអាចប្រើសម្រាប់សេវាផលិតកម្មបានទេ",
+    "VIDEO_UNAVAILABLE": "វីដេអូឯកជន ឬត្រូវបានលុប។ សូមបញ្ចូលតំណសាធារណៈ។"
   },
   "application": {
     "detailLoadFailed": "មិនអាចផ្ទុកពាក្យស្នើសុំបានទេ។",
@@ -1637,7 +1638,7 @@
     "retry": "ព្យាយាមម្ដងទៀត",
     "shortUnavailable": "មិនអាចពិនិត្យតំណខ្លីបាន។ សូមបញ្ចូលតំណវីដេអូដើមពី Bilibili។",
     "embeddableLinkRequired": "សូមបញ្ចូលតំណវីដេអូ YouTube ឬ Bilibili។",
-    "supportedLink": "សូមបញ្ចូលតំណវីដេអូ YouTube, Bilibili, TikTok ឬ Instagram។",
+    "supportedLink": "សូមបញ្ចូលតំណ YouTube, Vimeo, Bilibili, TikTok ឬ Instagram។",
     "viewsCount": "ការមើល {n}",
     "notFound": "រកមិនឃើញវីដេអូ។",
     "loading": "កំពុងផ្ទុក…",
@@ -1671,7 +1672,14 @@
     "browseEmpty": "មិនទាន់មានវីដេអូសាធារណៈត្រូវបានផ្ទុកឡើងទេ",
     "newUpload": "ថ្មី",
     "invalidYoutubeUrl": "នេះមិនមែនជា URL YouTube ត្រឹមត្រូវទេ",
-    "statsLine": "ការមើល {views} · ចូលចិត្ត {likes}"
+    "statsLine": "ការមើល {views} · ចូលចិត្ត {likes}",
+    "checkingLink": "កំពុងពិនិត្យតំណវីដេអូ…",
+    "linkVerified": "បានបញ្ជាក់ថាជាវីដេអូសាធារណៈ។",
+    "linkUnavailable": "វីដេអូឯកជន ឬត្រូវបានលុប។ សូមបញ្ចូលតំណសាធារណៈ។",
+    "linkUnsupported": "អាសយដ្ឋានវីដេអូនេះមិនត្រូវបានគាំទ្រ។",
+    "linkUnverified": "មិនអាចបញ្ជាក់បាននៅពេលនេះ។ អាចពិនិត្យម្ដងទៀតក្រោយដាក់ស្នើ។",
+    "unavailableBadge": "វីដេអូមិនអាចប្រើបាន",
+    "recheckLink": "ពិនិត្យស្ថានភាពវីដេអូម្ដងទៀត"
   },
   "agencies": {
     "title": "ភ្នាក់ងារ",
@@ -2316,7 +2324,8 @@
     "granted": "អ្នកគ្រប់គ្រងផ្តល់ពិន្ទុ",
     "deducted": "អ្នកគ្រប់គ្រងកាត់ពិន្ទុ",
     "revoked": "ដករង្វាន់វិញ",
-    "welcome": "ពិន្ទុស្វាគមន៍"
+    "welcome": "ពិន្ទុស្វាគមន៍",
+    "inviteFriends": "អញ្ជើញមិត្ត / ចែករំលែកហើយទទួល"
   },
   "accountDeletion": {
     "title": "លុបគណនី",
@@ -2420,5 +2429,30 @@
     "privacyLink": "គោលការណ៍ឯកជនភាព",
     "termsLink": "លក្ខខណ្ឌប្រើប្រាស់",
     "emailLabel": "អ៊ីមែលជំនួយ"
+  },
+  "share": {
+    "sharePage": "ចែករំលែក",
+    "copied": "បានចម្លងតំណ។",
+    "shareFailed": "មិនអាចចែករំលែកបាន។",
+    "auditionFallbackTitle": "GLOBAL AUDITION ការប្រឡង",
+    "auditionFallbackDescription": "មើលការប្រឡងអនឡាញ ហើយដាក់ពាក្យ។",
+    "channelFallbackTitle": "GLOBAL AUDITION ឆានែល",
+    "channelFallbackDescription": "មើលឆានែលសិល្បករ។"
+  },
+  "invite": {
+    "title": "អញ្ជើញមិត្ត / ចែករំលែកហើយទទួល",
+    "subtitle": "ចែករំលែកតំណអញ្ជើញផ្ទាល់ខ្លួន។ រង្វាន់ផ្តល់តែពេលគោលការណ៍បើក។",
+    "yourCode": "កូដអញ្ជើញរបស់អ្នក",
+    "yourLink": "តំណអញ្ជើញរបស់អ្នក",
+    "copy": "ចម្លងតំណ",
+    "copied": "បានចម្លង",
+    "share": "ចែករំលែក",
+    "refreshCode": "ផ្ទុកកូដឡើងវិញ",
+    "invitedCount": "បានអញ្ជើញមិត្ត {n} នាក់",
+    "rewardedCount": "រង្វាន់ {n}",
+    "rewardsOn": "រង្វាន់កំពុងដំណើរការ · {ledger}",
+    "rewardsOff": "រង្វាន់ណែនាំត្រូវបានបិទ។",
+    "loadFailed": "មិនអាចផ្ទុកព័ត៌មានអញ្ជើញ។",
+    "loading": "កំពុងផ្ទុក…"
   }
 }

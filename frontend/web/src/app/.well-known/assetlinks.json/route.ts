@@ -1,13 +1,13 @@
 import { headers } from 'next/headers'
 
-const PREVIEW_HOST = 'frontend-develop-3d3e.up.railway.app'
+const PACKAGE_NAME = 'com.globalaudition.app'
 
 /**
  * Android App Links assetlinks.json
  *
- * Production SHA-256: set `ANDROID_APP_LINK_SHA256_FINGERPRINTS` (comma-separated, colon hex).
- * Do not invent fingerprints — use Play App Signing + EAS upload key from Play Console.
- * Optional `ANDROID_APP_LINK_HOSTS` restricts which Host headers return this document (comma-separated).
+ * SHA-256 지문은 `ANDROID_APP_LINK_SHA256_FINGERPRINTS` 또는
+ * preview 전용 `ANDROID_PREVIEW_APP_LINK_SHA256` 로만 받는다.
+ * 저장소에 가짜 지문을 하드코딩하지 않는다.
  */
 export function GET(request: Request) {
   const requestHeaders = headers()
@@ -16,26 +16,16 @@ export function GET(request: Request) {
   const hostLower = host.toLowerCase()
 
   const allowedHosts = parseCsv(process.env.ANDROID_APP_LINK_HOSTS)
-  const productionFingerprints = parseCsv(process.env.ANDROID_APP_LINK_SHA256_FINGERPRINTS)
-
-  if (allowedHosts.length > 0) {
-    if (!allowedHosts.includes(hostLower)) {
-      return Response.json([], { status: 404 })
-    }
-  } else if (hostLower !== PREVIEW_HOST && productionFingerprints.length === 0) {
+  if (allowedHosts.length > 0 && !allowedHosts.includes(hostLower)) {
     return Response.json([], { status: 404 })
   }
 
-  const fingerprints =
-    hostLower === PREVIEW_HOST
-      ? [
-          // Dev/preview only — replace when Play internal testing keys are registered.
-          process.env.ANDROID_PREVIEW_APP_LINK_SHA256?.trim() ??
-            '2C:A9:07:F4:18:98:DE:B7:CF:FC:00:5F:58:4A:C3:29:B4:5F:DF:BB:26:4B:CA:52:16:A8:2E:C5:1C:70:21:3E',
-        ]
-      : productionFingerprints
+  const fingerprints = uniqueFingerprints([
+    ...parseCsv(process.env.ANDROID_APP_LINK_SHA256_FINGERPRINTS),
+    ...parseCsv(process.env.ANDROID_PREVIEW_APP_LINK_SHA256),
+  ])
 
-  if (fingerprints.length === 0 || fingerprints.every((fp) => !fp)) {
+  if (fingerprints.length === 0) {
     return Response.json([], { status: 404 })
   }
 
@@ -45,8 +35,8 @@ export function GET(request: Request) {
         relation: ['delegate_permission/common.handle_all_urls'],
         target: {
           namespace: 'android_app',
-          package_name: 'com.globalaudition.app',
-          sha256_cert_fingerprints: fingerprints.filter(Boolean),
+          package_name: PACKAGE_NAME,
+          sha256_cert_fingerprints: fingerprints,
         },
       },
     ],
@@ -60,4 +50,8 @@ function parseCsv(raw: string | undefined): string[] {
     .split(',')
     .map((part) => part.trim())
     .filter(Boolean)
+}
+
+function uniqueFingerprints(values: string[]): string[] {
+  return [...new Set(values)]
 }

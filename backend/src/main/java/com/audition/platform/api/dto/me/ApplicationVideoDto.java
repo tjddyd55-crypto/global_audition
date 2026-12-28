@@ -6,6 +6,9 @@ public class ApplicationVideoDto {
     private String title;
     private String videoUrl;
     private String thumbnailUrl;
+    private String validationStatus;
+    private String validationReason;
+    private String provider;
 
     public String getVideoId() {
         return videoId;
@@ -38,4 +41,11 @@ public class ApplicationVideoDto {
     public void setThumbnailUrl(String thumbnailUrl) {
         this.thumbnailUrl = thumbnailUrl;
     }
+
+    public String getValidationStatus() { return validationStatus; }
+    public void setValidationStatus(String validationStatus) { this.validationStatus = validationStatus; }
+    public String getValidationReason() { return validationReason; }
+    public void setValidationReason(String validationReason) { this.validationReason = validationReason; }
+    public String getProvider() { return provider; }
+    public void setProvider(String provider) { this.provider = provider; }
 }

@@ -1093,7 +1093,7 @@
   "errors": {
     "BILIBILI_SHORT_LINK_UNAVAILABLE": "無法解析短連結，請輸入 Bilibili 原始影片連結。",
     "EMBEDDABLE_VIDEO_URL_REQUIRED": "請輸入 YouTube 或 Bilibili 影片連結。",
-    "VIDEO_URL_UNSUPPORTED": "請輸入 YouTube、Bilibili、TikTok 或 Instagram 影片連結。",
+    "VIDEO_URL_UNSUPPORTED": "請輸入 YouTube、Vimeo、Bilibili、TikTok 或 Instagram 影片連結。",
     "INSUFFICIENT_CREDITS": "付費點數不足。",
     "GENERIC": "操作失敗，請重試。",
     "NETWORK": "網路連線異常。",
@@ -1146,7 +1146,8 @@
     "PAYPAL_CHANNEL_DISABLED": "此商品已關閉 PayPal 付款。",
     "PACKAGE_INACTIVE": "此商品未在售。",
     "PAID_PURCHASE_ADULT_VERIFICATION_REQUIRED": "購買付費點數需要在個人資料中填寫出生日期和國家/地區。",
-    "TEST_CREDITS_NOT_SPENDABLE": "測試購買發放的點數不能用於正式服務。"
+    "TEST_CREDITS_NOT_SPENDABLE": "測試購買發放的點數不能用於正式服務。",
+    "VIDEO_UNAVAILABLE": "影片為私人或已刪除，請重新輸入公開連結。"
   },
   "application": {
     "detailLoadFailed": "無法裝入應用程式 。",
@@ -1637,7 +1638,7 @@
     "retry": "重試",
     "shortUnavailable": "無法解析短連結，請輸入 Bilibili 原始影片連結。",
     "embeddableLinkRequired": "請輸入 YouTube 或 Bilibili 影片連結。",
-    "supportedLink": "請輸入 YouTube、Bilibili、TikTok 或 Instagram 影片連結。",
+    "supportedLink": "請輸入 YouTube、Vimeo、Bilibili、TikTok 或 Instagram 影片連結。",
     "viewsCount": "{n} 檢視",
     "notFound": "影片未找到 。",
     "loading": "正在裝入...",
@@ -1671,7 +1672,14 @@
     "browseEmpty": "尚未上傳任何公共影片",
     "newUpload": "新設",
     "invalidYoutubeUrl": "這不是一個有效的 YouTube URL",
-    "statsLine": "{views} 檢視 · {likes} 喜歡"
+    "statsLine": "{views} 檢視 · {likes} 喜歡",
+    "checkingLink": "正在檢查影片連結…",
+    "linkVerified": "已確認為公開影片。",
+    "linkUnavailable": "影片為私人或已刪除，請重新輸入公開連結。",
+    "linkUnsupported": "不支援此影片網址。",
+    "linkUnverified": "暫時無法確認是否可播放，提交後可再次檢查。",
+    "unavailableBadge": "影片無法使用",
+    "recheckLink": "重新檢查影片狀態"
   },
   "agencies": {
     "title": "機構",
@@ -2316,7 +2324,8 @@
     "granted": "管理員發放",
     "deducted": "管理員扣除",
     "revoked": "收回獎勵",
-    "welcome": "註冊歡迎點數"
+    "welcome": "註冊歡迎點數",
+    "inviteFriends": "邀請好友 / 分享賺取"
   },
   "accountDeletion": {
     "title": "註銷帳號",
@@ -2420,5 +2429,30 @@
     "privacyLink": "隱私權政策",
     "termsLink": "使用條款",
     "emailLabel": "客戶支援電子郵件"
+  },
+  "share": {
+    "sharePage": "分享",
+    "copied": "已複製連結。",
+    "shareFailed": "分享失敗。",
+    "auditionFallbackTitle": "GLOBAL AUDITION 試鏡",
+    "auditionFallbackDescription": "查看線上試鏡並報名。",
+    "channelFallbackTitle": "GLOBAL AUDITION 頻道",
+    "channelFallbackDescription": "查看藝人頻道。"
+  },
+  "invite": {
+    "title": "邀請好友 / 分享賺取",
+    "subtitle": "分享你的專屬邀請連結。僅在營運政策開啟時發放獎勵。",
+    "yourCode": "我的邀請碼",
+    "yourLink": "我的邀請連結",
+    "copy": "複製連結",
+    "copied": "已複製",
+    "share": "分享",
+    "refreshCode": "重新整理邀請碼",
+    "invitedCount": "已邀請 {n} 位好友",
+    "rewardedCount": "已發放 {n} 筆獎勵",
+    "rewardsOn": "獎勵發放中 · {ledger}",
+    "rewardsOff": "推薦獎勵目前已關閉。",
+    "loadFailed": "無法載入邀請資訊。",
+    "loading": "載入中…"
   }
 }

@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl'
 import type { UseFormReturn } from 'react-hook-form'
 import type { AuditionApplyFormValues } from '../AuditionApplyForm'
 import { BilibiliPreview } from '@/components/video/BilibiliPreview'
+import { VideoLinkPreview } from '@/components/video/VideoLinkPreview'
 
 type ApplyVideoSectionProps = {
   form: UseFormReturn<AuditionApplyFormValues>
@@ -32,6 +33,7 @@ export default function ApplyVideoSection({ form, blocked }: ApplyVideoSectionPr
       </label>
       <p className="my-2 text-xs text-neutral-600">{tVideo('supportedLink')}</p>
       <BilibiliPreview value={form.watch('videoUrl') ?? ''} />
+      <VideoLinkPreview value={form.watch('videoUrl') ?? ''} />
     </section>
   )
 }

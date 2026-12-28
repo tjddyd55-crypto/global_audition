@@ -54,7 +54,8 @@ class MainSecurityScopeTest {
                 mock(com.audition.platform.application.user.ApplicantSignupProfileService.class),
                 mock(com.audition.platform.application.consent.ConsentService.class),
                 mock(com.audition.platform.application.consent.MinorPolicyService.class),
-                mock(com.audition.platform.application.points.PointsService.class));
+                mock(com.audition.platform.application.points.PointsService.class),
+                mock(com.audition.platform.application.referral.ReferralService.class));
     }
 
     /**

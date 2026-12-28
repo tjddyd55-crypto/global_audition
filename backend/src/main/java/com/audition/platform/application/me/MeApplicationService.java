@@ -4,6 +4,7 @@ import com.audition.platform.api.dto.AuditionRoundSummaryDto;
 import com.audition.platform.api.dto.me.*;
 import com.audition.platform.application.audition.cancel.ApplicationRefundViewService;
 import com.audition.platform.application.i18n.AuditionLocalizationService;
+import com.audition.platform.application.media.ApplicationVideoValidation;
 import com.audition.platform.application.media.VideoLinkValidation;
 import com.audition.platform.application.i18n.ContentLocaleResolver;
 import com.audition.platform.application.round.AuditionProcessModes;
@@ -38,6 +39,7 @@ public class MeApplicationService {
     private final ContentLocaleResolver contentLocaleResolver;
     private final VideoLinkValidation videoLinks;
     private final ApplicationRefundViewService refundViews;
+    private final ApplicationVideoValidation videoValidation;
 
     public MeApplicationService(
             ApplicationRepository applicationRepository,
@@ -48,7 +50,8 @@ public class MeApplicationService {
             AuditionLocalizationService auditionLocalizationService,
             ContentLocaleResolver contentLocaleResolver,
             VideoLinkValidation videoLinks,
-            ApplicationRefundViewService refundViews) {
+            ApplicationRefundViewService refundViews,
+            ApplicationVideoValidation videoValidation) {
         this.applicationRepository = applicationRepository;
         this.applicationVideoRepository = applicationVideoRepository;
         this.applicationSnsLinkRepository = applicationSnsLinkRepository;
@@ -58,6 +61,7 @@ public class MeApplicationService {
         this.contentLocaleResolver = contentLocaleResolver;
         this.videoLinks = videoLinks;
         this.refundViews = refundViews;
+        this.videoValidation = videoValidation;
     }
 
     private com.audition.platform.domain.user.UserRepository userRepository;
@@ -202,6 +206,9 @@ public class MeApplicationService {
         dto.setTitle(v.getTitle() != null ? v.getTitle() : "Audition Video");
         dto.setVideoUrl(v.getVideoUrl());
         dto.setThumbnailUrl(v.getThumbnailUrl());
+        dto.setValidationStatus(v.getValidationStatus());
+        dto.setValidationReason(v.getValidationReason());
+        dto.setProvider(v.getProvider());
         return dto;
     }
 
@@ -212,9 +219,11 @@ public class MeApplicationService {
         assertCanEditVideos(app);
         ApplicationVideo video = new ApplicationVideo();
         video.setApplicationId(applicationId);
-        video.setVideoUrl(videoLinks.audition(req.getVideoUrl()));
+        String canonical = videoLinks.audition(req.getVideoUrl());
+        video.setVideoUrl(canonical);
         String title = req.getTitle();
         video.setTitle(title != null && !title.isBlank() ? title.trim() : "Audition Video");
+        videoValidation.persist(video, canonical);
         video = applicationVideoRepository.save(video);
         return toVideoDto(video);
     }

@@ -1093,7 +1093,7 @@
   "errors": {
     "BILIBILI_SHORT_LINK_UNAVAILABLE": "단축 링크를 확인하지 못했습니다. Bilibili 원본 영상 주소를 입력해 주세요.",
     "EMBEDDABLE_VIDEO_URL_REQUIRED": "YouTube 또는 Bilibili 영상 링크를 입력해 주세요.",
-    "VIDEO_URL_UNSUPPORTED": "YouTube, Bilibili, TikTok 또는 Instagram 영상 링크를 입력해 주세요.",
+    "VIDEO_URL_UNSUPPORTED": "YouTube, Vimeo, Bilibili, TikTok 또는 Instagram 영상 링크를 입력해 주세요.",
     "INSUFFICIENT_CREDITS": "크레딧이 부족합니다",
     "GENERIC": "요청을 처리할 수 없습니다",
     "NETWORK": "네트워크 오류가 발생했습니다",
@@ -1146,7 +1146,8 @@
     "PAYPAL_CHANNEL_DISABLED": "PayPal 결제가 꺼진 상품입니다.",
     "PACKAGE_INACTIVE": "판매 중이 아닌 상품입니다.",
     "PAID_PURCHASE_ADULT_VERIFICATION_REQUIRED": "유료 크레딧 구매를 위해 생년월일과 국가 정보가 필요합니다. 마이프로필에서 확인해 주세요.",
-    "TEST_CREDITS_NOT_SPENDABLE": "테스트 결제로 지급된 크레딧은 운영 서비스에 사용할 수 없습니다"
+    "TEST_CREDITS_NOT_SPENDABLE": "테스트 결제로 지급된 크레딧은 운영 서비스에 사용할 수 없습니다",
+    "VIDEO_UNAVAILABLE": "비공개이거나 삭제된 영상입니다. 공개 링크를 입력해 주세요."
   },
   "application": {
     "detailLoadFailed": "지원서를 불러오지 못했습니다.",
@@ -1637,7 +1638,7 @@
     "retry": "다시 시도",
     "shortUnavailable": "단축 링크를 확인하지 못했습니다. Bilibili 원본 영상 주소를 입력해 주세요.",
     "embeddableLinkRequired": "YouTube 또는 Bilibili 영상 링크를 입력해 주세요.",
-    "supportedLink": "YouTube, Bilibili, TikTok 또는 Instagram 영상 링크를 입력해 주세요.",
+    "supportedLink": "YouTube, Vimeo, Bilibili, TikTok 또는 Instagram 영상 링크를 입력해 주세요.",
     "viewsCount": "조회 {n}회",
     "notFound": "영상을 찾을 수 없습니다.",
     "loading": "불러오는 중…",
@@ -1671,7 +1672,14 @@
     "browseEmpty": "아직 업로드된 공개 영상이 없습니다",
     "newUpload": "신규",
     "invalidYoutubeUrl": "유효한 YouTube URL이 아닙니다",
-    "statsLine": "조회 {views} · 좋아요 {likes}"
+    "statsLine": "조회 {views} · 좋아요 {likes}",
+    "checkingLink": "영상 링크를 확인하는 중…",
+    "linkVerified": "공개 영상으로 확인되었습니다.",
+    "linkUnavailable": "비공개이거나 삭제되어 재생할 수 없습니다. 공개 링크를 다시 입력해 주세요.",
+    "linkUnsupported": "지원하지 않는 영상 주소입니다.",
+    "linkUnverified": "지금은 재생 가능 여부를 확인하지 못했습니다. 제출 후 다시 검사할 수 있습니다.",
+    "unavailableBadge": "영상을 재생할 수 없음",
+    "recheckLink": "영상 상태 다시 확인"
   },
   "agencies": {
     "title": "기획사",
@@ -2316,7 +2324,8 @@
     "granted": "관리자 지급",
     "deducted": "관리자 차감",
     "revoked": "보상 회수",
-    "welcome": "가입 축하 포인트"
+    "welcome": "가입 축하 포인트",
+    "inviteFriends": "친구 초대"
   },
   "accountDeletion": {
     "title": "회원 탈퇴",
@@ -2420,5 +2429,30 @@
     "privacyLink": "개인정보처리방침",
     "termsLink": "이용약관",
     "emailLabel": "고객지원 이메일"
+  },
+  "share": {
+    "sharePage": "공유",
+    "copied": "링크를 복사했습니다.",
+    "shareFailed": "공유하지 못했습니다.",
+    "auditionFallbackTitle": "GLOBAL AUDITION 오디션",
+    "auditionFallbackDescription": "온라인 오디션 공고를 확인하고 지원하세요.",
+    "channelFallbackTitle": "GLOBAL AUDITION 채널",
+    "channelFallbackDescription": "아티스트 채널을 확인하세요."
+  },
+  "invite": {
+    "title": "친구 초대 / 공유하고 받기",
+    "subtitle": "개인 초대 링크를 공유하세요. 보상은 운영 정책이 켜져 있을 때만 지급됩니다.",
+    "yourCode": "내 초대 코드",
+    "yourLink": "내 초대 링크",
+    "copy": "링크 복사",
+    "copied": "복사됨",
+    "share": "공유",
+    "refreshCode": "초대 코드 새로고침",
+    "invitedCount": "초대한 친구 {n}명",
+    "rewardedCount": "보상 완료 {n}건",
+    "rewardsOn": "보상 지급 중 · {ledger}",
+    "rewardsOff": "현재 추천 보상은 꺼져 있습니다.",
+    "loadFailed": "초대 정보를 불러오지 못했습니다.",
+    "loading": "불러오는 중…"
   }
 }

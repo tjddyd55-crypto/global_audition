@@ -9,19 +9,30 @@ type ApplicantDetailVideoSectionProps = {
   videoUrl?: string | null
   embedUrl?: string | null
   thumbnailUrl?: string | null
+  validationStatus?: string | null
+  applicationId?: string
 }
 
 export default function ApplicantDetailVideoSection({
   videoUrl,
   embedUrl,
   thumbnailUrl,
+  validationStatus,
+  applicationId,
 }: ApplicantDetailVideoSectionProps) {
   const tAgency = useTranslations('agency')
-  const tDetail = useTranslations('auditionDetail')
+  const tVideo = useTranslations('video')
+  const unavailable = validationStatus === 'UNAVAILABLE' || validationStatus === 'UNSUPPORTED'
 
   return (
     <section>
       <h3 className="mb-2 text-sm font-semibold text-gray-900">{tAgency('applyVideo')}</h3>
+      {unavailable ? (
+        <p className="mb-2 rounded bg-red-50 px-2 py-1 text-xs font-medium text-red-700">{tVideo('unavailableBadge')}</p>
+      ) : null}
+      {applicationId ? (
+        <RecheckButton applicationId={applicationId} />
+      ) : null}
       <div className="overflow-hidden rounded-xl bg-black">
         {embedUrl ? (
           <div className="relative aspect-video w-full">
@@ -53,5 +64,20 @@ export default function ApplicantDetailVideoSection({
       </div>
       <BilibiliOriginalLink url={videoUrl} />
     </section>
+  )
+}
+
+function RecheckButton({ applicationId }: { applicationId: string }) {
+  const tVideo = useTranslations('video')
+  return (
+    <button
+      type="button"
+      className="mb-2 text-xs text-violet-700 underline"
+      onClick={() => {
+        void import('@/shared/api/videoLinks').then(({ recheckApplicationVideos }) => recheckApplicationVideos(applicationId))
+      }}
+    >
+      {tVideo('recheckLink')}
+    </button>
   )
 }

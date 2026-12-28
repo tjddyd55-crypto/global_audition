@@ -8,6 +8,7 @@ import { z } from 'zod'
 import { authApi } from '@/shared/api/auth'
 import { buildAgencySignupPayload } from '@/shared/auth/buildAgencySignupPayload'
 import { parseInviteCode } from '@/shared/audition/points'
+import { rememberInviteCode } from '@/shared/auth/inviteStorage'
 import { buildApplicantSignupPayload } from '@/shared/auth/buildApplicantSignupPayload'
 import { useRouter } from '@/i18n.config'
 import { useSearchParams } from 'next/navigation'
@@ -87,6 +88,7 @@ export default function PcRegisterPage() {
   const [guardianNext, setGuardianNext] = useState(false)
   const searchParams = useSearchParams()
   const nextPath = safeNextPath(searchParams?.get('next'))
+  rememberInviteCode(searchParams?.get('invite'))
   const tConsent = useTranslations('consent')
   const goHome = (intent: string | null | undefined, needsGuardian: boolean) => {
     if (intent === 'AGENCY') router.push('/my/studio/agency-application')

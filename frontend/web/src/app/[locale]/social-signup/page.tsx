@@ -11,6 +11,7 @@ import AuthCardLayout from '@/components/auth/AuthCardLayout'
 import { RecoveryCodeNotice } from '@/components/auth/RecoveryCodeNotice'
 import { deviceTimezone } from '@/shared/time/deviceTimezone'
 import { signupConsentBody } from '@/shared/privacy/model'
+import { readRememberedInviteCode } from '@/shared/auth/inviteStorage'
 
 export default function SocialSignupPage() {
   const t = useTranslations('auth')
@@ -86,6 +87,7 @@ export default function SocialSignupPage() {
               birthDate: extras.birthDate,
               gender: extras.gender,
               ...signupConsentBody(role === 'AGENCY' ? { ...extras.consents, privacyDisclosure: false } : extras.consents),
+              inviteCode: role === 'APPLICANT' ? readRememberedInviteCode() : undefined,
             })
             clearSocialSignupDraft()
             if (response.recoveryCode) setIssuedCode(response.recoveryCode)

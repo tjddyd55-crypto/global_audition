@@ -1093,7 +1093,7 @@
   "errors": {
     "BILIBILI_SHORT_LINK_UNAVAILABLE": "Qisqa havolani tekshirib boʻlmadi. Bilibili videosining asl havolasini kiriting.",
     "EMBEDDABLE_VIDEO_URL_REQUIRED": "YouTube yoki Bilibili video havolasini kiriting.",
-    "VIDEO_URL_UNSUPPORTED": "YouTube, Bilibili, TikTok yoki Instagram video havolasini kiriting.",
+    "VIDEO_URL_UNSUPPORTED": "YouTube, Vimeo, Bilibili, TikTok yoki Instagram havolasini kiriting.",
     "INSUFFICIENT_CREDITS": "Kredit yetarli emas",
     "GENERIC": "Soʻrovni bajarib boʻlmadi",
     "NETWORK": "Tarmoq xatoligi yuz berdi",
@@ -1146,7 +1146,8 @@
     "PAYPAL_CHANNEL_DISABLED": "Bu mahsulot uchun PayPal oʻchirilgan.",
     "PACKAGE_INACTIVE": "Bu mahsulot sotuvda emas.",
     "PAID_PURCHASE_ADULT_VERIFICATION_REQUIRED": "Pullik kredit sotib olish uchun tugʻilgan sana va mamlakat profilda kerak.",
-    "TEST_CREDITS_NOT_SPENDABLE": "Sinov toʻlovidan berilgan kreditlarni ishlab chiqarish xizmatlarida ishlatib boʻlmaydi"
+    "TEST_CREDITS_NOT_SPENDABLE": "Sinov toʻlovidan berilgan kreditlarni ishlab chiqarish xizmatlarida ishlatib boʻlmaydi",
+    "VIDEO_UNAVAILABLE": "Video yopiq yoki oʻchirilgan. Ochiq havola kiriting."
   },
   "application": {
     "detailLoadFailed": "Arizani yuklab boʻlmadi.",
@@ -1637,7 +1638,7 @@
     "retry": "Qayta urinib koʻrish",
     "shortUnavailable": "Qisqa havolani tekshirib boʻlmadi. Bilibili videosining asl havolasini kiriting.",
     "embeddableLinkRequired": "YouTube yoki Bilibili video havolasini kiriting.",
-    "supportedLink": "YouTube, Bilibili, TikTok yoki Instagram video havolasini kiriting.",
+    "supportedLink": "YouTube, Vimeo, Bilibili, TikTok yoki Instagram havolasini kiriting.",
     "viewsCount": "{n} marta koʻrilgan",
     "notFound": "Video topilmadi.",
     "loading": "Yuklanmoqda…",
@@ -1671,7 +1672,14 @@
     "browseEmpty": "Hozircha ommaviy videolar yuklanmagan",
     "newUpload": "Yangi",
     "invalidYoutubeUrl": "Bu toʻgʻri YouTube URL emas",
-    "statsLine": "{views} koʻrish · {likes} yoqtirish"
+    "statsLine": "{views} koʻrish · {likes} yoqtirish",
+    "checkingLink": "Video havola tekshirilmoqda…",
+    "linkVerified": "Ochiq video tasdiqlandi.",
+    "linkUnavailable": "Video yopiq yoki oʻchirilgan. Ochiq havola kiriting.",
+    "linkUnsupported": "Bu video manzili qoʻllab-quvvatlanmaydi.",
+    "linkUnverified": "Hozircha tasdiqlanmadi. Yuborganingizdan keyin qayta tekshirishingiz mumkin.",
+    "unavailableBadge": "Video mavjud emas",
+    "recheckLink": "Video holatini qayta tekshirish"
   },
   "agencies": {
     "title": "Agentliklar",
@@ -2316,7 +2324,8 @@
     "granted": "Admin bergan ball",
     "deducted": "Admin yechgan ball",
     "revoked": "Mukofotni bekor qilish",
-    "welcome": "Xush kelibsiz ballari"
+    "welcome": "Xush kelibsiz ballari",
+    "inviteFriends": "Doʻstlarni taklif qilish / Ulashib olish"
   },
   "accountDeletion": {
     "title": "Hisobni oʻchirish",
@@ -2420,5 +2429,30 @@
     "privacyLink": "Maxfiylik siyosati",
     "termsLink": "Foydalanish shartlari",
     "emailLabel": "Yordam emaili"
+  },
+  "share": {
+    "sharePage": "Ulashish",
+    "copied": "Havola nusxalandi.",
+    "shareFailed": "Ulashib boʻlmadi.",
+    "auditionFallbackTitle": "GLOBAL AUDITION tanlovi",
+    "auditionFallbackDescription": "Onlayn tanlovni koʻring va ariza topshiring.",
+    "channelFallbackTitle": "GLOBAL AUDITION kanal",
+    "channelFallbackDescription": "Sanʼatkor kanalini koʻring."
+  },
+  "invite": {
+    "title": "Doʻstlarni taklif qilish / Ulashib olish",
+    "subtitle": "Shaxsiy taklif havolangizni ulashing. Mukofot faqat siyosat yoqilganda beriladi.",
+    "yourCode": "Taklif kodingiz",
+    "yourLink": "Taklif havolangiz",
+    "copy": "Havolani nusxalash",
+    "copied": "Nusxalandi",
+    "share": "Ulashish",
+    "refreshCode": "Kodni yangilash",
+    "invitedCount": "{n} doʻst taklif qilindi",
+    "rewardedCount": "{n} mukofot berildi",
+    "rewardsOn": "Mukofotlar yoqilgan · {ledger}",
+    "rewardsOff": "Taklif mukofotlari hozir oʻchirilgan.",
+    "loadFailed": "Taklif maʼlumotini yuklab boʻlmadi.",
+    "loading": "Yuklanmoqda…"
   }
 }

@@ -30,8 +30,9 @@ describe('assetlinks.json route', () => {
     jest.resetModules()
   })
 
-  it('returns 404 on the production host when fingerprints are unset', async () => {
+  it('returns 404 when fingerprints are unset', async () => {
     delete process.env.ANDROID_APP_LINK_SHA256_FINGERPRINTS
+    delete process.env.ANDROID_PREVIEW_APP_LINK_SHA256
     delete process.env.ANDROID_APP_LINK_HOSTS
     jest.resetModules()
     const { GET } = await import('../route')

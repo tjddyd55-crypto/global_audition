@@ -1093,7 +1093,7 @@
   "errors": {
     "BILIBILI_SHORT_LINK_UNAVAILABLE": "Богино холбоосыг шалгаж чадсангүй. Bilibili бичлэгийн эх холбоосыг оруулна уу.",
     "EMBEDDABLE_VIDEO_URL_REQUIRED": "YouTube эсвэл Bilibili бичлэгийн холбоосыг оруулна уу.",
-    "VIDEO_URL_UNSUPPORTED": "YouTube, Bilibili, TikTok эсвэл Instagram бичлэгийн холбоосыг оруулна уу.",
+    "VIDEO_URL_UNSUPPORTED": "YouTube, Vimeo, Bilibili, TikTok эсвэл Instagram холбоос оруулна уу.",
     "INSUFFICIENT_CREDITS": "Кредит хүрэлцэхгүй байна",
     "GENERIC": "Хүсэлтийг гүйцэтгэж чадсангүй",
     "NETWORK": "Сүлжээний алдаа гарлаа",
@@ -1146,7 +1146,8 @@
     "PAYPAL_CHANNEL_DISABLED": "Энэ бараанд PayPal хаалттай.",
     "PACKAGE_INACTIVE": "Энэ бараа худалдаанд байхгүй.",
     "PAID_PURCHASE_ADULT_VERIFICATION_REQUIRED": "Төлбөртэй кредит худалдан авахын тулд профайлд төрсөн огноо, улс орны мэдээлэл шаардлагатай.",
-    "TEST_CREDITS_NOT_SPENDABLE": "Туршилтын төлбөрөөр олгосон кредитийг үйлдвэрлэлийн үйлчилгээнд ашиглах боломжгүй"
+    "TEST_CREDITS_NOT_SPENDABLE": "Туршилтын төлбөрөөр олгосон кредитийг үйлдвэрлэлийн үйлчилгээнд ашиглах боломжгүй",
+    "VIDEO_UNAVAILABLE": "Видео хувийн эсвэл устсан байна. Нийтийн холбоос оруулна уу."
   },
   "application": {
     "detailLoadFailed": "Өргөдлийг ачаалж чадсангүй.",
@@ -1637,7 +1638,7 @@
     "retry": "Дахин оролдох",
     "shortUnavailable": "Богино холбоосыг шалгаж чадсангүй. Bilibili бичлэгийн эх холбоосыг оруулна уу.",
     "embeddableLinkRequired": "YouTube эсвэл Bilibili бичлэгийн холбоосыг оруулна уу.",
-    "supportedLink": "YouTube, Bilibili, TikTok эсвэл Instagram бичлэгийн холбоосыг оруулна уу.",
+    "supportedLink": "YouTube, Vimeo, Bilibili, TikTok эсвэл Instagram холбоос оруулна уу.",
     "viewsCount": "{n} үзэлт",
     "notFound": "Видео олдсонгүй.",
     "loading": "Ачааллаж байна…",
@@ -1671,7 +1672,14 @@
     "browseEmpty": "Нийтэлсэн нийтийн видео алга",
     "newUpload": "Шинэ",
     "invalidYoutubeUrl": "Хүчинтэй YouTube URL биш байна",
-    "statsLine": "{views} үзэлт · {likes} таалагдсан"
+    "statsLine": "{views} үзэлт · {likes} таалагдсан",
+    "checkingLink": "Видео холбоосыг шалгаж байна…",
+    "linkVerified": "Нийтийн видео гэж баталгаажлаа.",
+    "linkUnavailable": "Видео хувийн эсвэл устсан байна. Нийтийн холбоос оруулна уу.",
+    "linkUnsupported": "Энэ видео хаягийг дэмжихгүй.",
+    "linkUnverified": "Одоогоор шалгаж чадсангүй. Илгээсний дараа дахин шалгаж болно.",
+    "unavailableBadge": "Видео боломжгүй",
+    "recheckLink": "Видео төлөв дахин шалгах"
   },
   "agencies": {
     "title": "Агентлаг",
@@ -2316,7 +2324,8 @@
     "granted": "Админы олголт",
     "deducted": "Админы суутгал",
     "revoked": "Шагнал буцаах",
-    "welcome": "Бүртгэлийн урамшууллын оноо"
+    "welcome": "Бүртгэлийн урамшууллын оноо",
+    "inviteFriends": "Найзаа урих / Хуваалцаад авах"
   },
   "accountDeletion": {
     "title": "Бүртгэл устгах",
@@ -2420,5 +2429,30 @@
     "privacyLink": "Нууцлалын бодлого",
     "termsLink": "Үйлчилгээний нөхцөл",
     "emailLabel": "Дэмжлэгийн имэйл"
+  },
+  "share": {
+    "sharePage": "Хуваалцах",
+    "copied": "Холбоос хуулагдлаа.",
+    "shareFailed": "Хуваалцаж чадсангүй.",
+    "auditionFallbackTitle": "GLOBAL AUDITION сонгон шалгаруулалт",
+    "auditionFallbackDescription": "Онлайн сонгон шалгаруулалтыг үзээд бүртгүүлнэ үү.",
+    "channelFallbackTitle": "GLOBAL AUDITION суваг",
+    "channelFallbackDescription": "Уран бүтээлчийн сувгийг үзнэ үү."
+  },
+  "invite": {
+    "title": "Найзаа урих / Хуваалцаад авах",
+    "subtitle": "Хувийн урилгын холбоосоо хуваалцаарай. Урамшуулал бодлого асаалттай үед л олгоно.",
+    "yourCode": "Миний урилгын код",
+    "yourLink": "Миний урилгын холбоос",
+    "copy": "Холбоос хуулах",
+    "copied": "Хуулсан",
+    "share": "Хуваалцах",
+    "refreshCode": "Код шинэчлэх",
+    "invitedCount": "Урьсан найз {n}",
+    "rewardedCount": "Олгосон урамшуулал {n}",
+    "rewardsOn": "Урамшуулал идэвхтэй · {ledger}",
+    "rewardsOff": "Урилгын урамшуулал одоогоор унтраалттай.",
+    "loadFailed": "Урилгын мэдээлэл ачаалж чадсангүй.",
+    "loading": "Ачаалж байна…"
   }
 }

@@ -137,6 +137,11 @@ app:
   video:
     bilibili:
       enabled: ${APP_VIDEO_BILIBILI_ENABLED:}
+    metadata-check:
+      enabled: ${APP_VIDEO_METADATA_CHECK_ENABLED:true}
+      connect-timeout-ms: ${APP_VIDEO_METADATA_CONNECT_TIMEOUT_MS:3000}
+      read-timeout-ms: ${APP_VIDEO_METADATA_READ_TIMEOUT_MS:4000}
+      max-bytes: ${APP_VIDEO_METADATA_MAX_BYTES:262144}
   payment:
     customer-payment-link:
       enabled: ${APP_CUSTOMER_PAYMENT_LINK_ENABLED:false}

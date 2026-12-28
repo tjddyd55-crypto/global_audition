@@ -12,6 +12,7 @@ import {
   socialSignup,
 } from '../../src/features/auth/socialAuth'
 import { socialSignupPhase } from '../../src/features/auth/socialSignupPhase'
+import { readRememberedInviteCode } from '../../src/auth/inviteMemory'
 import {
   EMPTY_SIGNUP_CONSENTS,
   signupConsentBody,
@@ -135,6 +136,7 @@ export default function SocialSignupScreen() {
               birthDate,
               gender,
               ...signupConsentBody(consentState),
+              inviteCode: role === 'APPLICANT' ? readRememberedInviteCode() : undefined,
             })
             await acceptSession(response)
             clearSocialSignupDraft()
