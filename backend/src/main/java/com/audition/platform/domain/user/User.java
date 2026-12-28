@@ -24,6 +24,10 @@ public class User {
     @Column(name = "password_hash", nullable = false, columnDefinition = "TEXT")
     private String passwordHash;
 
+    /** 소셜 전용 가입은 false. 복구·비밀번호 변경 뒤에 true 로 올린다. */
+    @Column(name = "password_login_enabled", nullable = false)
+    private boolean passwordLoginEnabled = true;
+
     @Column(name = "bootstrap_credential_version")
     private UUID bootstrapCredentialVersion;
 
@@ -194,6 +198,8 @@ public class User {
     public void setEmail(String email) { this.email = email; }
     public String getPasswordHash() { return passwordHash; }
     public void setPasswordHash(String passwordHash) { this.passwordHash = passwordHash; }
+    public boolean isPasswordLoginEnabled() { return passwordLoginEnabled; }
+    public void setPasswordLoginEnabled(boolean passwordLoginEnabled) { this.passwordLoginEnabled = passwordLoginEnabled; }
     public String getRole() { return role; }
     public void setRole(String role) { this.role = role; }
     public String getSignupIntent() { return signupIntent; }

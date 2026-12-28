@@ -15,6 +15,7 @@ import { safeNextPath } from '@/shared/auth/safeNext'
 import RoleSelectCard from '@/components/auth/RoleSelectCard'
 import { SignupCountrySelect } from '@/components/auth/SignupCountrySelect'
 import AuthCardLayout from '@/components/auth/AuthCardLayout'
+import SocialLoginButtons from '@/components/auth/SocialLoginButtons'
 import { RecoveryCodeNotice } from '@/components/auth/RecoveryCodeNotice'
 import { EMPTY_SIGNUP_EXTRAS, SignupConsentFields, signupExtrasErrorKey, type SignupExtras } from '@/components/auth/SignupConsentFields'
 import { SIGNUP } from '@/shared/design-tokens'
@@ -206,6 +207,7 @@ export default function PcRegisterPage() {
 
   return (
     <AuthCardLayout title={tAuth('registerTitle')}>
+      <SocialLoginButtons nextPath={nextPath} />
       {error && (
         <div style={{ marginBottom: 16, padding: '8px 12px', borderRadius: 8, border: '1px solid #fecaca', background: '#fef2f2', fontSize: 14, color: '#b91c1c' }}>
           {error}

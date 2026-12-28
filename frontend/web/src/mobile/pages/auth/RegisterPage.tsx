@@ -18,6 +18,7 @@ import { RecoveryCodeNotice } from '@/components/auth/RecoveryCodeNotice'
 import { languages } from '@/shared/utils/countries'
 import { useLocale, useTranslations } from 'next-intl'
 import { deviceTimezone } from '@/shared/time/deviceTimezone'
+import SocialLoginButtons from '@/components/auth/SocialLoginButtons'
 
 function createMobileRegisterSchema(
   tReg: (key: string) => string,
@@ -302,6 +303,7 @@ export default function MobileRegisterPage() {
     <div className="min-h-screen flex items-center justify-center p-4 bg-gray-50">
       <div className="w-full max-w-2xl bg-white rounded-lg shadow-lg p-8">
         <h1 className="text-3xl font-bold text-center mb-8">{tAuth('registerTitle')}</h1>
+        <SocialLoginButtons />
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           {error && (

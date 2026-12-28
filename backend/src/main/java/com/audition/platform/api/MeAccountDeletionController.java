@@ -25,12 +25,24 @@ public class MeAccountDeletionController {
         return deletion.eligibility(requireUser());
     }
 
-    public record DeleteBody(String currentPassword, boolean agreeCreditForfeit, String confirmPhrase) {
+    public record DeleteBody(
+            String currentPassword,
+            boolean agreeCreditForfeit,
+            String confirmPhrase,
+            String socialProvider,
+            String socialIdToken,
+            String socialNonce) {
     }
 
     @PostMapping
     public Map<String, Boolean> delete(@RequestBody DeleteBody body) {
-        deletion.deleteSelf(body.currentPassword(), body.agreeCreditForfeit(), body.confirmPhrase());
+        deletion.deleteSelf(
+                body.currentPassword(),
+                body.agreeCreditForfeit(),
+                body.confirmPhrase(),
+                body.socialProvider(),
+                body.socialIdToken(),
+                body.socialNonce());
         return Map.of("ok", true);
     }
 

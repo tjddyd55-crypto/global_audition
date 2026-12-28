@@ -480,6 +480,13 @@ export function isAgencyRole(role: UserRole | string | null | undefined): boolea
 export const accountDeletionApi = {
   eligibility: async () =>
     unwrapData(await apiRequest<unknown>('/me/account-deletion/eligibility')),
-  delete: async (body: { currentPassword: string; agreeCreditForfeit: boolean; confirmPhrase: string }) =>
+  delete: async (body: {
+    currentPassword?: string
+    agreeCreditForfeit: boolean
+    confirmPhrase: string
+    socialProvider?: 'GOOGLE' | 'APPLE'
+    socialIdToken?: string
+    socialNonce?: string
+  }) =>
     unwrapData(await apiRequest<unknown>('/me/account-deletion', { method: 'POST', body })),
 }

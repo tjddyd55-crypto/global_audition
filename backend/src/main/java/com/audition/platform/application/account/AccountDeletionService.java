@@ -1,7 +1,10 @@
 package com.audition.platform.application.account;
 
+import com.audition.platform.api.dto.SocialLoginRequest;
 import com.audition.platform.application.credit.CreditService;
 import com.audition.platform.application.org.OrgRoles;
+import com.audition.platform.application.social.SocialAccountStore;
+import com.audition.platform.application.social.SocialAuthService;
 import com.audition.platform.domain.user.User;
 import com.audition.platform.domain.user.UserRepository;
 import com.audition.platform.infra.SecurityUtils;
@@ -29,18 +32,24 @@ public class AccountDeletionService {
     private final CreditService creditService;
     private final JdbcTemplate jdbc;
     private final ObjectMapper objectMapper;
+    private final SocialAccountStore socialAccounts;
+    private final SocialAuthService socialAuth;
 
     public AccountDeletionService(
             UserRepository userRepository,
             PasswordEncoder passwordEncoder,
             CreditService creditService,
             JdbcTemplate jdbc,
-            ObjectMapper objectMapper) {
+            ObjectMapper objectMapper,
+            SocialAccountStore socialAccounts,
+            SocialAuthService socialAuth) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.creditService = creditService;
         this.jdbc = jdbc;
         this.objectMapper = objectMapper;
+        this.socialAccounts = socialAccounts;
+        this.socialAuth = socialAuth;
     }
 
     public record Eligibility(
@@ -48,7 +57,8 @@ public class AccountDeletionService {
             List<String> blockers,
             long creditBalance,
             boolean creditForfeitRequired,
-            String role) {
+            String role,
+            boolean passwordRequired) {
     }
 
     @Transactional(readOnly = true)
@@ -61,11 +71,23 @@ public class AccountDeletionService {
                 blockers,
                 balance,
                 balance > 0,
-                user.getRole());
+                user.getRole(),
+                user.isPasswordLoginEnabled());
     }
 
     @Transactional
     public void deleteSelf(String currentPassword, boolean agreeCreditForfeit, String confirmPhrase) {
+        deleteSelf(currentPassword, agreeCreditForfeit, confirmPhrase, null, null, null);
+    }
+
+    @Transactional
+    public void deleteSelf(
+            String currentPassword,
+            boolean agreeCreditForfeit,
+            String confirmPhrase,
+            String socialProvider,
+            String socialIdToken,
+            String socialNonce) {
         UUID userId = requireUser();
         User user = loadActive(userId);
         List<String> blockers = blockersFor(user);
@@ -73,9 +95,7 @@ public class AccountDeletionService {
             audit(userId, userId, "BLOCKED", Map.of("blockers", blockers));
             throw new ResponseStatusException(HttpStatus.CONFLICT, String.join("; ", blockers));
         }
-        if (!passwordEncoder.matches(currentPassword, user.getPasswordHash())) {
-            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "비밀번호가 일치하지 않습니다.");
-        }
+        confirmIdentity(user, currentPassword, socialProvider, socialIdToken, socialNonce);
         if (!"DELETE".equals(normalizeConfirm(confirmPhrase))) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "확인 문구가 올바르지 않습니다.");
         }
@@ -91,6 +111,7 @@ public class AccountDeletionService {
         hideOwnPublicContent(userId);
         anonymizeOwnApplications(userId);
         revokePush(userId);
+        socialAccounts.deleteForUser(userId);
         anonymizeUserRow(user);
         auditComplete(auditId, Map.of("creditForfeited", balance));
     }
@@ -160,8 +181,24 @@ public class AccountDeletionService {
                 """, userId);
     }
 
+    private void confirmIdentity(
+            User user, String currentPassword, String socialProvider, String socialIdToken, String socialNonce) {
+        if (user.isPasswordLoginEnabled()) {
+            if (!passwordEncoder.matches(currentPassword, user.getPasswordHash())) {
+                throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "비밀번호가 일치하지 않습니다.");
+            }
+            return;
+        }
+        SocialLoginRequest reauth = new SocialLoginRequest();
+        reauth.setProvider(socialProvider);
+        reauth.setIdToken(socialIdToken);
+        reauth.setNonce(socialNonce);
+        socialAuth.requireLinkedIdentity(user.getId(), reauth);
+    }
+
     private void revokePush(UUID userId) {
         jdbc.update("UPDATE android_push_installations SET active = FALSE WHERE user_id = ?", userId);
+        jdbc.update("UPDATE ios_push_installations SET active = FALSE WHERE user_id = ?", userId);
     }
 
     private void anonymizeUserRow(User user) {

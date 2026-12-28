@@ -170,7 +170,15 @@
     "identifyHint": "使用注册后的恢复代码查看您的账户标识符( 电子邮件) 。 仅一个名称是不够的 。",
     "accountIdentifierLine": "账户标识符 : {id}",
     "recoveryCodeRequired": "输入恢复代码",
-    "checking": "检查中..."
+    "checking": "检查中...",
+    "continueWithGoogle": "使用 Google 继续",
+    "continueWithApple": "使用 Apple 继续",
+    "socialLoginFailed": "社交登录失败，请重试。",
+    "socialSignupTitle": "完成创建账户",
+    "socialSignupHint": "确认角色和必填资料后完成注册。",
+    "socialSignupExpired": "社交注册会话已过期，请重新开始。",
+    "socialPrivateRelayHint": "Apple 隐藏了你的邮箱。我们将使用 Apple 提供的隐私转发地址。",
+    "completeSocialSignup": "创建账户"
   },
   "register": {
     "pickGender": "选择性别",
@@ -1244,7 +1252,10 @@
     "agencyApplicationSupplementTitle": "需要补充资料",
     "agencyApplicationSupplementBody": "{agency} 的申请需要补充资料，请在申请状态中查看要求。",
     "agencyApplicationSuspendedTitle": "机构已被暂停",
-    "agencyApplicationSuspendedBody": "{agency} 的机构功能已暂停，请联系客服。"
+    "agencyApplicationSuspendedBody": "{agency} 的机构功能已暂停，请联系客服。",
+    "iosPushToggle": "iOS 推送通知",
+    "iosPushHint": "上方通知类别设置同样适用于推送。",
+    "iosPushUnavailable": "无法更新推送设置。请检查系统通知权限后重试。"
   },
   "vault": {
     "title": "创意金库",
@@ -2323,7 +2334,11 @@
     "stepLogin": "登录",
     "stepSettings": "我的工作室 → 注销",
     "stepSupport": "...",
-    "supportEmail": "客服"
+    "supportEmail": "客服",
+    "socialReauthHint": "请使用与此账户关联的社交账号确认身份。",
+    "socialReauthGoogle": "使用 Google 确认",
+    "socialReauthApple": "使用 Apple 确认",
+    "socialReauthDone": "社交账号已确认。"
   },
   "footer": {
     "privacy": "隐私政策",

@@ -170,7 +170,15 @@
     "identifyHint": "ប្រើលេខកូដស្តារដែលទទួលបានពេលចុះឈ្មោះ ដើម្បីមើលអត្តសញ្ញាណគណនី (អ៊ីមែល)។ ឈ្មោះតែម្យ៉ាងមិនគ្រប់គ្រាន់ទេ។",
     "accountIdentifierLine": "អត្តសញ្ញាណគណនី៖ {id}",
     "recoveryCodeRequired": "សូមបញ្ចូលលេខកូដស្តាររបស់អ្នក",
-    "checking": "កំពុងពិនិត្យ..."
+    "checking": "កំពុងពិនិត្យ...",
+    "continueWithGoogle": "បន្តជាមួយ Google",
+    "continueWithApple": "បន្តជាមួយ Apple",
+    "socialLoginFailed": "ការចូលតាមបណ្តាញសង្គមបានបរាជ័យ។ សូមព្យាយាមម្ដងទៀត។",
+    "socialSignupTitle": "បញ្ចប់ការបង្កើតគណនី",
+    "socialSignupHint": "បញ្ជាក់តួនាទី និងព័ត៌មានចាំបាច់ ដើម្បីបញ្ចប់ការចុះឈ្មោះ។",
+    "socialSignupExpired": "វគ្គចុះឈ្មោះសង្គមផុតកំណត់។ សូមចាប់ផ្ដើមម្ដងទៀត។",
+    "socialPrivateRelayHint": "Apple បានលាក់អ៊ីមែលរបស់អ្នក។ យើងនឹងប្រើអាសយដ្ឋានបញ្ជូនបន្តឯកជនដែល Apple ផ្ដល់។",
+    "completeSocialSignup": "បង្កើតគណនី"
   },
   "register": {
     "pickGender": "ជ្រើសរើសភេទ",
@@ -1244,7 +1252,10 @@
     "agencyApplicationSupplementTitle": "ត្រូវការព័ត៌មានបន្ថែម",
     "agencyApplicationSupplementBody": "{agency} ត្រូវការព័ត៌មានបន្ថែម។ សូមបើកស្ថានភាពពាក្យស្នើសុំដើម្បីមើលសំណើ។",
     "agencyApplicationSuspendedTitle": "ភ្នាក់ងារត្រូវបានផ្អាក",
-    "agencyApplicationSuspendedBody": "មុខងារភ្នាក់ងាររបស់ {agency} ត្រូវបានផ្អាក។ សូមទាក់ទងផ្នែកជំនួយ។"
+    "agencyApplicationSuspendedBody": "មុខងារភ្នាក់ងាររបស់ {agency} ត្រូវបានផ្អាក។ សូមទាក់ទងផ្នែកជំនួយ។",
+    "iosPushToggle": "ការជូនដំណឹងលើ iOS",
+    "iosPushHint": "ការកំណត់ប្រភេទការជូនដំណឹងខាងលើក៏អនុវត្តចំពោះការជូនដំណឹងរហ័សផងដែរ។",
+    "iosPushUnavailable": "មិនអាចធ្វើបច្ចុប្បន្នភាពការជូនដំណឹងរហ័សបានទេ។ សូមពិនិត្យការអនុញ្ញាតប្រព័ន្ធ។"
   },
   "vault": {
     "title": "ឃ្លាំងស្នាដៃ",
@@ -2323,7 +2334,11 @@
     "stepLogin": "ចូល",
     "stepSettings": "ការកំណត់",
     "stepSupport": "...",
-    "supportEmail": "គាំទ្រ"
+    "supportEmail": "គាំទ្រ",
+    "socialReauthHint": "សូមបញ្ជាក់ដោយគណនីសង្គមដែលបានភ្ជាប់ជាមួយគណនីនេះ។",
+    "socialReauthGoogle": "បញ្ជាក់ជាមួយ Google",
+    "socialReauthApple": "បញ្ជាក់ជាមួយ Apple",
+    "socialReauthDone": "បានបញ្ជាក់គណនីសង្គម។"
   },
   "footer": {
     "privacy": "ឯកជនភាព",

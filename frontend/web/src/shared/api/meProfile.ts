@@ -26,6 +26,7 @@ export type MeProfileResponse = {
   countryCode?: string | null
   /** IANA 시간대. */
   timezone?: string | null
+  passwordLoginEnabled?: boolean
 }
 
 /** 지원서 자동 입력에 쓰는 부분 집합 */

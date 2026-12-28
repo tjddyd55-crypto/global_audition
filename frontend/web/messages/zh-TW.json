@@ -170,7 +170,15 @@
     "identifyHint": "使用註冊後的恢復程式碼檢視您的賬戶識別符號( 電子郵件) 。 僅一個名稱是不夠的 。",
     "accountIdentifierLine": "賬戶識別符號 : {id}",
     "recoveryCodeRequired": "輸入恢復程式碼",
-    "checking": "檢查中..."
+    "checking": "檢查中...",
+    "continueWithGoogle": "使用 Google 繼續",
+    "continueWithApple": "使用 Apple 繼續",
+    "socialLoginFailed": "社群登入失敗，請再試一次。",
+    "socialSignupTitle": "完成建立帳戶",
+    "socialSignupHint": "確認角色與必填資料後完成註冊。",
+    "socialSignupExpired": "社群註冊工作階段已過期，請重新開始。",
+    "socialPrivateRelayHint": "Apple 隱藏了你的電子郵件。我們會使用 Apple 提供的私密轉寄地址。",
+    "completeSocialSignup": "建立帳戶"
   },
   "register": {
     "pickGender": "選擇性別",
@@ -1244,7 +1252,10 @@
     "agencyApplicationSupplementTitle": "需要補充資料",
     "agencyApplicationSupplementBody": "{agency} 的申請需要補充資料，請在申請狀態中查看要求。",
     "agencyApplicationSuspendedTitle": "機構已被暫停",
-    "agencyApplicationSuspendedBody": "{agency} 的機構功能已暫停，請聯絡客服。"
+    "agencyApplicationSuspendedBody": "{agency} 的機構功能已暫停，請聯絡客服。",
+    "iosPushToggle": "iOS 推播通知",
+    "iosPushHint": "上方通知類別設定也適用於推播。",
+    "iosPushUnavailable": "無法更新推播設定。請檢查系統通知權限後再試。"
   },
   "vault": {
     "title": "創意金庫",
@@ -2323,7 +2334,11 @@
     "stepLogin": "登入",
     "stepSettings": "我的工作室 → 註銷",
     "stepSupport": "...",
-    "supportEmail": "客服"
+    "supportEmail": "客服",
+    "socialReauthHint": "請使用與此帳戶連結的社群帳號確認身分。",
+    "socialReauthGoogle": "使用 Google 確認",
+    "socialReauthApple": "使用 Apple 確認",
+    "socialReauthDone": "社群帳號已確認。"
   },
   "footer": {
     "privacy": "隱私權",

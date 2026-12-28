@@ -170,7 +170,15 @@
     "identifyHint": "Hisob identifikatorini (elektron pochta) koʻrish uchun roʻyxatdan oʻtishda berilgan tiklash kodidan foydalaning. Faqat ism yetarli emas.",
     "accountIdentifierLine": "Hisob identifikatori: {id}",
     "recoveryCodeRequired": "Tiklash kodingizni kiriting",
-    "checking": "Tekshirilmoqda..."
+    "checking": "Tekshirilmoqda...",
+    "continueWithGoogle": "Google orqali davom etish",
+    "continueWithApple": "Apple orqali davom etish",
+    "socialLoginFailed": "Ijtimoiy kirish muvaffaqiyatsiz. Qayta urinib koʻring.",
+    "socialSignupTitle": "Hisob yaratishni yakunlash",
+    "socialSignupHint": "Rol va majburiy profil maʻlumotlarini tasdiqlab, roʻyxatdan oʻting.",
+    "socialSignupExpired": "Ijtimoiy roʻyxatdan oʻtish sessiyasi tugadi. Qaytadan boshlang.",
+    "socialPrivateRelayHint": "Apple emailingizni yashirdi. Apple bergan maxfiy relay manzildan foydalanamiz.",
+    "completeSocialSignup": "Hisob yaratish"
   },
   "register": {
     "pickGender": "Jinsni tanlang",
@@ -1244,7 +1252,10 @@
     "agencyApplicationSupplementTitle": "Qoʻshimcha maʼlumot kerak",
     "agencyApplicationSupplementBody": "{agency} uchun qoʻshimcha maʼlumot kerak. Soʻrovni ariza holatida koʻring.",
     "agencyApplicationSuspendedTitle": "Agentlik toʻxtatildi",
-    "agencyApplicationSuspendedBody": "{agency} uchun agentlik vositalari toʻxtatildi. Yordam xizmatiga murojaat qiling."
+    "agencyApplicationSuspendedBody": "{agency} uchun agentlik vositalari toʻxtatildi. Yordam xizmatiga murojaat qiling.",
+    "iosPushToggle": "iOS push bildirishnomalari",
+    "iosPushHint": "Yuqoridagi bildirishnoma toifalari push uchun ham amal qiladi.",
+    "iosPushUnavailable": "Push sozlamasini yangilab boʻlmadi. Tizim ruxsatini tekshiring."
   },
   "vault": {
     "title": "Ijodiy ombor",
@@ -2323,7 +2334,11 @@
     "stepLogin": "Kirish",
     "stepSettings": "Sozlamalar",
     "stepSupport": "...",
-    "supportEmail": "Qoʻllab-quvvatlash"
+    "supportEmail": "Qoʻllab-quvvatlash",
+    "socialReauthHint": "Ushbu hisobga bogʻlangan ijtimoiy hisob bilan tasdiqlang.",
+    "socialReauthGoogle": "Google bilan tasdiqlash",
+    "socialReauthApple": "Apple bilan tasdiqlash",
+    "socialReauthDone": "Ijtimoiy hisob tasdiqlandi."
   },
   "footer": {
     "privacy": "Maxfiylik",

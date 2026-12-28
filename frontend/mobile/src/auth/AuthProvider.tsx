@@ -2,10 +2,11 @@ import { useQueryClient } from '@tanstack/react-query'
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { AppState } from 'react-native'
 import { authApi } from '../api/endpoints'
-import type { AuthMe, UserRole } from '../api/types'
+import type { AuthMe, AuthResponse, UserRole } from '../api/types'
 import { ApiError } from '../api/http'
 import { clearSession, readSession, writeSession } from './secureSession'
 import { disableAndroidPush } from '../features/notifications/androidPush'
+import { disableIosPush } from '../features/notifications/iosPush'
 import { isOpenAgencyApplication, needsRoleRefresh } from '../features/agency/applicationStatus'
 
 type SignupInput = {
@@ -38,6 +39,7 @@ type AuthContextValue = {
   isAuthenticated: boolean
   login: (email: string, password: string) => Promise<AuthMe>
   signup: (input: SignupInput) => Promise<{ recoveryCode: string | null; guardianRequired: boolean }>
+  acceptSession: (response: AuthResponse) => Promise<AuthMe>
   logout: () => Promise<void>
   /** 서버 DB 역할로 토큰을 다시 받고 /auth/me 를 갱신한다(기획사 승인·정지 반영). */
   refreshSession: () => Promise<AuthMe | null>
@@ -153,8 +155,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => sub.remove()
   }, [refreshSession])
 
+  const acceptSession = useCallback(
+    async (response: AuthResponse) => {
+      if (!response?.token || !response.userId || !response.role) {
+        throw new Error('invalid login response')
+      }
+      return persist(response)
+    },
+    [persist],
+  )
+
   const logout = useCallback(async () => {
     await disableAndroidPush().catch(() => undefined)
+    await disableIosPush().catch(() => undefined)
     try {
       await authApi.logout()
     } catch {
@@ -172,10 +185,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isAuthenticated: Boolean(session),
       login,
       signup,
+      acceptSession,
       logout,
       refreshSession,
     }),
-    [ready, session, login, signup, logout, refreshSession],
+    [ready, session, login, signup, acceptSession, logout, refreshSession],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

@@ -1,12 +1,18 @@
 import { useQuery } from '@tanstack/react-query'
 import { Button, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 import { useRouter } from 'expo-router'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { accountDeletionApi } from '../src/api/endpoints'
 import { useAuth } from '../src/auth/AuthProvider'
 import { ApiError } from '../src/api/http'
 import { formatNum } from '../src/i18n/format'
+import { GoogleDeletionReauth } from '../src/features/auth/SocialLoginButtons'
+import {
+  appleSignInAvailable,
+  googleSignInConfigured,
+  requestAppleIdentity,
+} from '../src/features/auth/socialAuth'
 
 const CONFIRM = 'DELETE'
 
@@ -19,17 +25,55 @@ export default function AccountDeletionScreen() {
   const [confirm, setConfirm] = useState('')
   const [forfeit, setForfeit] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [socialProvider, setSocialProvider] = useState<'GOOGLE' | 'APPLE' | ''>('')
+  const [socialIdToken, setSocialIdToken] = useState('')
+  const [socialNonce, setSocialNonce] = useState<string | undefined>()
+  const [appleReady, setAppleReady] = useState(false)
   const balance = Number((eligibility.data as { creditBalance?: number } | undefined)?.creditBalance ?? 0)
   const needsForfeit = Boolean((eligibility.data as { creditForfeitRequired?: boolean } | undefined)?.creditForfeitRequired)
+  const passwordRequired = (eligibility.data as { passwordRequired?: boolean } | undefined)?.passwordRequired !== false
+
+  useEffect(() => {
+    void appleSignInAvailable().then(setAppleReady)
+  }, [])
 
   return (
     <ScrollView contentContainerStyle={styles.wrap}>
       <Text style={styles.title}>{t('title')}</Text>
       <Text style={styles.body}>{t('intro')}</Text>
       {needsForfeit ? (
-        <Text style={styles.body}>{t('forfeitCredits', { balance: formatNum(balance) })}</Text>
+        <Text style={styles.body} onPress={() => setForfeit((value) => !value)}>
+          {forfeit ? '☑' : '☐'} {t('forfeitCredits', { balance: formatNum(balance) })}
+        </Text>
       ) : null}
-      <TextInput secureTextEntry value={password} onChangeText={setPassword} placeholder={t('password')} style={styles.input} />
+      {passwordRequired ? (
+        <TextInput secureTextEntry value={password} onChangeText={setPassword} placeholder={t('password')} style={styles.input} />
+      ) : (
+        <View style={styles.gap}>
+          <Text style={styles.body}>{t('socialReauthHint')}</Text>
+          {googleSignInConfigured() ? (
+            <GoogleDeletionReauth
+              onToken={(idToken) => {
+                setSocialProvider('GOOGLE')
+                setSocialIdToken(idToken)
+              }}
+            />
+          ) : null}
+          {appleReady ? (
+            <Button
+              title={t('socialReauthApple')}
+              onPress={() => {
+                void requestAppleIdentity().then((apple) => {
+                  setSocialProvider('APPLE')
+                  setSocialIdToken(apple.idToken)
+                  setSocialNonce(apple.nonce)
+                }).catch(() => setError(t('failed')))
+              }}
+            />
+          ) : null}
+          {socialIdToken ? <Text style={styles.body}>{t('socialReauthDone')}</Text> : null}
+        </View>
+      )}
       <TextInput value={confirm} onChangeText={setConfirm} placeholder={t('confirmPhrase', { phrase: CONFIRM })} style={styles.input} autoCapitalize="characters" />
       <Button
         title={t('submit')}
@@ -41,6 +85,9 @@ export default function AccountDeletionScreen() {
               currentPassword: password,
               agreeCreditForfeit: needsForfeit ? forfeit || balance === 0 : true,
               confirmPhrase: confirm,
+              socialProvider: socialProvider || undefined,
+              socialIdToken: socialIdToken || undefined,
+              socialNonce,
             })
             await logout()
             router.replace('/(auth)/login')

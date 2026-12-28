@@ -21,6 +21,8 @@ public class AuthMeDataDto {
     private String agencyApplicationState;
     /** 기획사 신청 국가(ISO 2자). 신청이 없으면 null. */
     private String agencyCountryCode;
+    /** 비밀번호 로그인이 켜져 있으면 true. 소셜 전용 계정은 false. */
+    private Boolean passwordLoginEnabled;
 
     public String getSignupIntent() { return signupIntent; }
     public void setSignupIntent(String signupIntent) { this.signupIntent = signupIntent; }
@@ -108,4 +110,7 @@ public class AuthMeDataDto {
     public void setTimezone(String timezone) {
         this.timezone = timezone;
     }
+
+    public Boolean getPasswordLoginEnabled() { return passwordLoginEnabled; }
+    public void setPasswordLoginEnabled(Boolean passwordLoginEnabled) { this.passwordLoginEnabled = passwordLoginEnabled; }
 }
