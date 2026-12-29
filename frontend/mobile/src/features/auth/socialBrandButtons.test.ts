@@ -5,18 +5,38 @@ function readAuthFile(name: string): string {
   return readFileSync(join(__dirname, name), 'utf8')
 }
 
+function readPngSize(file: string): { width: number; height: number; hasAlpha: boolean } {
+  const buf = readFileSync(file)
+  return {
+    width: buf.readUInt32BE(16),
+    height: buf.readUInt32BE(20),
+    hasAlpha: buf[25] === 4 || buf[25] === 6,
+  }
+}
+
 describe('social brand buttons', () => {
-  it('draws official Google, Apple, and Facebook vector marks with react-native-svg', () => {
+  it('ships official Google, Apple, and Facebook PNG marks without a native SVG module', () => {
     const icons = readAuthFile('SocialBrandIcons.tsx')
-    expect(icons).toContain("from 'react-native-svg'")
-    expect(icons).toContain('#EA4335')
-    expect(icons).toContain('#4285F4')
-    expect(icons).toContain('#FBBC05')
-    expect(icons).toContain('#34A853')
-    expect(icons).toContain('export function GoogleGIcon')
-    expect(icons).toContain('export function AppleLogoIcon')
-    expect(icons).toContain('export function FacebookFIcon')
-    expect(icons).toContain('fill="#FFFFFF"')
+    const pkg = readFileSync(join(__dirname, '../../../package.json'), 'utf8')
+    expect(pkg).not.toContain('react-native-svg')
+    expect(icons).not.toContain('react-native-svg')
+    expect(icons).toContain("from 'react-native'")
+    expect(icons).toContain('<Image')
+    expect(icons).toContain('assets/brand/google-g.png')
+    expect(icons).toContain('assets/brand/apple-logo.png')
+    expect(icons).toContain('assets/brand/facebook-f.png')
+    expect(icons).toContain('accessibilityElementsHidden')
+    expect(icons).toContain('importantForAccessibility="no"')
+  })
+
+  it('bundles 1x/2x/3x transparent brand mark PNGs at 20/40/60px', () => {
+    const brandDir = join(__dirname, '../../../assets/brand')
+    const marks = ['google-g', 'apple-logo', 'facebook-f']
+    for (const mark of marks) {
+      expect(readPngSize(join(brandDir, `${mark}.png`))).toEqual({ width: 20, height: 20, hasAlpha: true })
+      expect(readPngSize(join(brandDir, `${mark}@2x.png`))).toEqual({ width: 40, height: 40, hasAlpha: true })
+      expect(readPngSize(join(brandDir, `${mark}@3x.png`))).toEqual({ width: 60, height: 60, hasAlpha: true })
+    }
   })
 
   it('uses official brand colors on the shared social button', () => {
