@@ -5,8 +5,8 @@ import { useRouter } from 'expo-router'
 import { useEffect, useRef, useState } from 'react'
 import { Text } from 'react-native'
 import { useTranslation } from 'react-i18next'
-import { Button } from '../../ui/Button'
 import { colors } from '../../theme/tokens'
+import { SocialBrandButton } from './SocialBrandButton'
 import { takeFreshAuthResponse } from './consumeAuthResponse'
 import {
   appleSignInAvailable,
@@ -72,9 +72,9 @@ export function SocialLoginButtons({ onAuthenticated }: { onAuthenticated: Sessi
     <>
       {googleReady ? <GoogleSignInButton busy={busy} onToken={(idToken) => finish('GOOGLE', idToken)} /> : null}
       {appleReady ? (
-        <Button
+        <SocialBrandButton
+          provider="APPLE"
           label={t('auth.continueWithApple')}
-          variant="secondary"
           loading={busy}
           onPress={() => {
             void requestAppleIdentity()
@@ -107,9 +107,9 @@ function GoogleSignInButton({ busy, onToken }: { busy: boolean; onToken: (idToke
   }, [googleResponse, onToken])
 
   return (
-    <Button
+    <SocialBrandButton
+      provider="GOOGLE"
       label={t('auth.continueWithGoogle')}
-      variant="secondary"
       loading={busy}
       onPress={() => {
         void promptGoogle()
@@ -132,9 +132,9 @@ function FacebookSignInButton({ busy, onToken }: { busy: boolean; onToken: (idTo
   }, [facebookResponse, onToken])
 
   return (
-    <Button
+    <SocialBrandButton
+      provider="FACEBOOK"
       label={t('auth.continueWithFacebook')}
-      variant="secondary"
       loading={busy}
       onPress={() => {
         void promptFacebook()
@@ -160,7 +160,15 @@ export function GoogleDeletionReauth({ onToken }: { onToken: (idToken: string) =
     }
   }, [googleResponse, onToken])
 
-  return <Button label={t('socialReauthGoogle')} variant="secondary" onPress={() => { void promptGoogle() }} />
+  return (
+    <SocialBrandButton
+      provider="GOOGLE"
+      label={t('socialReauthGoogle')}
+      onPress={() => {
+        void promptGoogle()
+      }}
+    />
+  )
 }
 
 export function FacebookDeletionReauth({ onToken }: { onToken: (idToken: string) => void }) {
@@ -176,7 +184,15 @@ export function FacebookDeletionReauth({ onToken }: { onToken: (idToken: string)
     if (token) onToken(token)
   }, [facebookResponse, onToken])
 
-  return <Button label={t('socialReauthFacebook')} variant="secondary" onPress={() => { void promptFacebook() }} />
+  return (
+    <SocialBrandButton
+      provider="FACEBOOK"
+      label={t('socialReauthFacebook')}
+      onPress={() => {
+        void promptFacebook()
+      }}
+    />
+  )
 }
 
 function facebookToken(response: AuthSessionResponse | null): string | null {

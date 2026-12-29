@@ -12,6 +12,7 @@ import {
   saveSocialSignupDraft,
   type SocialProvider,
 } from '@/shared/auth/socialLogin'
+import { SocialBrandButton } from './SocialBrandButton'
 
 declare global {
   interface Window {
@@ -91,37 +92,31 @@ export default function SocialLoginButtons({ nextPath }: { nextPath?: string | n
   }
 
   return (
-    <div className="mt-4 space-y-2" data-testid="social-login">
+    <div className="mt-4 mb-4 space-y-2" data-testid="social-login">
       <p className="text-center text-xs text-neutral-500">{t('or')}</p>
       {googleId ? (
-        <button
-          type="button"
+        <SocialBrandButton
+          provider="GOOGLE"
+          label={t('continueWithGoogle')}
           disabled={busy}
-          className="w-full rounded-md border border-neutral-300 bg-white py-2 text-sm font-medium text-neutral-800 disabled:opacity-60"
           onClick={() => promptGoogle(googleId, (token) => void finish('GOOGLE', token))}
-        >
-          {t('continueWithGoogle')}
-        </button>
+        />
       ) : null}
       {appleId ? (
-        <button
-          type="button"
+        <SocialBrandButton
+          provider="APPLE"
+          label={t('continueWithApple')}
           disabled={busy}
-          className="w-full rounded-md bg-black py-2 text-sm font-medium text-white disabled:opacity-60"
           onClick={() => void promptApple(appleId, (token, fullName) => void finish('APPLE', token, { fullName }))}
-        >
-          {t('continueWithApple')}
-        </button>
+        />
       ) : null}
       {facebookId ? (
-        <button
-          type="button"
+        <SocialBrandButton
+          provider="FACEBOOK"
+          label={t('continueWithFacebook')}
           disabled={busy}
-          className="w-full rounded-md bg-[#1877F2] py-2 text-sm font-medium text-white disabled:opacity-60"
           onClick={() => promptFacebook((token) => void finish('FACEBOOK', token))}
-        >
-          {t('continueWithFacebook')}
-        </button>
+        />
       ) : null}
       {error ? <p className="text-center text-xs text-red-600">{error}</p> : null}
     </div>

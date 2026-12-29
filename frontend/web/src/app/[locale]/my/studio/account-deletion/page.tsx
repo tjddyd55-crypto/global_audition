@@ -9,6 +9,7 @@ import { useAuthStore } from '@/shared/auth/authStore'
 import { CARD_BASE, INPUT_BASE, TEXT_SUB, TITLE_PAGE } from '@/shared/ui/specClasses'
 import { formatCount } from '@/shared/money/currency'
 import { appleClientId, ensureSocialProviderSdk, facebookAppId, googleClientId, loadSocialProviderScripts } from '@/shared/auth/socialLogin'
+import { SocialBrandButton } from '@/components/auth/SocialBrandButton'
 
 const CONFIRM_PHRASE = 'DELETE'
 
@@ -82,19 +83,25 @@ export default function AccountDeletionPage() {
         <div className="space-y-2 text-sm">
           <p>{t('socialReauthHint')}</p>
           {googleClientId() ? (
-            <button type="button" className="rounded border px-3 py-2" onClick={() => void promptGoogleReauth(setSocialProvider, setSocialIdToken)}>
-              {t('socialReauthGoogle')}
-            </button>
+            <SocialBrandButton
+              provider="GOOGLE"
+              label={t('socialReauthGoogle')}
+              onClick={() => void promptGoogleReauth(setSocialProvider, setSocialIdToken)}
+            />
           ) : null}
           {appleClientId() ? (
-            <button type="button" className="rounded border px-3 py-2" onClick={() => void promptAppleReauth(setSocialProvider, setSocialIdToken)}>
-              {t('socialReauthApple')}
-            </button>
+            <SocialBrandButton
+              provider="APPLE"
+              label={t('socialReauthApple')}
+              onClick={() => void promptAppleReauth(setSocialProvider, setSocialIdToken)}
+            />
           ) : null}
           {facebookAppId() ? (
-            <button type="button" className="rounded border px-3 py-2" onClick={() => void promptFacebookReauth(setSocialProvider, setSocialIdToken)}>
-              {t('socialReauthFacebook')}
-            </button>
+            <SocialBrandButton
+              provider="FACEBOOK"
+              label={t('socialReauthFacebook')}
+              onClick={() => void promptFacebookReauth(setSocialProvider, setSocialIdToken)}
+            />
           ) : null}
           {socialIdToken ? <p>{t('socialReauthDone')}</p> : null}
         </div>
