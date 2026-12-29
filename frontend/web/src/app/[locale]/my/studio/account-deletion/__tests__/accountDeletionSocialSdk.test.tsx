@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { render, waitFor } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { NextIntlClientProvider } from 'next-intl'
 import en from '../../../../../../../messages/en.json'
@@ -69,6 +69,13 @@ describe('account deletion social SDK loading', () => {
       expect(document.getElementById('apple-id')).not.toBeNull()
       expect(document.getElementById('facebook-jssdk')).not.toBeNull()
     })
+    expect(screen.getByRole('button', { name: en.accountDeletion.socialReauthGoogle }).querySelector('svg')).toHaveAttribute(
+      'aria-hidden',
+      'true',
+    )
+    expect(screen.getByTestId('social-brand-google')).toBeInTheDocument()
+    expect(screen.getByTestId('social-brand-apple')).toBeInTheDocument()
+    expect(screen.getByTestId('social-brand-facebook')).toBeInTheDocument()
   })
 
   it('does not load social SDK scripts for password accounts', async () => {

@@ -8,6 +8,7 @@ import { useAuth } from '../src/auth/AuthProvider'
 import { ApiError } from '../src/api/http'
 import { formatNum } from '../src/i18n/format'
 import { FacebookDeletionReauth, GoogleDeletionReauth } from '../src/features/auth/SocialLoginButtons'
+import { SocialBrandButton } from '../src/features/auth/SocialBrandButton'
 import {
   appleSignInAvailable,
   facebookSignInConfigured,
@@ -61,8 +62,9 @@ export default function AccountDeletionScreen() {
             />
           ) : null}
           {appleReady ? (
-            <Button
-              title={t('socialReauthApple')}
+            <SocialBrandButton
+              provider="APPLE"
+              label={t('socialReauthApple')}
               onPress={() => {
                 void requestAppleIdentity().then((apple) => {
                   setSocialProvider('APPLE')
