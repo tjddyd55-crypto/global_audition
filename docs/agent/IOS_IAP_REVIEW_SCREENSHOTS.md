@@ -26,7 +26,8 @@
 
 ## 캡처 방식
 
-- 러너: `macos-15`, 기기: iPhone 16 Pro Max (`1320x2868`)
+- 러너: `macos-15`, Xcode 26.x, 기기: iPhone 16 Pro Max (`1320x2868`)
+- `expo-iap`의 OpenIAP Swift Package가 `libExpoIap.a`에 두 번 들어가지 않도록 SPM 의존성을 정리하고, 필요하면 아카이브에서 `OpenIAP.o`를 한 개만 남긴다.
 - 상품 가격: Xcode StoreKit Testing 설정 `frontend/mobile/storekit/GlobalAuditionCredits.storekit`
 - 앱 화면: `frontend/mobile`의 실제 Credits / checkout 화면. StoreKit `displayPrice`가 보여야 구매 버튼이 열린다.
 - 자동화: prebuild 이후 UI 테스트가 `SKTestSession`으로 같은 `.storekit` 파일을 적용하고, 로그인 뒤 각 상품 checkout에서 상품 ID와 판매 가격을 확인한 다음 캡처한다.

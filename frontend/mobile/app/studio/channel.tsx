@@ -1,4 +1,5 @@
 import { BilibiliPreview } from '../../src/features/media/BilibiliPreview'
+import { VideoLinkPreview } from '../../src/features/media/VideoLinkPreview'
 import { bilibiliLink } from '../../../web/src/shared/audition/bilibili'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
@@ -327,6 +328,7 @@ function VideoManager({
       <Text style={styles.hintSmall}>{t('video.embeddableLinkRequired')}</Text>
       <TextField label={t('video.linkLabel')} value={url} onChangeText={setUrl} placeholder="https://youtu.be/…" keyboardType="url" />
       <BilibiliPreview value={url} />
+      <VideoLinkPreview value={url} />
       <TextField label={t('studio.title')} value={title} onChangeText={setTitle} />
       <Toggle label={pub ? t('studio.visibilityPublic') : t('studio.visibilityPrivate')} on={pub} onToggle={() => setPub((v) => !v)} />
       <Text style={styles.hintSmall}>

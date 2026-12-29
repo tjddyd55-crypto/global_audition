@@ -94,6 +94,31 @@ export const authApi = {
     return response
   },
 
+  socialLogin: async (body: {
+    provider: 'GOOGLE' | 'APPLE' | 'FACEBOOK'
+    idToken: string
+    nonce?: string
+    fullName?: string | null
+  }) => {
+    const { data } = await apiClient.post<{
+      status: 'AUTHENTICATED' | 'SIGNUP_REQUIRED'
+      session?: AuthResponse
+      signupTicket?: string
+      email?: string | null
+      name?: string | null
+      privateRelay?: boolean
+      provider?: 'GOOGLE' | 'APPLE' | 'FACEBOOK'
+    }>('/auth/social/login', body)
+    if (data.status === 'AUTHENTICATED' && data.session) persistAuthToken(data.session)
+    return data
+  },
+
+  socialSignup: async (signupTicket: string, profile: SignupRequest): Promise<AuthResponse> => {
+    const { data: response } = await apiClient.post<AuthResponse>('/auth/social/signup', { signupTicket, profile })
+    persistAuthToken(response)
+    return response
+  },
+
   refreshSession: async (): Promise<AuthResponse> => {
     const { data: response } = await apiClient.post<AuthResponse>('/auth/session')
     persistAuthToken(response)

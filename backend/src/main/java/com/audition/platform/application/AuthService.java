@@ -1,6 +1,7 @@
 package com.audition.platform.application;
 
 import com.audition.platform.application.points.PointsService;
+import com.audition.platform.application.referral.ReferralService;
 import com.audition.platform.api.dto.AuthMeDataDto;
 import com.audition.platform.api.dto.AuthResponse;
 import com.audition.platform.api.dto.LoginRequest;
@@ -34,6 +35,7 @@ import java.util.UUID;
 @Service
 public class AuthService {
     private final PointsService points;
+    private final ReferralService referrals;
     private static final Set<String> ALLOWED_ROLES = Set.of("APPLICANT", "AGENCY");
 
     private final UserRepository userRepository;
@@ -57,8 +59,10 @@ public class AuthService {
                        ApplicantSignupProfileService applicantSignupProfileService,
                        ConsentService consentService,
                        MinorPolicyService minorPolicyService,
-            PointsService points) {
+            PointsService points,
+            ReferralService referrals) {
         this.points = points;
+        this.referrals = referrals;
         this.consentService = consentService;
         this.minorPolicyService = minorPolicyService;
         this.userRepository = userRepository;
@@ -73,6 +77,26 @@ public class AuthService {
 
     @Transactional
     public AuthResponse signup(SignupRequest req) {
+        return createAccount(req, req.getPassword(), true);
+    }
+
+    /**
+     * 소셜 가입. 비밀번호는 호출 측이 넘긴 임의 값으로 해시하고 비밀번호 로그인은 끈다.
+     * 역할·동의·미성년·기획사 신청 규칙은 이메일 가입과 같다.
+     */
+    @Transactional
+    public AuthResponse signupSocial(SignupRequest req, String unusablePassword) {
+        return createAccount(req, unusablePassword, false);
+    }
+
+    public AuthResponse issueSession(User user) {
+        if (!"ACTIVE".equals(user.getAccountStatus())) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "계정이 활성 상태가 아닙니다.");
+        }
+        return authResponse(createSessionToken(user), user);
+    }
+
+    private AuthResponse createAccount(SignupRequest req, String rawPassword, boolean passwordLoginEnabled) {
         String email = req.getEmail().trim().toLowerCase(Locale.ROOT);
         String requested = req.getRole().trim().toUpperCase(Locale.ROOT);
         if (!ALLOWED_ROLES.contains(requested)) {
@@ -102,7 +126,8 @@ public class AuthService {
         String accessRole = "AGENCY".equals(requested) ? "APPLICANT" : requested;
         User user = new User();
         user.setEmail(email);
-        user.setPasswordHash(passwordEncoder.encode(req.getPassword()));
+        user.setPasswordHash(passwordEncoder.encode(rawPassword));
+        user.setPasswordLoginEnabled(passwordLoginEnabled);
         user.setRole(accessRole);
         user.setSignupIntent(requested);
         user.setUpdatedAt(Instant.now());
@@ -127,7 +152,7 @@ public class AuthService {
         // 동의 기록은 JDBC 로 쓰므로 회원 행을 먼저 반영한다(FK).
         userRepository.flush();
         consentService.recordSignup(user.getId(), signupConsents);
-        if (applicant && req.getInviteCode() != null) points.registerReferral(user.getId(), req.getInviteCode());
+        if (applicant && req.getInviteCode() != null) referrals.capture(user.getId(), req.getInviteCode());
         // 신규 지원자 회원: 오디션 1회 지원 비용만큼 가입 축하 포인트(1회, 구매 불가·현금 전환 불가).
         if (applicant) points.grantSignupPoints(user.getId(), null);
         agencySignupService.openApplication(user, requested, AgencySignupProfile.fromSignup(
@@ -158,7 +183,8 @@ public class AuthService {
     public AuthResponse login(LoginRequest req) {
         User user = userRepository.findByEmail(req.getEmail().trim().toLowerCase())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password"));
-        if (!passwordEncoder.matches(req.getPassword(), user.getPasswordHash())) {
+        if (!user.isPasswordLoginEnabled()
+                || !passwordEncoder.matches(req.getPassword(), user.getPasswordHash())) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password");
         }
         // PR #67: 비활성·삭제 계정은 로그인 불가.
@@ -217,6 +243,7 @@ public class AuthService {
         d.setCountryCode(user.getCountryCode());
         d.setTimezone(user.getTimezone());
         d.setSignupIntent(user.getSignupIntent());
+        d.setPasswordLoginEnabled(user.isPasswordLoginEnabled());
         agencyState(user.getId()).ifPresent(state -> {
             d.setAgencyApplicationState(state.approvalState());
             d.setAgencyCountryCode(state.countryCode());

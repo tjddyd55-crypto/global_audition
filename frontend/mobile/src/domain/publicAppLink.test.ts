@@ -17,6 +17,15 @@ it('accepts the existing zh link and public channel, and ignores private and for
   expect(publicAppLink('globalaudition://payments/success', origin)).toBe('globalaudition://payments/success')
 })
 
+it('opens referral invite links on the native register screen', () => {
+  expect(publicAppLink(`${origin}/ko/register?invite=GAABCDEFGH`, origin)).toBe(
+    '/(auth)/register?invite=GAABCDEFGH&linkLocale=ko',
+  )
+  expect(publicAppLink(`${origin}/en/register?invite=${audition}`, origin)).toBe(
+    `/(auth)/register?invite=${audition}&linkLocale=en`,
+  )
+})
+
 it('allows only supported push destinations and converts the web casting route', () => {
   expect(pushDestination(`/applications/${audition}`)).toBe(`/applications/${audition}`)
   expect(pushDestination(`/my/studio/casting/${candidate}`)).toBe(`/casting/${candidate}`)

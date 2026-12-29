@@ -24,6 +24,7 @@ function tabOptions(route: NativeTabRoute, visible: string, accessible: string) 
     title: accessible,
     headerTitle: route === 'index' ? HOME_HEADER_TITLE : visible,
     tabBarAccessibilityLabel: accessible,
+    tabBarButtonTestID: route === 'index' ? 'tab-home' : `tab-${route}`,
     tabBarIcon: ({ color }: { color: string }) => <TabIcon icon={icon} color={color} />,
     tabBarLabel: ({ color }: { color: string }) => <TabLabel label={visible} color={color} />,
   }

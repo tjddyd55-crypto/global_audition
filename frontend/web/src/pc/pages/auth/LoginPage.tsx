@@ -14,6 +14,7 @@ import { isAdminConsolePath, pathAfterLogin } from '@/shared/auth/roleHome'
 import { useLocale, useTranslations } from 'next-intl'
 import { Link } from '@/i18n.config'
 import AuthCardLayout from '@/components/auth/AuthCardLayout'
+import SocialLoginButtons from '@/components/auth/SocialLoginButtons'
 
 function createLoginSchema(required: string, emailInvalid: string) {
   return z.object({
@@ -150,6 +151,8 @@ export default function PcLoginPage() {
           {isLoading ? t('processing') : t('loginButton')}
         </button>
       </form>
+
+      <SocialLoginButtons nextPath={searchParams.get('next')} />
 
       <div className="mt-5 text-center text-sm">
         <p className="text-gray-600">

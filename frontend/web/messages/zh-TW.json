@@ -170,7 +170,16 @@
     "identifyHint": "使用註冊後的恢復程式碼檢視您的賬戶識別符號( 電子郵件) 。 僅一個名稱是不夠的 。",
     "accountIdentifierLine": "賬戶識別符號 : {id}",
     "recoveryCodeRequired": "輸入恢復程式碼",
-    "checking": "檢查中..."
+    "checking": "檢查中...",
+    "continueWithGoogle": "使用 Google 繼續",
+    "continueWithApple": "使用 Apple 繼續",
+    "continueWithFacebook": "使用 Facebook 繼續",
+    "socialLoginFailed": "社群登入失敗，請再試一次。",
+    "socialSignupTitle": "完成建立帳戶",
+    "socialSignupHint": "確認角色與必填資料後完成註冊。",
+    "socialSignupExpired": "社群註冊工作階段已過期，請重新開始。",
+    "socialPrivateRelayHint": "Apple 隱藏了你的電子郵件。我們會使用 Apple 提供的私密轉寄地址。",
+    "completeSocialSignup": "建立帳戶"
   },
   "register": {
     "pickGender": "選擇性別",
@@ -1085,7 +1094,7 @@
   "errors": {
     "BILIBILI_SHORT_LINK_UNAVAILABLE": "無法解析短連結，請輸入 Bilibili 原始影片連結。",
     "EMBEDDABLE_VIDEO_URL_REQUIRED": "請輸入 YouTube 或 Bilibili 影片連結。",
-    "VIDEO_URL_UNSUPPORTED": "請輸入 YouTube、Bilibili、TikTok 或 Instagram 影片連結。",
+    "VIDEO_URL_UNSUPPORTED": "請輸入 YouTube、Vimeo、Bilibili、TikTok 或 Instagram 影片連結。",
     "INSUFFICIENT_CREDITS": "付費點數不足。",
     "GENERIC": "操作失敗，請重試。",
     "NETWORK": "網路連線異常。",
@@ -1138,7 +1147,8 @@
     "PAYPAL_CHANNEL_DISABLED": "此商品已關閉 PayPal 付款。",
     "PACKAGE_INACTIVE": "此商品未在售。",
     "PAID_PURCHASE_ADULT_VERIFICATION_REQUIRED": "購買付費點數需要在個人資料中填寫出生日期和國家/地區。",
-    "TEST_CREDITS_NOT_SPENDABLE": "測試購買發放的點數不能用於正式服務。"
+    "TEST_CREDITS_NOT_SPENDABLE": "測試購買發放的點數不能用於正式服務。",
+    "VIDEO_UNAVAILABLE": "影片為私人或已刪除，請重新輸入公開連結。"
   },
   "application": {
     "detailLoadFailed": "無法裝入應用程式 。",
@@ -1216,6 +1226,16 @@
     "castingOfferAcceptedBody": "{talent} 有興趣的 \"{title}\".",
     "castingOfferDeclinedTitle": "拒絕報價",
     "castingOfferDeclinedBody": "{talent} 拒絕 \"{title}\".",
+    "castingThreadMessageTitle": "新的選角訊息",
+    "castingThreadMessageBody": "{name} 就「{title}」傳來了訊息。",
+    "castingInterviewProposedTitle": "已提議試鏡時間",
+    "castingInterviewProposedBody": "{name} 為「{title}」提議了時間。",
+    "castingInterviewConfirmedTitle": "試鏡時間已確認",
+    "castingInterviewConfirmedBody": "{name} 確認了「{title}」的時間。",
+    "castingInterviewRescheduleRequestedTitle": "請求改期",
+    "castingInterviewRescheduleRequestedBody": "{name} 請求更改「{title}」的時間。",
+    "castingInterviewCancelledTitle": "試鏡時間已取消",
+    "castingInterviewCancelledBody": "「{title}」的時間已取消。",
     "channelNewVideoTitle": "您所跟蹤的頻道的新影片",
     "channelNewVideoBody": "{channel} 已公佈 \"{title}\".",
     "open": "檢視詳情",
@@ -1244,7 +1264,10 @@
     "agencyApplicationSupplementTitle": "需要補充資料",
     "agencyApplicationSupplementBody": "{agency} 的申請需要補充資料，請在申請狀態中查看要求。",
     "agencyApplicationSuspendedTitle": "機構已被暫停",
-    "agencyApplicationSuspendedBody": "{agency} 的機構功能已暫停，請聯絡客服。"
+    "agencyApplicationSuspendedBody": "{agency} 的機構功能已暫停，請聯絡客服。",
+    "iosPushToggle": "iOS 推播通知",
+    "iosPushHint": "上方通知類別設定也適用於推播。",
+    "iosPushUnavailable": "無法更新推播設定。請檢查系統通知權限後再試。"
   },
   "vault": {
     "title": "創意金庫",
@@ -1626,7 +1649,7 @@
     "retry": "重試",
     "shortUnavailable": "無法解析短連結，請輸入 Bilibili 原始影片連結。",
     "embeddableLinkRequired": "請輸入 YouTube 或 Bilibili 影片連結。",
-    "supportedLink": "請輸入 YouTube、Bilibili、TikTok 或 Instagram 影片連結。",
+    "supportedLink": "請輸入 YouTube、Vimeo、Bilibili、TikTok 或 Instagram 影片連結。",
     "viewsCount": "{n} 檢視",
     "notFound": "影片未找到 。",
     "loading": "正在裝入...",
@@ -1660,7 +1683,14 @@
     "browseEmpty": "尚未上傳任何公共影片",
     "newUpload": "新設",
     "invalidYoutubeUrl": "這不是一個有效的 YouTube URL",
-    "statsLine": "{views} 檢視 · {likes} 喜歡"
+    "statsLine": "{views} 檢視 · {likes} 喜歡",
+    "checkingLink": "正在檢查影片連結…",
+    "linkVerified": "已確認為公開影片。",
+    "linkUnavailable": "影片為私人或已刪除，請重新輸入公開連結。",
+    "linkUnsupported": "不支援此影片網址。",
+    "linkUnverified": "暫時無法確認是否可播放，提交後可再次檢查。",
+    "unavailableBadge": "影片無法使用",
+    "recheckLink": "重新檢查影片狀態"
   },
   "agencies": {
     "title": "機構",
@@ -2052,12 +2082,77 @@
       "generic": "出事了請再試一次",
       "OFFER_EXPIRED": "這一提議已超過期限。",
       "OFFER_STATE_CONFLICT": "這一提議已經得到處理。",
-      "OFFER_NOT_FOUND": "未找到報價 。"
+      "OFFER_NOT_FOUND": "未找到報價 。",
+      "CASTING_THREAD_FORBIDDEN": "只有該邀請的雙方可以查看對話和時間。",
+      "THREAD_CLOSED": "邀請已結束，無法再傳送訊息或更改時間。",
+      "THREAD_BLOCKED": "對方已被封鎖，無法傳送訊息或安排時間。",
+      "MESSAGE_REQUIRED": "請輸入訊息。",
+      "MESSAGE_TOO_LONG": "訊息請控制在 2000 字以內。",
+      "MATERIAL_URL_INVALID": "資料連結必須是 https 網址。",
+      "MATERIAL_URL_REQUIRED": "填寫資料名稱前請先提供 https 連結。",
+      "MATERIAL_LABEL_TOO_LONG": "資料名稱請控制在 80 字以內。",
+      "MINOR_CONTACT_TEXT": "與未成年申請人的對話不能包含電子郵件、電話或通訊軟體連結。",
+      "INTERVIEW_MODE_INVALID": "請選擇線上或線下。",
+      "INTERVIEW_TIMEZONE_INVALID": "請檢查時區。",
+      "INTERVIEW_URL_INVALID": "線上會議連結必須是 https 網址。",
+      "INTERVIEW_VENUE_REQUIRED": "請填寫線下地點。",
+      "INTERVIEW_SLOTS_REQUIRED": "請至少新增一個候選時間。",
+      "INTERVIEW_SLOTS_LIMIT": "最多可提議 5 個候選時間。",
+      "INTERVIEW_SLOT_BOUNDS": "結束時間必須晚於開始時間。",
+      "INTERVIEW_SLOT_PAST": "不能提議已經過去的時間。",
+      "INTERVIEW_SLOT_TOO_LONG": "每個時段須在 15 分鐘到 8 小時之間。",
+      "INTERVIEW_ALREADY_OPEN": "已有進行中的面試時間。",
+      "INTERVIEW_NOT_OPEN": "該面試時間已取消或結束。",
+      "INTERVIEW_ALREADY_CONFIRMED": "該面試時間已經確認。",
+      "INTERVIEW_STATE_CONFLICT": "日程已變更，請重新載入。",
+      "INTERVIEW_SLOT_UNKNOWN": "找不到所選時段。",
+      "INTERVIEW_SLOT_EXPIRED": "不能確認已經過去的時段。"
     },
     "withdrawnNotice": "該機構撤回了這一提議。",
     "responseLabel": "你的答覆",
     "agencyBlockedBadge": "已封鎖",
-    "unread": "未讀"
+    "unread": "未讀",
+    "thread": {
+      "title": "一對一對話",
+      "loading": "正在載入對話…",
+      "loadFailed": "無法載入對話。",
+      "empty": "還沒有訊息。",
+      "placeholder": "訊息",
+      "send": "傳送",
+      "materialUrl": "資料連結（https，選填）",
+      "materialLabel": "資料名稱（選填）",
+      "materialLink": "開啟資料",
+      "you": "我",
+      "them": "對方",
+      "unread": "未讀",
+      "read": "已讀",
+      "guardianNotice": "該申請人是未成年人。試鏡或面試應由監護人陪同，禁止私下聯絡或要求預付款。",
+      "contactRestricted": "依未成年人保護規則，此對話不能包含電子郵件、電話或通訊軟體連結。",
+      "closed": "該邀請已結束，對話和日程只能查看。",
+      "interviewTitle": "試鏡與面試時間",
+      "mode": "形式",
+      "online": "線上",
+      "offline": "線下",
+      "timezone": "顯示時區",
+      "meetingUrl": "會議連結",
+      "venue": "地點",
+      "notes": "備註",
+      "addSlot": "新增候選時間",
+      "propose": "提議時間",
+      "confirmSlot": "確認這個時間",
+      "requestReschedule": "請求改期",
+      "cancelSchedule": "取消日程",
+      "replaceSlots": "更換候選時間",
+      "confirmed": "已確認",
+      "noSchedule": "還沒有提議的面試時間。",
+      "localTime": "你的時區",
+      "status": {
+        "PROPOSED": "已提議",
+        "CONFIRMED": "已確認",
+        "RESCHEDULE_REQUESTED": "已請求改期",
+        "CANCELLED": "已取消"
+      }
+    }
   },
   "consent": {
     "genderRequired": "請選擇性別。",
@@ -2305,7 +2400,8 @@
     "granted": "管理員發放",
     "deducted": "管理員扣除",
     "revoked": "收回獎勵",
-    "welcome": "註冊歡迎點數"
+    "welcome": "註冊歡迎點數",
+    "inviteFriends": "邀請好友 / 分享賺取"
   },
   "accountDeletion": {
     "title": "註銷帳號",
@@ -2323,7 +2419,12 @@
     "stepLogin": "登入",
     "stepSettings": "我的工作室 → 註銷",
     "stepSupport": "...",
-    "supportEmail": "客服"
+    "supportEmail": "客服",
+    "socialReauthHint": "請使用與此帳戶連結的社群帳號確認身分。",
+    "socialReauthGoogle": "使用 Google 確認",
+    "socialReauthApple": "使用 Apple 確認",
+    "socialReauthFacebook": "使用 Facebook 確認",
+    "socialReauthDone": "社群帳號已確認。"
   },
   "footer": {
     "privacy": "隱私權",
@@ -2405,5 +2506,30 @@
     "privacyLink": "隱私權政策",
     "termsLink": "使用條款",
     "emailLabel": "客戶支援電子郵件"
+  },
+  "share": {
+    "sharePage": "分享",
+    "copied": "已複製連結。",
+    "shareFailed": "分享失敗。",
+    "auditionFallbackTitle": "GLOBAL AUDITION 試鏡",
+    "auditionFallbackDescription": "查看線上試鏡並報名。",
+    "channelFallbackTitle": "GLOBAL AUDITION 頻道",
+    "channelFallbackDescription": "查看藝人頻道。"
+  },
+  "invite": {
+    "title": "邀請好友 / 分享賺取",
+    "subtitle": "分享你的專屬邀請連結。僅在營運政策開啟時發放獎勵。",
+    "yourCode": "我的邀請碼",
+    "yourLink": "我的邀請連結",
+    "copy": "複製連結",
+    "copied": "已複製",
+    "share": "分享",
+    "refreshCode": "重新整理邀請碼",
+    "invitedCount": "已邀請 {n} 位好友",
+    "rewardedCount": "已發放 {n} 筆獎勵",
+    "rewardsOn": "獎勵發放中 · {ledger}",
+    "rewardsOff": "推薦獎勵目前已關閉。",
+    "loadFailed": "無法載入邀請資訊。",
+    "loading": "載入中…"
   }
 }

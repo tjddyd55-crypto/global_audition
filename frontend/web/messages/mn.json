@@ -170,7 +170,16 @@
     "identifyHint": "Бүртгүүлэх үед авсан сэргээх кодоор бүртгэлийн тодорхойлогч (имэйл)-ийг шалгана. Нэр л хангалтгүй.",
     "accountIdentifierLine": "Бүртгэлийн тодорхойлогч: {id}",
     "recoveryCodeRequired": "Сэргээх кодоо оруулна уу",
-    "checking": "Шалгаж байна..."
+    "checking": "Шалгаж байна...",
+    "continueWithGoogle": "Google-ээр үргэлжлүүлэх",
+    "continueWithApple": "Apple-ээр үргэлжлүүлэх",
+    "continueWithFacebook": "Facebook-ээр үргэлжлүүлэх",
+    "socialLoginFailed": "Сошиал нэвтрэлт амжилтгүй. Дахин оролдоно уу.",
+    "socialSignupTitle": "Бүртгэлээ дуусгах",
+    "socialSignupHint": "Үүрэг болон шаардлагатай мэдээллээ баталгаажуулаад бүртгүүлнэ.",
+    "socialSignupExpired": "Сошиал бүртгэлийн хугацаа дууссан. Дахин эхлүүлнэ үү.",
+    "socialPrivateRelayHint": "Apple имэйлийг нуусан. Apple-ийн хувийн реле хаягийг ашиглана.",
+    "completeSocialSignup": "Бүртгэл үүсгэх"
   },
   "register": {
     "pickGender": "Хүйс сонгох",
@@ -1085,7 +1094,7 @@
   "errors": {
     "BILIBILI_SHORT_LINK_UNAVAILABLE": "Богино холбоосыг шалгаж чадсангүй. Bilibili бичлэгийн эх холбоосыг оруулна уу.",
     "EMBEDDABLE_VIDEO_URL_REQUIRED": "YouTube эсвэл Bilibili бичлэгийн холбоосыг оруулна уу.",
-    "VIDEO_URL_UNSUPPORTED": "YouTube, Bilibili, TikTok эсвэл Instagram бичлэгийн холбоосыг оруулна уу.",
+    "VIDEO_URL_UNSUPPORTED": "YouTube, Vimeo, Bilibili, TikTok эсвэл Instagram холбоос оруулна уу.",
     "INSUFFICIENT_CREDITS": "Кредит хүрэлцэхгүй байна",
     "GENERIC": "Хүсэлтийг гүйцэтгэж чадсангүй",
     "NETWORK": "Сүлжээний алдаа гарлаа",
@@ -1138,7 +1147,8 @@
     "PAYPAL_CHANNEL_DISABLED": "Энэ бараанд PayPal хаалттай.",
     "PACKAGE_INACTIVE": "Энэ бараа худалдаанд байхгүй.",
     "PAID_PURCHASE_ADULT_VERIFICATION_REQUIRED": "Төлбөртэй кредит худалдан авахын тулд профайлд төрсөн огноо, улс орны мэдээлэл шаардлагатай.",
-    "TEST_CREDITS_NOT_SPENDABLE": "Туршилтын төлбөрөөр олгосон кредитийг үйлдвэрлэлийн үйлчилгээнд ашиглах боломжгүй"
+    "TEST_CREDITS_NOT_SPENDABLE": "Туршилтын төлбөрөөр олгосон кредитийг үйлдвэрлэлийн үйлчилгээнд ашиглах боломжгүй",
+    "VIDEO_UNAVAILABLE": "Видео хувийн эсвэл устсан байна. Нийтийн холбоос оруулна уу."
   },
   "application": {
     "detailLoadFailed": "Өргөдлийг ачаалж чадсангүй.",
@@ -1219,6 +1229,16 @@
     "castingOfferAcceptedBody": "{talent} \"{title}\" саналыг сонирхож байна.",
     "castingOfferDeclinedTitle": "Санал татгалзсан",
     "castingOfferDeclinedBody": "{talent} \"{title}\" саналаас татгалзлаа.",
+    "castingThreadMessageTitle": "Шинэ кастингийн мессеж",
+    "castingThreadMessageBody": "{name} \"{title}\" саналд мессеж илгээлээ.",
+    "castingInterviewProposedTitle": "Сонгон шалгаруулалтын цаг санал болголоо",
+    "castingInterviewProposedBody": "{name} \"{title}\" цагийг санал болголоо.",
+    "castingInterviewConfirmedTitle": "Сонгон шалгаруулалтын цаг баталгаажлаа",
+    "castingInterviewConfirmedBody": "{name} \"{title}\" цагийг баталгаажууллаа.",
+    "castingInterviewRescheduleRequestedTitle": "Цаг өөрчлөх хүсэлт",
+    "castingInterviewRescheduleRequestedBody": "{name} \"{title}\" цагийг өөрчлөхийг хүслээ.",
+    "castingInterviewCancelledTitle": "Сонгон шалгаруулалтын цаг цуцлагдлаа",
+    "castingInterviewCancelledBody": "\"{title}\" цаг цуцлагдлаа.",
     "channelNewVideoTitle": "Дагасан сувгийн шинэ видео",
     "channelNewVideoBody": "{channel} сувагт \"{title}\" шинэ видео нэмэгдлээ.",
     "open": "Нээх",
@@ -1244,7 +1264,10 @@
     "agencyApplicationSupplementTitle": "Нэмэлт мэдээлэл шаардлагатай",
     "agencyApplicationSupplementBody": "{agency} хүсэлтэд нэмэлт мэдээлэл хэрэгтэй. Хүсэлтийн төлөвөөс шаардлагыг харна уу.",
     "agencyApplicationSuspendedTitle": "Агентлагийг түр зогсоолоо",
-    "agencyApplicationSuspendedBody": "{agency}-ийн агентлагийн хэрэгслийг зогсоолоо. Дэмжлэгтэй холбогдоно уу."
+    "agencyApplicationSuspendedBody": "{agency}-ийн агентлагийн хэрэгслийг зогсоолоо. Дэмжлэгтэй холбогдоно уу.",
+    "iosPushToggle": "iOS шуурхай мэдэгдэл",
+    "iosPushHint": "Дээрх мэдэгдлийн ангилал шуурхай мэдэгдэлд мөн хамаарна.",
+    "iosPushUnavailable": "Шуурхай мэдэгдлийн тохиргоог шинэчилж чадсангүй. Системийн зөвшөөрлийг шалгана уу."
   },
   "vault": {
     "title": "Бүтээлийн агуулах",
@@ -1626,7 +1649,7 @@
     "retry": "Дахин оролдох",
     "shortUnavailable": "Богино холбоосыг шалгаж чадсангүй. Bilibili бичлэгийн эх холбоосыг оруулна уу.",
     "embeddableLinkRequired": "YouTube эсвэл Bilibili бичлэгийн холбоосыг оруулна уу.",
-    "supportedLink": "YouTube, Bilibili, TikTok эсвэл Instagram бичлэгийн холбоосыг оруулна уу.",
+    "supportedLink": "YouTube, Vimeo, Bilibili, TikTok эсвэл Instagram холбоос оруулна уу.",
     "viewsCount": "{n} үзэлт",
     "notFound": "Видео олдсонгүй.",
     "loading": "Ачааллаж байна…",
@@ -1660,7 +1683,14 @@
     "browseEmpty": "Нийтэлсэн нийтийн видео алга",
     "newUpload": "Шинэ",
     "invalidYoutubeUrl": "Хүчинтэй YouTube URL биш байна",
-    "statsLine": "{views} үзэлт · {likes} таалагдсан"
+    "statsLine": "{views} үзэлт · {likes} таалагдсан",
+    "checkingLink": "Видео холбоосыг шалгаж байна…",
+    "linkVerified": "Нийтийн видео гэж баталгаажлаа.",
+    "linkUnavailable": "Видео хувийн эсвэл устсан байна. Нийтийн холбоос оруулна уу.",
+    "linkUnsupported": "Энэ видео хаягийг дэмжихгүй.",
+    "linkUnverified": "Одоогоор шалгаж чадсангүй. Илгээсний дараа дахин шалгаж болно.",
+    "unavailableBadge": "Видео боломжгүй",
+    "recheckLink": "Видео төлөв дахин шалгах"
   },
   "agencies": {
     "title": "Агентлаг",
@@ -2052,12 +2082,77 @@
       "generic": "Алдаа гарлаа. Дахин оролдоно уу.",
       "OFFER_EXPIRED": "Энэ саналын хугацаа дууссан.",
       "OFFER_STATE_CONFLICT": "Энэ санал аль хэдийн шийдэгдсэн.",
-      "OFFER_NOT_FOUND": "Санал олдсонгүй."
+      "OFFER_NOT_FOUND": "Санал олдсонгүй.",
+      "CASTING_THREAD_FORBIDDEN": "Энэ саналын талууд л яриа, цагийг харна.",
+      "THREAD_CLOSED": "Хаагдсан саналд мессеж, цаг өөрчлөх боломжгүй.",
+      "THREAD_BLOCKED": "Хориглосон талтай ярих, цаг товлох боломжгүй.",
+      "MESSAGE_REQUIRED": "Мессежээ бичнэ үү.",
+      "MESSAGE_TOO_LONG": "Мессеж 2,000 тэмдэгтээс хэтрэхгүй.",
+      "MATERIAL_URL_INVALID": "Материалын холбоос https хаяг байх ёстой.",
+      "MATERIAL_URL_REQUIRED": "Материалын нэрэнд https холбоос хэрэгтэй.",
+      "MATERIAL_LABEL_TOO_LONG": "Материалын нэр 80 тэмдэгтээс хэтрэхгүй.",
+      "MINOR_CONTACT_TEXT": "Насанд хүрээгүй оролцогчтой ярианд имэйл, утас, мессенжер холбоос оруулж болохгүй.",
+      "INTERVIEW_MODE_INVALID": "Онлайн эсвэл танхимыг сонгоно уу.",
+      "INTERVIEW_TIMEZONE_INVALID": "Цагийн бүсийг шалгана уу.",
+      "INTERVIEW_URL_INVALID": "Онлайн уулзалтын холбоос https байх ёстой.",
+      "INTERVIEW_VENUE_REQUIRED": "Танхимын байршлыг бичнэ үү.",
+      "INTERVIEW_SLOTS_REQUIRED": "Дор хаяж нэг цаг оруулна уу.",
+      "INTERVIEW_SLOTS_LIMIT": "Цагийг хамгийн ихдээ 5-ыг санал болгоно.",
+      "INTERVIEW_SLOT_BOUNDS": "Дуусах цаг эхлэх цагаас хойш байх ёстой.",
+      "INTERVIEW_SLOT_PAST": "Өнгөрсөн цагийг санал болгож болохгүй.",
+      "INTERVIEW_SLOT_TOO_LONG": "Нэг цаг 15 минутаас 8 цагийн хооронд байна.",
+      "INTERVIEW_ALREADY_OPEN": "Нээлттэй цаг аль хэдийн байна.",
+      "INTERVIEW_NOT_OPEN": "Энэ цаг цуцлагдсан эсвэл хаагдсан.",
+      "INTERVIEW_ALREADY_CONFIRMED": "Энэ цаг аль хэдийн баталгаажсан.",
+      "INTERVIEW_STATE_CONFLICT": "Цаг өөрчлөгдсөн. Дахин ачаална уу.",
+      "INTERVIEW_SLOT_UNKNOWN": "Сонгосон цаг олдсонгүй.",
+      "INTERVIEW_SLOT_EXPIRED": "Өнгөрсөн цагийг баталгаажуулж болохгүй."
     },
     "withdrawnNotice": "Агентлаг энэ саналыг цуцалсан.",
     "responseLabel": "Таны хариу",
     "agencyBlockedBadge": "Хаасан",
-    "unread": "Уншаагүй"
+    "unread": "Уншаагүй",
+    "thread": {
+      "title": "1:1 яриа",
+      "loading": "Яриаг ачаалж байна…",
+      "loadFailed": "Яриаг ачаалж чадсангүй.",
+      "empty": "Одоогоор мессеж алга.",
+      "placeholder": "Мессеж",
+      "send": "Илгээх",
+      "materialUrl": "Материалын холбоос (https, заавал биш)",
+      "materialLabel": "Материалын нэр (заавал биш)",
+      "materialLink": "Материал нээх",
+      "you": "Би",
+      "them": "Нөгөө тал",
+      "unread": "Уншаагүй",
+      "read": "Уншсан",
+      "guardianNotice": "Энэ оролцогч насанд хүрээгүй. Сонгон шалгаруулалт, ярилцлагад асран хамгаалагч оролцох ёстой бөгөөд хувийн холбоо, урьдчилгаа төлбөр шаардахыг хориглоно.",
+      "contactRestricted": "Насанд хүрээгүйг хамгаалах журмаар имэйл, утас, мессенжер холбоосыг энэ ярианд оруулахгүй.",
+      "closed": "Энэ санал хаагдсан тул яриа, цагийг зөвхөн уншина.",
+      "interviewTitle": "Сонгон шалгаруулалт, ярилцлагын цаг",
+      "mode": "Хэлбэр",
+      "online": "Онлайн",
+      "offline": "Танхим",
+      "timezone": "Харуулах цагийн бүс",
+      "meetingUrl": "Уулзалтын холбоос",
+      "venue": "Байршил",
+      "notes": "Тэмдэглэл",
+      "addSlot": "Цаг нэмэх",
+      "propose": "Цаг санал болгох",
+      "confirmSlot": "Энэ цагийг баталгаажуулах",
+      "requestReschedule": "Цаг өөрчлөхийг хүсэх",
+      "cancelSchedule": "Цаг цуцлах",
+      "replaceSlots": "Цагийг солих",
+      "confirmed": "Баталгаажсан",
+      "noSchedule": "Санал болгосон цаг алга.",
+      "localTime": "Миний цагийн бүс",
+      "status": {
+        "PROPOSED": "Санал болгосон",
+        "CONFIRMED": "Баталгаажсан",
+        "RESCHEDULE_REQUESTED": "Өөрчлөх хүсэлт",
+        "CANCELLED": "Цуцлагдсан"
+      }
+    }
   },
   "consent": {
     "genderRequired": "Хүйсээ сонгоно уу.",
@@ -2305,7 +2400,8 @@
     "granted": "Админы олголт",
     "deducted": "Админы суутгал",
     "revoked": "Шагнал буцаах",
-    "welcome": "Бүртгэлийн урамшууллын оноо"
+    "welcome": "Бүртгэлийн урамшууллын оноо",
+    "inviteFriends": "Найзаа урих / Хуваалцаад авах"
   },
   "accountDeletion": {
     "title": "Бүртгэл устгах",
@@ -2323,7 +2419,12 @@
     "stepLogin": "Нэвтрэх",
     "stepSettings": "Тохиргоо",
     "stepSupport": "...",
-    "supportEmail": "Дэмжлэг"
+    "supportEmail": "Дэмжлэг",
+    "socialReauthHint": "Энэ бүртгэлтэй холбосон сошиал бүртгэлээр баталгаажуулна уу.",
+    "socialReauthGoogle": "Google-ээр баталгаажуулах",
+    "socialReauthApple": "Apple-ээр баталгаажуулах",
+    "socialReauthFacebook": "Facebook-ээр баталгаажуулах",
+    "socialReauthDone": "Сошиал бүртгэл баталгаажлаа."
   },
   "footer": {
     "privacy": "Нууцлал",
@@ -2405,5 +2506,30 @@
     "privacyLink": "Нууцлалын бодлого",
     "termsLink": "Үйлчилгээний нөхцөл",
     "emailLabel": "Дэмжлэгийн имэйл"
+  },
+  "share": {
+    "sharePage": "Хуваалцах",
+    "copied": "Холбоос хуулагдлаа.",
+    "shareFailed": "Хуваалцаж чадсангүй.",
+    "auditionFallbackTitle": "GLOBAL AUDITION сонгон шалгаруулалт",
+    "auditionFallbackDescription": "Онлайн сонгон шалгаруулалтыг үзээд бүртгүүлнэ үү.",
+    "channelFallbackTitle": "GLOBAL AUDITION суваг",
+    "channelFallbackDescription": "Уран бүтээлчийн сувгийг үзнэ үү."
+  },
+  "invite": {
+    "title": "Найзаа урих / Хуваалцаад авах",
+    "subtitle": "Хувийн урилгын холбоосоо хуваалцаарай. Урамшуулал бодлого асаалттай үед л олгоно.",
+    "yourCode": "Миний урилгын код",
+    "yourLink": "Миний урилгын холбоос",
+    "copy": "Холбоос хуулах",
+    "copied": "Хуулсан",
+    "share": "Хуваалцах",
+    "refreshCode": "Код шинэчлэх",
+    "invitedCount": "Урьсан найз {n}",
+    "rewardedCount": "Олгосон урамшуулал {n}",
+    "rewardsOn": "Урамшуулал идэвхтэй · {ledger}",
+    "rewardsOff": "Урилгын урамшуулал одоогоор унтраалттай.",
+    "loadFailed": "Урилгын мэдээлэл ачаалж чадсангүй.",
+    "loading": "Ачаалж байна…"
   }
 }

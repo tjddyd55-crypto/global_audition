@@ -15,6 +15,9 @@ app:
   youtube:
     oembed-check:
       enabled: false
+  video:
+    metadata-check:
+      enabled: false
   r2:
     endpoint: https://00000000000000000000000000000000.r2.cloudflarestorage.com
     access-key: test-r2-access

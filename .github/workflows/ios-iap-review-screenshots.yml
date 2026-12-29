@@ -22,6 +22,7 @@ jobs:
       EXPO_PUBLIC_WEB_URL: https://frontend-production-8613a.up.railway.app
       EXPO_PUBLIC_API_URL: https://frontend-production-8613a.up.railway.app/api
       EXPO_PUBLIC_ALLOWED_HOSTS: frontend-production-8613a.up.railway.app
+      EXPO_PUBLIC_IAP_REVIEW_DIAGNOSTICS: "1"
       CI: "1"
     steps:
       - uses: actions/checkout@v4
@@ -62,3 +63,12 @@ jobs:
           path: ${{ steps.capture.outputs.screenshot_dir }}
           if-no-files-found: error
           retention-days: 14
+
+      - name: Upload failure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: apple-iap-review-diagnostics
+          path: ${{ runner.temp }}/ga-iap-screenshots/diagnostics
+          if-no-files-found: warn
+          retention-days: 7

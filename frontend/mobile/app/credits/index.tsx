@@ -53,7 +53,7 @@ export default function CreditStoreScreen() {
           await Promise.all([balance.refetch(), catalog.refetch(), points.refetch(), ledger.refetch()])
         }}
       >
-        <Text style={styles.heading}>{t('credits.title')}</Text>
+        <Text style={styles.heading} testID="credits-store">{t('credits.title')}</Text>
         <View style={styles.balanceCard}>
           <Text style={styles.muted}>{t('studio.balance')}</Text>
           <Text style={styles.balance}>{formatCount(balance.data?.balance ?? 0, i18n.language)}</Text>
@@ -93,6 +93,7 @@ export default function CreditStoreScreen() {
                 <Text style={styles.meta}>{t('credits.expectedBalance')}: {formatCount(after, i18n.language)}</Text>
               ) : null}
               <Button
+                testID={`credits-buy-${item.storeProductId}`}
                 label={t('credits.charge')}
                 disabled={blocked}
                 onPress={() =>

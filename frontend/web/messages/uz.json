@@ -170,7 +170,16 @@
     "identifyHint": "Hisob identifikatorini (elektron pochta) koʻrish uchun roʻyxatdan oʻtishda berilgan tiklash kodidan foydalaning. Faqat ism yetarli emas.",
     "accountIdentifierLine": "Hisob identifikatori: {id}",
     "recoveryCodeRequired": "Tiklash kodingizni kiriting",
-    "checking": "Tekshirilmoqda..."
+    "checking": "Tekshirilmoqda...",
+    "continueWithGoogle": "Google orqali davom etish",
+    "continueWithApple": "Apple orqali davom etish",
+    "continueWithFacebook": "Facebook orqali davom etish",
+    "socialLoginFailed": "Ijtimoiy kirish muvaffaqiyatsiz. Qayta urinib koʻring.",
+    "socialSignupTitle": "Hisob yaratishni yakunlash",
+    "socialSignupHint": "Rol va majburiy profil maʻlumotlarini tasdiqlab, roʻyxatdan oʻting.",
+    "socialSignupExpired": "Ijtimoiy roʻyxatdan oʻtish sessiyasi tugadi. Qaytadan boshlang.",
+    "socialPrivateRelayHint": "Apple emailingizni yashirdi. Apple bergan maxfiy relay manzildan foydalanamiz.",
+    "completeSocialSignup": "Hisob yaratish"
   },
   "register": {
     "pickGender": "Jinsni tanlang",
@@ -1085,7 +1094,7 @@
   "errors": {
     "BILIBILI_SHORT_LINK_UNAVAILABLE": "Qisqa havolani tekshirib boʻlmadi. Bilibili videosining asl havolasini kiriting.",
     "EMBEDDABLE_VIDEO_URL_REQUIRED": "YouTube yoki Bilibili video havolasini kiriting.",
-    "VIDEO_URL_UNSUPPORTED": "YouTube, Bilibili, TikTok yoki Instagram video havolasini kiriting.",
+    "VIDEO_URL_UNSUPPORTED": "YouTube, Vimeo, Bilibili, TikTok yoki Instagram havolasini kiriting.",
     "INSUFFICIENT_CREDITS": "Kredit yetarli emas",
     "GENERIC": "Soʻrovni bajarib boʻlmadi",
     "NETWORK": "Tarmoq xatoligi yuz berdi",
@@ -1138,7 +1147,8 @@
     "PAYPAL_CHANNEL_DISABLED": "Bu mahsulot uchun PayPal oʻchirilgan.",
     "PACKAGE_INACTIVE": "Bu mahsulot sotuvda emas.",
     "PAID_PURCHASE_ADULT_VERIFICATION_REQUIRED": "Pullik kredit sotib olish uchun tugʻilgan sana va mamlakat profilda kerak.",
-    "TEST_CREDITS_NOT_SPENDABLE": "Sinov toʻlovidan berilgan kreditlarni ishlab chiqarish xizmatlarida ishlatib boʻlmaydi"
+    "TEST_CREDITS_NOT_SPENDABLE": "Sinov toʻlovidan berilgan kreditlarni ishlab chiqarish xizmatlarida ishlatib boʻlmaydi",
+    "VIDEO_UNAVAILABLE": "Video yopiq yoki oʻchirilgan. Ochiq havola kiriting."
   },
   "application": {
     "detailLoadFailed": "Arizani yuklab boʻlmadi.",
@@ -1219,6 +1229,16 @@
     "castingOfferAcceptedBody": "{talent} \"{title}\" taklifiga qiziqdi.",
     "castingOfferDeclinedTitle": "Taklif rad etildi",
     "castingOfferDeclinedBody": "{talent} \"{title}\" taklifini rad etdi.",
+    "castingThreadMessageTitle": "Yangi kasting xabari",
+    "castingThreadMessageBody": "{name} \"{title}\" taklifi boʻyicha xabar yubordi.",
+    "castingInterviewProposedTitle": "Sinov vaqti taklif qilindi",
+    "castingInterviewProposedBody": "{name} \"{title}\" uchun vaqt taklif qildi.",
+    "castingInterviewConfirmedTitle": "Sinov vaqti tasdiqlandi",
+    "castingInterviewConfirmedBody": "{name} \"{title}\" vaqtini tasdiqladi.",
+    "castingInterviewRescheduleRequestedTitle": "Vaqtni oʻzgartirish soʻrovi",
+    "castingInterviewRescheduleRequestedBody": "{name} \"{title}\" vaqtini oʻzgartirishni soʻradi.",
+    "castingInterviewCancelledTitle": "Sinov vaqti bekor qilindi",
+    "castingInterviewCancelledBody": "\"{title}\" vaqti bekor qilindi.",
     "channelNewVideoTitle": "Kuzatilayotgan kanalda yangi video",
     "channelNewVideoBody": "{channel} kanaliga \"{title}\" yangi video joylandi.",
     "open": "Ochish",
@@ -1244,7 +1264,10 @@
     "agencyApplicationSupplementTitle": "Qoʻshimcha maʼlumot kerak",
     "agencyApplicationSupplementBody": "{agency} uchun qoʻshimcha maʼlumot kerak. Soʻrovni ariza holatida koʻring.",
     "agencyApplicationSuspendedTitle": "Agentlik toʻxtatildi",
-    "agencyApplicationSuspendedBody": "{agency} uchun agentlik vositalari toʻxtatildi. Yordam xizmatiga murojaat qiling."
+    "agencyApplicationSuspendedBody": "{agency} uchun agentlik vositalari toʻxtatildi. Yordam xizmatiga murojaat qiling.",
+    "iosPushToggle": "iOS push bildirishnomalari",
+    "iosPushHint": "Yuqoridagi bildirishnoma toifalari push uchun ham amal qiladi.",
+    "iosPushUnavailable": "Push sozlamasini yangilab boʻlmadi. Tizim ruxsatini tekshiring."
   },
   "vault": {
     "title": "Ijodiy ombor",
@@ -1626,7 +1649,7 @@
     "retry": "Qayta urinib koʻrish",
     "shortUnavailable": "Qisqa havolani tekshirib boʻlmadi. Bilibili videosining asl havolasini kiriting.",
     "embeddableLinkRequired": "YouTube yoki Bilibili video havolasini kiriting.",
-    "supportedLink": "YouTube, Bilibili, TikTok yoki Instagram video havolasini kiriting.",
+    "supportedLink": "YouTube, Vimeo, Bilibili, TikTok yoki Instagram havolasini kiriting.",
     "viewsCount": "{n} marta koʻrilgan",
     "notFound": "Video topilmadi.",
     "loading": "Yuklanmoqda…",
@@ -1660,7 +1683,14 @@
     "browseEmpty": "Hozircha ommaviy videolar yuklanmagan",
     "newUpload": "Yangi",
     "invalidYoutubeUrl": "Bu toʻgʻri YouTube URL emas",
-    "statsLine": "{views} koʻrish · {likes} yoqtirish"
+    "statsLine": "{views} koʻrish · {likes} yoqtirish",
+    "checkingLink": "Video havola tekshirilmoqda…",
+    "linkVerified": "Ochiq video tasdiqlandi.",
+    "linkUnavailable": "Video yopiq yoki oʻchirilgan. Ochiq havola kiriting.",
+    "linkUnsupported": "Bu video manzili qoʻllab-quvvatlanmaydi.",
+    "linkUnverified": "Hozircha tasdiqlanmadi. Yuborganingizdan keyin qayta tekshirishingiz mumkin.",
+    "unavailableBadge": "Video mavjud emas",
+    "recheckLink": "Video holatini qayta tekshirish"
   },
   "agencies": {
     "title": "Agentliklar",
@@ -2052,12 +2082,77 @@
       "generic": "Xatolik yuz berdi. Qayta urinib koʻring.",
       "OFFER_EXPIRED": "Bu taklifning muddati oʻtgan.",
       "OFFER_STATE_CONFLICT": "Bu taklif allaqachon koʻrib chiqilgan.",
-      "OFFER_NOT_FOUND": "Taklif topilmadi."
+      "OFFER_NOT_FOUND": "Taklif topilmadi.",
+      "CASTING_THREAD_FORBIDDEN": "Bu taklif suhbatini faqat tomonlar koʻra oladi.",
+      "THREAD_CLOSED": "Yopilgan taklifda xabar yoki vaqtni oʻzgartirib boʻlmaydi.",
+      "THREAD_BLOCKED": "Bloklangan tomon bilan yozishib yoki vaqt belgilab boʻlmaydi.",
+      "MESSAGE_REQUIRED": "Xabar kiriting.",
+      "MESSAGE_TOO_LONG": "Xabar 2000 belgidan oshmasin.",
+      "MATERIAL_URL_INVALID": "Material havolasi https manzil boʻlishi kerak.",
+      "MATERIAL_URL_REQUIRED": "Material nomidan oldin https havola kerak.",
+      "MATERIAL_LABEL_TOO_LONG": "Material nomi 80 belgidan oshmasin.",
+      "MINOR_CONTACT_TEXT": "Voyaga yetmagan arizachi bilan suhbatda email, telefon yoki messenjer havolasi boʻlmasin.",
+      "INTERVIEW_MODE_INVALID": "Onlayn yoki oflaynni tanlang.",
+      "INTERVIEW_TIMEZONE_INVALID": "Vaqt mintaqasini tekshiring.",
+      "INTERVIEW_URL_INVALID": "Onlayn uchrashuv havolasi https boʻlishi kerak.",
+      "INTERVIEW_VENUE_REQUIRED": "Oflayn joyni kiriting.",
+      "INTERVIEW_SLOTS_REQUIRED": "Kamida bitta vaqt qoʻshing.",
+      "INTERVIEW_SLOTS_LIMIT": "Koʻpi bilan 5 ta vaqt taklif qilinadi.",
+      "INTERVIEW_SLOT_BOUNDS": "Tugash vaqti boshlanishdan keyin boʻlishi kerak.",
+      "INTERVIEW_SLOT_PAST": "Oʻtgan vaqtni taklif qilib boʻlmaydi.",
+      "INTERVIEW_SLOT_TOO_LONG": "Har bir vaqt 15 daqiqadan 8 soatgacha boʻlsin.",
+      "INTERVIEW_ALREADY_OPEN": "Ochiq suhbat vaqti allaqachon bor.",
+      "INTERVIEW_NOT_OPEN": "Bu vaqt bekor qilingan yoki yopilgan.",
+      "INTERVIEW_ALREADY_CONFIRMED": "Bu vaqt allaqachon tasdiqlangan.",
+      "INTERVIEW_STATE_CONFLICT": "Jadval oʻzgardi. Qayta yuklang.",
+      "INTERVIEW_SLOT_UNKNOWN": "Tanlangan vaqt topilmadi.",
+      "INTERVIEW_SLOT_EXPIRED": "Oʻtgan vaqtni tasdiqlab boʻlmaydi."
     },
     "withdrawnNotice": "Agentlik bu taklifni qaytarib oldi.",
     "responseLabel": "Sizning javobingiz",
     "agencyBlockedBadge": "Bloklangan",
-    "unread": "Oʻqilmagan"
+    "unread": "Oʻqilmagan",
+    "thread": {
+      "title": "1:1 suhbat",
+      "loading": "Suhbat yuklanmoqda…",
+      "loadFailed": "Suhbatni yuklab boʻlmadi.",
+      "empty": "Hali xabar yoʻq.",
+      "placeholder": "Xabar",
+      "send": "Yuborish",
+      "materialUrl": "Material havolasi (https, ixtiyoriy)",
+      "materialLabel": "Material nomi (ixtiyoriy)",
+      "materialLink": "Materialni ochish",
+      "you": "Siz",
+      "them": "Boshqa tomon",
+      "unread": "Oʻqilmagan",
+      "read": "Oʻqilgan",
+      "guardianNotice": "Bu arizachi voyaga yetmagan. Sinov yoki suhbatda vasiy qatnashishi kerak, shaxsiy aloqa va oldindan toʻlov talabi taqiqlanadi.",
+      "contactRestricted": "Voyaga yetmaganlarni himoya qilish qoidasi bu suhbatda email, telefon va messenjer havolasini taqiqlaydi.",
+      "closed": "Bu taklif yopilgan. Suhbat va jadval faqat oʻqiladi.",
+      "interviewTitle": "Sinov va suhbat vaqti",
+      "mode": "Shakl",
+      "online": "Onlayn",
+      "offline": "Oflayn",
+      "timezone": "Koʻrsatiladigan vaqt mintaqasi",
+      "meetingUrl": "Uchrashuv havolasi",
+      "venue": "Joy",
+      "notes": "Izoh",
+      "addSlot": "Vaqt qoʻshish",
+      "propose": "Vaqt taklif qilish",
+      "confirmSlot": "Shu vaqtni tasdiqlash",
+      "requestReschedule": "Vaqtni oʻzgartirishni soʻrash",
+      "cancelSchedule": "Jadvalni bekor qilish",
+      "replaceSlots": "Vaqtlarni almashtirish",
+      "confirmed": "Tasdiqlangan",
+      "noSchedule": "Taklif qilingan vaqt yoʻq.",
+      "localTime": "Sizning vaqt mintaqangiz",
+      "status": {
+        "PROPOSED": "Taklif qilingan",
+        "CONFIRMED": "Tasdiqlangan",
+        "RESCHEDULE_REQUESTED": "Oʻzgartirish soʻralgan",
+        "CANCELLED": "Bekor qilingan"
+      }
+    }
   },
   "consent": {
     "genderRequired": "Jinsingizni tanlang.",
@@ -2305,7 +2400,8 @@
     "granted": "Admin bergan ball",
     "deducted": "Admin yechgan ball",
     "revoked": "Mukofotni bekor qilish",
-    "welcome": "Xush kelibsiz ballari"
+    "welcome": "Xush kelibsiz ballari",
+    "inviteFriends": "Doʻstlarni taklif qilish / Ulashib olish"
   },
   "accountDeletion": {
     "title": "Hisobni oʻchirish",
@@ -2323,7 +2419,12 @@
     "stepLogin": "Kirish",
     "stepSettings": "Sozlamalar",
     "stepSupport": "...",
-    "supportEmail": "Qoʻllab-quvvatlash"
+    "supportEmail": "Qoʻllab-quvvatlash",
+    "socialReauthHint": "Ushbu hisobga bogʻlangan ijtimoiy hisob bilan tasdiqlang.",
+    "socialReauthGoogle": "Google bilan tasdiqlash",
+    "socialReauthApple": "Apple bilan tasdiqlash",
+    "socialReauthFacebook": "Facebook bilan tasdiqlash",
+    "socialReauthDone": "Ijtimoiy hisob tasdiqlandi."
   },
   "footer": {
     "privacy": "Maxfiylik",
@@ -2405,5 +2506,30 @@
     "privacyLink": "Maxfiylik siyosati",
     "termsLink": "Foydalanish shartlari",
     "emailLabel": "Yordam emaili"
+  },
+  "share": {
+    "sharePage": "Ulashish",
+    "copied": "Havola nusxalandi.",
+    "shareFailed": "Ulashib boʻlmadi.",
+    "auditionFallbackTitle": "GLOBAL AUDITION tanlovi",
+    "auditionFallbackDescription": "Onlayn tanlovni koʻring va ariza topshiring.",
+    "channelFallbackTitle": "GLOBAL AUDITION kanal",
+    "channelFallbackDescription": "Sanʼatkor kanalini koʻring."
+  },
+  "invite": {
+    "title": "Doʻstlarni taklif qilish / Ulashib olish",
+    "subtitle": "Shaxsiy taklif havolangizni ulashing. Mukofot faqat siyosat yoqilganda beriladi.",
+    "yourCode": "Taklif kodingiz",
+    "yourLink": "Taklif havolangiz",
+    "copy": "Havolani nusxalash",
+    "copied": "Nusxalandi",
+    "share": "Ulashish",
+    "refreshCode": "Kodni yangilash",
+    "invitedCount": "{n} doʻst taklif qilindi",
+    "rewardedCount": "{n} mukofot berildi",
+    "rewardsOn": "Mukofotlar yoqilgan · {ledger}",
+    "rewardsOff": "Taklif mukofotlari hozir oʻchirilgan.",
+    "loadFailed": "Taklif maʼlumotini yuklab boʻlmadi.",
+    "loading": "Yuklanmoqda…"
   }
 }

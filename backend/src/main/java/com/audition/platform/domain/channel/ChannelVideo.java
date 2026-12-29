@@ -73,6 +73,24 @@ public class ChannelVideo {
     @Column(name = "moderation_hidden", nullable = false)
     private boolean moderationHidden = false;
 
+    @Column(name = "provider", columnDefinition = "TEXT")
+    private String provider;
+
+    @Column(name = "normalized_url", columnDefinition = "TEXT")
+    private String normalizedUrl;
+
+    @Column(name = "validation_status", nullable = false, columnDefinition = "TEXT")
+    private String validationStatus = "UNVERIFIED";
+
+    @Column(name = "validation_reason", columnDefinition = "TEXT")
+    private String validationReason;
+
+    @Column(name = "duration_seconds")
+    private Integer durationSeconds;
+
+    @Column(name = "last_checked_at")
+    private Instant lastCheckedAt;
+
     public boolean isModerationHidden() { return moderationHidden; }
     public void setModerationHidden(boolean v) { this.moderationHidden = v; }
 
@@ -210,4 +228,17 @@ public class ChannelVideo {
     public void setUpdatedAt(Instant updatedAt) {
         this.updatedAt = updatedAt;
     }
+
+    public String getProvider() { return provider; }
+    public void setProvider(String provider) { this.provider = provider; }
+    public String getNormalizedUrl() { return normalizedUrl; }
+    public void setNormalizedUrl(String normalizedUrl) { this.normalizedUrl = normalizedUrl; }
+    public String getValidationStatus() { return validationStatus; }
+    public void setValidationStatus(String validationStatus) { this.validationStatus = validationStatus; }
+    public String getValidationReason() { return validationReason; }
+    public void setValidationReason(String validationReason) { this.validationReason = validationReason; }
+    public Integer getDurationSeconds() { return durationSeconds; }
+    public void setDurationSeconds(Integer durationSeconds) { this.durationSeconds = durationSeconds; }
+    public Instant getLastCheckedAt() { return lastCheckedAt; }
+    public void setLastCheckedAt(Instant lastCheckedAt) { this.lastCheckedAt = lastCheckedAt; }
 }

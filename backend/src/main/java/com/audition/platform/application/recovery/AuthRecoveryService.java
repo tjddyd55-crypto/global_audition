@@ -68,6 +68,7 @@ public class AuthRecoveryService {
     public void resetPassword(String rawCode, String newPassword) {
         User user = requireUserByCode(rawCode);
         user.setPasswordHash(passwordEncoder.encode(newPassword));
+        user.setPasswordLoginEnabled(true);
         user.setRecoveryFailedAttempts(0);
         user.setRecoveryLockedUntil(null);
         user.setUpdatedAt(Instant.now());

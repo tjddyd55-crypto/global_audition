@@ -18,6 +18,10 @@ public class MyChannelVideoDto {
     private String youtubeVideoId;
     private String embedStatus;
     private boolean shorts;
+    private String validationStatus;
+    private String validationReason;
+    private String provider;
+    private Integer durationSeconds;
 
     public String getVideoId() {
         return videoId;
@@ -122,4 +126,13 @@ public class MyChannelVideoDto {
     public void setShorts(boolean shorts) {
         this.shorts = shorts;
     }
+
+    public String getValidationStatus() { return validationStatus; }
+    public void setValidationStatus(String validationStatus) { this.validationStatus = validationStatus; }
+    public String getValidationReason() { return validationReason; }
+    public void setValidationReason(String validationReason) { this.validationReason = validationReason; }
+    public String getProvider() { return provider; }
+    public void setProvider(String provider) { this.provider = provider; }
+    public Integer getDurationSeconds() { return durationSeconds; }
+    public void setDurationSeconds(Integer durationSeconds) { this.durationSeconds = durationSeconds; }
 }

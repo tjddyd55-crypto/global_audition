@@ -5,6 +5,7 @@ import com.audition.platform.application.points.PointPolicies;
 import com.audition.platform.application.points.PointRewards;
 import com.audition.platform.application.points.PointWallet;
 import com.audition.platform.application.points.PointsService;
+import com.audition.platform.application.referral.ReferralService;
 import com.audition.platform.infra.SecurityUtils;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -21,12 +22,15 @@ public class PointsController {
     private final PointPolicies policies;
     private final PointRewards rewards;
     private final PointWallet wallets;
+    private final ReferralService referrals;
 
-    public PointsController(PointsService points, PointPolicies policies, PointRewards rewards, PointWallet wallets) {
+    public PointsController(PointsService points, PointPolicies policies, PointRewards rewards, PointWallet wallets,
+                            ReferralService referrals) {
         this.points=points;
         this.policies=policies;
         this.rewards=rewards;
         this.wallets=wallets;
+        this.referrals=referrals;
     }
 
     @GetMapping("/me/points")
@@ -45,6 +49,7 @@ public class PointsController {
         UUID member=member();
         rewards.checkIn(member);
         points.confirmReferral(member);
+        referrals.completeQualifiedSignup(member);
         return points.dashboard(member);
     }
 
@@ -55,6 +60,7 @@ public class PointsController {
     public PointsService.Dashboard confirmInvitation() {
         UUID member=member();
         points.confirmReferral(member);
+        referrals.completeQualifiedSignup(member);
         return points.dashboard(member);
     }
 

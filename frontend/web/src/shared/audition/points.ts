@@ -36,7 +36,11 @@ export type PointEntry = {
 export type PointPayment = 'CREDIT' | 'POINT'
 
 export function parseInviteCode(value?: string | string[] | null): string | undefined {
-  return typeof value === 'string' && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value) ? value.toLowerCase() : undefined
+  if (typeof value !== 'string') return undefined
+  const trimmed = value.trim()
+  if (/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(trimmed)) return trimmed.toLowerCase()
+  if (/^GA[A-HJ-NP-Z2-9]{8}$/i.test(trimmed)) return trimmed.toUpperCase()
+  return undefined
 }
 
 export const pointActivityLabels = {

@@ -13,6 +13,12 @@ type Props = {
   multiline?: boolean
   error?: string
   allowSwipeWhenBlurred?: boolean
+  testID?: string
+  autoComplete?: TextInputProps['autoComplete']
+  textContentType?: TextInputProps['textContentType']
+  autoCorrect?: boolean
+  /** 포커스가 빠질 때 네이티브 입력값을 그대로 넘긴다. 제어 컴포넌트 상태가 화면과 어긋날 때 제출 전에 맞춘다. */
+  onCommitText?: (value: string) => void
 }
 
 export function TextField({
@@ -26,6 +32,11 @@ export function TextField({
   multiline,
   error,
   allowSwipeWhenBlurred,
+  testID,
+  autoComplete,
+  textContentType,
+  autoCorrect,
+  onCommitText,
 }: Props) {
   const input = useRef<TextInput>(null)
   const [focused, setFocused] = useState(false)
@@ -39,6 +50,12 @@ export function TextField({
           ref={input}
           onFocus={allowSwipeWhenBlurred ? () => setFocused(true) : undefined}
           onBlur={allowSwipeWhenBlurred ? () => setFocused(false) : undefined}
+          onEndEditing={onCommitText ? (event) => {
+            const next = event.nativeEvent.text
+            // iOS 보안 칸은 포커스가 빠질 때 빈 문자열이나 가림 문자만 줄 수 있다.
+            if (secureTextEntry && isUnusableSecureCommit(next)) return
+            onCommitText(next)
+          } : undefined}
           importantForAccessibility={tapToEdit ? 'no' : 'auto'}
           value={value}
           onChangeText={onChangeText}
@@ -46,10 +63,14 @@ export function TextField({
           placeholderTextColor={colors.faint}
           secureTextEntry={secureTextEntry}
           autoCapitalize={autoCapitalize}
+          autoComplete={autoComplete}
+          autoCorrect={autoCorrect}
+          textContentType={textContentType}
           keyboardType={keyboardType}
           multiline={multiline}
           style={[styles.input, multiline && styles.multiline, error ? styles.invalid : null]}
           accessibilityLabel={label}
+          testID={testID}
         />
         {tapToEdit ? (
           <Pressable style={StyleSheet.absoluteFill} accessibilityRole="button" accessibilityLabel={label}
@@ -59,6 +80,11 @@ export function TextField({
       {error ? <Text style={styles.error}>{error}</Text> : null}
     </View>
   )
+}
+
+function isUnusableSecureCommit(value: string): boolean {
+  if (value.length === 0) return true
+  return [...value].every((character) => character === '•' || character === '●')
 }
 
 const styles = StyleSheet.create({

@@ -9,6 +9,7 @@ import { myCastingApi } from '@/shared/api/casting'
 import { DECLINE_REASONS, REPORT_REASONS, displayStatus, isOpenOffer } from '@/shared/casting/model'
 import { apiErrorCode } from '@/shared/channel/apiErrorCode'
 import { OfferFacts, OfferStatusBadge } from '@/components/casting/OfferFacts'
+import { CastingConversationPanel } from '@/components/casting/CastingConversation'
 import { TEXT_SUB } from '@/shared/ui/specClasses'
 
 type Panel = 'none' | 'accept' | 'decline' | 'report'
@@ -84,6 +85,13 @@ export default function StudioCastingDetailPage() {
             </p>
           ) : null}
           <p className="text-sm text-neutral-600">{t('intro')}</p>
+          <CastingConversationPanel
+            offerId={id}
+            side="applicant"
+            locale={locale}
+            t={(key) => t(key)}
+            errorText={(code) => (t.has(`error.${code}`) ? t(`error.${code}`) : t('error.generic'))}
+          />
           {flash ? <p className="rounded-lg bg-emerald-50 p-2 text-sm text-emerald-800" role="status">{flash}</p> : null}
           {error ? <p className="rounded-lg bg-red-50 p-2 text-sm text-red-700" role="alert">{error}</p> : null}
 

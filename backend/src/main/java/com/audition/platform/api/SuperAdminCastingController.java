@@ -2,6 +2,7 @@ package com.audition.platform.api;
 
 import com.audition.platform.application.casting.CastingAdminService;
 import com.audition.platform.application.casting.CastingSafetyStore;
+import com.audition.platform.application.casting.CastingThreadViews;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -81,5 +82,11 @@ public class SuperAdminCastingController {
     public Map<String, Boolean> moderateVideo(@PathVariable UUID videoId, @RequestBody HideBody body) {
         admin.moderateVideo(videoId, Boolean.TRUE.equals(body.hidden()), body.reason());
         return Map.of("ok", true);
+    }
+
+    /** 참여자가 아닌 본사 관리자의 읽기 전용 감사. 메시지를 읽음 처리하지 않는다. */
+    @GetMapping("/offers/{id}/thread")
+    public CastingThreadViews.Conversation thread(@PathVariable UUID id) {
+        return admin.auditThread(id);
     }
 }

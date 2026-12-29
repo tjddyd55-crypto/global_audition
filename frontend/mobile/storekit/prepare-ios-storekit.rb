@@ -68,7 +68,9 @@ def add_storekit_test_framework(project, test_target)
 end
 
 def configure_test_target(test_target, app)
-  test_target.add_dependency(app)
+  unless test_target.dependencies.any? { |dependency| dependency.target == app }
+    test_target.add_dependency(app)
+  end
   test_target.build_configurations.each do |config|
     settings = config.build_settings
     settings['PRODUCT_BUNDLE_IDENTIFIER'] = 'com.globalaudition.app.iap-screenshots'
@@ -77,16 +79,24 @@ def configure_test_target(test_target, app)
     settings['SWIFT_VERSION'] = '5.0'
     settings['IPHONEOS_DEPLOYMENT_TARGET'] = DEPLOYMENT_TARGET
     settings['TARGETED_DEVICE_FAMILY'] = '1'
-    settings['CODE_SIGNING_ALLOWED'] = 'NO'
+    settings['CODE_SIGNING_ALLOWED'] = 'YES'
     settings['CODE_SIGNING_REQUIRED'] = 'NO'
+    settings['CODE_SIGN_IDENTITY'] = '-'
+    settings['CODE_SIGN_STYLE'] = 'Manual'
+    settings['DEVELOPMENT_TEAM'] = ''
     settings['TEST_TARGET_NAME'] = app.name
     settings['LD_RUNPATH_SEARCH_PATHS'] = '$(inherited) @executable_path/Frameworks @loader_path/Frameworks'
+    settings['SDKROOT'] = 'iphoneos'
+    settings['SUPPORTED_PLATFORMS'] = 'iphoneos iphonesimulator'
   end
 end
 
 def add_ui_test_target(project, app, test_dir)
   existing = project.targets.find { |item| item.name == TEST_TARGET_NAME }
-  return existing if existing
+  if existing
+    configure_test_target(existing, app)
+    return existing
+  end
 
   test_target = project.new_target(:ui_test_bundle, TEST_TARGET_NAME, :ios, DEPLOYMENT_TARGET)
   group = project.main_group.find_subpath(TEST_TARGET_NAME, true)
@@ -127,17 +137,35 @@ def ensure_shared_scheme(project_path, scheme_name)
 end
 
 def add_storekit_reference(xml, action_tag)
-  return xml if xml.include?('<StoreKitConfigurationFileReference')
+  xml.sub(/<#{action_tag}\b[\s\S]*?<\/#{action_tag}>/) do |action_xml|
+    next action_xml if action_xml.include?('StoreKitConfigurationFileReference')
 
-  xml.sub(
-    /<#{action_tag}\b[^>]*>/,
-    "\\0\n      <StoreKitConfigurationFileReference\n         identifier = \"#{STOREKIT_FILE_NAME}\">\n      </StoreKitConfigurationFileReference>"
-  )
+    action_xml.sub(
+      /<#{action_tag}\b[^>]*>/,
+      "\\0\n      <StoreKitConfigurationFileReference\n         identifier = \"#{STOREKIT_FILE_NAME}\">\n      </StoreKitConfigurationFileReference>"
+    )
+  end
+end
+
+def add_archive_repair_phase(app)
+  phase_name = 'Repair ExpoIap OpenIAP archive'
+  return if app.shell_script_build_phases.any? { |phase| phase.name == phase_name }
+
+  phase = app.new_shell_script_build_phase(phase_name)
+  phase.shell_script = <<~SCRIPT
+    bash "${SRCROOT}/../storekit/repair-expoiap-archive.sh" \\
+      "${BUILT_PRODUCTS_DIR}/ExpoIap/libExpoIap.a"
+  SCRIPT
+  app.build_phases.delete(phase)
+  frameworks_index = app.build_phases.index(app.frameworks_build_phase) || app.build_phases.length
+  app.build_phases.insert(frameworks_index, phase)
 end
 
 def wire_scheme(project, project_path, app, test_target)
   scheme_path = ensure_shared_scheme(project_path, app.name)
   scheme = Xcodeproj::XCScheme.new(scheme_path)
+  scheme.test_action.build_configuration = 'Release'
+  scheme.launch_action.build_configuration = 'Release'
   already_added = scheme.test_action.testables.any? do |testable|
     testable.buildable_references.any? { |ref| ref.target_name == TEST_TARGET_NAME }
   end
@@ -167,6 +195,7 @@ storekit_path = copy_storekit_into_ios
 test_dir = copy_ui_test_sources
 attach_storekit_file(project, storekit_path)
 test_target = add_ui_test_target(project, app, test_dir)
+add_archive_repair_phase(app)
 project.save
 scheme_path = wire_scheme(project, project_path, app, test_target)
 

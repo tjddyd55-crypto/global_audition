@@ -170,7 +170,16 @@
     "identifyHint": "登録時の復旧コードを使うと、アカウントのメールアドレスを確認できます。",
     "accountIdentifierLine": "アカウントID：{id}",
     "recoveryCodeRequired": "回復コードを入力してください",
-    "checking": "確認中…"
+    "checking": "確認中…",
+    "continueWithGoogle": "Googleで続ける",
+    "continueWithApple": "Appleで続ける",
+    "continueWithFacebook": "Facebookで続ける",
+    "socialLoginFailed": "ソーシャルログインに失敗しました。もう一度お試しください。",
+    "socialSignupTitle": "アカウント作成を完了",
+    "socialSignupHint": "役割と必須プロフィールを確認して登録を完了します。",
+    "socialSignupExpired": "ソーシャル登録の有効期限が切れました。最初からやり直してください。",
+    "socialPrivateRelayHint": "Appleがメールを非公開にしました。Appleが提供したリレーアドレスを使います。",
+    "completeSocialSignup": "アカウントを作成"
   },
   "register": {
     "pickGender": "性別を選択",
@@ -1085,7 +1094,7 @@
   "errors": {
     "BILIBILI_SHORT_LINK_UNAVAILABLE": "短縮リンクを確認できませんでした。Bilibiliの元の動画URLを入力してください。",
     "EMBEDDABLE_VIDEO_URL_REQUIRED": "YouTubeまたはBilibiliの動画リンクを入力してください。",
-    "VIDEO_URL_UNSUPPORTED": "YouTube、Bilibili、TikTok、Instagramの動画リンクを入力してください。",
+    "VIDEO_URL_UNSUPPORTED": "YouTube、Vimeo、Bilibili、TikTok、Instagram の動画リンクを入力してください。",
     "INSUFFICIENT_CREDITS": "十分なクレジットがない場合",
     "GENERIC": "リクエストが完了できません。",
     "NETWORK": "ネットワークエラーが発生しました",
@@ -1138,7 +1147,8 @@
     "PAYPAL_CHANNEL_DISABLED": "この商品はPayPal決済がオフです。",
     "PACKAGE_INACTIVE": "販売中ではない商品です。",
     "PAID_PURCHASE_ADULT_VERIFICATION_REQUIRED": "有料クレジットの購入にはプロフィールの生年月日と国の登録が必要です。",
-    "TEST_CREDITS_NOT_SPENDABLE": "テスト購入で付与されたクレジットは本番サービスに使えません"
+    "TEST_CREDITS_NOT_SPENDABLE": "テスト購入で付与されたクレジットは本番サービスに使えません",
+    "VIDEO_UNAVAILABLE": "非公開または削除されています。公開リンクを入力してください。"
   },
   "application": {
     "detailLoadFailed": "アプリケーションをロードできませんでした。",
@@ -1219,6 +1229,16 @@
     "castingOfferAcceptedBody": "{talent} 興味がある \"{title}\".",
     "castingOfferDeclinedTitle": "オファーの低下",
     "castingOfferDeclinedBody": "{talent} \"\" を下げる{title}\".",
+    "castingThreadMessageTitle": "新しいキャスティングメッセージ",
+    "castingThreadMessageBody": "{name} さんが「{title}」についてメッセージを送りました。",
+    "castingInterviewProposedTitle": "オーディション日程の提案",
+    "castingInterviewProposedBody": "{name} さんが「{title}」の時間を提案しました。",
+    "castingInterviewConfirmedTitle": "オーディション日程の確定",
+    "castingInterviewConfirmedBody": "{name} さんが「{title}」の時間を確定しました。",
+    "castingInterviewRescheduleRequestedTitle": "日程変更の依頼",
+    "castingInterviewRescheduleRequestedBody": "{name} さんが「{title}」の日程変更を依頼しました。",
+    "castingInterviewCancelledTitle": "オーディション日程の取消",
+    "castingInterviewCancelledBody": "「{title}」の日程が取り消されました。",
     "channelNewVideoTitle": "あなたがフォローするチャンネルから新しいビデオ",
     "channelNewVideoBody": "{channel} 投稿 \"{title}\".",
     "open": "オープニング",
@@ -1244,7 +1264,10 @@
     "agencyApplicationSupplementTitle": "事務所申請の補足依頼",
     "agencyApplicationSupplementBody": "{agency}の申請に補足が必要です。申請状況で依頼内容をご確認ください。",
     "agencyApplicationSuspendedTitle": "事務所の利用が停止されました",
-    "agencyApplicationSuspendedBody": "{agency}の事務所機能が停止されました。サポートにお問い合わせください。"
+    "agencyApplicationSuspendedBody": "{agency}の事務所機能が停止されました。サポートにお問い合わせください。",
+    "iosPushToggle": "iOSプッシュ通知",
+    "iosPushHint": "上の通知カテゴリ設定はプッシュにも適用されます。",
+    "iosPushUnavailable": "プッシュ設定を更新できませんでした。システムの通知許可を確認してください。"
   },
   "vault": {
     "title": "クリエイティブボルト",
@@ -1626,7 +1649,7 @@
     "retry": "再試行",
     "shortUnavailable": "短縮リンクを確認できませんでした。Bilibiliの元の動画URLを入力してください。",
     "embeddableLinkRequired": "YouTubeまたはBilibiliの動画リンクを入力してください。",
-    "supportedLink": "YouTube、Bilibili、TikTok、Instagramの動画リンクを入力してください。",
+    "supportedLink": "YouTube、Vimeo、Bilibili、TikTok、Instagram の動画リンクを入力してください。",
     "viewsCount": "{n} 新着情報",
     "notFound": "動画が見つかりません。",
     "loading": "ローディング...",
@@ -1660,7 +1683,14 @@
     "browseEmpty": "公開動画がまだアップロードされていません",
     "newUpload": "新着情報",
     "invalidYoutubeUrl": "これは有効なYouTube URLではありません",
-    "statsLine": "{views} 景色 · {likes} いいね!"
+    "statsLine": "{views} 景色 · {likes} いいね!",
+    "checkingLink": "動画リンクを確認しています…",
+    "linkVerified": "公開動画として確認できました。",
+    "linkUnavailable": "非公開または削除されています。公開リンクを入力してください。",
+    "linkUnsupported": "この動画アドレスはサポートされていません。",
+    "linkUnverified": "再生可否をまだ確認できません。提出後に再確認できます。",
+    "unavailableBadge": "動画を再生できません",
+    "recheckLink": "動画状態を再確認"
   },
   "agencies": {
     "title": "リソース",
@@ -2052,12 +2082,77 @@
       "generic": "何かが間違っていたので、もう一度お試しください。",
       "OFFER_EXPIRED": "このオファーは、期限を過ぎました。",
       "OFFER_STATE_CONFLICT": "既に取り扱っています。",
-      "OFFER_NOT_FOUND": "オファーが見つかりません。"
+      "OFFER_NOT_FOUND": "オファーが見つかりません。",
+      "CASTING_THREAD_FORBIDDEN": "この提案の当事者だけが会話と日程を見られます。",
+      "THREAD_CLOSED": "終了した提案ではメッセージや日程を変更できません。",
+      "THREAD_BLOCKED": "ブロック中の相手とは会話や日程調整ができません。",
+      "MESSAGE_REQUIRED": "メッセージを入力してください。",
+      "MESSAGE_TOO_LONG": "メッセージは2,000文字以内にしてください。",
+      "MATERIAL_URL_INVALID": "資料リンクは https の住所だけ使えます。",
+      "MATERIAL_URL_REQUIRED": "資料名を付ける前に https リンクが必要です。",
+      "MATERIAL_LABEL_TOO_LONG": "資料名は80文字以内にしてください。",
+      "MINOR_CONTACT_TEXT": "未成年の応募者との会話にメール、電話、メッセンジャーのリンクは入れられません。",
+      "INTERVIEW_MODE_INVALID": "オンラインかオフラインを選んでください。",
+      "INTERVIEW_TIMEZONE_INVALID": "タイムゾーンを確認してください。",
+      "INTERVIEW_URL_INVALID": "オンライン会議リンクは https である必要があります。",
+      "INTERVIEW_VENUE_REQUIRED": "オフラインの場所を入力してください。",
+      "INTERVIEW_SLOTS_REQUIRED": "候補時間を1つ以上入れてください。",
+      "INTERVIEW_SLOTS_LIMIT": "候補時間は最大5件です。",
+      "INTERVIEW_SLOT_BOUNDS": "終了時刻は開始時刻より後にしてください。",
+      "INTERVIEW_SLOT_PAST": "過去の時刻は提案できません。",
+      "INTERVIEW_SLOT_TOO_LONG": "各候補は15分以上8時間以内にしてください。",
+      "INTERVIEW_ALREADY_OPEN": "進行中の日程がすでにあります。",
+      "INTERVIEW_NOT_OPEN": "この日程は取り消されたか終了しています。",
+      "INTERVIEW_ALREADY_CONFIRMED": "この日程はすでに確定しています。",
+      "INTERVIEW_STATE_CONFLICT": "日程が変わりました。再読み込みしてください。",
+      "INTERVIEW_SLOT_UNKNOWN": "選んだ候補時間が見つかりません。",
+      "INTERVIEW_SLOT_EXPIRED": "過ぎた候補は確定できません。"
     },
     "withdrawnNotice": "代理店は、このオファーを撤退しました。",
     "responseLabel": "ご返信",
     "agencyBlockedBadge": "ブロック",
-    "unread": "リリース"
+    "unread": "リリース",
+    "thread": {
+      "title": "1対1の会話",
+      "loading": "会話を読み込み中…",
+      "loadFailed": "会話を読み込めませんでした。",
+      "empty": "まだメッセージはありません。",
+      "placeholder": "メッセージ",
+      "send": "送信",
+      "materialUrl": "資料リンク（https、任意）",
+      "materialLabel": "資料名（任意）",
+      "materialLink": "資料を開く",
+      "you": "自分",
+      "them": "相手",
+      "unread": "未読",
+      "read": "既読",
+      "guardianNotice": "この応募者は未成年です。オーディションや面接には保護者の同席が必要で、サービス外の個人連絡や前払いの要求は禁止です。",
+      "contactRestricted": "未成年保護の規則により、この会話にメール、電話、メッセンジャーのリンクは入れられません。",
+      "closed": "この提案は終了したため、会話と日程は閲覧のみです。",
+      "interviewTitle": "オーディション・面接の日程",
+      "mode": "形式",
+      "online": "オンライン",
+      "offline": "オフライン",
+      "timezone": "表示タイムゾーン",
+      "meetingUrl": "会議リンク",
+      "venue": "場所",
+      "notes": "メモ",
+      "addSlot": "候補時間を追加",
+      "propose": "日程を提案",
+      "confirmSlot": "この時間で確定",
+      "requestReschedule": "日程変更を依頼",
+      "cancelSchedule": "日程を取り消す",
+      "replaceSlots": "候補時間を差し替える",
+      "confirmed": "確定済み",
+      "noSchedule": "提案された日程はありません。",
+      "localTime": "自分のタイムゾーン",
+      "status": {
+        "PROPOSED": "提案済み",
+        "CONFIRMED": "確定済み",
+        "RESCHEDULE_REQUESTED": "変更依頼",
+        "CANCELLED": "取消済み"
+      }
+    }
   },
   "consent": {
     "genderRequired": "性別を選択してください。",
@@ -2305,7 +2400,8 @@
     "granted": "付与",
     "deducted": "差し引き",
     "revoked": "取り消し",
-    "welcome": "新規登録ポイント"
+    "welcome": "新規登録ポイント",
+    "inviteFriends": "友達を招待 / シェアして受け取る"
   },
   "accountDeletion": {
     "title": "アカウント削除",
@@ -2323,7 +2419,12 @@
     "stepLogin": "ログイン",
     "stepSettings": "スタジオ → 削除",
     "stepSupport": "...",
-    "supportEmail": "サポート"
+    "supportEmail": "サポート",
+    "socialReauthHint": "このアカウントに連携したソーシャルアカウントで本人確認してください。",
+    "socialReauthGoogle": "Googleで確認",
+    "socialReauthApple": "Appleで確認",
+    "socialReauthFacebook": "Facebookで確認",
+    "socialReauthDone": "ソーシャルアカウントを確認しました。"
   },
   "footer": {
     "privacy": "プライバシー",
@@ -2405,5 +2506,30 @@
     "privacyLink": "プライバシーポリシー",
     "termsLink": "利用規約",
     "emailLabel": "サポートメール"
+  },
+  "share": {
+    "sharePage": "共有",
+    "copied": "リンクをコピーしました。",
+    "shareFailed": "共有できませんでした。",
+    "auditionFallbackTitle": "GLOBAL AUDITION オーディション",
+    "auditionFallbackDescription": "オンラインオーディションを確認して応募してください。",
+    "channelFallbackTitle": "GLOBAL AUDITION チャンネル",
+    "channelFallbackDescription": "アーティストチャンネルを確認してください。"
+  },
+  "invite": {
+    "title": "友達を招待 / シェアして受け取る",
+    "subtitle": "個人招待リンクを共有してください。報酬は運営ポリシーが有効なときだけ付与されます。",
+    "yourCode": "招待コード",
+    "yourLink": "招待リンク",
+    "copy": "リンクをコピー",
+    "copied": "コピーしました",
+    "share": "共有",
+    "refreshCode": "招待コードを更新",
+    "invitedCount": "招待した友達 {n}人",
+    "rewardedCount": "付与済み報酬 {n}件",
+    "rewardsOn": "報酬付与中 · {ledger}",
+    "rewardsOff": "紹介報酬は現在オフです。",
+    "loadFailed": "招待情報を読み込めませんでした。",
+    "loading": "読み込み中…"
   }
 }

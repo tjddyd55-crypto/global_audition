@@ -43,10 +43,12 @@ public class CastingService {
     private final AuditionRepository auditions;
     private final UserNotificationService notifications;
     private final MinorPolicyService minorPolicy;
+    private final CastingThreadService threads;
 
     public CastingService(CastingOfferStore offers, CastingSafetyStore safety, CastingOfferEligibility eligibility,
                           UserRepository users, JdbcCrmStore crm, AuditionRepository auditions,
-                          UserNotificationService notifications, MinorPolicyService minorPolicy) {
+                          UserNotificationService notifications, MinorPolicyService minorPolicy,
+                          CastingThreadService threads) {
         this.minorPolicy = minorPolicy;
         this.offers = offers;
         this.safety = safety;
@@ -55,6 +57,7 @@ public class CastingService {
         this.crm = crm;
         this.auditions = auditions;
         this.notifications = notifications;
+        this.threads = threads;
     }
 
     // ───────────────────────── 기획사 ─────────────────────────
@@ -193,6 +196,7 @@ public class CastingService {
         Offer o = offers.find(id).filter(x -> x.agencyUserId().equals(me))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "OFFER_NOT_FOUND"));
         move(o, CastingOfferStatus.WITHDRAWN, me, CastingOfferStatus.ACTOR_AGENCY, CastingRules.text(note, 300), null, null);
+        threads.seal(id);
         notifications.notify(o.talentUserId(), UserNotificationService.CASTING_OFFER_WITHDRAWN,
                 Map.of("agency", agencyName(o.agencyUserId(), o.branchId()), "title", o.title()),
                 "/my/studio/casting/" + id, "offer-withdrawn:" + id);
@@ -257,6 +261,7 @@ public class CastingService {
         expireIfDue(o);
         move(o, CastingOfferStatus.DECLINED, me, CastingOfferStatus.ACTOR_TALENT, CastingRules.text(note, 500),
                 CastingRules.declineReason(reason), null);
+        threads.seal(id);
         notifications.notify(o.agencyUserId(), UserNotificationService.CASTING_OFFER_DECLINED,
                 Map.of("talent", talentName(me), "title", o.title()), "/my/casting/" + id, "offer-declined:" + id);
         return view(mine(id, me), false, true);
@@ -298,6 +303,7 @@ public class CastingService {
         for (Offer o : offers.dueForExpiry(now)) {
             if (offers.transition(o.id(), o.status(), CastingOfferStatus.EXPIRED, null, CastingOfferStatus.ACTOR_SYSTEM,
                     null, null, null)) {
+                threads.seal(o.id());
                 n++;
             }
         }
@@ -314,8 +320,10 @@ public class CastingService {
 
     private void expireIfDue(Offer o) {
         if (expiredNow(o)) {
-            offers.transition(o.id(), o.status(), CastingOfferStatus.EXPIRED, null, CastingOfferStatus.ACTOR_SYSTEM,
-                    null, null, null);
+            if (offers.transition(o.id(), o.status(), CastingOfferStatus.EXPIRED, null, CastingOfferStatus.ACTOR_SYSTEM,
+                    null, null, null)) {
+                threads.seal(o.id());
+            }
             throw new ResponseStatusException(HttpStatus.CONFLICT, "OFFER_EXPIRED");
         }
     }

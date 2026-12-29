@@ -2,7 +2,9 @@ package com.audition.platform.application;
 
 import com.audition.platform.api.dto.ApplicationVideoResponse;
 import com.audition.platform.api.dto.CreateApplicationVideoRequest;
+import com.audition.platform.application.media.ApplicationVideoValidation;
 import com.audition.platform.application.media.VideoLinkValidation;
+import com.audition.platform.application.media.VideoMetadataWriter;
 import com.audition.platform.application.round.AuditionManageAccess;
 import com.audition.platform.domain.audition.Application;
 import com.audition.platform.domain.audition.ApplicationRepository;
@@ -27,17 +29,26 @@ public class ApplicationVideoService {
     private final AuditionRepository auditionRepository;
     private final AuditionManageAccess auditionManageAccess;
     private final VideoLinkValidation videoLinks;
+    private final ApplicationVideoValidation videoValidation;
+    private final VideoMetadataWriter metadataWriter;
+    private final com.audition.platform.application.media.VideoMetadataService metadataService;
 
     public ApplicationVideoService(ApplicationVideoRepository applicationVideoRepository,
                                    ApplicationRepository applicationRepository,
                                    AuditionRepository auditionRepository,
                                    AuditionManageAccess auditionManageAccess,
-                                   VideoLinkValidation videoLinks) {
+                                   VideoLinkValidation videoLinks,
+                                   ApplicationVideoValidation videoValidation,
+                                   VideoMetadataWriter metadataWriter,
+                                   com.audition.platform.application.media.VideoMetadataService metadataService) {
         this.applicationVideoRepository = applicationVideoRepository;
         this.applicationRepository = applicationRepository;
         this.auditionRepository = auditionRepository;
         this.auditionManageAccess = auditionManageAccess;
         this.videoLinks = videoLinks;
+        this.videoValidation = videoValidation;
+        this.metadataWriter = metadataWriter;
+        this.metadataService = metadataService;
     }
 
     private static ApplicationVideoResponse toResponse(ApplicationVideo video) {
@@ -47,6 +58,13 @@ public class ApplicationVideoService {
         response.setTitle(video.getTitle());
         response.setVideoUrl(video.getVideoUrl());
         response.setCreatedAt(video.getCreatedAt());
+        response.setThumbnailUrl(video.getThumbnailUrl());
+        response.setProvider(video.getProvider());
+        response.setNormalizedUrl(video.getNormalizedUrl());
+        response.setValidationStatus(video.getValidationStatus());
+        response.setValidationReason(video.getValidationReason());
+        response.setDurationSeconds(video.getDurationSeconds());
+        response.setLastCheckedAt(video.getLastCheckedAt());
         return response;
     }
 
@@ -77,9 +95,11 @@ public class ApplicationVideoService {
 
         ApplicationVideo video = new ApplicationVideo();
         video.setApplicationId(applicationId);
-        video.setVideoUrl(videoLinks.audition(request.getVideoUrl()));
+        String canonical = videoLinks.audition(request.getVideoUrl());
+        video.setVideoUrl(canonical);
         String t = request.getTitle();
         video.setTitle(t != null && !t.isBlank() ? t.trim() : "Audition Video");
+        videoValidation.persist(video, canonical);
         return toResponse(applicationVideoRepository.save(video));
     }
 
@@ -112,5 +132,24 @@ public class ApplicationVideoService {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only applicant owner can delete video");
         }
         applicationVideoRepository.delete(video);
+    }
+
+    @Transactional
+    public List<ApplicationVideoResponse> recheck(UUID applicationId) {
+        UUID userId = SecurityUtils.getCurrentUserId();
+        if (userId == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Not authenticated");
+        }
+        Application application = getApplication(applicationId);
+        Audition audition = getAudition(application.getAuditionId());
+        if (!application.getApplicantId().equals(userId)) {
+            auditionManageAccess.assertCanRead(audition);
+        }
+        List<ApplicationVideo> videos = applicationVideoRepository.findByApplicationIdOrderByCreatedAtDesc(applicationId);
+        for (ApplicationVideo video : videos) {
+            metadataWriter.apply(video, metadataService.validate(video.getVideoUrl()));
+            applicationVideoRepository.save(video);
+        }
+        return videos.stream().map(ApplicationVideoService::toResponse).collect(Collectors.toList());
     }
 }

@@ -12,6 +12,7 @@ import { safeNextPath, withNext } from '@/shared/auth/safeNext'
 import { authApi } from '@/shared/api/auth'
 import { useLoginSubmitGuard } from '@/shared/auth/loginSubmitGuard'
 import { isAdminConsolePath, pathAfterLogin } from '@/shared/auth/roleHome'
+import SocialLoginButtons from '@/components/auth/SocialLoginButtons'
 
 function createMobileLoginSchema(emailInvalid: string, passwordRequired: string) {
   return z.object({
@@ -144,6 +145,8 @@ export default function MobileLoginPage() {
             {isLoading ? t('loggingIn') : t('loginButton')}
           </button>
         </form>
+
+        <SocialLoginButtons nextPath={nextPath} />
 
         <div className="mt-6 space-y-2 text-center">
           <p className="text-gray-600">

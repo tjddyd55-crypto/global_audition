@@ -2,10 +2,11 @@ import { useQueryClient } from '@tanstack/react-query'
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { AppState } from 'react-native'
 import { authApi } from '../api/endpoints'
-import type { AuthMe, UserRole } from '../api/types'
+import type { AuthMe, AuthResponse, UserRole } from '../api/types'
 import { ApiError } from '../api/http'
 import { clearSession, readSession, writeSession } from './secureSession'
 import { disableAndroidPush } from '../features/notifications/androidPush'
+import { disableIosPush } from '../features/notifications/iosPush'
 import { isOpenAgencyApplication, needsRoleRefresh } from '../features/agency/applicationStatus'
 
 type SignupInput = {
@@ -38,6 +39,7 @@ type AuthContextValue = {
   isAuthenticated: boolean
   login: (email: string, password: string) => Promise<AuthMe>
   signup: (input: SignupInput) => Promise<{ recoveryCode: string | null; guardianRequired: boolean }>
+  acceptSession: (response: AuthResponse) => Promise<AuthMe>
   logout: () => Promise<void>
   /** 서버 DB 역할로 토큰을 다시 받고 /auth/me 를 갱신한다(기획사 승인·정지 반영). */
   refreshSession: () => Promise<AuthMe | null>
@@ -51,27 +53,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<AuthMe | null>(null)
 
   const hydrate = useCallback(async () => {
-    const stored = await readSession()
-    if (!stored) {
-      setSession(null)
-      setReady(true)
-      return
-    }
     try {
-      const me = await authApi.me()
-      setSession(me)
-    } catch (error) {
-      if (error instanceof ApiError && error.status === 401) {
-        await clearSession()
+      const stored = await readSession()
+      if (!stored) {
         setSession(null)
-      } else {
-        setSession({
-          userId: stored.userId,
-          email: stored.email ?? '',
-          role: (stored.role || 'APPLICANT') as UserRole,
-          nickname: stored.nickname ?? null,
-        })
+        return
       }
+      try {
+        const me = await authApi.me()
+        setSession(me)
+      } catch (error) {
+        if (error instanceof ApiError && error.status === 401) {
+          await clearSession()
+          setSession(null)
+        } else {
+          setSession({
+            userId: stored.userId,
+            email: stored.email ?? '',
+            role: (stored.role || 'APPLICANT') as UserRole,
+            nickname: stored.nickname ?? null,
+          })
+        }
+      }
+    } catch {
+      // 세션 저장소를 읽지 못하면 로그아웃 상태로 두고, 화면이 준비 완료를 기다리게 한다.
+      setSession(null)
     } finally {
       setReady(true)
     }
@@ -100,6 +106,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = useCallback(
     async (email: string, password: string) => {
       const response = await authApi.login(email, password)
+      if (!response?.token || !response.userId || !response.role) {
+        throw new Error('invalid login response')
+      }
       return persist(response)
     },
     [persist],
@@ -146,8 +155,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => sub.remove()
   }, [refreshSession])
 
+  const acceptSession = useCallback(
+    async (response: AuthResponse) => {
+      if (!response?.token || !response.userId || !response.role) {
+        throw new Error('invalid login response')
+      }
+      return persist(response)
+    },
+    [persist],
+  )
+
   const logout = useCallback(async () => {
     await disableAndroidPush().catch(() => undefined)
+    await disableIosPush().catch(() => undefined)
     try {
       await authApi.logout()
     } catch {
@@ -165,10 +185,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isAuthenticated: Boolean(session),
       login,
       signup,
+      acceptSession,
       logout,
       refreshSession,
     }),
-    [ready, session, login, signup, logout, refreshSession],
+    [ready, session, login, signup, acceptSession, logout, refreshSession],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

@@ -334,6 +334,7 @@ export function parseAgencyDetail(raw: unknown): ApplicationAgencyDetail {
     nationality: d.nationality != null ? asString(d.nationality) : null,
     videoUrl: asString(d.videoUrl),
     thumbnailUrl: d.thumbnailUrl != null ? asString(d.thumbnailUrl) : null,
+    videoValidationStatus: d.videoValidationStatus != null ? asString(d.videoValidationStatus) : null,
     introText: d.introText != null ? asString(d.introText) : null,
     status: asString(d.status, 'PENDING') as ApplicationAgencyDetail['status'],
     round: asNumber(d.round, 1),

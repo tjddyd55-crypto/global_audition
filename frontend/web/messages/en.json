@@ -170,7 +170,16 @@
     "identifyHint": "Use the recovery code from signup to see your account identifier (email). A name alone is not enough.",
     "accountIdentifierLine": "Account identifier: {id}",
     "recoveryCodeRequired": "Enter your recovery code",
-    "checking": "Checking..."
+    "checking": "Checking...",
+    "continueWithGoogle": "Continue with Google",
+    "continueWithApple": "Continue with Apple",
+    "continueWithFacebook": "Continue with Facebook",
+    "socialLoginFailed": "Social sign-in failed. Try again.",
+    "socialSignupTitle": "Finish creating your account",
+    "socialSignupHint": "Confirm your role and required profile details to finish signing up.",
+    "socialSignupExpired": "This social sign-up session expired. Please start again.",
+    "socialPrivateRelayHint": "Apple hid your email. We will use the private relay address Apple provided.",
+    "completeSocialSignup": "Create account"
   },
   "register": {
     "pickGender": "Select gender",
@@ -1085,7 +1094,7 @@
   "errors": {
     "BILIBILI_SHORT_LINK_UNAVAILABLE": "The short link could not be resolved. Enter the original Bilibili video URL.",
     "EMBEDDABLE_VIDEO_URL_REQUIRED": "Enter a YouTube or Bilibili video link.",
-    "VIDEO_URL_UNSUPPORTED": "Enter a YouTube, Bilibili, TikTok or Instagram video link.",
+    "VIDEO_URL_UNSUPPORTED": "Enter a YouTube, Vimeo, Bilibili, TikTok or Instagram video link.",
     "INSUFFICIENT_CREDITS": "Not enough credits",
     "GENERIC": "The request could not be completed",
     "NETWORK": "A network error occurred",
@@ -1138,7 +1147,8 @@
     "PAYPAL_CHANNEL_DISABLED": "PayPal is turned off for this product.",
     "PACKAGE_INACTIVE": "This product is not on sale.",
     "PAID_PURCHASE_ADULT_VERIFICATION_REQUIRED": "Paid credit purchases require a verified birth date and country on your profile.",
-    "TEST_CREDITS_NOT_SPENDABLE": "Credits from test purchases cannot be used for production services"
+    "TEST_CREDITS_NOT_SPENDABLE": "Credits from test purchases cannot be used for production services",
+    "VIDEO_UNAVAILABLE": "This video is private or deleted. Enter a public link."
   },
   "application": {
     "detailLoadFailed": "Could not load the application.",
@@ -1219,6 +1229,16 @@
     "castingOfferAcceptedBody": "{talent} is interested in \"{title}\".",
     "castingOfferDeclinedTitle": "Offer declined",
     "castingOfferDeclinedBody": "{talent} declined \"{title}\".",
+    "castingThreadMessageTitle": "New casting message",
+    "castingThreadMessageBody": "{name} sent a message about \"{title}\".",
+    "castingInterviewProposedTitle": "Audition time proposed",
+    "castingInterviewProposedBody": "{name} proposed times for \"{title}\".",
+    "castingInterviewConfirmedTitle": "Audition time confirmed",
+    "castingInterviewConfirmedBody": "{name} confirmed a time for \"{title}\".",
+    "castingInterviewRescheduleRequestedTitle": "Reschedule requested",
+    "castingInterviewRescheduleRequestedBody": "{name} asked to reschedule \"{title}\".",
+    "castingInterviewCancelledTitle": "Audition time cancelled",
+    "castingInterviewCancelledBody": "The audition time for \"{title}\" was cancelled.",
     "channelNewVideoTitle": "New video from a channel you follow",
     "channelNewVideoBody": "{channel} posted \"{title}\".",
     "open": "Open",
@@ -1244,7 +1264,10 @@
     "agencyApplicationSupplementTitle": "More information needed",
     "agencyApplicationSupplementBody": "{agency} needs more information. Open your application status to see the request.",
     "agencyApplicationSuspendedTitle": "Agency suspended",
-    "agencyApplicationSuspendedBody": "Agency tools for {agency} were suspended. Please contact support."
+    "agencyApplicationSuspendedBody": "Agency tools for {agency} were suspended. Please contact support.",
+    "iosPushToggle": "iOS push notifications",
+    "iosPushHint": "The notification categories above also apply to push.",
+    "iosPushUnavailable": "Could not update push notifications. Check system permissions and try again."
   },
   "vault": {
     "title": "Creative vault",
@@ -1626,7 +1649,7 @@
     "retry": "Try again",
     "shortUnavailable": "The short link could not be resolved. Enter the original Bilibili video URL.",
     "embeddableLinkRequired": "Enter a YouTube or Bilibili video link.",
-    "supportedLink": "Enter a YouTube, Bilibili, TikTok or Instagram video link.",
+    "supportedLink": "Enter a YouTube, Vimeo, Bilibili, TikTok or Instagram video link.",
     "viewsCount": "{n} views",
     "notFound": "Video not found.",
     "loading": "Loading…",
@@ -1660,7 +1683,14 @@
     "browseEmpty": "No public videos uploaded yet",
     "newUpload": "New",
     "invalidYoutubeUrl": "This is not a valid YouTube URL",
-    "statsLine": "{views} views · {likes} likes"
+    "statsLine": "{views} views · {likes} likes",
+    "checkingLink": "Checking the video link…",
+    "linkVerified": "This public video is available.",
+    "linkUnavailable": "This video is private or deleted. Enter a public link.",
+    "linkUnsupported": "This video address is not supported.",
+    "linkUnverified": "Availability could not be confirmed yet. You can recheck after submitting.",
+    "unavailableBadge": "Video unavailable",
+    "recheckLink": "Recheck video status"
   },
   "agencies": {
     "title": "Agencies",
@@ -2052,12 +2082,77 @@
       "generic": "Something went wrong. Please try again.",
       "OFFER_EXPIRED": "This offer is past its deadline.",
       "OFFER_STATE_CONFLICT": "This offer has already been handled.",
-      "OFFER_NOT_FOUND": "Offer not found."
+      "OFFER_NOT_FOUND": "Offer not found.",
+      "CASTING_THREAD_FORBIDDEN": "Only the agency and the applicant on this offer can open the conversation.",
+      "THREAD_CLOSED": "This offer is closed, so messages and times cannot be changed.",
+      "THREAD_BLOCKED": "You cannot message or schedule while this agency is blocked.",
+      "MESSAGE_REQUIRED": "Enter a message.",
+      "MESSAGE_TOO_LONG": "Keep the message within 2,000 characters.",
+      "MATERIAL_URL_INVALID": "Material links must be https addresses.",
+      "MATERIAL_URL_REQUIRED": "Add an https link before naming the material.",
+      "MATERIAL_LABEL_TOO_LONG": "Keep the material name within 80 characters.",
+      "MINOR_CONTACT_TEXT": "Messages with a minor applicant cannot include email, phone, or messenger links.",
+      "INTERVIEW_MODE_INVALID": "Choose online or offline.",
+      "INTERVIEW_TIMEZONE_INVALID": "Check the time zone.",
+      "INTERVIEW_URL_INVALID": "The online meeting link must be an https address.",
+      "INTERVIEW_VENUE_REQUIRED": "Enter the offline venue.",
+      "INTERVIEW_SLOTS_REQUIRED": "Add at least one time slot.",
+      "INTERVIEW_SLOTS_LIMIT": "You can propose up to 5 time slots.",
+      "INTERVIEW_SLOT_BOUNDS": "The end time must be after the start time.",
+      "INTERVIEW_SLOT_PAST": "Past times cannot be proposed.",
+      "INTERVIEW_SLOT_TOO_LONG": "Each slot must last between 15 minutes and 8 hours.",
+      "INTERVIEW_ALREADY_OPEN": "An interview time is already open.",
+      "INTERVIEW_NOT_OPEN": "This interview time is cancelled or closed.",
+      "INTERVIEW_ALREADY_CONFIRMED": "This interview time is already confirmed.",
+      "INTERVIEW_STATE_CONFLICT": "The schedule changed. Load it again.",
+      "INTERVIEW_SLOT_UNKNOWN": "That time slot was not found.",
+      "INTERVIEW_SLOT_EXPIRED": "A past time slot cannot be confirmed."
     },
     "withdrawnNotice": "The agency withdrew this offer.",
     "responseLabel": "Your reply",
     "agencyBlockedBadge": "Blocked",
-    "unread": "Unread"
+    "unread": "Unread",
+    "thread": {
+      "title": "1:1 conversation",
+      "loading": "Loading the conversation…",
+      "loadFailed": "Could not load the conversation.",
+      "empty": "No messages yet.",
+      "placeholder": "Message",
+      "send": "Send",
+      "materialUrl": "Material link (https, optional)",
+      "materialLabel": "Material name (optional)",
+      "materialLink": "Open material",
+      "you": "You",
+      "them": "Other party",
+      "unread": "Unread",
+      "read": "Read",
+      "guardianNotice": "This applicant is a minor. A guardian should join the audition or interview, and private contact or advance payment requests are not allowed.",
+      "contactRestricted": "Minor protection rules block email, phone, and messenger links in this conversation.",
+      "closed": "This offer is closed. The conversation and schedule are read-only.",
+      "interviewTitle": "Audition and interview time",
+      "mode": "Format",
+      "online": "Online",
+      "offline": "Offline",
+      "timezone": "Display time zone",
+      "meetingUrl": "Meeting link",
+      "venue": "Venue",
+      "notes": "Notes",
+      "addSlot": "Add a time slot",
+      "propose": "Propose times",
+      "confirmSlot": "Confirm this time",
+      "requestReschedule": "Ask to reschedule",
+      "cancelSchedule": "Cancel schedule",
+      "replaceSlots": "Replace time slots",
+      "confirmed": "Confirmed",
+      "noSchedule": "No interview time has been proposed.",
+      "localTime": "Your time zone",
+      "status": {
+        "PROPOSED": "Proposed",
+        "CONFIRMED": "Confirmed",
+        "RESCHEDULE_REQUESTED": "Reschedule requested",
+        "CANCELLED": "Cancelled"
+      }
+    }
   },
   "consent": {
     "genderRequired": "Choose a gender.",
@@ -2305,7 +2400,8 @@
     "granted": "Admin grant",
     "deducted": "Admin deduction",
     "revoked": "Reward reversal",
-    "welcome": "Welcome points"
+    "welcome": "Welcome points",
+    "inviteFriends": "Invite friends"
   },
   "accountDeletion": {
     "title": "Delete account",
@@ -2323,7 +2419,12 @@
     "stepLogin": "Sign in on web or app",
     "stepSettings": "My Studio → Delete account",
     "stepSupport": "Or email support to request deletion",
-    "supportEmail": "Support"
+    "supportEmail": "Support",
+    "socialReauthHint": "Confirm with the social account linked to this profile.",
+    "socialReauthGoogle": "Confirm with Google",
+    "socialReauthApple": "Confirm with Apple",
+    "socialReauthFacebook": "Confirm with Facebook",
+    "socialReauthDone": "Social account confirmed."
   },
   "footer": {
     "privacy": "Privacy",
@@ -2405,5 +2506,30 @@
     "privacyLink": "Privacy policy",
     "termsLink": "Terms of use",
     "emailLabel": "Support email"
+  },
+  "share": {
+    "sharePage": "Share",
+    "copied": "Link copied.",
+    "shareFailed": "Could not share.",
+    "auditionFallbackTitle": "GLOBAL AUDITION audition",
+    "auditionFallbackDescription": "View this online audition and apply.",
+    "channelFallbackTitle": "GLOBAL AUDITION channel",
+    "channelFallbackDescription": "View this artist channel."
+  },
+  "invite": {
+    "title": "Invite friends / Share and earn",
+    "subtitle": "Share your personal invite link. Rewards are granted only when the operator policy is enabled.",
+    "yourCode": "Your invite code",
+    "yourLink": "Your invite link",
+    "copy": "Copy link",
+    "copied": "Copied",
+    "share": "Share",
+    "refreshCode": "Refresh invite code",
+    "invitedCount": "{n} friends invited",
+    "rewardedCount": "{n} rewards granted",
+    "rewardsOn": "Rewards active · {ledger}",
+    "rewardsOff": "Referral rewards are currently off.",
+    "loadFailed": "Could not load invite details.",
+    "loading": "Loading…"
   }
 }

@@ -2,6 +2,7 @@ import { normalizeAudienceCountry } from '../domain/audience'
 import { unwrapData } from './unwrap'
 import { ApiError, apiRequest } from './http'
 import { parseOffer, type CastingOffer, type CastingParty } from '../../../web/src/shared/casting/model'
+import { parseConversation, type CastingConversation } from '../../../web/src/shared/casting/thread'
 import { parsePrivacySettings, type PrivacySettings } from '../../../web/src/shared/privacy/model'
 import type { ContentTranslationView } from '../../../web/src/shared/i18n/contentTranslation'
 import {
@@ -278,6 +279,25 @@ export const castingApi = {
   unblock: async (agencyUserId: string): Promise<void> => {
     await apiRequest<unknown>(`/me/casting-blocks/${agencyUserId}`, { method: 'DELETE' })
   },
+  thread: async (id: string): Promise<CastingConversation> =>
+    parseConversation(unwrapData(await apiRequest<unknown>(`/me/casting-offers/${id}/thread`))),
+  postMessage: async (id: string, body: string, materialUrl: string | null, materialLabel: string | null): Promise<CastingConversation> =>
+    parseConversation(unwrapData(await apiRequest<unknown>(`/me/casting-offers/${id}/thread/messages`, {
+      method: 'POST',
+      body: { body, materialUrl, materialLabel },
+    }))),
+  markRead: async (id: string): Promise<CastingConversation> =>
+    parseConversation(unwrapData(await apiRequest<unknown>(`/me/casting-offers/${id}/thread/read`, { method: 'POST', body: {} }))),
+  confirmInterview: async (id: string, scheduleId: string, slotId: string): Promise<CastingConversation> =>
+    parseConversation(unwrapData(await apiRequest<unknown>(`/me/casting-offers/${id}/interviews/${scheduleId}/confirm`, {
+      method: 'POST',
+      body: { slotId },
+    }))),
+  requestReschedule: async (id: string, scheduleId: string): Promise<CastingConversation> =>
+    parseConversation(unwrapData(await apiRequest<unknown>(`/me/casting-offers/${id}/interviews/${scheduleId}/reschedule`, {
+      method: 'POST',
+      body: {},
+    }))),
 }
 
 /** 마이프로필 '개인정보 및 공개 설정' + 동의 + 보호자 확인 링크. 미성년자 판정은 서버가 국가 정책으로 한다. */
@@ -480,6 +500,13 @@ export function isAgencyRole(role: UserRole | string | null | undefined): boolea
 export const accountDeletionApi = {
   eligibility: async () =>
     unwrapData(await apiRequest<unknown>('/me/account-deletion/eligibility')),
-  delete: async (body: { currentPassword: string; agreeCreditForfeit: boolean; confirmPhrase: string }) =>
+  delete: async (body: {
+    currentPassword?: string
+    agreeCreditForfeit: boolean
+    confirmPhrase: string
+    socialProvider?: 'GOOGLE' | 'APPLE' | 'FACEBOOK'
+    socialIdToken?: string
+    socialNonce?: string
+  }) =>
     unwrapData(await apiRequest<unknown>('/me/account-deletion', { method: 'POST', body })),
 }

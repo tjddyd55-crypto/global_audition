@@ -52,7 +52,8 @@ class MeApplicationListTitleTest {
                 localization,
                 locales,
                 mock(com.audition.platform.application.media.VideoLinkValidation.class),
-                mock(com.audition.platform.application.audition.cancel.ApplicationRefundViewService.class));
+                mock(com.audition.platform.application.audition.cancel.ApplicationRefundViewService.class),
+                mock(com.audition.platform.application.media.ApplicationVideoValidation.class));
 
         Audition audition = new Audition();
         audition.setId(auditionId);
@@ -90,7 +91,8 @@ class MeApplicationListTitleTest {
                 mock(AuditionLocalizationService.class),
                 locales,
                 mock(com.audition.platform.application.media.VideoLinkValidation.class),
-                mock(com.audition.platform.application.audition.cancel.ApplicationRefundViewService.class));
+                mock(com.audition.platform.application.audition.cancel.ApplicationRefundViewService.class),
+                mock(com.audition.platform.application.media.ApplicationVideoValidation.class));
         com.audition.platform.domain.user.UserRepository users = mock(com.audition.platform.domain.user.UserRepository.class);
         service.setUserRepository(users);
         com.audition.platform.domain.user.User user = new com.audition.platform.domain.user.User();

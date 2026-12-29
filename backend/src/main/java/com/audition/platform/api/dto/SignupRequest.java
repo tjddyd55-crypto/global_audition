@@ -8,10 +8,13 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 public class SignupRequest {
-    private java.util.UUID inviteCode;
+    @Size(max = 36)
+    private String inviteCode;
 
-    public java.util.UUID getInviteCode() { return inviteCode; }
-    public void setInviteCode(java.util.UUID inviteCode) { this.inviteCode = inviteCode; }
+    public String getInviteCode() { return inviteCode; }
+    public void setInviteCode(String inviteCode) {
+        this.inviteCode = inviteCode == null || inviteCode.isBlank() ? null : inviteCode.trim();
+    }
 
 
     @NotBlank

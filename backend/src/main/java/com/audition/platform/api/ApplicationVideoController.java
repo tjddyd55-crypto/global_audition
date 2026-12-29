@@ -38,4 +38,9 @@ public class ApplicationVideoController {
     public void delete(@PathVariable UUID videoId) {
         applicationVideoService.delete(videoId);
     }
+
+    @PostMapping("/applications/{id}/videos/recheck")
+    public List<ApplicationVideoResponse> recheck(@PathVariable UUID id) {
+        return applicationVideoService.recheck(id);
+    }
 }

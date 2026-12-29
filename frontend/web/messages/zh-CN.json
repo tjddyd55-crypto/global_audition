@@ -170,7 +170,16 @@
     "identifyHint": "使用注册后的恢复代码查看您的账户标识符( 电子邮件) 。 仅一个名称是不够的 。",
     "accountIdentifierLine": "账户标识符 : {id}",
     "recoveryCodeRequired": "输入恢复代码",
-    "checking": "检查中..."
+    "checking": "检查中...",
+    "continueWithGoogle": "使用 Google 继续",
+    "continueWithApple": "使用 Apple 继续",
+    "continueWithFacebook": "使用 Facebook 继续",
+    "socialLoginFailed": "社交登录失败，请重试。",
+    "socialSignupTitle": "完成创建账户",
+    "socialSignupHint": "确认角色和必填资料后完成注册。",
+    "socialSignupExpired": "社交注册会话已过期，请重新开始。",
+    "socialPrivateRelayHint": "Apple 隐藏了你的邮箱。我们将使用 Apple 提供的隐私转发地址。",
+    "completeSocialSignup": "创建账户"
   },
   "register": {
     "pickGender": "选择性别",
@@ -1085,7 +1094,7 @@
   "errors": {
     "BILIBILI_SHORT_LINK_UNAVAILABLE": "无法解析短链接，请输入 Bilibili 原视频链接。",
     "EMBEDDABLE_VIDEO_URL_REQUIRED": "请输入 YouTube 或 Bilibili 视频链接。",
-    "VIDEO_URL_UNSUPPORTED": "请输入 YouTube、Bilibili、TikTok 或 Instagram 视频链接。",
+    "VIDEO_URL_UNSUPPORTED": "请输入 YouTube、Vimeo、Bilibili、TikTok 或 Instagram 视频链接。",
     "INSUFFICIENT_CREDITS": "付费点数不足。",
     "GENERIC": "操作失败，请重试。",
     "NETWORK": "网络连接异常。",
@@ -1138,7 +1147,8 @@
     "PAYPAL_CHANNEL_DISABLED": "该商品已关闭 PayPal 支付。",
     "PACKAGE_INACTIVE": "该商品未在售。",
     "PAID_PURCHASE_ADULT_VERIFICATION_REQUIRED": "购买付费积分需要在个人资料中填写出生日期和国家/地区。",
-    "TEST_CREDITS_NOT_SPENDABLE": "测试购买发放的点数不能用于正式服务。"
+    "TEST_CREDITS_NOT_SPENDABLE": "测试购买发放的点数不能用于正式服务。",
+    "VIDEO_UNAVAILABLE": "视频为私密或已删除，请重新输入公开链接。"
   },
   "application": {
     "detailLoadFailed": "无法装入应用程序 。",
@@ -1216,6 +1226,16 @@
     "castingOfferAcceptedBody": "{talent} 有兴趣的 \"{title}\".",
     "castingOfferDeclinedTitle": "拒绝报价",
     "castingOfferDeclinedBody": "{talent} 拒绝 \"{title}\".",
+    "castingThreadMessageTitle": "新的选角消息",
+    "castingThreadMessageBody": "{name} 就“{title}”发来了消息。",
+    "castingInterviewProposedTitle": "已提议试镜时间",
+    "castingInterviewProposedBody": "{name} 为“{title}”提议了时间。",
+    "castingInterviewConfirmedTitle": "试镜时间已确认",
+    "castingInterviewConfirmedBody": "{name} 确认了“{title}”的时间。",
+    "castingInterviewRescheduleRequestedTitle": "请求改期",
+    "castingInterviewRescheduleRequestedBody": "{name} 请求更改“{title}”的时间。",
+    "castingInterviewCancelledTitle": "试镜时间已取消",
+    "castingInterviewCancelledBody": "“{title}”的时间已取消。",
     "channelNewVideoTitle": "您所跟踪的频道的新视频",
     "channelNewVideoBody": "{channel} 已公布 \"{title}\".",
     "open": "查看详情",
@@ -1244,7 +1264,10 @@
     "agencyApplicationSupplementTitle": "需要补充资料",
     "agencyApplicationSupplementBody": "{agency} 的申请需要补充资料，请在申请状态中查看要求。",
     "agencyApplicationSuspendedTitle": "机构已被暂停",
-    "agencyApplicationSuspendedBody": "{agency} 的机构功能已暂停，请联系客服。"
+    "agencyApplicationSuspendedBody": "{agency} 的机构功能已暂停，请联系客服。",
+    "iosPushToggle": "iOS 推送通知",
+    "iosPushHint": "上方通知类别设置同样适用于推送。",
+    "iosPushUnavailable": "无法更新推送设置。请检查系统通知权限后重试。"
   },
   "vault": {
     "title": "创意金库",
@@ -1626,7 +1649,7 @@
     "retry": "重试",
     "shortUnavailable": "无法解析短链接，请输入 Bilibili 原视频链接。",
     "embeddableLinkRequired": "请输入 YouTube 或 Bilibili 视频链接。",
-    "supportedLink": "请输入 YouTube、Bilibili、TikTok 或 Instagram 视频链接。",
+    "supportedLink": "请输入 YouTube、Vimeo、Bilibili、TikTok 或 Instagram 视频链接。",
     "viewsCount": "{n} 视图",
     "notFound": "视频未找到 。",
     "loading": "正在装入...",
@@ -1660,7 +1683,14 @@
     "browseEmpty": "尚未上传任何公共视频",
     "newUpload": "新设",
     "invalidYoutubeUrl": "这不是一个有效的 YouTube URL",
-    "statsLine": "{views} 视图 · {likes} 喜欢"
+    "statsLine": "{views} 视图 · {likes} 喜欢",
+    "checkingLink": "正在检查视频链接…",
+    "linkVerified": "已确认为公开视频。",
+    "linkUnavailable": "视频为私密或已删除，请重新输入公开链接。",
+    "linkUnsupported": "不支持该视频地址。",
+    "linkUnverified": "暂时无法确认是否可播放，提交后可再次检查。",
+    "unavailableBadge": "视频不可用",
+    "recheckLink": "重新检查视频状态"
   },
   "agencies": {
     "title": "机构",
@@ -2052,12 +2082,77 @@
       "generic": "出事了请再试一次",
       "OFFER_EXPIRED": "这一提议已超过期限。",
       "OFFER_STATE_CONFLICT": "这一提议已经得到处理。",
-      "OFFER_NOT_FOUND": "未找到报价 。"
+      "OFFER_NOT_FOUND": "未找到报价 。",
+      "CASTING_THREAD_FORBIDDEN": "只有该邀请的双方可以查看对话和时间。",
+      "THREAD_CLOSED": "邀请已结束，无法再发送消息或更改时间。",
+      "THREAD_BLOCKED": "对方已被屏蔽，无法发送消息或安排时间。",
+      "MESSAGE_REQUIRED": "请输入消息。",
+      "MESSAGE_TOO_LONG": "消息请控制在 2000 字以内。",
+      "MATERIAL_URL_INVALID": "资料链接必须是 https 地址。",
+      "MATERIAL_URL_REQUIRED": "填写资料名称前请先提供 https 链接。",
+      "MATERIAL_LABEL_TOO_LONG": "资料名称请控制在 80 字以内。",
+      "MINOR_CONTACT_TEXT": "与未成年申请人的对话不能包含邮箱、电话或即时通讯链接。",
+      "INTERVIEW_MODE_INVALID": "请选择线上或线下。",
+      "INTERVIEW_TIMEZONE_INVALID": "请检查时区。",
+      "INTERVIEW_URL_INVALID": "线上会议链接必须是 https 地址。",
+      "INTERVIEW_VENUE_REQUIRED": "请填写线下地点。",
+      "INTERVIEW_SLOTS_REQUIRED": "请至少添加一个候选时间。",
+      "INTERVIEW_SLOTS_LIMIT": "最多可提议 5 个候选时间。",
+      "INTERVIEW_SLOT_BOUNDS": "结束时间必须晚于开始时间。",
+      "INTERVIEW_SLOT_PAST": "不能提议已经过去的时间。",
+      "INTERVIEW_SLOT_TOO_LONG": "每个时段须在 15 分钟到 8 小时之间。",
+      "INTERVIEW_ALREADY_OPEN": "已有进行中的面试时间。",
+      "INTERVIEW_NOT_OPEN": "该面试时间已取消或结束。",
+      "INTERVIEW_ALREADY_CONFIRMED": "该面试时间已经确认。",
+      "INTERVIEW_STATE_CONFLICT": "日程已变化，请重新加载。",
+      "INTERVIEW_SLOT_UNKNOWN": "找不到所选时段。",
+      "INTERVIEW_SLOT_EXPIRED": "不能确认已经过去的时段。"
     },
     "withdrawnNotice": "该机构撤回了这一提议。",
     "responseLabel": "你的答复",
     "agencyBlockedBadge": "已封锁",
-    "unread": "未读"
+    "unread": "未读",
+    "thread": {
+      "title": "一对一对话",
+      "loading": "正在加载对话…",
+      "loadFailed": "无法加载对话。",
+      "empty": "还没有消息。",
+      "placeholder": "消息",
+      "send": "发送",
+      "materialUrl": "资料链接（https，可选）",
+      "materialLabel": "资料名称（可选）",
+      "materialLink": "打开资料",
+      "you": "我",
+      "them": "对方",
+      "unread": "未读",
+      "read": "已读",
+      "guardianNotice": "该申请人是未成年人。试镜或面试应由监护人陪同，禁止私下联系或要求预付款。",
+      "contactRestricted": "根据未成年人保护规则，此对话不能包含邮箱、电话或即时通讯链接。",
+      "closed": "该邀请已结束，对话和日程只能查看。",
+      "interviewTitle": "试镜与面试时间",
+      "mode": "形式",
+      "online": "线上",
+      "offline": "线下",
+      "timezone": "显示时区",
+      "meetingUrl": "会议链接",
+      "venue": "地点",
+      "notes": "备注",
+      "addSlot": "添加候选时间",
+      "propose": "提议时间",
+      "confirmSlot": "确认这个时间",
+      "requestReschedule": "请求改期",
+      "cancelSchedule": "取消日程",
+      "replaceSlots": "更换候选时间",
+      "confirmed": "已确认",
+      "noSchedule": "还没有提议的面试时间。",
+      "localTime": "你的时区",
+      "status": {
+        "PROPOSED": "已提议",
+        "CONFIRMED": "已确认",
+        "RESCHEDULE_REQUESTED": "已请求改期",
+        "CANCELLED": "已取消"
+      }
+    }
   },
   "consent": {
     "genderRequired": "请选择性别。",
@@ -2305,7 +2400,8 @@
     "granted": "管理员发放",
     "deducted": "管理员扣除",
     "revoked": "收回奖励",
-    "welcome": "注册欢迎积分"
+    "welcome": "注册欢迎积分",
+    "inviteFriends": "邀请好友 / 分享赚取"
   },
   "accountDeletion": {
     "title": "注销账号",
@@ -2323,7 +2419,12 @@
     "stepLogin": "登录",
     "stepSettings": "我的工作室 → 注销",
     "stepSupport": "...",
-    "supportEmail": "客服"
+    "supportEmail": "客服",
+    "socialReauthHint": "请使用与此账户关联的社交账号确认身份。",
+    "socialReauthGoogle": "使用 Google 确认",
+    "socialReauthApple": "使用 Apple 确认",
+    "socialReauthFacebook": "使用 Facebook 确认",
+    "socialReauthDone": "社交账号已确认。"
   },
   "footer": {
     "privacy": "隐私政策",
@@ -2405,5 +2506,30 @@
     "privacyLink": "隐私政策",
     "termsLink": "使用条款",
     "emailLabel": "客户支持邮箱"
+  },
+  "share": {
+    "sharePage": "分享",
+    "copied": "链接已复制。",
+    "shareFailed": "分享失败。",
+    "auditionFallbackTitle": "GLOBAL AUDITION 试镜",
+    "auditionFallbackDescription": "查看在线试镜并报名。",
+    "channelFallbackTitle": "GLOBAL AUDITION 频道",
+    "channelFallbackDescription": "查看艺人频道。"
+  },
+  "invite": {
+    "title": "邀请好友 / 分享赚取",
+    "subtitle": "分享你的专属邀请链接。仅在运营政策开启时发放奖励。",
+    "yourCode": "我的邀请码",
+    "yourLink": "我的邀请链接",
+    "copy": "复制链接",
+    "copied": "已复制",
+    "share": "分享",
+    "refreshCode": "刷新邀请码",
+    "invitedCount": "已邀请 {n} 位好友",
+    "rewardedCount": "已发放 {n} 笔奖励",
+    "rewardsOn": "奖励发放中 · {ledger}",
+    "rewardsOff": "推荐奖励当前已关闭。",
+    "loadFailed": "无法加载邀请信息。",
+    "loading": "加载中…"
   }
 }

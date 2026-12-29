@@ -170,7 +170,16 @@
     "identifyHint": "가입 때 받은 복구 보안 코드로 계정 식별자(이메일)를 확인합니다. 이름만으로는 찾지 않습니다.",
     "accountIdentifierLine": "계정 식별자: {id}",
     "recoveryCodeRequired": "복구 보안 코드를 입력해 주세요",
-    "checking": "확인 중..."
+    "checking": "확인 중...",
+    "continueWithGoogle": "Google로 계속",
+    "continueWithApple": "Apple로 계속",
+    "continueWithFacebook": "Facebook으로 계속",
+    "socialLoginFailed": "소셜 로그인에 실패했습니다. 다시 시도해 주세요.",
+    "socialSignupTitle": "계정 만들기 마무리",
+    "socialSignupHint": "역할과 필수 프로필을 확인한 뒤 가입을 완료합니다.",
+    "socialSignupExpired": "소셜 가입 세션이 만료되었습니다. 다시 시작해 주세요.",
+    "socialPrivateRelayHint": "Apple이 이메일을 숨겼습니다. Apple이 제공한 비공개 릴레이 주소를 사용합니다.",
+    "completeSocialSignup": "계정 만들기"
   },
   "register": {
     "pickGender": "성별 선택",
@@ -1085,7 +1094,7 @@
   "errors": {
     "BILIBILI_SHORT_LINK_UNAVAILABLE": "단축 링크를 확인하지 못했습니다. Bilibili 원본 영상 주소를 입력해 주세요.",
     "EMBEDDABLE_VIDEO_URL_REQUIRED": "YouTube 또는 Bilibili 영상 링크를 입력해 주세요.",
-    "VIDEO_URL_UNSUPPORTED": "YouTube, Bilibili, TikTok 또는 Instagram 영상 링크를 입력해 주세요.",
+    "VIDEO_URL_UNSUPPORTED": "YouTube, Vimeo, Bilibili, TikTok 또는 Instagram 영상 링크를 입력해 주세요.",
     "INSUFFICIENT_CREDITS": "크레딧이 부족합니다",
     "GENERIC": "요청을 처리할 수 없습니다",
     "NETWORK": "네트워크 오류가 발생했습니다",
@@ -1138,7 +1147,8 @@
     "PAYPAL_CHANNEL_DISABLED": "PayPal 결제가 꺼진 상품입니다.",
     "PACKAGE_INACTIVE": "판매 중이 아닌 상품입니다.",
     "PAID_PURCHASE_ADULT_VERIFICATION_REQUIRED": "유료 크레딧 구매를 위해 생년월일과 국가 정보가 필요합니다. 마이프로필에서 확인해 주세요.",
-    "TEST_CREDITS_NOT_SPENDABLE": "테스트 결제로 지급된 크레딧은 운영 서비스에 사용할 수 없습니다"
+    "TEST_CREDITS_NOT_SPENDABLE": "테스트 결제로 지급된 크레딧은 운영 서비스에 사용할 수 없습니다",
+    "VIDEO_UNAVAILABLE": "비공개이거나 삭제된 영상입니다. 공개 링크를 입력해 주세요."
   },
   "application": {
     "detailLoadFailed": "지원서를 불러오지 못했습니다.",
@@ -1219,6 +1229,16 @@
     "castingOfferAcceptedBody": "{talent} 님이 \"{title}\" 제안에 관심 있음으로 응답했습니다.",
     "castingOfferDeclinedTitle": "제안 거절",
     "castingOfferDeclinedBody": "{talent} 님이 \"{title}\" 제안을 거절했습니다.",
+    "castingThreadMessageTitle": "새 캐스팅 메시지",
+    "castingThreadMessageBody": "{name} 님이 \"{title}\" 제안에 메시지를 보냈습니다.",
+    "castingInterviewProposedTitle": "오디션·면접 일정 제안",
+    "castingInterviewProposedBody": "{name} 님이 \"{title}\" 일정을 제안했습니다.",
+    "castingInterviewConfirmedTitle": "오디션·면접 일정 확정",
+    "castingInterviewConfirmedBody": "{name} 님이 \"{title}\" 시간을 확정했습니다.",
+    "castingInterviewRescheduleRequestedTitle": "일정 변경 요청",
+    "castingInterviewRescheduleRequestedBody": "{name} 님이 \"{title}\" 일정 변경을 요청했습니다.",
+    "castingInterviewCancelledTitle": "오디션·면접 일정 취소",
+    "castingInterviewCancelledBody": "\"{title}\" 일정이 취소되었습니다.",
     "channelNewVideoTitle": "팔로우 채널 새 영상",
     "channelNewVideoBody": "{channel} 채널에 새 영상 \"{title}\"이(가) 올라왔습니다.",
     "open": "열기",
@@ -1244,7 +1264,10 @@
     "agencyApplicationSupplementTitle": "기획사 신청 보완 요청",
     "agencyApplicationSupplementBody": "{agency} 신청에 보완이 필요합니다. 신청 상태에서 요청 내용을 확인해 주세요.",
     "agencyApplicationSuspendedTitle": "기획사 이용 정지",
-    "agencyApplicationSuspendedBody": "{agency}의 기획사 기능이 정지되었습니다. 운영팀에 문의해 주세요."
+    "agencyApplicationSuspendedBody": "{agency}의 기획사 기능이 정지되었습니다. 운영팀에 문의해 주세요.",
+    "iosPushToggle": "iOS 푸시 알림",
+    "iosPushHint": "위 알림 유형 설정은 푸시에도 적용됩니다.",
+    "iosPushUnavailable": "푸시 설정을 변경하지 못했습니다. 시스템 알림 권한을 확인한 후 다시 시도해 주세요."
   },
   "vault": {
     "title": "창작물 보관소",
@@ -1626,7 +1649,7 @@
     "retry": "다시 시도",
     "shortUnavailable": "단축 링크를 확인하지 못했습니다. Bilibili 원본 영상 주소를 입력해 주세요.",
     "embeddableLinkRequired": "YouTube 또는 Bilibili 영상 링크를 입력해 주세요.",
-    "supportedLink": "YouTube, Bilibili, TikTok 또는 Instagram 영상 링크를 입력해 주세요.",
+    "supportedLink": "YouTube, Vimeo, Bilibili, TikTok 또는 Instagram 영상 링크를 입력해 주세요.",
     "viewsCount": "조회 {n}회",
     "notFound": "영상을 찾을 수 없습니다.",
     "loading": "불러오는 중…",
@@ -1660,7 +1683,14 @@
     "browseEmpty": "아직 업로드된 공개 영상이 없습니다",
     "newUpload": "신규",
     "invalidYoutubeUrl": "유효한 YouTube URL이 아닙니다",
-    "statsLine": "조회 {views} · 좋아요 {likes}"
+    "statsLine": "조회 {views} · 좋아요 {likes}",
+    "checkingLink": "영상 링크를 확인하는 중…",
+    "linkVerified": "공개 영상으로 확인되었습니다.",
+    "linkUnavailable": "비공개이거나 삭제되어 재생할 수 없습니다. 공개 링크를 다시 입력해 주세요.",
+    "linkUnsupported": "지원하지 않는 영상 주소입니다.",
+    "linkUnverified": "지금은 재생 가능 여부를 확인하지 못했습니다. 제출 후 다시 검사할 수 있습니다.",
+    "unavailableBadge": "영상을 재생할 수 없음",
+    "recheckLink": "영상 상태 다시 확인"
   },
   "agencies": {
     "title": "기획사",
@@ -2052,12 +2082,77 @@
       "generic": "처리하지 못했습니다. 잠시 후 다시 시도해 주세요.",
       "OFFER_EXPIRED": "응답 기한이 지난 제안입니다.",
       "OFFER_STATE_CONFLICT": "이미 처리된 제안입니다.",
-      "OFFER_NOT_FOUND": "제안을 찾을 수 없습니다."
+      "OFFER_NOT_FOUND": "제안을 찾을 수 없습니다.",
+      "CASTING_THREAD_FORBIDDEN": "이 제안의 당사자만 대화와 일정을 볼 수 있습니다.",
+      "THREAD_CLOSED": "종료된 제안에서는 메시지를 보내거나 일정을 바꿀 수 없습니다.",
+      "THREAD_BLOCKED": "차단된 상대와는 대화하거나 일정을 잡을 수 없습니다.",
+      "MESSAGE_REQUIRED": "메시지를 입력하세요.",
+      "MESSAGE_TOO_LONG": "메시지는 2,000자 이내로 입력하세요.",
+      "MATERIAL_URL_INVALID": "자료 링크는 https 주소만 사용할 수 있습니다.",
+      "MATERIAL_URL_REQUIRED": "자료 이름을 쓰려면 https 링크가 필요합니다.",
+      "MATERIAL_LABEL_TOO_LONG": "자료 이름은 80자 이내로 입력하세요.",
+      "MINOR_CONTACT_TEXT": "미성년 지원자와의 대화에는 이메일·전화·메신저 링크를 넣을 수 없습니다.",
+      "INTERVIEW_MODE_INVALID": "온라인 또는 오프라인을 고르세요.",
+      "INTERVIEW_TIMEZONE_INVALID": "시간대를 확인하세요.",
+      "INTERVIEW_URL_INVALID": "온라인 회의 링크는 https 주소여야 합니다.",
+      "INTERVIEW_VENUE_REQUIRED": "오프라인 장소를 입력하세요.",
+      "INTERVIEW_SLOTS_REQUIRED": "후보 시간을 하나 이상 넣으세요.",
+      "INTERVIEW_SLOTS_LIMIT": "후보 시간은 최대 5개입니다.",
+      "INTERVIEW_SLOT_BOUNDS": "종료 시각은 시작 시각보다 뒤여야 합니다.",
+      "INTERVIEW_SLOT_PAST": "지난 시각은 제안할 수 없습니다.",
+      "INTERVIEW_SLOT_TOO_LONG": "한 후보는 15분 이상 8시간 이하여야 합니다.",
+      "INTERVIEW_ALREADY_OPEN": "진행 중인 일정이 있습니다.",
+      "INTERVIEW_NOT_OPEN": "취소되었거나 끝난 일정입니다.",
+      "INTERVIEW_ALREADY_CONFIRMED": "이미 확정된 일정입니다.",
+      "INTERVIEW_STATE_CONFLICT": "일정이 바뀌었습니다. 다시 불러와 주세요.",
+      "INTERVIEW_SLOT_UNKNOWN": "선택한 후보 시간을 찾을 수 없습니다.",
+      "INTERVIEW_SLOT_EXPIRED": "지난 후보는 확정할 수 없습니다."
     },
     "withdrawnNotice": "기획사가 이 제안을 철회했습니다.",
     "responseLabel": "내 응답",
     "agencyBlockedBadge": "차단함",
-    "unread": "안 읽음"
+    "unread": "안 읽음",
+    "thread": {
+      "title": "1:1 대화",
+      "loading": "대화를 불러오는 중…",
+      "loadFailed": "대화를 불러오지 못했습니다.",
+      "empty": "아직 메시지가 없습니다.",
+      "placeholder": "메시지",
+      "send": "보내기",
+      "materialUrl": "자료 링크(https, 선택)",
+      "materialLabel": "자료 이름(선택)",
+      "materialLink": "자료 열기",
+      "you": "나",
+      "them": "상대",
+      "unread": "안 읽음",
+      "read": "읽음",
+      "guardianNotice": "미성년 지원자입니다. 면접·오디션에는 보호자 참여가 필요하며, 서비스 밖 개인 연락과 선입금 요구는 금지입니다.",
+      "contactRestricted": "미성년 보호 정책에 따라 이메일·전화·메신저 링크는 대화에 넣을 수 없습니다.",
+      "closed": "이 제안은 종료되어 대화와 일정을 읽기만 할 수 있습니다.",
+      "interviewTitle": "오디션·면접 일정",
+      "mode": "진행 방식",
+      "online": "온라인",
+      "offline": "오프라인",
+      "timezone": "표시 시간대",
+      "meetingUrl": "회의 링크",
+      "venue": "장소",
+      "notes": "메모",
+      "addSlot": "후보 시간 추가",
+      "propose": "일정 제안",
+      "confirmSlot": "이 시간으로 확정",
+      "requestReschedule": "일정 변경 요청",
+      "cancelSchedule": "일정 취소",
+      "replaceSlots": "후보 시간 바꾸기",
+      "confirmed": "확정됨",
+      "noSchedule": "제안된 일정이 없습니다.",
+      "localTime": "내 시간대",
+      "status": {
+        "PROPOSED": "제안됨",
+        "CONFIRMED": "확정됨",
+        "RESCHEDULE_REQUESTED": "변경 요청",
+        "CANCELLED": "취소됨"
+      }
+    }
   },
   "consent": {
     "genderRequired": "성별을 선택해 주세요.",
@@ -2305,7 +2400,8 @@
     "granted": "관리자 지급",
     "deducted": "관리자 차감",
     "revoked": "보상 회수",
-    "welcome": "가입 축하 포인트"
+    "welcome": "가입 축하 포인트",
+    "inviteFriends": "친구 초대"
   },
   "accountDeletion": {
     "title": "회원 탈퇴",
@@ -2323,7 +2419,12 @@
     "stepLogin": "앱 또는 웹에 로그인",
     "stepSettings": "마이 스튜디오 → 회원 탈퇴",
     "stepSupport": "로그인이 어려우면 고객지원 이메일로 삭제를 요청",
-    "supportEmail": "고객지원"
+    "supportEmail": "고객지원",
+    "socialReauthHint": "이 계정에 연결된 소셜 계정으로 본인 확인을 해 주세요.",
+    "socialReauthGoogle": "Google로 확인",
+    "socialReauthApple": "Apple로 확인",
+    "socialReauthFacebook": "Facebook으로 확인",
+    "socialReauthDone": "소셜 계정 확인이 완료되었습니다."
   },
   "footer": {
     "privacy": "개인정보처리방침",
@@ -2405,5 +2506,30 @@
     "privacyLink": "개인정보처리방침",
     "termsLink": "이용약관",
     "emailLabel": "고객지원 이메일"
+  },
+  "share": {
+    "sharePage": "공유",
+    "copied": "링크를 복사했습니다.",
+    "shareFailed": "공유하지 못했습니다.",
+    "auditionFallbackTitle": "GLOBAL AUDITION 오디션",
+    "auditionFallbackDescription": "온라인 오디션 공고를 확인하고 지원하세요.",
+    "channelFallbackTitle": "GLOBAL AUDITION 채널",
+    "channelFallbackDescription": "아티스트 채널을 확인하세요."
+  },
+  "invite": {
+    "title": "친구 초대 / 공유하고 받기",
+    "subtitle": "개인 초대 링크를 공유하세요. 보상은 운영 정책이 켜져 있을 때만 지급됩니다.",
+    "yourCode": "내 초대 코드",
+    "yourLink": "내 초대 링크",
+    "copy": "링크 복사",
+    "copied": "복사됨",
+    "share": "공유",
+    "refreshCode": "초대 코드 새로고침",
+    "invitedCount": "초대한 친구 {n}명",
+    "rewardedCount": "보상 완료 {n}건",
+    "rewardsOn": "보상 지급 중 · {ledger}",
+    "rewardsOff": "현재 추천 보상은 꺼져 있습니다.",
+    "loadFailed": "초대 정보를 불러오지 못했습니다.",
+    "loading": "불러오는 중…"
   }
 }

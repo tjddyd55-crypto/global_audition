@@ -99,5 +99,47 @@
     "legalNameRequired": "Veuillez saisir le nom légal",
     "representativeNameRequired": "Veuillez saisir le nom du représentant",
     "businessRegistrationNumberRequired": "Veuillez saisir le numéro d'enregistrement commercial"
+  },
+  "video": {
+    "checkingLink": "Checking the video link…",
+    "linkVerified": "This public video is available.",
+    "linkUnavailable": "This video is private or deleted. Enter a public link.",
+    "linkUnsupported": "This video address is not supported.",
+    "linkUnverified": "Availability could not be confirmed yet. You can recheck after submitting.",
+    "unavailableBadge": "Video unavailable",
+    "recheckLink": "Recheck video status",
+    "supportedLink": "Enter a YouTube, Vimeo, Bilibili, TikTok or Instagram video link."
+  },
+  "share": {
+    "sharePage": "Share",
+    "copied": "Link copied.",
+    "shareFailed": "Could not share.",
+    "auditionFallbackTitle": "GLOBAL AUDITION audition",
+    "auditionFallbackDescription": "View this online audition and apply.",
+    "channelFallbackTitle": "GLOBAL AUDITION channel",
+    "channelFallbackDescription": "View this artist channel."
+  },
+  "invite": {
+    "title": "Invite friends / Share and earn",
+    "subtitle": "Share your personal invite link. Rewards are granted only when the operator policy is enabled.",
+    "yourCode": "Your invite code",
+    "yourLink": "Your invite link",
+    "copy": "Copy link",
+    "copied": "Copied",
+    "share": "Share",
+    "refreshCode": "Refresh invite code",
+    "invitedCount": "{n} friends invited",
+    "rewardedCount": "{n} rewards granted",
+    "rewardsOn": "Rewards active · {ledger}",
+    "rewardsOff": "Referral rewards are currently off.",
+    "loadFailed": "Could not load invite details.",
+    "loading": "Loading…"
+  },
+  "points": {
+    "inviteFriends": "Invite friends / Share and earn"
+  },
+  "errors": {
+    "VIDEO_UNAVAILABLE": "This video is private or deleted. Enter a public link.",
+    "VIDEO_URL_UNSUPPORTED": "Enter a YouTube, Vimeo, Bilibili, TikTok or Instagram video link."
   }
 }

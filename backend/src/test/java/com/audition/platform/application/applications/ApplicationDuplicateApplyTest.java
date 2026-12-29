@@ -58,7 +58,9 @@ class ApplicationDuplicateApplyTest {
                 mock(ApplicationValidationService.class),
                 mock(com.audition.platform.application.consent.MinorPolicyService.class),
                 mock(com.audition.platform.application.points.PointsService.class),
-                mock(ApplicationEligibilityService.class));
+                mock(ApplicationEligibilityService.class),
+                mock(com.audition.platform.application.media.ApplicationVideoValidation.class),
+                mock(com.audition.platform.application.referral.ReferralService.class));
 
         Audition audition = new Audition();
         audition.setId(auditionId);

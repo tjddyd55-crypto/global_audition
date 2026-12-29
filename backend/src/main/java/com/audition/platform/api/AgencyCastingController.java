@@ -2,6 +2,9 @@ package com.audition.platform.api;
 
 import com.audition.platform.application.casting.CastingRules;
 import com.audition.platform.application.casting.CastingService;
+import com.audition.platform.application.casting.CastingThreadRules;
+import com.audition.platform.application.casting.CastingThreadService;
+import com.audition.platform.application.casting.CastingThreadViews;
 import com.audition.platform.application.casting.CastingViews;
 import com.audition.platform.application.casting.TalentSearchService;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -14,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -25,10 +29,12 @@ public class AgencyCastingController {
 
     private final TalentSearchService talents;
     private final CastingService casting;
+    private final CastingThreadService threads;
 
-    public AgencyCastingController(TalentSearchService talents, CastingService casting) {
+    public AgencyCastingController(TalentSearchService talents, CastingService casting, CastingThreadService threads) {
         this.talents = talents;
         this.casting = casting;
+        this.threads = threads;
     }
 
     @GetMapping("/talents/search")
@@ -110,5 +116,59 @@ public class AgencyCastingController {
     @PostMapping("/casting-offers/{id}/withdraw")
     public CastingViews.OfferView withdraw(@PathVariable UUID id, @RequestBody(required = false) NoteBody body) {
         return casting.withdraw(id, body == null ? null : body.note());
+    }
+
+    @GetMapping("/casting-offers/{id}/thread")
+    public CastingThreadViews.Conversation thread(@PathVariable UUID id) {
+        return threads.conversation(id, CastingThreadService.AGENCY);
+    }
+
+    public record MessageBody(String body, String materialUrl, String materialLabel) {
+    }
+
+    @PostMapping("/casting-offers/{id}/thread/messages")
+    public CastingThreadViews.Conversation post(@PathVariable UUID id, @RequestBody MessageBody body) {
+        return threads.post(id, CastingThreadService.AGENCY, body.body(), body.materialUrl(), body.materialLabel());
+    }
+
+    @PostMapping("/casting-offers/{id}/thread/read")
+    public CastingThreadViews.Conversation read(@PathVariable UUID id) {
+        return threads.markRead(id, CastingThreadService.AGENCY);
+    }
+
+    public record SlotBody(Instant startsAt, Instant endsAt) {
+    }
+
+    public record ProposeBody(String mode, String displayTimezone, String meetingUrl, String venueAddress, String notes,
+                              List<SlotBody> slots) {
+    }
+
+    @PostMapping("/casting-offers/{id}/interviews")
+    public CastingThreadViews.Conversation propose(@PathVariable UUID id, @RequestBody ProposeBody body) {
+        return threads.propose(id, body.mode(), body.displayTimezone(), body.meetingUrl(), body.venueAddress(),
+                body.notes(), slotInputs(body.slots()));
+    }
+
+    public record SlotsBody(List<SlotBody> slots) {
+    }
+
+    @PostMapping("/casting-offers/{id}/interviews/{scheduleId}/slots")
+    public CastingThreadViews.Conversation replace(@PathVariable UUID id, @PathVariable UUID scheduleId,
+                                                   @RequestBody SlotsBody body) {
+        return threads.replaceSlots(id, scheduleId, slotInputs(body.slots()));
+    }
+
+    @PostMapping("/casting-offers/{id}/interviews/{scheduleId}/cancel")
+    public CastingThreadViews.Conversation cancel(@PathVariable UUID id, @PathVariable UUID scheduleId) {
+        return threads.cancel(id, scheduleId);
+    }
+
+    private static List<CastingThreadRules.SlotInput> slotInputs(List<SlotBody> slots) {
+        if (slots == null) {
+            return List.of();
+        }
+        return slots.stream()
+                .map(slot -> new CastingThreadRules.SlotInput(slot == null ? null : slot.startsAt(), slot == null ? null : slot.endsAt()))
+                .toList();
     }
 }

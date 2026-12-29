@@ -170,7 +170,16 @@
     "identifyHint": "ប្រើលេខកូដស្តារដែលទទួលបានពេលចុះឈ្មោះ ដើម្បីមើលអត្តសញ្ញាណគណនី (អ៊ីមែល)។ ឈ្មោះតែម្យ៉ាងមិនគ្រប់គ្រាន់ទេ។",
     "accountIdentifierLine": "អត្តសញ្ញាណគណនី៖ {id}",
     "recoveryCodeRequired": "សូមបញ្ចូលលេខកូដស្តាររបស់អ្នក",
-    "checking": "កំពុងពិនិត្យ..."
+    "checking": "កំពុងពិនិត្យ...",
+    "continueWithGoogle": "បន្តជាមួយ Google",
+    "continueWithApple": "បន្តជាមួយ Apple",
+    "continueWithFacebook": "បន្តជាមួយ Facebook",
+    "socialLoginFailed": "ការចូលតាមបណ្តាញសង្គមបានបរាជ័យ។ សូមព្យាយាមម្ដងទៀត។",
+    "socialSignupTitle": "បញ្ចប់ការបង្កើតគណនី",
+    "socialSignupHint": "បញ្ជាក់តួនាទី និងព័ត៌មានចាំបាច់ ដើម្បីបញ្ចប់ការចុះឈ្មោះ។",
+    "socialSignupExpired": "វគ្គចុះឈ្មោះសង្គមផុតកំណត់។ សូមចាប់ផ្ដើមម្ដងទៀត។",
+    "socialPrivateRelayHint": "Apple បានលាក់អ៊ីមែលរបស់អ្នក។ យើងនឹងប្រើអាសយដ្ឋានបញ្ជូនបន្តឯកជនដែល Apple ផ្ដល់។",
+    "completeSocialSignup": "បង្កើតគណនី"
   },
   "register": {
     "pickGender": "ជ្រើសរើសភេទ",
@@ -1085,7 +1094,7 @@
   "errors": {
     "BILIBILI_SHORT_LINK_UNAVAILABLE": "មិនអាចពិនិត្យតំណខ្លីបាន។ សូមបញ្ចូលតំណវីដេអូដើមពី Bilibili។",
     "EMBEDDABLE_VIDEO_URL_REQUIRED": "សូមបញ្ចូលតំណវីដេអូ YouTube ឬ Bilibili។",
-    "VIDEO_URL_UNSUPPORTED": "សូមបញ្ចូលតំណវីដេអូ YouTube, Bilibili, TikTok ឬ Instagram។",
+    "VIDEO_URL_UNSUPPORTED": "សូមបញ្ចូលតំណ YouTube, Vimeo, Bilibili, TikTok ឬ Instagram។",
     "INSUFFICIENT_CREDITS": "ក្រេឌីតមិនគ្រប់គ្រាន់",
     "GENERIC": "មិនអាចបញ្ចប់សំណើបានទេ",
     "NETWORK": "មានបញ្ហាបណ្តាញ",
@@ -1138,7 +1147,8 @@
     "PAYPAL_CHANNEL_DISABLED": "PayPal ត្រូវបានបិទសម្រាប់ទំនិញនេះ។",
     "PACKAGE_INACTIVE": "ទំនិញនេះមិនដាក់លក់ទេ។",
     "PAID_PURCHASE_ADULT_VERIFICATION_REQUIRED": "ការទិញក្រេឌីតបង់ប្រាក់ត្រូវការថ្ងៃខែឆ្នាំកំណើត និងប្រទេសនៅក្នុងប្រវត្តិរូប។",
-    "TEST_CREDITS_NOT_SPENDABLE": "ក្រេឌីតពីការទូទាត់សាកល្បងមិនអាចប្រើសម្រាប់សេវាផលិតកម្មបានទេ"
+    "TEST_CREDITS_NOT_SPENDABLE": "ក្រេឌីតពីការទូទាត់សាកល្បងមិនអាចប្រើសម្រាប់សេវាផលិតកម្មបានទេ",
+    "VIDEO_UNAVAILABLE": "វីដេអូឯកជន ឬត្រូវបានលុប។ សូមបញ្ចូលតំណសាធារណៈ។"
   },
   "application": {
     "detailLoadFailed": "មិនអាចផ្ទុកពាក្យស្នើសុំបានទេ។",
@@ -1219,6 +1229,16 @@
     "castingOfferAcceptedBody": "{talent} ចាប់អារម្មណ៍នឹង \"{title}\"។",
     "castingOfferDeclinedTitle": "សំណើត្រូវបានបដិសេធ",
     "castingOfferDeclinedBody": "{talent} បានបដិសេធ \"{title}\"។",
+    "castingThreadMessageTitle": "សារកាស្ទីងថ្មី",
+    "castingThreadMessageBody": "{name} បានផ្ញើសារអំពី \"{title}\"។",
+    "castingInterviewProposedTitle": "បានស្នើម៉ោងសម្ភាសន៍",
+    "castingInterviewProposedBody": "{name} បានស្នើម៉ោងសម្រាប់ \"{title}\"។",
+    "castingInterviewConfirmedTitle": "បានបញ្ជាក់ម៉ោងសម្ភាសន៍",
+    "castingInterviewConfirmedBody": "{name} បានបញ្ជាក់ម៉ោងសម្រាប់ \"{title}\"។",
+    "castingInterviewRescheduleRequestedTitle": "ស្នើប្តូរម៉ោង",
+    "castingInterviewRescheduleRequestedBody": "{name} បានស្នើប្តូរម៉ោង \"{title}\"។",
+    "castingInterviewCancelledTitle": "បានលុបម៉ោងសម្ភាសន៍",
+    "castingInterviewCancelledBody": "ម៉ោងសម្រាប់ \"{title}\" ត្រូវបានលុប។",
     "channelNewVideoTitle": "វីដេអូថ្មីពីប៉ុស្តិ៍ដែលអ្នកតាម",
     "channelNewVideoBody": "{channel} បានបង្ហោះ \"{title}\"។",
     "open": "បើក",
@@ -1244,7 +1264,10 @@
     "agencyApplicationSupplementTitle": "ត្រូវការព័ត៌មានបន្ថែម",
     "agencyApplicationSupplementBody": "{agency} ត្រូវការព័ត៌មានបន្ថែម។ សូមបើកស្ថានភាពពាក្យស្នើសុំដើម្បីមើលសំណើ។",
     "agencyApplicationSuspendedTitle": "ភ្នាក់ងារត្រូវបានផ្អាក",
-    "agencyApplicationSuspendedBody": "មុខងារភ្នាក់ងាររបស់ {agency} ត្រូវបានផ្អាក។ សូមទាក់ទងផ្នែកជំនួយ។"
+    "agencyApplicationSuspendedBody": "មុខងារភ្នាក់ងាររបស់ {agency} ត្រូវបានផ្អាក។ សូមទាក់ទងផ្នែកជំនួយ។",
+    "iosPushToggle": "ការជូនដំណឹងលើ iOS",
+    "iosPushHint": "ការកំណត់ប្រភេទការជូនដំណឹងខាងលើក៏អនុវត្តចំពោះការជូនដំណឹងរហ័សផងដែរ។",
+    "iosPushUnavailable": "មិនអាចធ្វើបច្ចុប្បន្នភាពការជូនដំណឹងរហ័សបានទេ។ សូមពិនិត្យការអនុញ្ញាតប្រព័ន្ធ។"
   },
   "vault": {
     "title": "ឃ្លាំងស្នាដៃ",
@@ -1626,7 +1649,7 @@
     "retry": "ព្យាយាមម្ដងទៀត",
     "shortUnavailable": "មិនអាចពិនិត្យតំណខ្លីបាន។ សូមបញ្ចូលតំណវីដេអូដើមពី Bilibili។",
     "embeddableLinkRequired": "សូមបញ្ចូលតំណវីដេអូ YouTube ឬ Bilibili។",
-    "supportedLink": "សូមបញ្ចូលតំណវីដេអូ YouTube, Bilibili, TikTok ឬ Instagram។",
+    "supportedLink": "សូមបញ្ចូលតំណ YouTube, Vimeo, Bilibili, TikTok ឬ Instagram។",
     "viewsCount": "ការមើល {n}",
     "notFound": "រកមិនឃើញវីដេអូ។",
     "loading": "កំពុងផ្ទុក…",
@@ -1660,7 +1683,14 @@
     "browseEmpty": "មិនទាន់មានវីដេអូសាធារណៈត្រូវបានផ្ទុកឡើងទេ",
     "newUpload": "ថ្មី",
     "invalidYoutubeUrl": "នេះមិនមែនជា URL YouTube ត្រឹមត្រូវទេ",
-    "statsLine": "ការមើល {views} · ចូលចិត្ត {likes}"
+    "statsLine": "ការមើល {views} · ចូលចិត្ត {likes}",
+    "checkingLink": "កំពុងពិនិត្យតំណវីដេអូ…",
+    "linkVerified": "បានបញ្ជាក់ថាជាវីដេអូសាធារណៈ។",
+    "linkUnavailable": "វីដេអូឯកជន ឬត្រូវបានលុប។ សូមបញ្ចូលតំណសាធារណៈ។",
+    "linkUnsupported": "អាសយដ្ឋានវីដេអូនេះមិនត្រូវបានគាំទ្រ។",
+    "linkUnverified": "មិនអាចបញ្ជាក់បាននៅពេលនេះ។ អាចពិនិត្យម្ដងទៀតក្រោយដាក់ស្នើ។",
+    "unavailableBadge": "វីដេអូមិនអាចប្រើបាន",
+    "recheckLink": "ពិនិត្យស្ថានភាពវីដេអូម្ដងទៀត"
   },
   "agencies": {
     "title": "ភ្នាក់ងារ",
@@ -2052,12 +2082,77 @@
       "generic": "មានបញ្ហា។ សូមព្យាយាមម្តងទៀត។",
       "OFFER_EXPIRED": "សំណើនេះហួសកាលកំណត់ហើយ។",
       "OFFER_STATE_CONFLICT": "សំណើនេះត្រូវបានដោះស្រាយរួចហើយ។",
-      "OFFER_NOT_FOUND": "រកមិនឃើញសំណើ។"
+      "OFFER_NOT_FOUND": "រកមិនឃើញសំណើ។",
+      "CASTING_THREAD_FORBIDDEN": "មានតែភាគីនៃសំណើនេះទេដែលអាចមើលការសន្ទនា និងម៉ោង។",
+      "THREAD_CLOSED": "សំណើនេះបានបិទ ដូច្នេះមិនអាចផ្ញើសារ ឬប្តូរម៉ោងបានទេ។",
+      "THREAD_BLOCKED": "មិនអាចផ្ញើសារ ឬកំណត់ម៉ោងបានទេ ខណៈភាគីនេះត្រូវបានទប់ស្កាត់។",
+      "MESSAGE_REQUIRED": "សូមបញ្ចូលសារ។",
+      "MESSAGE_TOO_LONG": "សារត្រូវមានមិនលើស ២០០០ តួអក្សរ។",
+      "MATERIAL_URL_INVALID": "តំណឯកសារត្រូវជាអាសយដ្ឋាន https។",
+      "MATERIAL_URL_REQUIRED": "ត្រូវមានតំណ https មុនដាក់ឈ្មោះឯកសារ។",
+      "MATERIAL_LABEL_TOO_LONG": "ឈ្មោះឯកសារត្រូវមានមិនលើស ៨០ តួអក្សរ។",
+      "MINOR_CONTACT_TEXT": "សារជាមួយអ្នកដាក់ពាក្យអនីតិជន មិនអាចមានអ៊ីមែល ទូរស័ព្ទ ឬតំណកម្មវិធីជជែកបានទេ។",
+      "INTERVIEW_MODE_INVALID": "សូមជ្រើសអនឡាញ ឬក្រៅបណ្តាញ។",
+      "INTERVIEW_TIMEZONE_INVALID": "សូមពិនិត្យតំបន់ម៉ោង។",
+      "INTERVIEW_URL_INVALID": "តំណប្រជុំអនឡាញត្រូវជាអាសយដ្ឋាន https។",
+      "INTERVIEW_VENUE_REQUIRED": "សូមបញ្ចូលទីកន្លែងក្រៅបណ្តាញ។",
+      "INTERVIEW_SLOTS_REQUIRED": "សូមបន្ថែមម៉ោងយ៉ាងហោចណាស់មួយ។",
+      "INTERVIEW_SLOTS_LIMIT": "អាចស្នើម៉ោងបានរហូតដល់ ៥។",
+      "INTERVIEW_SLOT_BOUNDS": "ម៉ោងបញ្ចប់ត្រូវក្រោយម៉ោងចាប់ផ្តើម។",
+      "INTERVIEW_SLOT_PAST": "មិនអាចស្នើម៉ោងដែលកន្លងផុតបានទេ។",
+      "INTERVIEW_SLOT_TOO_LONG": "ម៉ោងនីមួយៗត្រូវមានរយៈពេលពី ១៥ នាទី ដល់ ៨ ម៉ោង។",
+      "INTERVIEW_ALREADY_OPEN": "មានម៉ោងសម្ភាសន៍កំពុងបើករួចហើយ។",
+      "INTERVIEW_NOT_OPEN": "ម៉ោងនេះត្រូវបានលុប ឬបិទ។",
+      "INTERVIEW_ALREADY_CONFIRMED": "ម៉ោងនេះត្រូវបានបញ្ជាក់រួចហើយ។",
+      "INTERVIEW_STATE_CONFLICT": "កាលវិភាគបានផ្លាស់ប្តូរ។ សូមផ្ទុកម្តងទៀត។",
+      "INTERVIEW_SLOT_UNKNOWN": "រកមិនឃើញម៉ោងដែលបានជ្រើស។",
+      "INTERVIEW_SLOT_EXPIRED": "មិនអាចបញ្ជាក់ម៉ោងដែលកន្លងផុតបានទេ។"
     },
     "withdrawnNotice": "ភ្នាក់ងារបានដកសំណើនេះវិញ។",
     "responseLabel": "ចម្លើយរបស់អ្នក",
     "agencyBlockedBadge": "បានទប់ស្កាត់",
-    "unread": "មិនទាន់អាន"
+    "unread": "មិនទាន់អាន",
+    "thread": {
+      "title": "ការសន្ទនា ១:១",
+      "loading": "កំពុងផ្ទុកការសន្ទនា…",
+      "loadFailed": "មិនអាចផ្ទុកការសន្ទនាបានទេ។",
+      "empty": "មិនទាន់មានសារទេ។",
+      "placeholder": "សារ",
+      "send": "ផ្ញើ",
+      "materialUrl": "តំណឯកសារ (https, ស្រេចចិត្ត)",
+      "materialLabel": "ឈ្មោះឯកសារ (ស្រេចចិត្ត)",
+      "materialLink": "បើកឯកសារ",
+      "you": "អ្នក",
+      "them": "ភាគីម្ខាងទៀត",
+      "unread": "មិនទាន់អាន",
+      "read": "បានអាន",
+      "guardianNotice": "អ្នកដាក់ពាក្យនេះជាអនីតិជន។ អាណាព្យាបាលគួរចូលរួមសម្ភាសន៍ ហើយហាមឃាត់ការទាក់ទងផ្ទាល់ខ្លួន ឬការទាមទារប្រាក់មុន។",
+      "contactRestricted": "គោលការណ៍ការពារអនីតិជន ហាមឃាត់តំណអ៊ីមែល ទូរស័ព្ទ និងកម្មវិធីជជែកក្នុងការសន្ទនានេះ។",
+      "closed": "សំណើនេះបានបិទ។ ការសន្ទនា និងកាលវិភាគអាចអានបានតែប៉ុណ្ណោះ។",
+      "interviewTitle": "ម៉ោងសម្ភាសន៍ និងការប្រឡង",
+      "mode": "ទម្រង់",
+      "online": "អនឡាញ",
+      "offline": "ក្រៅបណ្តាញ",
+      "timezone": "តំបន់ម៉ោងបង្ហាញ",
+      "meetingUrl": "តំណប្រជុំ",
+      "venue": "ទីកន្លែង",
+      "notes": "កំណត់ចំណាំ",
+      "addSlot": "បន្ថែមម៉ោង",
+      "propose": "ស្នើម៉ោង",
+      "confirmSlot": "បញ្ជាក់ម៉ោងនេះ",
+      "requestReschedule": "ស្នើប្តូរម៉ោង",
+      "cancelSchedule": "លុបកាលវិភាគ",
+      "replaceSlots": "ប្តូរម៉ោង",
+      "confirmed": "បានបញ្ជាក់",
+      "noSchedule": "មិនទាន់មានម៉ោងដែលបានស្នើទេ។",
+      "localTime": "តំបន់ម៉ោងរបស់អ្នក",
+      "status": {
+        "PROPOSED": "បានស្នើ",
+        "CONFIRMED": "បានបញ្ជាក់",
+        "RESCHEDULE_REQUESTED": "ស្នើប្តូរ",
+        "CANCELLED": "បានលុប"
+      }
+    }
   },
   "consent": {
     "genderRequired": "សូមជ្រើសរើសភេទ។",
@@ -2305,7 +2400,8 @@
     "granted": "អ្នកគ្រប់គ្រងផ្តល់ពិន្ទុ",
     "deducted": "អ្នកគ្រប់គ្រងកាត់ពិន្ទុ",
     "revoked": "ដករង្វាន់វិញ",
-    "welcome": "ពិន្ទុស្វាគមន៍"
+    "welcome": "ពិន្ទុស្វាគមន៍",
+    "inviteFriends": "អញ្ជើញមិត្ត / ចែករំលែកហើយទទួល"
   },
   "accountDeletion": {
     "title": "លុបគណនី",
@@ -2323,7 +2419,12 @@
     "stepLogin": "ចូល",
     "stepSettings": "ការកំណត់",
     "stepSupport": "...",
-    "supportEmail": "គាំទ្រ"
+    "supportEmail": "គាំទ្រ",
+    "socialReauthHint": "សូមបញ្ជាក់ដោយគណនីសង្គមដែលបានភ្ជាប់ជាមួយគណនីនេះ។",
+    "socialReauthGoogle": "បញ្ជាក់ជាមួយ Google",
+    "socialReauthApple": "បញ្ជាក់ជាមួយ Apple",
+    "socialReauthFacebook": "បញ្ជាក់ជាមួយ Facebook",
+    "socialReauthDone": "បានបញ្ជាក់គណនីសង្គម។"
   },
   "footer": {
     "privacy": "ឯកជនភាព",
@@ -2405,5 +2506,30 @@
     "privacyLink": "គោលការណ៍ឯកជនភាព",
     "termsLink": "លក្ខខណ្ឌប្រើប្រាស់",
     "emailLabel": "អ៊ីមែលជំនួយ"
+  },
+  "share": {
+    "sharePage": "ចែករំលែក",
+    "copied": "បានចម្លងតំណ។",
+    "shareFailed": "មិនអាចចែករំលែកបាន។",
+    "auditionFallbackTitle": "GLOBAL AUDITION ការប្រឡង",
+    "auditionFallbackDescription": "មើលការប្រឡងអនឡាញ ហើយដាក់ពាក្យ។",
+    "channelFallbackTitle": "GLOBAL AUDITION ឆានែល",
+    "channelFallbackDescription": "មើលឆានែលសិល្បករ។"
+  },
+  "invite": {
+    "title": "អញ្ជើញមិត្ត / ចែករំលែកហើយទទួល",
+    "subtitle": "ចែករំលែកតំណអញ្ជើញផ្ទាល់ខ្លួន។ រង្វាន់ផ្តល់តែពេលគោលការណ៍បើក។",
+    "yourCode": "កូដអញ្ជើញរបស់អ្នក",
+    "yourLink": "តំណអញ្ជើញរបស់អ្នក",
+    "copy": "ចម្លងតំណ",
+    "copied": "បានចម្លង",
+    "share": "ចែករំលែក",
+    "refreshCode": "ផ្ទុកកូដឡើងវិញ",
+    "invitedCount": "បានអញ្ជើញមិត្ត {n} នាក់",
+    "rewardedCount": "រង្វាន់ {n}",
+    "rewardsOn": "រង្វាន់កំពុងដំណើរការ · {ledger}",
+    "rewardsOff": "រង្វាន់ណែនាំត្រូវបានបិទ។",
+    "loadFailed": "មិនអាចផ្ទុកព័ត៌មានអញ្ជើញ។",
+    "loading": "កំពុងផ្ទុក…"
   }
 }
